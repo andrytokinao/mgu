@@ -1,0 +1,8 @@
+@font-face {
+    font-family: 'EntypoRegular';
+    src: url('entypo.eot');
+    src: url('entypo.eot') format('embedded-opentype'),
+         url('entypo.woff') format('woff'),
+         url('entypo.ttf') format('truetype'),
+         url('entypo.svg#EntypoRegular') format('svg');
+}

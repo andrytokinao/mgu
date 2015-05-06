@@ -1,0 +1,507 @@
+#menu {
+    height: 180px !important;
+}
+
+#header {
+    position: relative !important;
+    width: 100% !important;
+    margin: 0;
+    float: left !important;
+}
+
+#navMultilingue {
+    right: 20% !important;
+}
+
+#userInfos li.deconnexion {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+}
+
+/* NAVIGATION TOP ------------------------------------------------------------------------------------*/
+.navTop {
+    width: 100%;
+}
+
+.menu-list {
+    margin-left: 100px !important;
+}
+
+/* general ul style */
+.navTop ul {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    line-height: 2.4em;
+}
+
+#navTop ul {
+    padding: 0;
+    margin: 0;
+}
+
+#navTop li {
+    float: left;
+    line-height: 50px;
+    margin: -20px 0 0;
+    text-align: center;
+    display: block;
+    padding: 0;
+    border-right: 1px solid #222;
+    height: 120px;
+    width: 100px;
+    text-indent: 0;
+}
+
+#navTop li a {
+    color: transparent;
+    display: block;
+    float: right;
+    font-size: 15px;
+    height: 110px;
+    width: 100%;
+    line-height: 20px;
+    padding: 10px 0 0 0;
+    cursor: pointer;
+    text-indent: -9999px;
+    -moz-transition: all 0.5s ease-in-out;
+    -ms-transition: all 0.5s ease-in-out;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+#navTop li a.accueil {
+    background: url(../images/interface/picto-home.png) no-repeat center 35px;
+}
+
+#navTop li a.parametres {
+    background: url(../images/interface/picto-params.png) no-repeat center 35px;
+}
+
+#navTop li a.tableauBord {
+    background: url(../images/interface/picto-tableauBord.png) no-repeat center 35px;
+}
+
+#navTop li a.installation {
+    background: url(../images/interface/picto-installation.png) no-repeat center 35px;
+}
+
+#navTop li a.monCompte {
+    background: url(../images/interface/picto-compte.png) no-repeat center 35px;
+}
+
+#navTop li a span {
+    text-indent: 0;
+    font: normal 28px/34px 'entypo', Arial, Helvetica, sans-serif;
+}
+
+#navTop li a:hover {
+    color: #FFF;
+    display: block;
+    text-decoration: none;
+    background: #99CC33;
+    font-weight: normal; /*text-indent:0; */
+}
+
+#navTop li a.accueil:hover, #navTop li.activeInfos a.accueil {
+    background: #99CC33 url(../images/interface/picto-home.png) no-repeat center 55px;
+}
+
+#navTop li a.parametres:hover, #navTop li.activeInfos a.parametres {
+    background: #FEAD2A url(../images/interface/picto-params.png) no-repeat center 55px;
+}
+
+#navTop li a.tableauBord:hover, #navTop li.activeInfos a.tableauBord {
+    background: #3AB3C2 url(../images/interface/picto-tableauBord.png) no-repeat center 55px;
+}
+
+#navTop li a.installation:hover, #navTop li.activeInfos a.installation {
+    background: #31485E url(../images/interface/picto-installation.png) no-repeat center 55px;
+}
+
+#navTop li a.monCompte:hover, #navTop li.activeInfos a.monCompte {
+    background: #E84C3D url(../images/interface/picto-compte.png) no-repeat center 55px;
+}
+
+#navTop li.btDeconnexion {
+    color: #FFFFFF;
+    cursor: pointer;
+    display: block;
+    height: 120px;
+    line-height: 23px;
+    padding-right: 0;
+    float: right;
+    text-align: right;
+    width: 120px;
+    z-index: 500;
+}
+
+#navTop li.btDeconnexion a {
+    background: url(../images/interface/picto-deco-off.png) no-repeat center 37px;
+    color: #666;
+    text-align: center;
+    text-decoration: none;
+    line-height: 23px;
+    height: 95%;
+    padding-top: 5%;
+    width: 100%;
+    display: block;
+    text-indent: 0;
+}
+
+#navTop li.btDeconnexion a:hover {
+    background: url(../images/interface/picto-deco-on.png) no-repeat center 45px;
+    color: #CC0000;
+}
+
+/*	#navTop li a.accueil:hover, #navTop li.activeInfos a.accueil		{ background: url(../images/interface/picto-home-hover.png) no-repeat center 55px;}
+#navTop li a.parametres:hover, #navTop li.activeInfos a.parametres		{ background: url(../images/interface/picto-params-hover.png) no-repeat center 55px;}
+#navTop li a.tableauBord:hover, #navTop li.activeInfos a.tableauBord		{ background: url(../images/interface/picto-tableauBord-hover.png) no-repeat center 55px;}
+#navTop li a.installation:hover	, #navTop li.activeInfos a.installation	{ background: url(../images/interface/picto-installation-hover.png) no-repeat center 55px;}
+#navTop li a.monCompte:hover, #navTop li.activeInfos a.monCompte		{ background:  url(../images/interface/picto-compte-hover.png) no-repeat center 55px;}
+#navTop li a:hover	{ background:#99CC33;} */
+/* BOUTONS ACTIFS ------------------------------------------------------------------------------*/
+#accueil #navTop li.accueil a,
+#infos #navTop li.infos a,
+#modeIntegration #navTop li.modeIntegration a {
+    color: #FFF;
+    text-decoration: none;
+}
+
+/* NAVIGATION MENU FLOTTANT ------------------------------------------------------------------------------*/
+#global .headerFixed {
+}
+
+.headerFixed #headerElements {
+    height: 40px;
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.headerFixed #headerElements #headerInfos {
+    height: 40px;
+}
+
+.headerFixed #headerElements #logo {
+    top: 2px;
+    width: 75px;
+    height: 37px;
+}
+
+.headerFixed #headerElements #logo {
+    width: 75px;
+    height: 37px;
+    background: url(../images/interface/logo-min.png) no-repeat top left;
+    cursor: pointer;
+}
+
+.headerFixed #navTop {
+    clear: both;
+    float: left;
+    height: 40px;
+    margin: 0 0 0 20%;
+    width: 80%;
+}
+
+.headerFixed #navTop li {
+    height: 40px;
+}
+
+#navTop ul {
+    padding: 0;
+    margin: 0;
+}
+
+.headerFixed #navTop li {
+    float: left;
+    line-height: 40px;
+    margin: 0;
+    text-align: center;
+    display: block;
+    padding: 0;
+    border-right: 1px solid #222;
+    height: 40px;
+    width: 100px;
+    text-indent: 0;
+}
+
+.headerFixed #navTop li a {
+    color: transparent;
+    display: block;
+    float: right;
+    font-size: 15px;
+    height: 30px;
+    width: 100px;
+    line-height: 20px;
+    padding: 10px 0 0 0;
+    cursor: pointer;
+    text-indent: -0;
+    -moz-transition: all 0.5s ease-in-out;
+    -ms-transition: all 0.5s ease-in-out;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+.headerFixed #navTop li a.accueil {
+    background: url(../images/interface/picto-home-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li a.parametres {
+    background: url(../images/interface/picto-params-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li a.tableauBord {
+    background: url(../images/interface/picto-tableauBord-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li a.installation {
+    background: url(../images/interface/picto-installation-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li a.monCompte {
+    background: url(../images/interface/picto-compte-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li a:hover {
+    color: #FFF;
+    display: block;
+    text-decoration: none;
+    background: #99CC33 bottom;
+    font-weight: normal;
+    text-indent: 0;
+}
+
+.headerFixed #navTop li a.accueil:hover {
+    background: #99CC33 url(../images/interface/picto-home-min.png) no-repeat center 30px;
+}
+
+.headerFixed #navTop li a.parametres:hover {
+    background: #FEAD2A url(../images/interface/picto-params-min.png) no-repeat center 30px;
+}
+
+.headerFixed #navTop li a.tableauBord:hover {
+    background: #3AB3C2 url(../images/interface/picto-tableauBord-min.png) no-repeat center 30px;
+}
+
+.headerFixed #navTop li a.installation:hover {
+    background: #31485E url(../images/interface/picto-installation-min.png) no-repeat center 30px;
+}
+
+.headerFixed #navTop li a.monCompte:hover {
+    background: #E84C3D url(../images/interface/picto-compte-min.png) no-repeat center 30px;
+}
+
+.headerFixed #navTop li.activeInfos a {
+    text-indent: -9999px;
+}
+
+.headerFixed #navTop li.activeInfos a.accueil {
+    background: #99CC33 url(../images/interface/picto-home-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li.activeInfos a.parametres {
+    background: #FEAD2A url(../images/interface/picto-params-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li.activeInfos a.tableauBord {
+    background: #3AB3C2 url(../images/interface/picto-tableauBord-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li.activeInfos a.installation {
+    background: #31485E url(../images/interface/picto-installation-min.png) no-repeat center 10px;
+}
+
+.headerFixed #navTop li.activeInfos a.monCompte {
+    background: #E84C3D url(../images/interface/picto-compte-min.png) no-repeat center 10px;
+}
+
+/* NAVIGATION LEFT ------------------------------------------------------------------------------------*/
+#navLeft ul {
+    clear: both;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    font: normal 18px/24px 'anivers', Arial, Helvetica, sans-serif;
+    text-align: left;
+}
+
+#navLeft ul li {
+    float: left;
+    margin: 0;
+    text-align: right;
+    display: block;
+    padding: 0;
+    width: 100%;
+}
+
+#navLeft ul li a {
+    color: #191919;
+    height: 60px;
+    width: 98%;
+    line-height: 60px;
+    background: #EEEEEE;
+    padding-right: 2%;
+    display: block;
+    margin-bottom: 1px;
+}
+
+#navLeft ul li a:hover {
+    background: #F7F7F7;
+    color: #99CC33;
+}
+
+/* NAVIGATION LEFT SS CAT ------------------------------------------------------------------------------------*/
+#navLeft ul ul {
+    clear: both;
+    margin: 0;
+    padding: 0;
+    font: normal 14px/16px 'anivers', Arial, Helvetica, sans-serif;
+    text-align: left;
+}
+
+#navLeft ul ul li {
+    float: left;
+    margin: 0;
+    text-align: right;
+    display: block;
+    padding: 0;
+    width: 100%;
+}
+
+#navLeft ul ul li a {
+    color: #333;
+    height: 40px;
+    width: 98%;
+    padding-right: 2%;
+    line-height: 40px;
+    background: #F7F7F7 url(../images/interface/ico-carre-vertOk.png) no-repeat 5px 15px;
+}
+
+#navLeft ul ul li a:hover {
+    background: #FFF url(../images/interface/ico-carre-vertOk.png) no-repeat 5px 15px;
+    color: #99CC33;
+}
+
+#navLeft .dropdown-menu {
+    display: none;
+}
+
+/* NAVIGATION HEADER SOUS CATEGORIE  ------------------------------------------------------------------------------------*/
+
+#headerInfos_accueil {
+    display: none;
+    background: #99CC33;
+    height: 100%;
+    width: 100%;
+}
+
+#headerInfos_parametres, #headerInfos_listCanaux {
+    display: none;
+    background: #FEAD2A;
+    height: 100%;
+    width: 100%;
+}
+
+#headerInfos_tableauBord {
+    display: none;
+    background: #3AB3C2;
+    height: 100%;
+    width: 100%;
+}
+
+#headerInfos_installation {
+    display: none;
+    background: #31485E;
+    height: 100%;
+    width: 100%;
+}
+
+#headerInfos_monCompte {
+    display: none;
+    background: #E84C3D;
+    height: 100%;
+    width: 100%;
+}
+
+.headerInfos_content {
+    height: auto;
+    overflow: hidden;
+}
+
+.headerInfos_nav {
+    float: left;
+    width: 80%;
+    display: block;
+    height: 100%;
+    padding: 0;
+}
+
+.headerInfos_text {
+    float: left;
+    width: 17%;
+    display: block;
+    height: 100%;
+    padding: 0 1% 0 2%;
+}
+
+.headerInfos_nav ul {
+    height: 100%;
+}
+
+.headerInfos_nav li, .content_col_right ul.menu-list li {
+    display: block;
+    background: url(../images/interface/ss-menu-sep.png) no-repeat left bottom;
+    float: left;
+}
+
+.content_col_right ul.menu-list {
+    margin: 0;
+}
+
+.headerInfos_nav li a, .content_col_right ul.menu-list li a {
+    display: block;
+    height: 100%;
+    line-height: 80px;
+    width: auto;
+    color: #FFF;
+    text-indent: 0;
+    padding: 0 15px;
+}
+
+.headerInfos_nav li a:hover, .content_col_right ul.menu-list li a:hover {
+    background: url(../images/interface/headerInfos_nav-bg.png) repeat left top;
+}
+
+.headerInfos_nav li a span, .content_col_right ul.menu-list li a span {
+    font: normal 28px/40px 'entypo', Arial, Helvetica, sans-serif;
+    color: #FFF;
+    height: 40px;
+    width: 4%;
+    line-height: 40px;
+    background: none;
+    padding: 0;
+    display: inline-block;
+
+    -moz-transition: all 0.5s ease-in-out;
+    -ms-transition: all 0.5s ease-in-out;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+.headerInfos_nav li a:hover span, .content_col_right ul.menu-list li a:hover span {
+    color: #191919;
+    background: #1A1A1A;
+    display: inline-block;
+}
+
+.headerInfos_text p {
+    color: #1A1A1A;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: normal;
+}

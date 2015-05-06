@@ -1,0 +1,38 @@
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+      t:type="layout" title="${message:pageTitle-listRules}">
+<h1><span>i</span>${message:pageTitle-listRules}</h1>
+
+<t:grid t:source="rules" t:row="rule" t:model="rulesModel">
+    <p:nomCell>${rule.nom}
+        <t:if test="rule.description"><img src="${context:images/interface/information.png}" alt="[info]" title="${rule.description}" class="infoTooltip" /></t:if>
+    </p:nomCell>
+    <p:actionCell>
+        <t:security.ifuserinrole role="ROLE_RULE_EDIT">
+            <t:pageLink page="editRule" class="actionEdit" context="${rule.id}">
+                <div class="btnActionEdit"/>
+            </t:pageLink>
+        </t:security.ifuserinrole>
+
+        <t:security.ifuserinrole role="ROLE_RULE_DISABLE">
+            <t:if test="rule.enabled">
+                <t:eventLink page="index" t:event="Desable" class="actionDesable" context="${rule.id}">
+                    <div class="btnActionDesable"/>
+                </t:eventLink>
+                <p:else>
+                    <t:eventLink page="index" t:event="Enable" class="actionEnable" context="${rule.id}">
+                        <div class="btnActionEnable"/>
+                    </t:eventLink>
+                </p:else>
+            </t:if>
+        </t:security.ifuserinrole>
+
+        <t:security.ifuserinrole role="ROLE_RULE_DELETE">
+            <t:eventLink page="index" t:event="Delete" class="actionDelete" context="${rule.id}" t:mixins="Confirm" t:message="${message:editRule.confirm.delete.rule} ${rule.codeCanal} ?">
+                <div class="btnAction"/>
+            </t:eventLink>
+        </t:security.ifuserinrole>
+    </p:actionCell>
+</t:grid>
+
+
+</html>

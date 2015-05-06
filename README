@@ -1,0 +1,45 @@
+# Livraison
+
+## Préparation de la version
+- Mettre à jour le numéro de version dans le fichier `pom.xml` 
+
+## Construction de la version
+    mvn clean deploy
+
+## Déploiement
+- Sur piwik-gc.linkeo.intra, se rendre dans le répertoire `/var/webapps/`.
+- Télécharger l'archive de l'application :
+
+```
+    wget http://archiva.linkeo.com:8080/archiva/repository/internal/com/linkeo/sp/buttonrules/X.Y.Z/buttonrules-X.Y.Z.war
+```
+
+- Arrêter le serveur tomcat
+
+```
+    sudo /etc/init.d/tomcat7-80 stop
+```
+
+- Changer le lien symbolique
+
+```
+    sudo ln -sf buttonrules-X.Y.Z.war buttonrules.war
+```
+
+- Se rendre dans le répertoire `/usr/local/tomcat-xxx/webapps/` et effacer le dossier `buttonrules/`
+
+```
+    sudo rm -rf buttonrules/
+```
+
+- Démarrer le serveur tomcat
+
+```
+    sudo /etc/init.d/tomcat7-80 start
+```
+
+_____
+
+Pour l'installation en intégration ou en local, il faut ajouter ces deux variables d'environnement au context.xml du serveur Tomcat :
+ <Environment name="buttonrules.ws.access-control-allow-origin" override="false" type="java.lang.String" value="*"/>
+ <Environment name="url.wcb2-extranet.installation" value="/extranet/installation/index" type="java.lang.String" override="false"/>

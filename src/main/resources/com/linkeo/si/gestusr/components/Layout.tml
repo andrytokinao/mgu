@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <meta name="robots" content="noindex, nofollow"/>
+    <link rel="shortcut icon" href="${context:images/favicon.ico}" type="image/x-icon"/>
+    <title><t:if test="title">${title} -</t:if>ButtonRules</title>
+
+</head>
+
+<body class="accueil" id="accueil">
+<t:if negate="true" test="useWCB2ExtranetMenu">
+    <link type="text/css" rel="stylesheet" href="${context:css/layoutNoExternalMenu.css}"/>
+</t:if>
+
+<!-- Header -->
+<div id="menu">
+<t:if test="useWCB2ExtranetMenu">
+    <iframe src="${urlWCB2ExtranetInstallation}" id="menu_frame" width="100%" height="200px" scrolling="no" frameborder="0">
+    </iframe>
+</t:if>
+    <div id="header">
+        <div id="headerElements">
+            <t:if negate="true" test="useWCB2ExtranetMenu">
+                <t:pageLink page="Index" class="logo" id="logo"></t:pageLink>
+            </t:if>
+
+            <div id="navMultilingue" class="navTop">
+                <ul>
+                    <li><t:actionlink t:id="locale_fr" class="flag_fr">Fr</t:actionlink></li>
+                    <li><t:actionlink t:id="locale_en" class="flag_en">En</t:actionlink></li>
+                </ul>
+            </div>
+
+            <t:if negate="true" test="useWCB2ExtranetMenu">
+                <nav id="navTop" class="navTop" style="opacity: 1;">
+                    <ul class="menu-list">
+                        <li><a href="${baseUrlWCB2Extranet}#accueil" class="accueil" rel="accueil" title="Accueil" target="_top">Accueil</a></li>
+                        <li><a href="${baseUrlWCB2Extranet}#parametres" class="parametres" rel="parametres" title="Paramètres" target="_top">Paramètres</a></li>
+                        <li><a href="${baseUrlWCB2Extranet}#tableauBord" class="tableauBord" rel="tableauBord" title="Tableau de bord" target="_top">Tableau de bord</a></li>
+                        <li class="activeInfos"><t:pageLink page="Index" class="installation" rel="installation" title="Installation">Installation</t:pageLink></li>
+                        <li><a href="${baseUrlWCB2Extranet}#monCompte" class="monCompte" rel="monCompte" title="Mon compte" target="_top">Mon compte</a></li>
+                    </ul>
+                </nav>
+
+                <div id="headerInfos">
+                    <div id="headerInfos_installation" class="headerInfos_content" style="display: block;">
+                        <div class="headerInfos_text"><h1>Personalisation</h1></div>
+                        <div class="headerInfos_nav">
+                            <ul>
+                                <li><a href="#" class="headerInfos_nav_reglesAffichage" rel="reglesAffichage" target="_top">Règles d'affichage</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </t:if>
+
+            <!--Logout -->
+            <ul id="userInfos">
+                <li class="deconnexion"><a href="${request.contextPath}/logout">${message:deconnection}</a></li>
+            </ul>
+            <!-- Fin Logout -->
+        </div>
+    </div>
+</div>
+<!-- End Header -->
+
+<!-- Nav -->
+<div class="nav">
+    <span class="menuButton "><a class="list" href="${request.contextPath}/"><span>i</span>${message:listRules}</a></span>
+    <t:security.ifuserinrole role="ROLE_RULE_EDIT">
+        <span class="menuButton"><t:pageLink page="editRule" class="actionAdd"><span>.</span><div class="btnActionAdd"/>${message:newRule}</t:pageLink>${message:newRule}</span>
+    </t:security.ifuserinrole>
+</div>
+<!-- End Nav -->
+
+<div id="center">
+    <!-- Content -->
+    <div id="content">
+        <div id="editRules" class="body editRules">
+            <noscript>
+                <t:messageBanner backgroundColor="#ffcccc" marginColor="#aa0044" borderColor="#aa0044">
+                    JavaScript doit être activé pour utiliser correctement cette application.<br/>
+                    Il semble que ce langage soit désactivé ou qu'il ne soit pas pris en charge dans votre navigateur.
+                </t:messageBanner>
+            </noscript>
+
+            <t:body/>
+        </div>
+    </div>
+    <!-- End content -->
+</div>
+
+<!-- Footer -->
+<div id="footer">
+    <div id="footerElements">
+        <div id="footerElements_content">
+            <div class="footer-linkeo">
+                <a title="E-relation-client.com" href="http://www.e-relation-client.com" target="_blank">Powered by <span>Linkeo</span></a>
+            </div>
+            <t:security.ifuserinrole role="ROLE_ADMIN">
+                <span id="version" class="version">v${appVersion}</span>
+                <t:if negate="true" test="execEnvIsProd">
+                    - <span id="exec-env" class="exec-env ${execEnv}">[${execEnv}]</span>
+                </t:if>
+            </t:security.ifuserinrole>
+        </div>
+    </div>
+</div>
+<!-- End Footer -->
+</body>
+</html>

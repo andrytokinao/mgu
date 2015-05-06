@@ -1,0 +1,1188 @@
+html * {
+
+    /*margin: 0;padding: 0; SELECT NOT DISPLAYED CORRECTLY IN FIREFOX */
+}
+
+/* GENERAL */
+
+.spinner {
+    padding: 5px;
+    position: absolute;
+    right: 0;
+}
+
+/* Css New Admin * /
+/***************** FONTFACE *****************/
+@font-face {
+    font-family: 'anivers_regular_1';
+    src: url('fonts/anivers_regular_1.eot');
+    src: url('fonts/anivers_regular_1.eot?#iefix') format('embedded-opentype');
+    src: local('☺'), url('fonts/anivers_regular_1.woff') format('woff'), url('fonts/anivers_regular_1.ttf') format('truetype'), url('fonts/anivers_regular_1.svg#webfont3O1lEWkC') format('svg');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'entypo';
+    src: url('fonts/entypo.eot');
+    src: url('fonts/entypo.eot');
+    src: url('fonts/entypo.eot?#iefix') format('embedded-opentype'),
+    url('fonts/entypo.woff') format('woff'),
+    url('fonts/entypo.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* STRUCTURE --------------------------------------------------------------------------------------------------------------------*/
+
+body {
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+#global {
+    position: relative;
+    min-height: 100%;
+    height: auto !important;
+    height: 100%;
+    width: 100%;
+    margin: 0;
+}
+
+#header {
+    margin: 0;
+    float: left;
+
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 400px;
+}
+
+#headerElements {
+    width: 100%;
+    height: 120px;
+    margin: 0;
+    float: left;
+    clear: both;
+    background: #1A1A1A;
+}
+
+#headerInfos {
+    width: 100%;
+    height: 80px;
+    overflow: hidden;
+    margin: 0;
+    float: left;
+    clear: both;
+    background: #666;
+}
+
+#center {
+    width: 100%;
+    margin: auto;
+    float: left;
+}
+
+#footer {
+    clear: both;
+    width: 100%;
+    height: auto !important;
+    min-height: 20px;
+    height: 40px;
+    position: relative;
+    margin: auto;
+    padding: 10px 0 0;
+    background: #E5E5E5;
+    float: left;
+}
+
+/* REGLAGES BODY CONTENT  -------------------------------------------------------------------------------------------------------------*/
+.body {
+    float: left;
+    position: relative;
+}
+
+body {
+}
+
+a:link, a:visited, a:hover {
+    text-decoration: none;
+}
+
+ul {
+}
+
+input, select, textarea {
+    background-color: #DDDDDD;
+    border: none;
+    font: 11px verdana, arial, helvetica, sans-serif;
+    /* margin: 2px 0; */
+    padding: 2px 4%;
+    height: 34px;
+    border-radius: 5px;
+    color: #6B6B6B;
+	width:92%;
+}
+
+select {
+    height: 38px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+	width:100%;
+    background: #DDDDDD url(../images/interface/picto-drop-down.png) no-repeat right 13px;
+    text-indent: 0.01px; /* Removes default arrow from firefox*/
+    text-overflow: ""; /*Removes default arrow from firefox*/
+    /*My custom style for fonts*/
+    padding: 10px 25px 10px 5px;
+    cursor: pointer;
+}
+
+select::-ms-expand {
+    display: none;
+}
+
+textarea {
+    width: 250px;
+    height: 150px;
+    vertical-align: top;
+}
+
+input:focus, select:focus, textarea:focus {
+}
+
+.body {
+    float: left;
+    margin: 0;
+    width: 96%;
+    padding: 20px 2%;
+}
+
+/* REGLAGES CONTENT  -------------------------------------------------------------------------------------------------------------*/
+
+#content {
+    padding: 0;
+    width: 100%;
+    height: auto !important;
+    min-height: 400px;
+    height: 300px;
+    margin: auto;
+    font-size: 1em;
+    line-height: 1.5em;
+    color: #333;
+}
+
+#menu_frame {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    width: 100%;
+}
+
+/* HEADER ----------------------------------------------------------------------------------------------------------------------------*/
+#headerElements #logo {
+    position: absolute;
+    top: 25px;
+    left: -340px;
+    width: 82px;
+    height: 83px;
+}
+
+#headerElements #logo {
+    text-indent: -9999px;
+    overflow: hidden;
+    display: block;
+    width: 82px;
+    height: 83px;
+    background: url(../images/logo.png) no-repeat top left;
+    cursor: pointer;
+}
+
+#headerElements #headerTitle {
+    position: absolute;
+    top: 47px;
+    left: 100px;
+    color: silver;
+    line-height: 14px;
+    font-weight: normal;
+    font-size: 1.5em;
+}
+
+#navMultilingue {
+    position: absolute;
+    right: 80%;
+    top: 0px;
+    width: 60px;
+}
+
+#navMultilingue ul {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    line-height: 2.4em;
+}
+
+#navMultilingue ul li {
+    width: 24px;
+    height: 18px;
+    display: block;
+    float: left;
+    margin-right: 5px;
+}
+
+#navMultilingue ul li a {
+    width: 100%;
+    height: 100%;
+    float: left;
+    display: block;
+    opacity: 0.7;
+    text-indent: -9999px;
+}
+
+#navMultilingue ul li a.flag_fr {
+    background: url(../images/interface/flag_fr.png) no-repeat top left;
+}
+
+#navMultilingue ul li a.flag_en {
+    background: url(../images/interface/flag_en.png) no-repeat top left;
+}
+
+/* NAVIGATION FOOTER ----------------------------------------------------------------------------------------------------------------*/
+#footer {
+    clear: both;
+    width: 99%;
+    height: auto !important;
+    min-height: 20px;
+    height: 40px;
+    position: relative;
+    margin: 0;
+    padding: 10px 0 0 1%;
+    background: #E5E5E5;
+    float: left;
+}
+
+#footer #footerElements {
+    width: 100%;
+    margin: auto;
+    padding: 0;
+    height: auto !important;
+    min-height: 31px;
+    position: relative;
+    float: left;
+}
+
+#footer #footerElements #footerElements_content {
+    padding: 0 2%;
+    line-height: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    /*width: 35px;*/
+    font: normal 12px/16px 'anivers_regular_1', sans-serif;
+    text-align: left;
+}
+
+#footer #footerElements a span {
+    font-weight: bold;
+    color: #1A1A1A;
+}
+
+#footer #footerElements .footer-linkeo {
+    /*width: 97px;*/
+    height: 16px;
+    margin-left: 0;
+    position: relative;
+    float: left;
+    margin-right: 2em;
+}
+
+/* override some Tapestry CSS */
+
+img.t-error-icon {
+    display: none;
+}
+
+div.t-error ul {
+    background: none repeat scroll 0 0 #FFF3F3;
+    color: #CC0000;
+    float: left;
+    margin: 10px 0 5px;
+    padding: 15px 0;
+    width: 100%;
+}
+
+div.errors ul {
+    list-style: none;
+    padding: 0;
+    text-align: left !important;
+}
+
+div.errors li {
+    background: url(../images/skin/exclamation.png) 8px 0% no-repeat;
+    line-height: 16px;
+    padding-left: 30px;
+}
+
+/* MESSAGES AND ERRORS */
+
+.message {
+    border-bottom: 1px solid #B2D1FF;
+    color: #006DBA;
+    float: left;
+    margin: 10px 0px;
+    padding: 0 0 35px 0;
+    width: 100%;
+}
+
+td.errors select {
+    border: 1px solid red;
+}
+
+#content td.errors input {
+    border: 1px solid red;
+    background: none repeat scroll 0 0 #FFF3F3;
+}
+.form-line { width:100%; float: left; padding:10px 0; margin:0; max-width:800px;}
+.form-line input { width:62%; }
+/* Mise en forme du tableau
+****************************************/
+#content table {
+    border: none;
+    width: 100%;
+    float: left;
+}
+
+#content table.t-data-grid {
+    border-collapse: separate;
+}
+
+#content .actionButton a {
+    background-color: transparent;
+    border: none;
+    text-indent: -9999px;
+    padding: 0;
+    display: block;
+    float: left;
+    text-indent: -9999px;
+    width: 40px;
+    margin: 5px 0;
+    -ms-transition: all 0.3s ease-in-out;
+    -webkit-transition: all 0.3s ease-in-out;
+    -o-transition: all 0.3s ease-in-out;
+    transition: all 0.3s ease-in-out;
+}
+
+a.actionButtonVoir, a.actionButtonShow {
+    height: 14px;
+    margin: 2px 0 0 0;
+    background: url(../images/interface/picto-voir.png) no-repeat top center;
+}
+
+a.actionButtonModifier, a.actionButtonEdit {
+    height: 18px;
+    background: url(../images/interface/picto-modifier.png) no-repeat top center;
+}
+
+a.actionButtonDupliquer, a.New {
+    height: 17px;
+    margin: 0;
+    background: url(../images/interface/picto-dupliquer.png) no-repeat top center;
+}
+
+a.actionButtonRetirer, a.actionButtonRemove {
+    height: 15px;
+    margin: 1px 0 0 0;
+    background: url(../images/interface/picto-retirer.png) no-repeat top center;
+}
+
+a.actionButtonVoir:hover, a.actionButtonShow:hover {
+    background: url(../images/interface/picto-voir.png) no-repeat bottom center;
+}
+
+a.actionButtonModifier:hover, a.actionButtonEdit:hover {
+    background: url(../images/interface/picto-modifier.png) no-repeat bottom center;
+}
+
+a.actionButtonDupliquer:hover, a.New:hover {
+    background: url(../images/interface/picto-dupliquer.png) no-repeat bottom center;
+}
+
+a.actionButtonRetirer:hover, a.actionButtonRemove:hover {
+    background: url(../images/interface/picto-retirer.png) no-repeat bottom center;
+}
+
+table {
+    border: 1px solid #ccc;
+    width: 100%;
+    font: normal 12px/20px Arial, Helvetica, sans-serif;
+    border-collapse: separate;
+    border-spacing: 0px 10px; /* Nombre de pixels d'espace horizontal (5px), vertical (8px) */
+}
+
+tr {
+    border: 0;
+    min-height: 40px;
+}
+
+#ui-datepicker-div tr {
+    border: 0;
+    height: auto;
+    min-height: auto;
+}
+
+td, th {
+    min-height: 20px;
+    padding: 1%;
+    text-align: center;
+    vertical-align: inherit;
+    width: auto;
+    border-right: 1px solid #CCCCCC;
+}
+
+th {
+    color: #999;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 20px;
+    padding: 2px 6px;
+    vertical-align: top;
+}
+
+th a:link, th a:visited, th a:hover {
+    color: #999;
+    display: block;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: normal;
+    text-decoration: none;
+    width: 100%;
+}
+
+th.asc a, th.desc a {
+    background-position: right;
+    background-repeat: no-repeat;
+}
+
+th.asc a {
+    background-image: url(../images/skin/sorted_asc.gif);
+}
+
+th.desc a {
+    background-image: url(../images/skin/sorted_desc.gif);
+}
+
+.odd {
+    background: #f7f7f7;
+}
+
+.even {
+    background: #fff;
+}
+
+/* LIST */
+
+DIV.t-data-grid {
+    float: left;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+TABLE.t-data-grid TR TH A {
+    color: #999;
+    float: left;
+    width: auto;
+}
+
+TABLE.t-data-grid TBODY TR TD {
+    padding: 10px;
+}
+
+.t-data-grid table {
+    border-collapse: collapse;
+}
+
+.t-data-grid th, .list td {
+    border-right: 1px solid #DDDDDD;
+    border-bottom: 1px solid #DDDDDD;
+    height: 20px;
+    line-height: 20px;
+    padding: 10px 10px;
+}
+
+.t-data-grid th {
+    padding: 0 10px 0 10px;
+}
+
+table.t-data-grid td.action {
+    background: none repeat scroll 0 0 #EEEEEE;
+    margin: 0;
+    white-space: nowrap;
+    min-width: 160px;
+    width: 160px;
+}
+
+.t-data-grid th:hover {
+    background: none;
+}
+
+.t-data-grid tbody tr:hover {
+    background: #DDD;
+}
+
+TABLE.t-data-grid THEAD TR {
+    background: none;
+}
+
+.buttons {
+    float: left;
+    padding: 10px 0 0 0;
+    width: 100%;
+}
+
+
+.infoTooltip {
+    vertical-align: middle !important;
+    padding-left: 1em;
+}
+
+/* === Tables === */
+/*
+.t-data-grid img.t-sort-icon {
+	vertical-align: middle !important;
+}
+
+DIV.t-data-grid {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+div.t-data-grid-pager a {
+	font-size: 0.7em;
+}
+
+div.t-data-grid-pager span.current {
+	background-color: lightgray;
+	color: black;
+	font-size: 0.7em;
+}
+
+table.t-data-grid {
+	border-collapse: separate;
+	min-width: 60%;
+	margin-left: auto;
+	margin-right: auto;
+	color: black;
+	font-size: 1em;
+}
+
+table.t-data-grid tbody tr {
+	padding:2px;
+	color:black;
+	text-align:center;
+}
+
+table.t-data-grid,
+table.t-data-grid thead tr,
+table.t-data-grid thead tr th,
+table.t-data-grid thead tr td,
+table.t-data-grid tbody tr,
+table.t-data-grid tbody tr th,
+table.t-data-grid tbody tr td,
+table.t-data-grid tfoot tr,
+table.t-data-grid tfoot tr th,
+table.t-data-grid tfoot tr td {
+}
+
+table.t-data-grid th {
+	background-color:#868686;
+	color:#fff;
+	text-align:center;
+	white-space: normal;
+	font-weight: normal;
+}
+
+table.t-data-grid tbody th a:hover,
+table.t-data-grid tbody th a:focus,
+table.t-data-grid tbody th a:active {
+	color: green;
+}
+
+table.t-data-grid td {
+	padding:3px;
+	line-height:2em;
+}
+
+table.t-data-grid tr.line-even {
+	padding:2px;
+	background-color:#d3d3d3;
+	color:black;
+	text-align:left;
+}
+table.t-data-grid tr.line-odd {
+	padding:2px;
+	background-color:#dfdfdf;
+	color:black;
+	text-align:left;
+}
+
+table.t-data-grid tfoot tr th,
+table.t-data-grid tfoot tr td,
+table.t-data-grid thead tr th,
+table.t-data-grid thead tr td,
+table tr.summary td {
+	background-color:#868686;
+	color:#fff;
+	text-align:center;
+	white-space: normal;
+	font-weight: normal;
+}
+
+table.t-data-grid tfoot tr th,
+table.t-data-grid tbody tr th {
+	text-align:left;
+}
+
+table.t-data-grid tr th a,
+table.t-data-grid tr.summary td a {
+	color:#fff;
+}
+table.t-data-grid thead tr th a:hover,
+table.t-data-grid thead tr th a:focus,
+table.t-data-grid thead tr th a:active,
+table.t-data-grid tfoot tr th a:hover,
+table.t-data-grid tfoot tr th a:focus,
+table.t-data-grid tfoot tr th a:active {
+	
+}
+*/
+
+form.mainForm {
+    margin: 0 auto;
+    padding: 0;
+    width: 100%;
+}
+
+form.mainForm fieldset {
+    clear: both;
+    display: block;
+    margin: 0em 0 2em 0;
+    border: 0 solid #FFFFFF;
+    /* border-top: 1px solid #000000; */
+    /* padding: 0 1em 1em 1em; */
+}
+
+form.mainForm fieldset.editRulesBehavior {
+    display: none;
+}
+
+form.mainForm fieldset legend {
+    font-weight: bold;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+form.mainForm fieldset legend h2 {
+    font: normal 16px/30px 'anivers', Arial, Helvetica, sans-serif;
+    background: url(../images/interface/picto-legend-fieldset.png) no-repeat left;
+    padding-left: 20px;
+    color: black;
+}
+
+form.mainForm fieldset.separator {
+    border: none;
+    margin-top: 1em;
+    margin-bottom: 1em;
+    padding-left: 0;
+}
+
+form.mainForm fieldset.radio {
+    margin: 1em 0 2em 0;
+}
+
+form.mainForm fieldset.radio input {
+    clear: both;
+    float: left;
+    width: auto;
+}
+
+form.mainForm fieldset.radio label {
+    font-weight: normal;
+}
+
+form.mainForm .input {
+    white-space: nowrap;
+    text-align: left;
+    display: block;
+    min-width: 20em;
+}
+
+form.mainForm .input input {
+    width: auto;
+}
+
+form.mainForm input.submit {
+    clear: both;
+}
+
+form.mainForm label {
+      color: #6b6b6b;
+    display: block;
+    float: left;
+    font-weight: normal;
+    line-height: 40px;
+    margin: 0 5% 0 0;
+    text-align: left;
+    width: 23%;
+}
+
+form.mainForm .codeCanalText {
+    width: auto;
+    line-height: 40px;
+    float: left;
+}
+
+form.mainForm label.required:before {
+    content: '*';
+    color: red;
+}
+
+form.mainForm select {
+    display: block;
+}
+
+/* Mise en forme du tableau
+****************************************/
+#content table.t-data-grid {
+    border-collapse: separate;
+    margin-top: 0px;
+}
+
+#content a.actionShow,
+#content a.actionEdit,
+#content a.actionEnable,
+#content a.actionDesable,
+#content a.actionDelete,
+#content a.actionNew,
+#content a.actionAdd,
+#content a.actionSave {
+    background-color: transparent;
+    border: none;
+    padding: 0 0 0 5px;
+    display: inline-block;
+    margin: 5px 0;
+    color: #FFF;
+    -webkit-border-radius: 5px;
+    -moz-border-radius: 5px;
+    border-radius: 5px;
+    -ms-transition: all 0.3s ease-in-out;
+    -webkit-transition: all 0.3s ease-in-out;
+    -o-transition: all 0.3s ease-in-out;
+    transition: all 0.3s ease-in-out;
+}
+
+#content a.actionShow {
+    height: 14px;
+    margin: 2px 0 0 0;
+    background: url(../images/interface/picto-voir.png) no-repeat top center;
+}
+
+#content a.actionEdit {
+    height: 18px;
+    margin: 1px 10px 0 0;
+    background: url(../images/interface/picto-modifier.png) no-repeat top center;
+}
+
+#content a.actionDelete {
+    height: 15px;
+    margin: 1px 10px 0 0;
+    background: url(../images/interface/_picto-retirer.png) no-repeat top center;
+}
+
+#content a.actionSuppr {
+    height: 15px;
+    margin: 14px 4px 7px 0;
+    background: url(../images/interface/_picto-retirer.png) no-repeat top center;
+}
+
+#content a#removerowlink {
+    background: url(../images/interface/picto-retirer.png) no-repeat top center;
+    height: 15px;
+    margin: 14px 4px 7px 0;
+}
+
+#content a.actionNew {
+    float: right;
+    margin: 8px 4px 8px 0;
+    background: url(../images/interface/picto-nouveau.png) no-repeat center;
+}
+
+#content a.actionEnable {
+    height: 17px;
+    margin: 1px 10px 0 0;
+    background: url(../images/interface/picto-enable.png) no-repeat top center;
+}
+
+#content a.actionEnable:hover {
+    background: url(../images/interface/picto-enable.png) no-repeat bottom center;
+}
+
+#content a.actionDesable {
+    height: 17px;
+    margin: 1px 10px 0 0;
+    background: url(../images/interface/picto-desable.png) no-repeat top center;
+}
+
+#content a.actionDesable:hover {
+    background: url(../images/interface/picto-desable.png) no-repeat bottom center;
+}
+
+#content a.actionShow:hover {
+    background: url(../images/interface/picto-voir.png) no-repeat bottom center;
+}
+
+#content a.actionEdit:hover {
+    background: url(../images/interface/picto-modifier.png) no-repeat bottom center;
+}
+
+#content a.actionDelete:hover, #content a.actionSuppr:hover {
+    background: url(../images/interface/_picto-retirer.png) no-repeat bottom center;
+}
+
+#content a#removerowlink:hover {
+    background: url(../images/interface/picto-retirer.png) no-repeat bottom center;
+}
+
+/* #content a.actionEnable:hover {  background:  url(../images/interface/picto-enable.png) no-repeat bottom center; }
+#content a.actionDesable:hover {background:  url(../images/interface/picto-desable.png) no-repeat bottom center;} */
+
+#content a.actionAdd {
+    background: url("../images/interface/bleu/bt-save.png") no-repeat scroll right top #1a1a1a;
+    float: right;
+}
+
+#content a.actionAdd:hover {
+    background: url(../images/interface/bleu/bt-save.png) no-repeat bottom right #1a1a1a;
+}
+
+#content a.actionSave {
+    background: url(../images/interface/bleu/bt-save.png) no-repeat top right;
+}
+
+#content a.actionSave:hover {
+    background: url(../images/interface/bleu/bt-save.png) no-repeat bottom right;
+}
+
+#menu {
+    float: left;
+    height: 200px;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+/* NAVIGATION MENU */
+
+.nav {
+    float: left;
+    background: #E5E5E5;
+    border: none;
+    margin-top: 0px;
+    padding: 0 0 0 2%;
+    height: 70px;
+    width: 98%;
+}
+
+.menuButton {
+    float: left;
+    font-size: 14px;
+    height: 70px;
+    line-height: 70px;
+    min-width: 25%;
+    max-width: 220px;
+    overflow: hidden;
+}
+
+.menuButton a {
+    color: #1A1A1A;
+    float: left;
+    height: 70px;
+    width: 90%;
+    margin: 0;
+    padding: 0 5%;
+    background: #D5D5D5;
+    border-right: 1px solid #ddd;
+    -moz-transition: all 0.5s ease-in-out;
+    -ms-transition: all 0.5s ease-in-out;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+.menuButton a.home span {
+}
+
+.menuButton a.list span {
+}
+
+.menuButton a.create span {
+}
+
+.menuButton a span {
+    font-weight: bold;
+    color: #1A1A1A;
+    margin: 0;
+    padding: 0;
+    width: 25px;
+    display: block;
+    float: left;
+    font: normal 36px/50px 'entypo', sans-serif;
+    text-align: left;
+    text-decoration: none;
+}
+
+.menuButton a:hover {
+    color: #31485e;
+    background: #F5F5F5;
+}
+
+.menuButton a:hover span {
+    color: #31485e;
+}
+
+.menuButton a.list:hover {
+    color: #31485e;
+}
+
+.activeButton a.list, .activeButton a.list:hover, .activeButton a.create, .activeButton a.create:hover {
+    background: #FFF;
+}
+
+.menuButton a.create:hover {
+
+    color: #31485e;
+}
+
+#fragment {
+    width: auto;
+}
+
+#rowInjector {
+   bottom: 0;
+    float: right;
+    position: absolute;
+    right: -50px;
+    width: auto;
+}
+
+/* user infos/logout */
+#userInfos {
+    float: right;
+    margin: 0;
+    padding: 0px 4px 0 0;
+    width: auto;
+}
+
+#userInfos li {
+    display: block;
+    float: left;
+    font-size: 1em;
+    list-style-type: none;
+    margin: 0;
+    width: auto;
+    color: white;
+}
+
+#userInfos li a {
+    padding: 3px 6px 5px;
+    margin: 0 4px;
+    text-decoration: none;
+    *position: relative;
+}
+
+#userInfos li.deconnexion {
+    color: #FFFFFF;
+    cursor: pointer;
+    display: block;
+    height: 120px;
+    line-height: 23px;
+    padding-right: 0;
+    float: right;
+    text-align: right;
+    width: 120px;
+    z-index: 500;
+}
+
+#userInfos li.deconnexion a {
+    /*color: #cc0033;*/
+    background: url(../images/interface/picto-deco-off.png) no-repeat center 37px;
+    color: #666;
+    text-align: center;
+    text-decoration: none;
+    line-height: 23px;
+    height: 95%;
+    margin: 0;
+    padding: 5% 0 0 0;
+    width: 100%;
+    display: block;
+    text-indent: 0;
+}
+
+#userInfos li.deconnexion a:hover {
+    /*color: darkgreen;*/
+    background: url(../images/interface/picto-deco-on.png) no-repeat center 45px;
+    color: #CC0000;
+}
+
+#userInfos li.icon a img {
+    margin: 0;
+    padding: 0;
+}
+
+#userInfos li.icon a {
+    margin: 0 0 0 2px;
+    padding: 2px;
+}
+
+input[type=radio] {
+    display: none;
+}
+
+input[type=radio] + div {
+    float: right;
+    background-color: white;
+    margin-top: 2px;
+}
+
+input[type=radio] + div label {
+    width: 15px;
+    height: 15px;
+    float: right;
+    background-color: white;
+    cursor: pointer;
+    margin: 3px;
+}
+
+input[type=radio]:checked + div label {
+    background-color: #99CC31;
+}
+
+DIV.t-error LI {
+    margin-left: 3px !important;
+}
+
+.clearBoth {
+    clear: both;
+}
+
+#content table.grid {
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: inherit;
+    max-width: 800px;
+    padding-right: 10%;
+    position: relative;
+    width: 90%;
+}
+.grid .tbody {
+}
+
+.grid th {
+    padding: 3px 5px;
+    text-align: left;
+    width: 130px;
+    border: 1px solid #ddd;
+    font-weight: normal;
+    background-color: #eee;
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#fbfbfb',
+    endColorstr='#e4e4e4'); /* for IE */
+    background: -webkit-gradient(linear, left top, left bottom, from(#fbfbfb),
+    to(#e4e4e4)); /* for webkit browsers */
+    background: -moz-linear-gradient(top, #fbfbfb, #e4e4e4);
+    /* for firefox 3.6+ */
+}
+
+.grid td {
+    padding: 0px 5px;
+    margin: 10px 0 0 0;
+    text-align: left;
+}
+
+.grid td.addrowTd {
+}
+
+.grid .lastTh {
+    width: 60px;
+}
+
+.btnAction {
+    height: 26px;
+    width: 26px;
+}
+
+.btnActionAdd {
+    height: 70px;
+    line-height: 70px;
+    padding-right: 50px;
+    text-align: left;
+    width: 100px;
+}
+
+.btnActionEdit {
+    height: 17px;
+    width: 13px;
+}
+
+.btnActionEnable {
+    height: 26px;
+    width: 26px;
+}
+
+.btnActionDesable {
+    height: 26px;
+    width: 26px;
+}
+
+@media screen and (max-width: 43em) {
+}
+
+@media screen and (max-width: 36em) {
+    #headerElements #logo {
+        background: url("../images/logo-min.png") no-repeat scroll left top rgba(0, 0, 0, 0);
+        top: 35px;
+    }
+
+    .menuButton {
+        width: 20%;
+    }
+
+    .menuButton a {
+        width: 100%;
+        text-indent: -9999px;
+        overflow: hidden;
+    }
+
+    .menuButton a span {
+        text-indent: 0;
+        width: 100%;
+        text-align: center;
+    }
+
+    .menuButton a:hover {
+        width: auto;
+        text-indent: 0px;
+        text-align: left;
+    }
+
+    .synthese_appels {
+        width: 100%;
+    }
+}
+
+/* correction bogue affichage Safari **********/
+/* saf3+, chrome1+ */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+}
+
