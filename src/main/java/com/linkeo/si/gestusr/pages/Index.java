@@ -1,103 +1,160 @@
 package com.linkeo.si.gestusr.pages;
 
-import com.linkeo.si.gestusr.entities.Rule;
-import com.linkeo.si.gestusr.services.security.SecurityService;
-import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ComponentResources;
+
+/**
+ * Created by wfarhat on 06/05/2015.
+ */
+
+import com.linkeo.si.gestusr.utils.GridDataBean;
+import org.apache.tapestry5.Block;
+import org.apache.tapestry5.EventContext;
+import org.apache.tapestry5.SymbolConstants;
+import org.apache.tapestry5.annotations.Import;
+import org.apache.tapestry5.annotations.InjectPage;
+import org.apache.tapestry5.annotations.Log;
 import org.apache.tapestry5.annotations.Property;
-import org.apache.tapestry5.annotations.SetupRender;
 import org.apache.tapestry5.beaneditor.BeanModel;
-import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
+import org.apache.tapestry5.ioc.annotations.Symbol;
 import org.apache.tapestry5.services.BeanModelSource;
-import org.hibernate.Criteria;
-import org.hibernate.Session;
-import org.hibernate.criterion.Restrictions;
+import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
+import org.apache.tapestry5.services.javascript.JavaScriptSupport;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
- * The Class Index.
+ * Start page of application testTapestry.
  */
-public class Index {
+@Import(stylesheet = { "context:css/js.css"})
 
-	/** The session. */
-	@Inject
-	private Session session;
+public class Index
+{
 
-	/** The rule. */
-	@Property
-	private Rule rule;
+    @Inject
+    private JavaScriptSupport javaScriptSupport;
 
-	@Inject
-	private SecurityService securityService;
 
-	@Property
-	private BeanModel<Rule> _rulesModel;
+    @Property
+    private GridDataBean gridDataBean;
 
-	@Inject
-	private BeanModelSource _beanModelSource;
 
-	@Inject
-	private ComponentResources _componentResources;
+    @Inject
+    private Logger logger;
 
-	@Inject
-	private Messages messages;
+    @Inject
+    private AjaxResponseRenderer ajaxResponseRenderer;
 
-	@SetupRender
-	void setupRender() {
-		List<String> listCols = new ArrayList<String>(3);
-		if (securityService.isUserInRole("ROLE_ADMIN")) {
-			listCols.add("id");
-		}
-		listCols.add("codeCanal");
-		listCols.add("nom");
-		listCols.add("action");
-		if (_rulesModel == null) {
-			_rulesModel = _beanModelSource.createDisplayModel(Rule.class, _componentResources.getMessages());
-			if (securityService.isUserInRole("ROLE_ADMIN")) {
-				_rulesModel.get("id").label(messages.get("rule.id")).sortable(true);
-				_rulesModel.get("codeCanal").label(messages.get("rule.codeCanal")).sortable(true);
-			}
-			_rulesModel.get("nom").label(messages.get("rule.nom")).sortable(true);
-			_rulesModel.add("action", null).label(messages.get("action")).sortable(false);
-		}
-		_rulesModel.include(listCols.toArray(new String[listCols.size()]));
-		_rulesModel.reorder(listCols.toArray(new String[listCols.size()]));
-	}
+    @Property
+    @Inject
+    @Symbol(SymbolConstants.TAPESTRY_VERSION)
+    private String tapestryVersion;
 
-	/**
-	 * Gets the rules.
-	 * 
-	 * @return the rules
-	 */
-	public List<Rule> getRules() {
-		Criteria crit = session.createCriteria(Rule.class);
-		if (StringUtils.isNotBlank(securityService.getUserClient())) {
-			crit.add(Restrictions.in("codeCanal", securityService.getUserCodesBoutons()));
-		}
-		return crit.list();
-	}
+    public Index() {
+    }
 
-	@CommitAfter
-	void onEnable(Long id) {
-		rule = (Rule) session.createCriteria(Rule.class).add(Restrictions.idEq(id)).uniqueResult();
-		rule.setEnabled(true);
-		session.saveOrUpdate(rule);
-	}
 
-	@CommitAfter
-	void onDesable(Long id) {
-		rule = (Rule) session.createCriteria(Rule.class).add(Restrictions.idEq(id)).uniqueResult();
-		rule.setEnabled(false);
-		session.saveOrUpdate(rule);
-	}
-	
-	@CommitAfter
-	void onDelete(Long id) {
-		rule = (Rule) session.createCriteria(Rule.class).add(Restrictions.idEq(id)).uniqueResult();
-		session.delete(rule);
-	}
+    void afterRender() {
+        //javaScriptSupport.require("bootstrap/tab");
+    }
+
+    @Inject
+    private BeanModelSource beanModelSource;
+
+    @Inject
+    private Messages messages;
+
+
+
+	 /*
+	  * construire un modèle pour la liste des GridDataBeans traitées
+	  */
+
+    void setupRender() {
+        GridDataBean d=new GridDataBean();
+    }
+
+
+
+    public  BeanModel<GridDataBean> getDeclarationTraitedModel(){
+        BeanModel<GridDataBean> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(GridDataBean.class,messages);
+        gridDataBeanTraitedModel.include("uidCreateur","nameCreateur", "nameUser","dateCreation","dateCreation","ticketKey","dateTraitement");
+        return gridDataBeanTraitedModel;
+    }
+
+    public List<GridDataBean> getListtraitedDeclarations(){
+    	 /*
+    	  * todo : à moifier:récupérer la liste des déclarations é valider
+    	  */
+        List<GridDataBean> listtraitedGridDataBeans=new ArrayList<GridDataBean>();
+        GridDataBean gridDataBean= new GridDataBean();
+        gridDataBean.setDateCreation(new Date());
+        gridDataBean.setIdDeclaration((long) 1);
+        gridDataBean.setDateTraitement(new Date());
+        gridDataBean.setNameCreateur("walid Farhat");
+        gridDataBean.setNameUser("walid Farhat");
+        gridDataBean.setUidCreateur("wfarhat");
+        listtraitedGridDataBeans.add(gridDataBean);
+        return listtraitedGridDataBeans;
+    }
+
+
+
+
+    public  BeanModel<GridDataBean> getDeclarationInProgressdModel(){
+        BeanModel<GridDataBean> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(GridDataBean.class,messages);
+        gridDataBeanInProgressdModel.include("uidCreateur","nameCreateur", "nameUser","dateCreation","ticketKey");
+        return gridDataBeanInProgressdModel;
+    }
+
+    public List<GridDataBean> getListDeclarationsraitementInProgress(){
+    	 /*
+    	  * todo : à moifier:récupérer la liste des déclarations à valider
+    	  */
+        List<GridDataBean> listGridDataBeansraitementInProgress=new ArrayList<GridDataBean>();
+        GridDataBean gridDataBean= new GridDataBean();
+        gridDataBean.setDateCreation(new Date());
+        gridDataBean.setIdDeclaration((long) 1);
+        gridDataBean.setDateTraitement(new Date());
+        gridDataBean.setNameCreateur("walid Farhat");
+        gridDataBean.setNameUser("walid Farhat");
+        gridDataBean.setUidCreateur("wfarhat");
+        listGridDataBeansraitementInProgress.add(gridDataBean);
+        return listGridDataBeansraitementInProgress;
+    }
+
+
+
+    public  BeanModel<GridDataBean> getDeclarationForValidationModel(){
+        BeanModel<GridDataBean> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(GridDataBean.class,messages);
+        gridDataBeanForValidationModel.add("action",null);
+        gridDataBeanForValidationModel.include("uidCreateur","nameCreateur", "nameUser","dateCreation","ticketKey","action");
+        return gridDataBeanForValidationModel;
+    }
+
+
+    public List<GridDataBean> getListDeclarationForValidation(){
+    	 /*
+    	  * todo :  moifier:récupérer la liste des déclarations à valider
+    	  */
+        List<GridDataBean> listGridDataBeanForValidation=new ArrayList<GridDataBean>();
+        GridDataBean gridDataBean= new GridDataBean();
+        gridDataBean.setDateCreation(new Date());
+        gridDataBean.setIdDeclaration((long) 1);
+        gridDataBean.setDateTraitement(new Date());
+        gridDataBean.setNameCreateur("walid Farhat");
+        gridDataBean.setNameUser("walid Farhat");
+        gridDataBean.setUidCreateur("wfarhat");
+        listGridDataBeanForValidation.add(gridDataBean);
+
+        return listGridDataBeanForValidation;
+    }
+
+
+
+
+
 }

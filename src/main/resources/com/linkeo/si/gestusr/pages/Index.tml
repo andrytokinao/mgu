@@ -1,38 +1,68 @@
-<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-      t:type="layout" title="${message:pageTitle-listRules}">
-<h1><span>i</span>${message:pageTitle-listRules}</h1>
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter">
 
-<t:grid t:source="rules" t:row="rule" t:model="rulesModel">
-    <p:nomCell>${rule.nom}
-        <t:if test="rule.description"><img src="${context:images/interface/information.png}" alt="[info]" title="${rule.description}" class="infoTooltip" /></t:if>
-    </p:nomCell>
-    <p:actionCell>
-        <t:security.ifuserinrole role="ROLE_RULE_EDIT">
-            <t:pageLink page="editRule" class="actionEdit" context="${rule.id}">
-                <div class="btnActionEdit"/>
-            </t:pageLink>
-        </t:security.ifuserinrole>
+<br/>
+<t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20" height="20"/>${message:declarer_arrivant}</t:pagelink>
+<div class="eg">
 
-        <t:security.ifuserinrole role="ROLE_RULE_DISABLE">
-            <t:if test="rule.enabled">
-                <t:eventLink page="index" t:event="Desable" class="actionDesable" context="${rule.id}">
-                    <div class="btnActionDesable"/>
-                </t:eventLink>
-                <p:else>
-                    <t:eventLink page="index" t:event="Enable" class="actionEnable" context="${rule.id}">
-                        <div class="btnActionEnable"/>
-                    </t:eventLink>
-                </p:else>
-            </t:if>
-        </t:security.ifuserinrole>
+    <!--  The row(s) of tabs. -->
 
-        <t:security.ifuserinrole role="ROLE_RULE_DELETE">
-            <t:eventLink page="index" t:event="Delete" class="actionDelete" context="${rule.id}" t:mixins="Confirm" t:message="${message:editRule.confirm.delete.rule} ${rule.codeCanal} ?">
-                <div class="btnAction"/>
-            </t:eventLink>
-        </t:security.ifuserinrole>
-    </p:actionCell>
-</t:grid>
+    <ul t:id="tabs" t:type="any" class="nav nav-tabs">
+        <li class="active">
+            <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
+        </li>
+        <li>
+            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
+        </li>
+
+        <li>
+            <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois}</a>
+        </li>
+    </ul>
+
+    <!-- The contents of each tab. -->
+
+    <div class="tab-content">
+        <div id="tab1" class="tab-pane active">
+
+            <div class="eg largfixe">
+                <table  t:type="grid" t:source="listDeclarationForValidation" t:row="gridDataBean"
+                        t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" >
+                    <p:actionCell>
+                        <a t:type="pagelink" t:page="EditDeclaration" t:context="gridDataBean.idDeclaration">editer</a>
+                    </p:actionCell>
+
+                </table>
+            </div>
+
+
+
+
+        </div>
+        <div id="tab2" class="tab-pane">
+
+            <div class="eg largfixe">
+                <table  t:type="grid" t:source="listDeclarationsraitementInProgress" t:row="gridDataBean"
+                        t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
+
+                </table>
+            </div>
+
+
+        </div>
+
+        <div id="tab3" class="tab-pane">
+            <div class="eg largfixe">
+                <table  t:type="grid" t:source="listtraitedDeclarations" t:row="gridDataBean"
+                        t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" >
+
+                </table>
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
 
 
 </html>

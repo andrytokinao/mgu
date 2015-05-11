@@ -6,22 +6,22 @@ import javax.persistence.Transient;
  * The Class GenericEntity.
  */
 public abstract class GenericEntity {
-	/**
-	 * Gets the entity name.
-	 * By default, returns the class name.
-	 *
-	 * @return the entity name
-	 */
-	@Transient
-	public String getEntityName() {
-		return this.getClass().getSimpleName();
-	}
+    /**
+     * Gets the entity name.
+     * By default, returns the class name.
+     *
+     * @return the entity name
+     */
+    @Transient
+    public String getEntityName() {
+        return this.getClass().getSimpleName();
+    }
 
-	/**
-	 * Gets the entity id.
-	 *
-	 * @return the entity id
-	 */
-	@Transient
-	public abstract Object getEntityId();
+    /**
+     * Gets the entity id.
+     *
+     * @return the entity id
+     */
+    @Transient
+    public abstract Object getEntityId();
 }

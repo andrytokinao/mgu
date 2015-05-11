@@ -1,15 +1,16 @@
 package com.linkeo.si.gestusr.services;
 
-import com.linkeo.si.gestusr.entities.Operator;
+
+import com.linkeo.si.gestusr.entities.Action;
+import com.linkeo.si.gestusr.entities.Declaration;
 import com.linkeo.si.gestusr.services.security.SecurityServiceImpl;
-import com.linkeo.si.gestusr.utils.tapestry.OperatorEncoder;
+import com.linkeo.si.gestusr.utils.tapestry.ActionEncoder;
+import com.linkeo.si.gestusr.utils.tapestry.DeclarationEncoder;
 import com.linkeo.si.utils.date.DateUtils;
-import com.linkeo.si.gestusr.entities.Field;
+
 import com.linkeo.si.gestusr.entities.GenericEntity;
 import com.linkeo.si.gestusr.services.security.SecurityService;
-import com.linkeo.si.gestusr.utils.tapestry.FieldEncoder;
-import com.linkeo.si.gestusr.ws.evaluate.RuleEvaluationService;
-import com.linkeo.si.gestusr.ws.evaluate.RuleEvaluationServiceImpl;
+
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.SymbolConstants;
 import org.apache.tapestry5.ioc.Configuration;
@@ -48,7 +49,6 @@ public class AppModule {
 	 * @param binder the binder
 	 */
 	public static void bind(ServiceBinder binder) {
-		binder.bind(RuleEvaluationService.class, RuleEvaluationServiceImpl.class).withId("ruleEvaluationService");
 
 		binder.bind(SecurityService.class, SecurityServiceImpl.class);
 
@@ -130,10 +130,12 @@ public class AppModule {
 	 *
 	 * @param configuration the configuration
 	 */
-	public void contributeValueEncoderSource(MappedConfiguration<Class<? extends GenericEntity>, ValueEncoderFactory<? extends GenericEntity>> configuration) {
-		configuration.overrideInstance(Field.class, FieldEncoder.class);
-		configuration.overrideInstance(Operator.class, OperatorEncoder.class);
-	}
+    public void contributeValueEncoderSource(MappedConfiguration<Class<? extends GenericEntity>, ValueEncoderFactory<? extends GenericEntity>> configuration) {
+        configuration.overrideInstance(Action.class, ActionEncoder.class);
+        configuration.overrideInstance(Declaration.class, DeclarationEncoder.class);
+
+
+    }
 
 	/**
 	 * This is a service definition, the service will be named "TimingFilter". The interface,
@@ -204,7 +206,7 @@ public class AppModule {
 	 *            the configuration
 	 */
 	public void contributeIgnoredPathsFilter(Configuration<String> configuration) {
-		configuration.add(".*[.]do");
-		configuration.add(".*[.]jsp");
-	}
+    configuration.add(".*[.]do");
+    configuration.add(".*[.]jsp");
+}
 }
