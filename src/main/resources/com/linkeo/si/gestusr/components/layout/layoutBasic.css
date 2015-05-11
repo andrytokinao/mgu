@@ -1,0 +1,667 @@
+body {
+	width: 100%;
+	margin: 0;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 0;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 11px;
+}
+
+/* Default links */
+a           { color: black; }
+a:focus,
+a:visited   { color: black; }
+a:hover     { color: green; }
+
+/***********************************************************************/
+/* Header */
+#header {
+	z-index:1;
+	height:128px;
+	margin: 0;
+	width: 100%;
+	font-size: 1em;
+	color:#FFF;
+    background: #FFF url(images/global-background.png) repeat-x left top;
+    border-bottom: 1px solid #C1C1C1;
+}
+#header #header-top {
+	height:128px;
+	position:relative;
+	width:100%;
+	margin-left:auto;
+	margin-right:auto;
+	/*background: url(images/header-background.png) no-repeat right top;*/
+	background: #99CB34;
+}
+#header.nonav #header-top {
+	height: 84px;
+}
+#header.nonav {
+	height: 84px !important;
+}
+
+#header a {
+	color:#FFF;
+}
+#header a:hover {
+	color: orange;
+}
+#header a:visited {
+	color: #6B7881;
+}
+
+
+/* logo */
+#header #logo,
+#header #logoFidel {
+	position:absolute;
+	top:0;
+	left:0;
+	z-index:2;
+	background: url(images/logo-linkeo.png) no-repeat left top;
+	width:600px;
+	height:83px;
+}
+
+#header #logoFidel .logoFidelImg {
+	margin: 0px;
+	border: 0;
+	margin-top: 90px;
+	margin-left: 10px;
+}
+
+/* user infos/logout */
+#userInfos {
+	position:absolute;
+	font-size: 0.9em;
+	top:5px;
+	right:15px;
+	z-index:4;
+	text-align:right;
+}
+#userInfos .username {
+	font-weight: bold;
+}
+#userInfos .mainRole {
+	text-transform: lowercase;
+}
+
+a#deconnexion {
+	display:block;
+	background: url(images/deconnexion.jpg) no-repeat;
+	margin-left:auto;
+	margin-right:0;
+	width:95px;
+	height:19px;
+	text-align:left;
+	font-size:1em;
+	line-height:19px;
+	padding-left:4px;
+	margin-top:5px;
+	text-decoration:none;
+	color: #FFF !important;
+}
+a#deconnexion:hover {
+	color: #4C8FEB !important;
+}
+
+/*****/
+
+#header .searchField-content {
+	position:absolute;
+	top:23px;
+	right:150px;
+	z-index:1001;
+}
+
+
+/***********************************************************************/
+/* menu */
+#header-menu {
+	font-size: 1em;
+	line-height: 1em;
+	padding: 0 2px 0 4px;
+	margin-top: 80px;
+	position: relative;
+	margin-right: 0em;
+	float: right;
+	z-index:1000;
+}
+
+/*****/
+
+/*
+   The header-menu is effectively managed by the scripts in following directory:
+       /siMGA/mga-webapp/src/main/resources/com/linkeo/si/mga/components/navBar/
+   In particular, the CSS is handled by this file: superfish.css
+*/
+
+#nav-menu .action-bar-1-content {
+	position:absolute;
+	bottom:0;
+	right:25px;
+	height:3em;
+	z-index:5;
+}
+
+#nav-menu .action-bar-2-content {
+	position:absolute;
+	bottom:0;
+	right:22%;
+	height:3em;
+	z-index:5;
+}
+
+#nav-menu .nav-menu-content {
+	position:absolute;
+	bottom:0;
+	height:3em;
+	z-index:5;
+}
+
+#header.nonav #nav-menu .nav-menu-content,
+#header.nonav #nav-menu .action-bar-1-content,
+#header.nonav #nav-menu .action-bar-2-content {
+	display: none !important;
+}
+
+/*****/
+
+#nav-menu .nav-menu-content li {
+	position:relative;
+	display:block;
+	width:10em;
+	height:2.5em;
+	margin-right:1.2em;
+	margin-left:1.2em;
+	float:left;
+}
+#nav-menu .nav-menu-content li a {
+    display:block;
+    width:10em;
+    height:2em;
+    margin-top:7px;
+    text-align:center;
+    text-transform:uppercase;
+    text-decoration:none;
+    font-size:1.1em;
+    font-weight:bold;
+    padding-top:5px;
+    color:#999999;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    border-radius: 6px;
+}
+#nav-menu .nav-menu-content li a:hover {
+    color:#FFF;
+    background: #A8A8A8;
+    background: -webkit-gradient(linear, 0 0, 0 bottom, from(#A8A8A8), to(#BCBCBC));
+    background: -moz-linear-gradient(#A8A8A8, #BCBCBC);
+}
+#nav-menu .nav-menu-content li.current a {
+    background: #496B3B;
+    background: -webkit-gradient(linear, 0 0, 0 bottom, from(#202F1A), to(#496B3B));
+    background: -moz-linear-gradient(#202F1A, #496B3B);
+    color:#FFF;
+}
+
+/*****/
+
+#nav-menu .action-bar-1-content li {
+	position:relative;
+	display:block;
+	width:9em;
+	height:2.5em;
+	margin-right:0.5em;
+	margin-left:0.5em;
+	float:left;
+}
+#nav-menu .action-bar-1-content li a {
+    display:block;
+    width:9em;
+    height:2em;
+    margin-top:10px;
+    text-align:center;
+    text-transform:uppercase;
+    text-decoration:none;
+    font-size:1em;
+    font-weight:bold;
+    padding-top:5px;
+    color:#999999;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    border-radius: 6px;
+}
+#nav-menu .action-bar-1-content li a:hover {
+    color:#FFF;
+    background: #A8A8A8;
+    background: -webkit-gradient(linear, 0 0, 0 bottom, from(#A8A8A8), to(#BCBCBC));
+    background: -moz-linear-gradient(#A8A8A8, #BCBCBC);
+}
+#nav-menu .action-bar-1-content li.current a {
+    background: #496B3B;
+    background: -webkit-gradient(linear, 0 0, 0 bottom, from(#202F1A), to(#496B3B));
+    background: -moz-linear-gradient(#202F1A, #496B3B);
+    color:#FFF;
+}
+
+/*****/
+
+#nav-menu .action-bar-2-content li {
+	position:relative;
+	display:block;
+	width:4em;
+	height:2.5em;
+	margin-right:0.2em;
+	margin-left:0.2em;
+	float:left;
+}
+#nav-menu .action-bar-2-content li a {
+    display:block;
+    width:4em;
+    height:2em;
+    margin-top:10px;
+    text-align:center;
+    text-transform:uppercase;
+    text-decoration:none;
+    font-size:1em;
+    font-weight:bold;
+    padding-top:5px;
+    color:#999999;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    border-radius: 6px;
+}
+#nav-menu .action-bar-2-content li a:hover {
+    color:#FFF;
+    background: #A8A8A8;
+    background: -webkit-gradient(linear, 0 0, 0 bottom, from(#A8A8A8), to(#BCBCBC));
+    background: -moz-linear-gradient(#A8A8A8, #BCBCBC);
+}
+#nav-menu .action-bar-2-content li.current a {
+    background: #496B3B;
+    background: -webkit-gradient(linear, 0 0, 0 bottom, from(#202F1A), to(#496B3B));
+    background: -moz-linear-gradient(#202F1A, #496B3B);
+    color:#FFF;
+}
+
+
+/***********************************************************************/
+
+
+/* app-name */
+#page-title {
+	position:absolute;
+	top:18px;
+	left:140px;
+	z-index:11;
+	font-size:2em;
+}
+#page-infos {
+	position:absolute;
+	top:53px;
+	left:140px;
+	z-index:12;
+	font-size:1.2em;
+	color:#b1b1b1;
+	font-style:italic;
+}
+
+#exec-env {
+	color: #496B3B;
+	font-weight: bold;
+}
+
+/***********************************************************************/
+	/* Contenu de la page */
+#page {
+	font-size: 11px;
+	padding: 5px;
+	background-color: transparent;
+	height: auto;
+	width: auto;
+	z-index:6;
+}
+
+/***********************************************************************/
+/* Partie principale */
+#content {
+	position: relative;
+	background-color: transparent;
+	width: 100%;
+	margin: 0;
+	margin-left: auto;
+	margin-right: auto;
+	height: 100%;
+	text-align: center;
+	z-index:7;
+}
+
+/***********************************************************************/
+	/* Footer */
+#footer {
+	clear: both;
+	width: 100%;
+	height: 2em;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	text-align: center;
+	color: black;
+}
+#footer .poweredbymessage {
+	margin-top: 0.5em;
+	font-size: 0.9em;
+}
+#footer .poweredbymessage a {
+	color: black;
+	margin-bottom:0px;
+}
+
+
+/***********************************************************************/
+
+hr {
+	width: 33%;
+	color: green;
+	height: 1px;
+	margin: 1.5em auto 1.5em auto;
+}
+
+br.spacer {
+	clear: both !important;
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+/* Autocomplete */
+DIV.t-autocomplete-menu ul {
+	border: 1px solid green;
+	background-color: white;
+	margin-top: 1px;
+	font-size: 0.9em;
+}
+DIV.t-autocomplete-menu li {
+	border: none;
+	color: black;
+}
+DIV.t-autocomplete-menu li.selected {
+    color: black;
+    background-color: silver;
+}
+DIV.t-autocomplete-menu li span.informal {
+    color: grey;
+    font-style: italic;
+}
+DIV.t-autocomplete-menu li span.score {
+    color: blue;
+    font-style: italic;
+}
+DIV.t-autocomplete-menu li span.info {
+    padding-left: 2em;
+}
+
+
+/***********************************************************************/
+	/* Tables */
+.t-data-grid img.t-sort-icon {
+	vertical-align: middle !important;
+}
+
+DIV.t-data-grid {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+div.t-data-grid-pager a {
+	font-size: 0.7em;
+}
+
+div.t-data-grid-pager span.current {
+	background-color: lightgray;
+	color: black;
+	font-size: 0.7em;
+}
+
+table.t-data-grid {
+	border-collapse: separate;
+	min-width: 60%;
+	margin-left: auto;
+	margin-right: auto;
+	color: black;
+	font-size: 1em;
+}
+
+table.t-data-grid tbody tr {
+	padding:2px;
+	background-color:#d3d3d3;
+	color:black;
+	text-align:left;
+}
+
+table.t-data-grid,
+table.t-data-grid thead tr,
+table.t-data-grid thead tr th,
+table.t-data-grid thead tr td,
+table.t-data-grid tbody tr,
+table.t-data-grid tbody tr th,
+table.t-data-grid tbody tr td,
+table.t-data-grid tfoot tr,
+table.t-data-grid tfoot tr th,
+table.t-data-grid tfoot tr td {
+	border: none;
+	height: 20px;
+}
+
+table.t-data-grid th {
+	background-color:#868686;
+	color:#fff;
+	text-align:center;
+	white-space: normal;
+	font-weight: normal;
+}
+
+table.t-data-grid tbody th a:hover,
+table.t-data-grid tbody th a:focus,
+table.t-data-grid tbody th a:active {
+	color: green;
+}
+
+table.t-data-grid td {
+	padding:3px;
+	line-height:2em;
+}
+
+table.t-data-grid tr.line-even {
+	padding:2px;
+	background-color:#d3d3d3;
+	color:black;
+	text-align:left;
+}
+table.t-data-grid tr.line-odd {
+	padding:2px;
+	background-color:#dfdfdf;
+	color:black;
+	text-align:left;
+}
+
+table.t-data-grid tfoot tr th,
+table.t-data-grid tfoot tr td,
+table.t-data-grid thead tr th,
+table.t-data-grid thead tr td,
+table tr.summary td {
+	background-color:#868686;
+	color:#fff;
+	text-align:center;
+	white-space: normal;
+	font-weight: normal;
+}
+
+table.t-data-grid tfoot tr th,
+table.t-data-grid tbody tr th {
+	text-align:left;
+}
+
+table.t-data-grid tr th a,
+table.t-data-grid tr.summary td a {
+	color:#fff;
+}
+table.t-data-grid thead tr th a:hover,
+table.t-data-grid thead tr th a:focus,
+table.t-data-grid thead tr th a:active,
+table.t-data-grid tfoot tr th a:hover,
+table.t-data-grid tfoot tr th a:focus,
+table.t-data-grid tfoot tr th a:active {
+	color: green;
+}
+
+table.t-data-grid thead td.betterHover,
+table.t-data-grid tbody td.betterHover,
+table.t-data-grid tfoot td.betterHover {
+	background-color: white;
+	color: black;
+}
+table.t-data-grid thead th.betterHover,
+table.t-data-grid tbody th.betterHover,
+table.t-data-grid tfoot th.betterHover {
+	background-color: #d3d3d3;
+	color: black;
+}
+table.t-data-grid tbody tr:hover td {
+	background-color: white;
+	color: black;
+	height: 20px;
+}
+table.t-data-grid tbody tr:hover th {
+	background-color: #d3d3d3;
+	color: black;
+}
+table.t-data-grid tbody tr:hover th a {
+	color: black;
+}
+table.t-data-grid tbody tr:hover th a:hover,
+table.t-data-grid tbody tr:hover th a:focus,
+table.t-data-grid tbody tr:hover th a:active {
+	color: green;
+}
+
+table.t-data-grid table.t-data-grid tr:hover {
+	background-color: white;
+	color: black;
+}
+
+table.t-data-grid table.t-data-grid table.t-data-grid tr:hover {
+	background-color: white;
+	color: black;
+}
+
+/* Centrage de colonnes en fonction du type de donnees */
+
+table.t-data-grid td.nb {
+	text-align: center !important;
+}
+
+table.t-data-grid td.prix,
+table.t-data-grid td.ca {
+	text-align: right !important;
+}
+
+
+/* override org/chenillekit/tapestry/core/components/TabSet.css */
+A.ck_tab {
+	background: LightGray !important;
+	min-width: 150px !important;
+}
+
+DIV.ck_tabSetContent {
+	border-top: 1px solid silver;
+}
+
+/* Bean display */
+DL.t-beandisplay {
+	background-color: aliceblue;
+	color: black;
+	border: 2px outset black;
+}
+
+DL.t-beandisplay dt {
+	font-weight: bold;
+}
+
+DL.t-beandisplay dd {
+	text-align: left;
+	margin-left: 1em;
+}
+
+/* === Tooltips === */
+DIV.ck_tooltip {
+	width: 30em !important;
+}
+
+DIV.ck_tooltip-content {
+	font-size: 0.85em !important;
+}
+
+
+.t-messagePanel {
+	margin: auto;
+	width: 20em;
+	padding: 0.5em;
+}
+.t-messagePanel .t-messagePanel-message {
+	height: 3em;
+	width: 100%;
+}
+
+/* === Forms === */
+.tipped {
+	color: #BBB;
+}
+
+
+.highLightInput {
+	background-color: #FCFFC5 ! important;
+	background-image: none ! important;
+}
+
+DIV.t-error-popup {
+	z-index: 999998;
+}
+
+
+table.multi-cols {
+	border: none;
+	width: 100%;
+}
+tr.line-cols-3 > td {
+	width: 33%;
+	vertical-align: top;
+}
+tr.line-cols-2 > td {
+	width: 50%;
+	vertical-align: top;
+}
+tr.line-cols-1 > td {
+	width: 100%;
+	vertical-align: top;
+}
+
+
+table.listeInfos {
+	width: 95%;
+	line-height: 1.7em;
+	font-size: 11px;
+}
+table.listeInfos tr.info > th {
+	text-align: left !important;
+	width: 31%;
+}
+table.listeInfos tr.info > td {
+}
+table.listeInfos tr.info > td > table.listeInfos {
+	border-left: 1px solid #666;
+}
+table.listeInfos tr.info > td.longText {
+	border-left: 1px solid #666;
+}

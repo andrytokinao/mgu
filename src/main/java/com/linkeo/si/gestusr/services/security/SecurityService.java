@@ -66,4 +66,29 @@ public interface SecurityService {
 	public List<String> getUserCodesBoutons();
 
 	public boolean hasUserCodeBouton(String codeBouton);
+
+
+
+    /**
+     * Gets the user name.
+     *
+     * @return the user first name, or the user display name, or the user uid
+     */
+    public String getUserName();
+
+    /**
+     * Gets the user name.
+     *
+     * @return the display user name, or the user uid
+     */
+    public String getFullUserName();
+
+    /**
+     * Gets the user name.
+     *
+     * @return the user first name, or the user uid
+     */
+    public String getUserFirstName();
+
+    public String getUserMainSecurityRole();
 }

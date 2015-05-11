@@ -51,6 +51,7 @@ public class AppModule {
 	public static void bind(ServiceBinder binder) {
 
 		binder.bind(SecurityService.class, SecurityServiceImpl.class);
+        binder.bind(DeclarationServices.class, DeclarationServicesImp.class);
 
 		// Make bind() calls on the binder object to define most IoC services.
 		// Use service builder methods (example below) when the implementation

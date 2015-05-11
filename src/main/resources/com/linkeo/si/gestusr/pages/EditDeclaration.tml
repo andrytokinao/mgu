@@ -1,10 +1,11 @@
-<html t:type="layout" title="testTapestry Index"
-      t:sidebarTitle="Framework Version"
-      xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
-      xmlns:p="tapestry:parameter">
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="Gestion des utilisateurs">
 
-  <div>
+    <div class="main">
         <t:form t:id="editDeclarationsform">
+
+            <div class="section">
+
             <table class="tableEspaceCellule" >
             
               <tr>
@@ -119,9 +120,7 @@
                    <input type="submit" value="valider" class="button_example" t:id="validateSubmitType" /></td>
                 </tr>
             </table>
-        </t:form>
-     </div>
-     
-     
-     
-</html>
+       </div>
+            </t:form>
+        </div>
+    </t:layoutBasic>

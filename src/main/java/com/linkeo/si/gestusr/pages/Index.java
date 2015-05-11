@@ -5,7 +5,12 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 06/05/2015.
  */
 
+import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.entities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationServices;
+import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.GridDataBean;
+import net.sf.json.JSONObject;
 import org.apache.tapestry5.Block;
 import org.apache.tapestry5.EventContext;
 import org.apache.tapestry5.SymbolConstants;
@@ -14,6 +19,7 @@ import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.annotations.Log;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.beaneditor.BeanModel;
+import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.ioc.annotations.Symbol;
@@ -29,10 +35,15 @@ import java.util.List;
 /**
  * Start page of application testTapestry.
  */
-@Import(stylesheet = { "context:css/js.css"})
 
+@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class Index
 {
+    @Inject
+    private PeopleDao pdao;
+
+    @Inject
+    private DeclarationServices declarationServices;
 
     @Inject
     private JavaScriptSupport javaScriptSupport;
@@ -41,6 +52,8 @@ public class Index
     @Property
     private GridDataBean gridDataBean;
 
+    @Inject
+    private  SecurityService securityService;
 
     @Inject
     private Logger logger;
@@ -67,8 +80,6 @@ public class Index
     @Inject
     private Messages messages;
 
-
-
 	 /*
 	  * construire un modèle pour la liste des GridDataBeans traitées
 	  */
@@ -86,19 +97,22 @@ public class Index
     }
 
     public List<GridDataBean> getListtraitedDeclarations(){
-    	 /*
-    	  * todo : à moifier:récupérer la liste des déclarations é valider
-    	  */
-        List<GridDataBean> listtraitedGridDataBeans=new ArrayList<GridDataBean>();
-        GridDataBean gridDataBean= new GridDataBean();
-        gridDataBean.setDateCreation(new Date());
-        gridDataBean.setIdDeclaration((long) 1);
-        gridDataBean.setDateTraitement(new Date());
-        gridDataBean.setNameCreateur("walid Farhat");
-        gridDataBean.setNameUser("walid Farhat");
-        gridDataBean.setUidCreateur("wfarhat");
-        listtraitedGridDataBeans.add(gridDataBean);
-        return listtraitedGridDataBeans;
+
+        List<GridDataBean> ret = new ArrayList<GridDataBean>();
+        List<Declaration> declarations = declarationServices.getTraitedDeclarationsOfLastMonth();
+        for(Declaration d:declarations){
+            GridDataBean gridDataBean=new GridDataBean();
+            gridDataBean.setDateCreation(d.getDateCreation());
+            gridDataBean.setDateTraitement(d.getDateTraitement());
+            gridDataBean.setIdDeclaration(d.getId());
+            /*
+             * todo extraire le nom et prenom de commerciale
+             */
+            gridDataBean.setNameCreateur(pdao.findByUid(d.getUidCreateur())!=null ? pdao.findByUid(d.getUidCreateur()).getFirstName()+""+pdao.findByUid(d.getUidCreateur()).getLastName():null);
+            gridDataBean.setUidCreateur(d.getUidCreateur());
+            ret.add(gridDataBean);
+        }
+        return ret;
     }
 
 
@@ -110,20 +124,24 @@ public class Index
         return gridDataBeanInProgressdModel;
     }
 
+    @CommitAfter
     public List<GridDataBean> getListDeclarationsraitementInProgress(){
-    	 /*
-    	  * todo : à moifier:récupérer la liste des déclarations à valider
-    	  */
-        List<GridDataBean> listGridDataBeansraitementInProgress=new ArrayList<GridDataBean>();
-        GridDataBean gridDataBean= new GridDataBean();
-        gridDataBean.setDateCreation(new Date());
-        gridDataBean.setIdDeclaration((long) 1);
-        gridDataBean.setDateTraitement(new Date());
-        gridDataBean.setNameCreateur("walid Farhat");
-        gridDataBean.setNameUser("walid Farhat");
-        gridDataBean.setUidCreateur("wfarhat");
-        listGridDataBeansraitementInProgress.add(gridDataBean);
-        return listGridDataBeansraitementInProgress;
+
+        List<GridDataBean> ret = new ArrayList<GridDataBean>();
+        List<Declaration> declarations = declarationServices.getInProgressDeclarations();
+        for(Declaration d:declarations){
+            GridDataBean gridDataBean=new GridDataBean();
+            gridDataBean.setDateCreation(d.getDateCreation());
+            gridDataBean.setDateTraitement(d.getDateTraitement());
+            gridDataBean.setIdDeclaration(d.getId());
+            /*
+             * todo extraire le nom et prenom de commerciale
+             */
+            gridDataBean.setNameCreateur(pdao.findByUid(d.getUidCreateur())!=null ? pdao.findByUid(d.getUidCreateur()).getFirstName()+""+pdao.findByUid(d.getUidCreateur()).getLastName():null);
+            gridDataBean.setUidCreateur(d.getUidCreateur());
+            ret.add(gridDataBean);
+        }
+        return ret;
     }
 
 
@@ -137,20 +155,22 @@ public class Index
 
 
     public List<GridDataBean> getListDeclarationForValidation(){
-    	 /*
-    	  * todo :  moifier:récupérer la liste des déclarations à valider
-    	  */
-        List<GridDataBean> listGridDataBeanForValidation=new ArrayList<GridDataBean>();
-        GridDataBean gridDataBean= new GridDataBean();
-        gridDataBean.setDateCreation(new Date());
-        gridDataBean.setIdDeclaration((long) 1);
-        gridDataBean.setDateTraitement(new Date());
-        gridDataBean.setNameCreateur("walid Farhat");
-        gridDataBean.setNameUser("walid Farhat");
-        gridDataBean.setUidCreateur("wfarhat");
-        listGridDataBeanForValidation.add(gridDataBean);
 
-        return listGridDataBeanForValidation;
+        List<GridDataBean> ret = new ArrayList<GridDataBean>();
+        List<Declaration> declarations = declarationServices.getStandByDeclarations();
+        for(Declaration d:declarations){
+            GridDataBean gridDataBean=new GridDataBean();
+            gridDataBean.setDateCreation(d.getDateCreation());
+            gridDataBean.setDateTraitement(d.getDateTraitement());
+            gridDataBean.setIdDeclaration(d.getId());
+            /*
+             * todo extraire le nom et prenom de commerciale
+             */
+            gridDataBean.setNameCreateur(pdao.findByUid(d.getUidCreateur())!=null ? pdao.findByUid(d.getUidCreateur()).getFirstName()+""+pdao.findByUid(d.getUidCreateur()).getLastName():null);
+            gridDataBean.setUidCreateur(d.getUidCreateur());
+            ret.add(gridDataBean);
+        }
+        return ret;
     }
 
 

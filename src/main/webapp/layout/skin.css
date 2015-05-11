@@ -1,0 +1,433 @@
+/*AVANT VENTE HOME*/
+#home {
+	background: url(../layout/images/interface/bg-home.png) center bottom no-repeat;
+	background-size: 100% 50%;
+}
+
+#home-container {
+	position: absolute;
+	/*width: 726px;*/
+	width: 920px;
+	height: 450px;
+	top: 50%;
+	left: 50%;
+	margin: -225px 0 0 -363px;
+}
+
+.gateway {
+	float: left;
+	width: 341px;
+	height: 450px;
+	margin: 0 10px;
+	background: #fff;
+	border: solid 1px #e5e5e5;
+	box-shadow: 0px 2px 10px #e5e5e5;
+	-moz-box-shadow: 0px 2px 10px #e5e5e5;
+	-webkit-box-shadow: 0px 2px 10px #e5e5e5;
+}
+
+.gateway:hover {
+	cursor: pointer;
+	box-shadow: 0px 2px 15px #ccc;
+	-moz-box-shadow: 0px 2px 15px #ccc;
+	-webkit-box-shadow: 0px 2px 15px #ccc;
+}
+
+/*AVANT VENTE PAGE INTERIEURE*/
+
+/*SECTION GENERAL*/
+.section {
+	background: #FFF;
+	/*width: 706px;*/
+	width: 1200px;
+	height: auto;
+	margin: 6px auto;
+	padding: 0 0 50px 0;
+	border: solid 1px #e5e5e5;
+	box-shadow: 0px 2px 10px #e5e5e5;
+	-moz-box-shadow: 0px 2px 10px #e5e5e5;
+	-webkit-box-shadow: 0px 2px 10px #e5e5e5;
+}
+
+.section:hover {
+	box-shadow: 0px 2px 15px #ccc;
+	-moz-box-shadow: 0px 2px 15px #ccc;
+	-webkit-box-shadow: 0px 2px 15px #ccc;
+}
+
+/*TITRES*/
+.title {
+	width: auto;
+	padding: 35px 0;
+	background: #99cb34;
+	margin: 0 0 50px 0;
+}
+
+.title h2 {
+	font: 20px/24px 'Quicksand', Arial, Helvetica, sans-serif;
+	font-weight: 700;
+	text-transform: uppercase;
+	text-align: center;
+	margin: 0;
+	background: #99cb34;
+	color: #fff;
+}
+
+.title h5 {
+	font: 18px/24px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 300;
+	text-align: center;
+	margin: 0;
+	background: #99cb34;
+	color: #fff;
+}
+
+/*INPUTS FORMULAIRE*/
+form#potentiel {
+	margin: 0;
+	padding: 0;
+	height: auto;
+}
+
+form#formulaire {
+	margin: 0;
+	padding: 0;
+	height: auto;
+}
+
+input {
+	background: #eee;
+	border: solid 1px #ccc;
+	height: 48px;
+	font: 16px/18px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	border-radius: 5px;
+	padding: 0 20px;
+	margin: 0 auto;
+}
+
+input:hover {
+	border: solid 1px #b5b5b5;
+}
+
+form#formulaire input[type=text] {
+	/*width: 500px;*/
+	width: 250px;
+	/*margin: 10px 100px;*/
+	margin: 10px 10px;
+}
+
+/*form#potentiel input[type=text] {
+	width: 500px;
+	margin: 10px 100px;
+}
+
+input#geotargeting {
+	width: 500px;
+	margin: 10px 100px;
+}*/
+
+/*LISTE AUTOCOMPLETE ACTIVITE*/
+ul.ui-autocomplete {
+	width: 500px !important;
+	padding: 20px;
+}
+
+.ui-widget-content {
+	background: #eee;
+	border: solid 1px #ccc;
+	border-radius: 5px;
+}
+
+.ui-menu .ui-menu-item a {
+	padding: 0;
+	font: 16px/24px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	color: #999;
+}
+
+.ui-menu .ui-menu-item a.ui-state-hover,.ui-menu .ui-menu-item a.ui-state-active {
+	color: #99cb34;
+	background: none;
+	border: none;
+}
+/*LISTE AUTOCOMPLETE LOCALISATION*/
+div.t-autocomplete-menu ul {
+	background: #eee;
+	border: solid 1px #ccc;
+	border-radius: 5px;
+	padding: 20px;
+	width: 500px;
+}
+
+div.t-autocomplete-menu li {
+	border: none;
+	font: 16px/24px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	color: #999;
+}
+
+div.t-autocomplete-menu li:hover,div.t-autocomplete-menu li.selected {
+	color: #99cb34;
+	background: none;
+	font-weight: normal;
+	border: none;
+}
+
+/*BOUTTON FORMULAIRE*/
+.button {
+	width: 706px;
+	margin: 0 159px 100px 159px;
+	padding: 0;
+	border-radius: 5px;
+	font: 20px/50px 'Quicksand', Arial, Helvetica, sans-serif;
+	font-weight: 700;
+	text-transform: uppercase;
+	background: #3f3d3c;
+	color: #fff;
+}
+
+.button:hover {
+	background: #1b1a19;
+}
+
+/*SLIDER TARIF*/
+#form {
+	width: 380px;
+	margin: 105px 0 100px 159px;
+	float: left;
+}
+
+#sliderZone-slider {
+	width: 343px;
+	height: 20px;
+	border-radius: 10px;
+	border: none;
+	background-image: linear-gradient(to right, #24a5c5, #99cb34);
+}
+
+#caption {
+	width: 343px;
+	height: 24px;
+	text-align: center;
+	font: 16px/24px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	color: #aaa;
+	margin: 30px 0 0 0;
+}
+
+#less {
+	display: block;
+	float: left;
+	width: 24px;
+	height: 24px;
+	background: url(../layout/images/interface/less.png) center center no-repeat;
+}
+
+#more {
+	display: block;
+	float: right;
+	width: 24px;
+	height: 24px;
+	background: url(../layout/images/interface/more.png) center center no-repeat;
+}
+
+.ui-slider-horizontal .ui-slider-handle {
+	margin: 0 0 0 -15px;
+	top: -5px;
+	border: none;
+	width: 30px;
+	height: 30px;
+	border-radius: 15px;
+	box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.35);
+	-moz-box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.35);
+	-webkit-box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.ui-slider-horizontal .ui-slider-handle:hover {
+	cursor: pointer;
+	box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.6);
+	-moz-box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.6);
+	-webkit-box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+/*INDICATEUR VISITES*/
+#myZone {
+	position: relative;
+	float: left;
+	width: 300px;
+	height: 180px;
+	text-align: center;
+	border: solid 1px #e5e5e5;
+	box-shadow: 0px 2px 10px #e5e5e5;
+	-moz-box-shadow: 0px 2px 10px #e5e5e5;
+	-webkit-box-shadow: 0px 2px 10px #e5e5e5;
+	margin: 0 0 50px 20px;
+}
+
+#myZone h3 {
+	font: 30px/36px 'Quicksand', Arial, Helvetica, sans-serif;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #99cb34;
+	margin: 0;
+}
+
+#myZone h3 b {
+	font: 18px/24px 'Quicksand', Arial, Helvetica, sans-serif;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #666;
+}
+
+#myZone h3 span.visits-icon {
+	float: left;
+	width: 300px;
+	height: 75px;
+	margin: 0 0 15px 0;
+	background: url(../layout/images/interface/visits.png) center bottom no-repeat;
+}
+
+#myZone DIV.budget {
+	height: 80px;
+	position: absolute;
+	left: -405px;
+	top: -11px;
+	width: 343px;
+/* 	height: 100px; */
+/* 	font: 20px/70px 'Quicksand', Arial, Helvetica, sans-serif; */
+/* 	font-weight: 700; */
+/* 	text-transform: uppercase; */
+	text-align: center;
+/* 	color: #1c1b1a; */
+	background: url(../layout/images/interface/bulle.png) center center no-repeat;
+}
+
+/*TABLEAU*/
+.t-data-grid a {
+	/*text-decoration: none; */
+	width: 176px;
+	height: 50px;
+	color: #008000;
+}
+
+.t-data-grid a:hover {
+	color: #99CB34;
+}
+
+.t-data-grid a:visited{
+	color: #008000;
+}
+
+}
+div.t-data-grid {
+	float: none;
+	clear: both;
+	padding-top: 50px;
+	padding-bottom: 100px;
+}
+
+table.t-data-grid {
+	table-layout: fixed;
+	/*width: 704px;*/
+	width: 1104px;
+	border: solid 1px #d5d5d5;
+	box-shadow: 0px 2px 10px #e5e5e5;
+	-moz-box-shadow: 0px 2px 10px #e5e5e5;
+	-webkit-box-shadow: 0px 2px 10px #e5e5e5;
+	margin: 0 auto;
+}
+
+table.t-data-grid thead tr th {
+	text-align: center;
+	white-space: normal;
+	font: 14px/18px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	padding: 15px;
+	border-right: solid 1px #d5d5d5;
+	border-bottom: solid 1px #d5d5d5;
+	background: #eee;
+}
+
+table.t-data-grid thead tr th a {
+	color: #1c1b1a;
+}
+
+table.t-data-grid thead tr th a:hover {
+	color: #868381;
+}
+
+table.t-data-grid tbody tr td {
+	border-bottom: solid 1px #d5d5d5;
+	border-right: solid 1px #d5d5d5;
+}
+
+table.t-data-grid td {
+	width: 176px;
+	height: 50px;
+	text-align: center;
+	font: 16px/auto 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 700;
+	color: #999;
+}
+
+table.t-data-grid td:hover {
+	color: #99cb34;
+}
+
+table.t-data-grid thead th {
+	padding: 20px 0;
+	text-align: center;
+	color: #1c1b1a;
+}
+
+.button-active {
+	background: #3f3d3c;
+	color: #fff;
+}
+
+#page-action {
+	float: left;
+	width: 100%;
+}
+
+#previous-page {
+	width: 50%;
+	float: left;
+}
+
+#next-page {
+	width: 50%;
+	float: right;
+	text-align: right;
+}
+#previous-page input[type=Submit]{
+	margin-left: 4px;
+}
+#next-page input[type=Submit]{
+	margin-right: 4px;
+}
+
+select {
+	background: #eee;
+	border: solid 1px #ccc;
+	height: 48px;
+	font: 16px/18px 'Lato', Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	border-radius: 5px;
+	/*padding: 0 20px;*/
+	padding: 0 0;
+	margin: 0 auto;
+}
+
+select:hover {
+	border: solid 1px #b5b5b5;
+}
+
+form#formulaire select {
+	/*width: 500px;*/
+	width: 100px;
+	/*margin: 10px 100px;*/
+	margin: 10px 10px;
+	
+}

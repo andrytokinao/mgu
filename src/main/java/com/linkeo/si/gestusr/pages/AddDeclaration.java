@@ -5,6 +5,7 @@ package com.linkeo.si.gestusr.pages;
  */
 
 import com.linkeo.si.gestusr.entities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationServices;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.DeclarationState;
@@ -20,11 +21,13 @@ import org.hibernate.Session;
 
 import java.util.Date;
 
-@Import(stylesheet = { "context:css/js.css"})
+@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class AddDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
 
+    @Inject
+    private DeclarationServices declarationServices;
     @Property
     @Persist
     private DeclarationDataBean declarationDataBean;
@@ -32,8 +35,7 @@ public class AddDeclaration {
     @Inject
     private SecurityService securityService;
 
-    @Inject
-    private Session session;
+
     // Other pages
     @Property
     @Persist(PersistenceConstants.FLASH)
@@ -78,7 +80,7 @@ public class AddDeclaration {
         declaration.setUidCreateur(securityService.getUserID());
         JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
         declaration.setDonnees(jsonDecDataBean.toString());
-        session.save(declaration);
+        declarationServices.addDeclaration(declaration);
         logger.info("adding declaration -----> success ");
     }
 }

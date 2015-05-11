@@ -16,7 +16,7 @@ import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.corelib.components.TextField;
 
 
-@Import(stylesheet = { "context:css/js.css"})
+@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class EditDeclaration {
 
 	private static final String saveSubmitTypeAction="saveSubmitType";

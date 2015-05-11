@@ -1,8 +1,15 @@
 package com.linkeo.si.gestusr.services.security;
 
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.utils.spring.security.WcbUserDetails;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.tapestry5.ioc.annotations.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ldap.NameNotFoundException;
 import org.springframework.security.Authentication;
 import org.springframework.security.GrantedAuthority;
 import org.springframework.security.context.SecurityContext;
@@ -16,7 +23,10 @@ import java.util.List;
  * 
  */
 public class SecurityServiceImpl implements SecurityService {
+    private Logger log = LoggerFactory.getLogger(getClass());
 
+    @Inject
+    private PeopleDao peopleDao;
 	/**
 	 * Gets user details
 	 */
@@ -111,4 +121,93 @@ public class SecurityServiceImpl implements SecurityService {
 		List<String> cbs = getUserCodesBoutons();
 		return (CollectionUtils.isNotEmpty(cbs) && StringUtils.isNotBlank(codeBouton) && cbs.contains(codeBouton));
 	}
+
+
+    /**
+     * Gets the user name.
+     *
+     * @return the user first name, or the user display name, or the user uid
+     */
+    public String getUserName() {
+        String res = null;
+        String uid = getUserID();
+        try {
+            People people = getPeopleFromUserID(uid);
+            if (people != null) {
+                res = StringUtils.defaultIfEmpty(people.getFirstName(), people.getDisplayName());
+            }
+        } catch (Exception exc) {
+            log.warn("Unable to retrieve user name: " + exc.getMessage());
+        }
+        return (res != null ? res : uid);
+    }
+
+
+    /**
+     * Gets the user name.
+     *
+     * @return the display user name, or the user uid
+     */
+    public String getFullUserName() {
+        String res = null;
+        String uid = getUserID();
+        try {
+            People people = getPeopleFromUserID(uid);
+            if (people != null) {
+                res = people.getDisplayName();
+            }
+        } catch (Exception exc) {
+            log.warn("Unable to retrieve user full name: " + exc.getMessage());
+        }
+        return (res != null ? res : uid);
+    }
+
+
+    /**
+     * Gets the user name.
+     *
+     * @return the user first name, or the user uid
+     */
+    public String getUserFirstName() {
+        String res = null;
+        String uid = getUserID();
+        try {
+            People people = getPeopleFromUserID(uid);
+            if (people != null) {
+                res = people.getFirstName();
+            }
+        } catch (Exception exc) {
+            log.warn("Unable to retrieve user first name: " + exc.getMessage());
+        }
+        return (res != null ? res : uid);
+    }
+
+
+    public People getPeopleFromUserID(String uid) {
+        People people = null;
+        try {
+            people = peopleDao.findByUid(uid);
+        } catch (NameNotFoundException exc) {
+            log.warn("User " + uid + " was not found in LDAP: " + exc.getMessage());
+        }
+        return people;
+    }
+
+
+    public String getUserMainSecurityRole() {
+        String mainRole = null;
+
+        GrantedAuthority[] list = getAuthorities();
+        if (list != null) {
+            for (GrantedAuthority ga : list) {
+                if (StringUtils.equalsIgnoreCase(ga.getAuthority(), "ROLE_ADMIN"))
+                    mainRole = "ADMIN";
+                if (mainRole != null)
+                    break;
+            }
+        }
+
+        return mainRole;
+    }
+
 }

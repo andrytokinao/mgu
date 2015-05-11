@@ -12,4 +12,26 @@
 	-->
 	<context:annotation-config />
 
+
+    <bean id="LinkeoDirectoryContextSource" class="org.springframework.ldap.core.support.LdapContextSource">
+        <property name="url" value="${linkeo.ldap.url}"/>
+        <property name="userDn" value="${linkeo.ldap.manager.dn}"/>
+        <property name="password" value="${linkeo.ldap.manager.password}"/>
+        <property name="base" value="dc=linkeo,dc=com"/>
+    </bean>
+
+    <bean id="LdapTemplate" class="org.springframework.ldap.core.LdapTemplate">
+        <constructor-arg ref="LinkeoDirectoryContextSource"/>
+    </bean>
+
+    <bean id="PeopleDao" class="com.linkeo.si.commons.directory.PeopleDao">
+        <property name="ldapTemplate" ref="LdapTemplate"/>
+    </bean>
+
+    <bean id="JobsDao" class="com.linkeo.si.commons.directory.JobsDao">
+        <property name="ldapTemplate" ref="LdapTemplate"/>
+    </bean>
+
+
+
 </beans>

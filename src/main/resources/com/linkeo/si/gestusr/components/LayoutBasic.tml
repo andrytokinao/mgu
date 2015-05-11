@@ -1,0 +1,77 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+      xmlns:p="tapestry:parameter">
+<head>
+        <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="keywords" lang="fr" content="Gestion,Administrative,Application,Linkeo" />
+		<meta name="description" lang="fr" content="Réseau blogs Linkeo" />
+
+		<t:if test="autoRefreshPage">
+			<meta http-equiv="refresh" content="${autoRefreshPageInterval}" />
+		</t:if>
+
+        <title>
+        	<t:if test="title">${title} - </t:if>
+        	Blog network
+        </title>
+	</head>
+<body>
+
+	<div id="header" class="nonav">
+		<!-- start header -->
+		<div id="header-top">
+			<t:pagelink page="index" id="logo" title="Application du SI">&nbsp;</t:pagelink>
+
+			<div id="page-title">
+		       	<t:if test="title">${title}<p:else>Réseau de blogs</p:else></t:if>
+		    </div>
+		    <div id="page-infos">
+		       	<t:if test="subTitle">${subTitle}</t:if>
+		    </div>
+
+		    <div id="userInfos">
+				<span class="username">${fullUserName} <span class="mainRole">${mainRole}</span></span><br/>
+				<a shape="rect" href="${request.contextPath}/logout" title="Déconnexion" id="deconnexion">D&eacute;connexion</a>
+			</div>
+
+
+		</div>
+		<!-- end header -->
+	</div>
+
+	<!-- start page -->
+    <div id="page">
+
+		<noscript>
+			<t:messageBanner backgroundColor="#ffcccc" marginColor="#aa0044" borderColor="#aa0044">
+				JavaScript doit être activé pour utiliser correctement cette application.<br/>
+				Il semble que ce langage soit désactivé ou qu'il ne soit pas pris en charge dans votre navigateur.
+			</t:messageBanner>
+		</noscript>
+
+		<!-- start content -->
+        <div id="content">
+			<t:body/>
+		</div>
+        <!-- end content -->
+
+        <br style="clear: both;"/>
+    </div>
+	<!-- end page -->
+
+    <!-- start footer -->
+    <div id="footer">
+		<div class="poweredbymessage" >
+	    	<a href="http://www.linkeo.com/" target="_blank" id="powered"><img src="${asset:layout/images/_logolinkeo.gif}" alt="agence de r&eacute;f&acute;rencement" /></a>
+			Linkeo.com S.A. - (c) ${currentYear}
+			<t:if negate="true" test="execEnvIsProd">
+	       		 - <span id="exec-env" class="exec-env ${execEnv}">[${execEnv}]</span>
+	       	</t:if>
+		</div>
+	</div>
+ 	<!-- end footer -->
+
+</body>
+</html>
