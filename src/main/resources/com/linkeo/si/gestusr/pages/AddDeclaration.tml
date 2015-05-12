@@ -116,7 +116,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><input type="submit" value="enregistrer" class="button_example"/></td>
+                            <td><input type="submit" value="${message:button_save}"/></td>
                         </tr>
                     </table>
                 </form>

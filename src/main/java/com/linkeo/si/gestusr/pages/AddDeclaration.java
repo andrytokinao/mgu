@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.services.DeclarationServices;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.PersistenceConstants;
@@ -16,6 +17,7 @@ import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
+import org.apache.tapestry5.internal.structure.Page;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
 
@@ -25,6 +27,9 @@ import java.util.Date;
 public class AddDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
+
+    @InjectPage
+    private Index index;
 
     @Inject
     private DeclarationServices declarationServices;
@@ -45,7 +50,7 @@ public class AddDeclaration {
     @Component(id = "firstNameFild")
     private TextField firstNameFild;
         /*
-         * to do add other field to make validation
+         * todo add other field to make validation
          */
 
     @Property
@@ -67,13 +72,13 @@ public class AddDeclaration {
             form.recordError(firstNameFild, "First Name is required.");
         }
             /*
-             * to do validate other field
+             * todo validate other field
              */
     }
 
     @OnEvent(component="addDeclarationFrom")
     @CommitAfter
-    public void addDeclaration(){
+    public Index addDeclaration(){
         Declaration declaration= new Declaration();
         declaration.setDateCreation(new Date());
         declaration.setState(DeclarationState.STANDBY.toString());
@@ -81,7 +86,17 @@ public class AddDeclaration {
         JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
         declaration.setDonnees(jsonDecDataBean.toString());
         declarationServices.addDeclaration(declaration);
-        logger.info("adding declaration -----> success ");
+        logger.info("adding declaration with StandBy state -----> success ");
+        /*
+         * todo
+         * Create Jira Ticket
+         * send émail to HR
+         */
+        declaration.setState(DeclarationState.A_VALIDER.toString());
+        declarationServices.updateDeclaration(declaration);
+        logger.info("update  state of declaration from StandBy to A_valider -----> success ");
+        return index;
+
     }
 }
 

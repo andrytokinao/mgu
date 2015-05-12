@@ -92,8 +92,7 @@
                 
                 
                 </tr>
-                
-                
+
                 <tr>
                     <td> 
                         <t:label for="zip">${message:zip}</t:label>
@@ -116,8 +115,12 @@
                     </td>
                 </tr>
                   <tr>
-                   <td><input type="submit" value="enregistrer" class="button_example" t:id="saveSubmitType" />
-                   <input type="submit" value="valider" class="button_example" t:id="validateSubmitType" /></td>
+                   <td>
+                       <input type="submit" value="${message:button_update}"  t:id="saveSubmitType" />
+                       <input type="submit" value="${message:button_validate}"  t:id="validateSubmitType" />
+                       <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" />
+                   </td>
+
                 </tr>
             </table>
        </div>

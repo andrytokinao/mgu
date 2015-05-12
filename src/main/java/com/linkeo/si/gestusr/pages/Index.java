@@ -135,7 +135,7 @@ public class Index
 
 
     public List<Declaration> getListDeclarationForValidation(){
-        List<Declaration> declarations = declarationServices.getStandByDeclarations();
+        List<Declaration> declarations = declarationServices.getReadyForValidationDeclarations();
         return declarations;
     }
 

@@ -7,28 +7,31 @@ import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
+import org.apache.log4j.Logger;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.annotations.Component;
-import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.Persist;
-import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 
 
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
+import org.apache.tapestry5.internal.structure.Page;
 import org.apache.tapestry5.ioc.annotations.Inject;
 
 
 @Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class EditDeclaration {
+    private Logger logger = Logger.getLogger(getClass());
+
 
 	private static final String saveSubmitTypeAction="saveSubmitType";
 	private static final String validateSubmitTypeAction="validateSubmitType";
-
+    private static final String exitSubmitTypeAction="exitSubmitType";
 	private String action;
+
+    @InjectPage
+    private Index index;
 
     @Inject
     private DeclarationServices declarationServices;
@@ -49,7 +52,10 @@ public class EditDeclaration {
 	 
 	 @Component(id = "validateSubmitType")
 	 private Submit validateSubmitType;
-	 
+
+    @Component(id = "exitSubmitType")
+    private Submit exitSubmitType;
+
 	@Property
 	private Long idDeclaration;
 
@@ -57,6 +63,7 @@ public class EditDeclaration {
 	 private Form form;
 	 
 	 void setupRender() {
+        logger.info("Initialisation de la page editDeclaration");
 	}
 	 
 	void onActivate(Long idDeclaration) {
@@ -83,7 +90,6 @@ public class EditDeclaration {
 	        	 /*
 	              * validation of fields  after clicked validate 
 	              */
-
 
 	         }
 	    }
@@ -125,8 +131,14 @@ public class EditDeclaration {
 		@OnEvent(component = "validateSubmitType", value = EventConstants.SELECTED)
 		void validateSubmitTypeClicked() {
 		    this.action = validateSubmitTypeAction;
-			
 		}
-		
-		
+
+    /*
+		 * méthod to détect the button validate clicked
+		 */
+    @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)
+    Index exitSubmitTypeClicked() {
+        return  index;
+
+    }
 }

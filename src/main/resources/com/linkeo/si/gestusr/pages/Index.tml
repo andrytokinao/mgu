@@ -31,7 +31,7 @@
                                     <table  t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
                                             t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" >
                                         <p:actionCell>
-                                            <a t:type="pagelink" t:page="EditDeclaration" t:context="declaration.id">editer</a>
+                                            <a t:type="pagelink" t:page="EditDeclaration" t:context="declaration.id"><img src="${context:images/edit.png}" width="20" height="20"/></a>
                                         </p:actionCell>
                                         <p:creatorFisrAndLastNameCell>
                                             ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}

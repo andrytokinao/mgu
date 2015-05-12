@@ -70,6 +70,14 @@ public class DeclarationServicesImp implements  DeclarationServices {
     }
 
     @Override
+    public List<Declaration> getReadyForValidationDeclarations() {
+        List<Declaration> declarations = session.createCriteria(Declaration.class)
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
+                .list();
+        return declarations;
+    }
+
+    @Override
     public Declaration findDeclarationById(Long id) {
         return (Declaration) session.createCriteria(Declaration.class).add(Restrictions.idEq(id)).uniqueResult();
     }

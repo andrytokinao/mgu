@@ -14,6 +14,7 @@ public interface DeclarationServices {
     public List<Declaration> getTraitedDeclarationsOfLastMonth();
     public List<Declaration> getStandByDeclarations();
     public List<Declaration> getInProgressDeclarations();
+    public List<Declaration> getReadyForValidationDeclarations();
     public Declaration findDeclarationById(Long id);
 
 
