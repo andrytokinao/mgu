@@ -24,24 +24,40 @@
                     <!-- The contents of each tab. -->
 
                     <div class="tab-content">
+
                         <div id="tab1" class="tab-pane active">
+                            <t:security.ifuserinrole role="GESTUSR_ADMIN">
+                                <div class="eg largfixe">
+                                    <table  t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
+                                            t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" >
+                                        <p:actionCell>
+                                            <a t:type="pagelink" t:page="EditDeclaration" t:context="declaration.id">editer</a>
+                                        </p:actionCell>
+                                        <p:creatorFisrAndLastNameCell>
+                                            ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                        </p:creatorFisrAndLastNameCell>
 
-                            <div class="eg largfixe">
-                                <table  t:type="grid" t:source="listDeclarationForValidation" t:row="gridDataBean"
-                                        t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" >
-                                    <p:actionCell>
-                                        <a t:type="pagelink" t:page="EditDeclaration" t:context="gridDataBean.idDeclaration">editer</a>
-                                    </p:actionCell>
+                                        <p:userFisrAndLastNameCell>
+                                            ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                        </p:userFisrAndLastNameCell>
 
-                                </table>
-                            </div>
-
+                                    </table>
+                                </div>
+                            </t:security.ifuserinrole>
                         </div>
+
                         <div id="tab2" class="tab-pane">
 
                             <div class="eg largfixe">
-                                <table  t:type="grid" t:source="listDeclarationsraitementInProgress" t:row="gridDataBean"
+                                <table  t:type="grid" t:source="listDeclarationsraitementInProgress" t:row="declaration"
                                         t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                    <p:creatorFisrAndLastNameCell>
+                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                    </p:creatorFisrAndLastNameCell>
+
+                                    <p:userFisrAndLastNameCell>
+                                        ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                    </p:userFisrAndLastNameCell>
 
                                 </table>
                             </div>
@@ -50,8 +66,15 @@
 
                         <div id="tab3" class="tab-pane">
                             <div class="eg largfixe">
-                                <table  t:type="grid" t:source="listtraitedDeclarations" t:row="gridDataBean"
+                                <table  t:type="grid" t:source="listtraitedDeclarations" t:row="declaration"
                                         t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" >
+                                    <p:creatorFisrAndLastNameCell>
+                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                    </p:creatorFisrAndLastNameCell>
+
+                                    <p:userFisrAndLastNameCell>
+                                        ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                    </p:userFisrAndLastNameCell>
 
                                 </table>
                             </div>

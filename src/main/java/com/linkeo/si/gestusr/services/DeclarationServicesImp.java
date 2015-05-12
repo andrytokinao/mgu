@@ -1,7 +1,9 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.entities.Declaration;
+import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
@@ -17,11 +19,14 @@ import java.util.List;
 public class DeclarationServicesImp implements  DeclarationServices {
 
     @Inject
+    private  SecurityService securityService;
+
+    @Inject
     private Session session;
 
     @Override
     public void updateDeclaration(Declaration d) {
-        session.persist(d);
+        session.update(d);
     }
 
     @Override
@@ -34,10 +39,10 @@ public class DeclarationServicesImp implements  DeclarationServices {
         /*
          * on calcule le date avant un mois
          */
-        Date dmoins=getDateBeforOneMonth();
+
         List<Declaration> declarations = session.createCriteria(Declaration.class)
                 .add(Restrictions.eq("state", DeclarationState.TRAITEE.toString()))
-                .add(Restrictions.between("dateTraitement",new Date(), dmoins))
+                .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
                 .list();
         return declarations;
     }
@@ -45,7 +50,7 @@ public class DeclarationServicesImp implements  DeclarationServices {
     @Override
     public List<Declaration> getStandByDeclarations() {
         List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq("state", DeclarationState.STANDBY.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.STANDBY.toString()))
                 .list();
         return declarations;
     }
@@ -53,7 +58,7 @@ public class DeclarationServicesImp implements  DeclarationServices {
     @Override
     public List<Declaration> getInProgressDeclarations() {
         List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq("state", DeclarationState.EN_COURS.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
                 .list();
         return declarations;
     }
@@ -62,5 +67,10 @@ public class DeclarationServicesImp implements  DeclarationServices {
         Calendar d1 = Calendar.getInstance();
         d1.add(Calendar.MONTH, -1);
         return d1.getTime() ;
+    }
+
+    @Override
+    public Declaration findDeclarationById(Long id) {
+        return (Declaration) session.createCriteria(Declaration.class).add(Restrictions.idEq(id)).uniqueResult();
     }
 }

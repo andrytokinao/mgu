@@ -29,7 +29,7 @@
 
 	<properties>
 		<!-- definition of internal (Linkeo) dependencies versions -->
-		<lnk.sicommons.version>1.1.1</lnk.sicommons.version>
+		<lnk.sicommons.version>1.0.4</lnk.sicommons.version>
 
 		<!-- definition of external (others) dependencies versions -->
 		<tapestry-release-version>5.3.8</tapestry-release-version>
@@ -548,7 +548,14 @@
 			<scope>provided</scope>
 		</dependency>
 
-	</dependencies>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.3</version>
+        </dependency>
+
+
+    </dependencies>
 
 	<reporting />
 </project>

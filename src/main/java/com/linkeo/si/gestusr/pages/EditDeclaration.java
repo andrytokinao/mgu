@@ -1,7 +1,11 @@
 package com.linkeo.si.gestusr.pages;
 
+import com.google.gson.Gson;
+import com.linkeo.si.gestusr.entities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationServices;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 
+import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.Component;
@@ -14,6 +18,8 @@ import org.apache.tapestry5.corelib.components.Form;
 
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.corelib.components.TextField;
+import org.apache.tapestry5.hibernate.annotations.CommitAfter;
+import org.apache.tapestry5.ioc.annotations.Inject;
 
 
 @Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
@@ -23,11 +29,17 @@ public class EditDeclaration {
 	private static final String validateSubmitTypeAction="validateSubmitType";
 
 	private String action;
-		
+
+    @Inject
+    private DeclarationServices declarationServices;
+
 	@Property
 	@Persist
 	private DeclarationDataBean declarationDataBean;
-	
+
+    @Persist
+    @Property
+    private Declaration declaration;
 	
 	 @Component(id = "firstNameFild")
 	    private TextField firstNameFild;
@@ -40,6 +52,7 @@ public class EditDeclaration {
 	 
 	@Property
 	private Long idDeclaration;
+
 	 @Component(id = "editDeclarationsform")
 	 private Form form;
 	 
@@ -48,9 +61,11 @@ public class EditDeclaration {
 	 
 	void onActivate(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
-        declarationDataBean=new DeclarationDataBean();
-        declarationDataBean.setFirstName("walid");
-        
+        declaration=declarationServices.findDeclarationById(idDeclaration);
+        Gson gs=new Gson();
+        if(declaration!=null){
+            declarationDataBean=gs.fromJson(declaration.getDonnees(),DeclarationDataBean.class);
+        }
     }
 		void onValidateFromEditDeclarationsform() {	
 			
@@ -60,7 +75,7 @@ public class EditDeclaration {
 	              */ 
 	        	 
 				 if (declarationDataBean.getFirstName()==null){
-						System.out.println("firstaneme null");
+
 			            form.recordError(firstNameFild,"First Name is required.");
 					}
 				 
@@ -68,21 +83,30 @@ public class EditDeclaration {
 	        	 /*
 	              * validation of fields  after clicked validate 
 	              */
+
+
 	         }
 	    }
 		
 		@OnEvent(component="editDeclarationsform")
+        @CommitAfter
 		public void editer(){
          
 	         if(StringUtils.equals(action, saveSubmitTypeAction)){
 	        	 /*
 	              * opérations after clicked save 
-	              */ 
+	              */
+
+                 JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
+                 declaration.setDonnees(jsonDecDataBean.toString());
+                 declarationServices.updateDeclaration(declaration);
 	        	 
 	         } else if(StringUtils.equals(action, validateSubmitTypeAction)){
+
 	        	 /*
 	              * opérations after clicked validate 
 	              */
+
 	         }
 		}
 		

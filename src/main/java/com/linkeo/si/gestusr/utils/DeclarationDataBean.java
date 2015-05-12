@@ -14,7 +14,7 @@ public class DeclarationDataBean {
         this.id = id;
     }
     private String firstName;
-    private String LastName;
+    private String lastName;
     private String address;
     private String zip;
     private String city;
@@ -40,10 +40,10 @@ public class DeclarationDataBean {
         this.firstName = firstName;
     }
     public String getLastName() {
-        return LastName;
+        return lastName;
     }
     public void setLastName(String lastName) {
-        LastName = lastName;
+        this.lastName = lastName;
     }
     public String getAddress() {
         return address;

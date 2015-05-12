@@ -5,11 +5,12 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 06/05/2015.
  */
 
+import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.entities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationServices;
 import com.linkeo.si.gestusr.services.security.SecurityService;
-import com.linkeo.si.gestusr.utils.GridDataBean;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.tapestry5.Block;
 import org.apache.tapestry5.EventContext;
@@ -30,6 +31,7 @@ import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -39,6 +41,7 @@ import java.util.List;
 @Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class Index
 {
+
     @Inject
     private PeopleDao pdao;
 
@@ -50,7 +53,7 @@ public class Index
 
 
     @Property
-    private GridDataBean gridDataBean;
+    private Declaration declaration;
 
     @Inject
     private  SecurityService securityService;
@@ -85,96 +88,78 @@ public class Index
 	  */
 
     void setupRender() {
-        GridDataBean d=new GridDataBean();
+        Declaration d=new Declaration();
     }
 
-
-
-    public  BeanModel<GridDataBean> getDeclarationTraitedModel(){
-        BeanModel<GridDataBean> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(GridDataBean.class,messages);
-        gridDataBeanTraitedModel.include("uidCreateur","nameCreateur", "nameUser","dateCreation","dateCreation","ticketKey","dateTraitement");
+    public  BeanModel<Declaration> getDeclarationTraitedModel(){
+        BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class,messages);
+        gridDataBeanTraitedModel.add(GestusrConstants.creatorFisrAndLastName, null);
+        gridDataBeanTraitedModel.add(GestusrConstants.userFisrAndLastName,null);
+        gridDataBeanTraitedModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationDateTraitement,GestusrConstants.declarationJiraTicket);
         return gridDataBeanTraitedModel;
+
     }
 
-    public List<GridDataBean> getListtraitedDeclarations(){
+    public List<Declaration> getListtraitedDeclarations(){
 
-        List<GridDataBean> ret = new ArrayList<GridDataBean>();
         List<Declaration> declarations = declarationServices.getTraitedDeclarationsOfLastMonth();
-        for(Declaration d:declarations){
-            GridDataBean gridDataBean=new GridDataBean();
-            gridDataBean.setDateCreation(d.getDateCreation());
-            gridDataBean.setDateTraitement(d.getDateTraitement());
-            gridDataBean.setIdDeclaration(d.getId());
-            /*
-             * todo extraire le nom et prenom de commerciale
-             */
-            gridDataBean.setNameCreateur(pdao.findByUid(d.getUidCreateur())!=null ? pdao.findByUid(d.getUidCreateur()).getFirstName()+""+pdao.findByUid(d.getUidCreateur()).getLastName():null);
-            gridDataBean.setUidCreateur(d.getUidCreateur());
-            ret.add(gridDataBean);
-        }
-        return ret;
+        return declarations;
     }
 
-
-
-
-    public  BeanModel<GridDataBean> getDeclarationInProgressdModel(){
-        BeanModel<GridDataBean> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(GridDataBean.class,messages);
-        gridDataBeanInProgressdModel.include("uidCreateur","nameCreateur", "nameUser","dateCreation","ticketKey");
+    public  BeanModel<Declaration> getDeclarationInProgressdModel(){
+        BeanModel<Declaration> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(Declaration.class,messages);
+        gridDataBeanInProgressdModel.add(GestusrConstants.creatorFisrAndLastName,null);
+        gridDataBeanInProgressdModel.add(GestusrConstants.userFisrAndLastName,null);
+        gridDataBeanInProgressdModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationJiraTicket);
         return gridDataBeanInProgressdModel;
     }
 
-    @CommitAfter
-    public List<GridDataBean> getListDeclarationsraitementInProgress(){
 
-        List<GridDataBean> ret = new ArrayList<GridDataBean>();
+    public List<Declaration> getListDeclarationsraitementInProgress(){
+
         List<Declaration> declarations = declarationServices.getInProgressDeclarations();
-        for(Declaration d:declarations){
-            GridDataBean gridDataBean=new GridDataBean();
-            gridDataBean.setDateCreation(d.getDateCreation());
-            gridDataBean.setDateTraitement(d.getDateTraitement());
-            gridDataBean.setIdDeclaration(d.getId());
-            /*
-             * todo extraire le nom et prenom de commerciale
-             */
-            gridDataBean.setNameCreateur(pdao.findByUid(d.getUidCreateur())!=null ? pdao.findByUid(d.getUidCreateur()).getFirstName()+""+pdao.findByUid(d.getUidCreateur()).getLastName():null);
-            gridDataBean.setUidCreateur(d.getUidCreateur());
-            ret.add(gridDataBean);
-        }
-        return ret;
+        return declarations;
     }
 
 
 
-    public  BeanModel<GridDataBean> getDeclarationForValidationModel(){
-        BeanModel<GridDataBean> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(GridDataBean.class,messages);
-        gridDataBeanForValidationModel.add("action",null);
-        gridDataBeanForValidationModel.include("uidCreateur","nameCreateur", "nameUser","dateCreation","ticketKey","action");
+    public  BeanModel<Declaration> getDeclarationForValidationModel(){
+
+        BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class,messages);
+        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName,null);
+        gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName,null);
+        gridDataBeanForValidationModel.add(GestusrConstants.action,null);
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationJiraTicket,GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 
 
-    public List<GridDataBean> getListDeclarationForValidation(){
-
-        List<GridDataBean> ret = new ArrayList<GridDataBean>();
+    public List<Declaration> getListDeclarationForValidation(){
         List<Declaration> declarations = declarationServices.getStandByDeclarations();
-        for(Declaration d:declarations){
-            GridDataBean gridDataBean=new GridDataBean();
-            gridDataBean.setDateCreation(d.getDateCreation());
-            gridDataBean.setDateTraitement(d.getDateTraitement());
-            gridDataBean.setIdDeclaration(d.getId());
-            /*
-             * todo extraire le nom et prenom de commerciale
-             */
-            gridDataBean.setNameCreateur(pdao.findByUid(d.getUidCreateur())!=null ? pdao.findByUid(d.getUidCreateur()).getFirstName()+""+pdao.findByUid(d.getUidCreateur()).getLastName():null);
-            gridDataBean.setUidCreateur(d.getUidCreateur());
-            ret.add(gridDataBean);
+        return declarations;
+    }
+
+
+    public String getFirstAndLastNameOfCrator(String uid){
+        People p=pdao.findByUid(uid);
+        String ret="";
+        if(p!=null){
+          ret=p.getFirstName()!=null?p.getFirstName():"" + " " + p.getLastName()!=null?p.getLastName():"";
         }
         return ret;
     }
 
-
-
+    /*
+     * extract firstName and llastName of user created or to crate
+     */
+    public String getFirstAndLastNameOfUser(String donnees){
+        JSONObject jsonObject=JSONObject.fromObject(donnees);
+        String ret="";
+        if(jsonObject!=null){
+            ret=  jsonObject.get(String.valueOf(GestusrConstants.firstNameUserCreate)) + " " + jsonObject.get(String.valueOf(GestusrConstants.lastNameUserCreate)) ;
+        }
+        return  ret;
+    }
 
 
 }
