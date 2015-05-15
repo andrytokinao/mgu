@@ -37,9 +37,9 @@ public class GestusrConstants {
      public final static String lastNameUserCreate="lastName";
 
     /*
-     * Full names of the classes corresponding to acions
+     * Full names package of actions acions
      */
-
+    public final static String basePackageAction="com.linkeo.si.gestusr.actions";
 
 
     /*
