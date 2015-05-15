@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Created by wfarhat on 11/05/2015.
  */
-public interface DeclarationServices {
+public interface DeclarationService {
 
     public void addDeclaration(Declaration d);
     public void updateDeclaration(Declaration d);

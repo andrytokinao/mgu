@@ -4,7 +4,6 @@ import com.linkeo.si.gestusr.entities.Declaration;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
 import org.hibernate.criterion.Restrictions;
@@ -16,7 +15,7 @@ import java.util.List;
 /**
  * Created by wfarhat on 11/05/2015.
  */
-public class DeclarationServicesImp implements  DeclarationServices {
+public class DeclarationServiceImp implements DeclarationService {
 
     @Inject
     private  SecurityService securityService;

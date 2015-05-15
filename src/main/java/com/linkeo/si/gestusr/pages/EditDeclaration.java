@@ -1,10 +1,15 @@
 package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
+import com.linkeo.si.gestusr.actions.JiraUtilisateurCreation;
+import com.linkeo.si.gestusr.entities.Action;
 import com.linkeo.si.gestusr.entities.Declaration;
-import com.linkeo.si.gestusr.services.DeclarationServices;
+import com.linkeo.si.gestusr.services.ActionService;
+import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.Actionstate;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 
+import com.linkeo.si.gestusr.utils.DeclarationState;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -16,16 +21,29 @@ import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
-import org.apache.tapestry5.internal.structure.Page;
 import org.apache.tapestry5.ioc.annotations.Inject;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class EditDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
+    private String [] listCreateUserClasses={"com.linkeo.si.gestusr.actions.JiraUtilisateurCreation",
+                                             "com.linkeo.si.gestusr.actions.LdapJobAssociation",
+                                             "com.linkeo.si.gestusr.actions.LdapPeopleCreation",
+                                             "com.linkeo.si.gestusr.actions.MailBoxCreation",
+                                             "com.linkeo.si.gestusr.actions.MailFinTraitementEnvoi",
+                                             "com.linkeo.si.gestusr.actions.SiapcCrmUtilisateurCreation",
+                                             "com.linkeo.si.gestusr.actions.SiapCommercialCreation"};
 
-	private static final String saveSubmitTypeAction="saveSubmitType";
+
+    private static final String saveSubmitTypeAction="saveSubmitType";
 	private static final String validateSubmitTypeAction="validateSubmitType";
     private static final String exitSubmitTypeAction="exitSubmitType";
 	private String action;
@@ -34,7 +52,10 @@ public class EditDeclaration {
     private Index index;
 
     @Inject
-    private DeclarationServices declarationServices;
+    private DeclarationService declarationService;
+
+    @Inject
+    private ActionService actionService;
 
 	@Property
 	@Persist
@@ -68,7 +89,7 @@ public class EditDeclaration {
 	 
 	void onActivate(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
-        declaration=declarationServices.findDeclarationById(idDeclaration);
+        declaration= declarationService.findDeclarationById(idDeclaration);
         Gson gs=new Gson();
         if(declaration!=null){
             declarationDataBean=gs.fromJson(declaration.getDonnees(),DeclarationDataBean.class);
@@ -96,22 +117,63 @@ public class EditDeclaration {
 		
 		@OnEvent(component="editDeclarationsform")
         @CommitAfter
-		public void editer(){
-         
+		public void saveAfterSubmit(){
+            JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
+
 	         if(StringUtils.equals(action, saveSubmitTypeAction)){
 	        	 /*
 	              * opérations after clicked save 
 	              */
 
-                 JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
-                 declaration.setDonnees(jsonDecDataBean.toString());
-                 declarationServices.updateDeclaration(declaration);
+                 if(declaration!=null){
+                     declaration.setDonnees(jsonDecDataBean.toString());
+                     declarationService.updateDeclaration(declaration);
+                     logger.info("update of table delaration with id "+ declaration.getId()+ "------> Success");
+                 } else {
+                     logger.info("update of table delaration with id "+ declaration.getId()+ "------> failed");
+                 }
+
 	        	 
 	         } else if(StringUtils.equals(action, validateSubmitTypeAction)){
 
 	        	 /*
-	              * opérations after clicked validate 
+	              * opérations after clicked validate
+	              * 1: uppdate declaration table
 	              */
+
+                 if(declaration!=null){
+                     /*
+                      * fixme update only  donnees and state
+                      */
+                     declaration.setDonnees(jsonDecDataBean.toString());
+                     declaration.setState(DeclarationState.VALIDEE.toString());
+                     declarationService.updateDeclaration(declaration);
+                     logger.info("action : update of table delaration with id "+ declaration.getId()+ "------> Success");
+
+                     /*
+                      *  todo modier ticket jira
+                      */
+
+                     for(String actionCration:listCreateUserClasses){
+                         Class c = null;
+                         try {
+                             c = Class.forName(actionCration);
+                             Object obj = c.newInstance();
+                             Method  methodBuildJsonData = obj.getClass().getMethod("buildJsonData",String[].class,String.class);
+                             Method  methodGetPriority = obj.getClass().getMethod("getPriority");
+                             Field field = c.getField("params");
+
+                             executeAddActions(obj,declaration,methodBuildJsonData,methodGetPriority);
+                         } catch (ClassNotFoundException | InstantiationException  | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e ) {
+                             e.printStackTrace();
+                         }
+                     }
+
+
+             } else {
+                 logger.info("action : validate delaration with id "+ declaration.getId()+ "------> failed");
+             }
+
 
 	         }
 		}
@@ -141,4 +203,31 @@ public class EditDeclaration {
         return  index;
 
     }
+
+    /*
+     * method to create actions
+     */
+    private void executeAddActions(Object obj,Declaration declaration,Method methodBuildJsonData,Method methodGetPriority ) throws InvocationTargetException, IllegalAccessException {
+        Action  action=new Action();
+        // String ref=....;
+        // String message=....;
+        JSONObject deonnees= (JSONObject) methodBuildJsonData.invoke(obj,JiraUtilisateurCreation.params,declaration.getDonnees().toString());
+        Integer prioriy= (Integer) methodGetPriority.invoke(obj);
+        action.setPriorite(prioriy);
+        action.setEtat(Actionstate.TODO.toString());
+        action.setType(obj.getClass().getName());
+        action.setIdDeclaration(declaration.getId());
+        action.setDonnees(deonnees.toString());
+        actionService.addAction(action);
+    }
+
+    private Object[] transforFieldToTabOfString(Field field,Object obj) throws IllegalAccessException{
+        List<String> ret= new ArrayList<>();
+        Object[] object = (Object[]) field.get(obj);
+        for (int j = 0; j < object.length; j++) {
+           ret.add(object[j].toString());
+        }
+       return ret.toArray();
+    }
+
 }

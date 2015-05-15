@@ -28,8 +28,8 @@ public class Action extends GenericEntity {
     @Column(name = "Priorite")
     private int priorite;
 
-    @Column(name = "Id-declration")
-    private Long id_declaration;
+    @Column(name = "Id_declaration")
+    private Long IdDeclaration;
 
     @Column(name = "Donnees")
     private String donnees;
@@ -58,8 +58,8 @@ public class Action extends GenericEntity {
         return reference;
     }
 
-    public Long getId_declaration() {
-        return id_declaration;
+    public Long getIdDeclaration() {
+        return IdDeclaration;
     }
 
     public String getDonnees() {
@@ -94,8 +94,8 @@ public class Action extends GenericEntity {
         this.donnees = donnees;
     }
 
-    public void setId_declaration(Long id_declaration) {
-        this.id_declaration = id_declaration;
+    public void setIdDeclaration(Long idDeclaration) {
+        this.IdDeclaration = idDeclaration;
     }
 
     public void setPriorite(int priorite) {

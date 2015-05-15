@@ -33,6 +33,7 @@ public class DeclarationDataBean {
     private String hardware;
     private String software;
     private String telLinkeo;
+
     public String getFirstName() {
         return firstName;
     }

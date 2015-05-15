@@ -8,19 +8,14 @@ package com.linkeo.si.gestusr.pages;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.entities.Declaration;
-import com.linkeo.si.gestusr.services.DeclarationServices;
+import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
-import org.apache.tapestry5.Block;
-import org.apache.tapestry5.EventContext;
 import org.apache.tapestry5.SymbolConstants;
 import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.InjectPage;
-import org.apache.tapestry5.annotations.Log;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.beaneditor.BeanModel;
-import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.ioc.annotations.Symbol;
@@ -29,9 +24,6 @@ import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
 import org.apache.tapestry5.services.javascript.JavaScriptSupport;
 import org.slf4j.Logger;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -46,7 +38,7 @@ public class Index
     private PeopleDao pdao;
 
     @Inject
-    private DeclarationServices declarationServices;
+    private DeclarationService declarationService;
 
     @Inject
     private JavaScriptSupport javaScriptSupport;
@@ -102,7 +94,7 @@ public class Index
 
     public List<Declaration> getListtraitedDeclarations(){
 
-        List<Declaration> declarations = declarationServices.getTraitedDeclarationsOfLastMonth();
+        List<Declaration> declarations = declarationService.getTraitedDeclarationsOfLastMonth();
         return declarations;
     }
 
@@ -117,7 +109,7 @@ public class Index
 
     public List<Declaration> getListDeclarationsraitementInProgress(){
 
-        List<Declaration> declarations = declarationServices.getInProgressDeclarations();
+        List<Declaration> declarations = declarationService.getInProgressDeclarations();
         return declarations;
     }
 
@@ -135,7 +127,7 @@ public class Index
 
 
     public List<Declaration> getListDeclarationForValidation(){
-        List<Declaration> declarations = declarationServices.getReadyForValidationDeclarations();
+        List<Declaration> declarations = declarationService.getReadyForValidationDeclarations();
         return declarations;
     }
 
