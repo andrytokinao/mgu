@@ -13,9 +13,9 @@ import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.tapestry5.SymbolConstants;
-import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.beaneditor.BeanModel;
+import org.apache.tapestry5.internal.structure.Page;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.ioc.annotations.Symbol;
@@ -37,6 +37,7 @@ public class Index
     @Inject
     private PeopleDao pdao;
 
+
     @Inject
     private DeclarationService declarationService;
 
@@ -45,6 +46,7 @@ public class Index
 
 
     @Property
+    @SessionState
     private Declaration declaration;
 
     @Inject
@@ -60,6 +62,12 @@ public class Index
     @Inject
     @Symbol(SymbolConstants.TAPESTRY_VERSION)
     private String tapestryVersion;
+
+    @InjectPage
+    private EditDeclaration editDeclaration;
+    @SessionState
+    private boolean editFlag ;
+
 
     public Index() {
     }
@@ -87,9 +95,9 @@ public class Index
         BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class,messages);
         gridDataBeanTraitedModel.add(GestusrConstants.creatorFisrAndLastName, null);
         gridDataBeanTraitedModel.add(GestusrConstants.userFisrAndLastName,null);
-        gridDataBeanTraitedModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationDateTraitement,GestusrConstants.declarationJiraTicket);
+        gridDataBeanTraitedModel.add(GestusrConstants.action, null);
+        gridDataBeanTraitedModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationDateTraitement,GestusrConstants.declarationJiraTicket,GestusrConstants.action);
         return gridDataBeanTraitedModel;
-
     }
 
     public List<Declaration> getListtraitedDeclarations(){
@@ -102,7 +110,8 @@ public class Index
         BeanModel<Declaration> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(Declaration.class,messages);
         gridDataBeanInProgressdModel.add(GestusrConstants.creatorFisrAndLastName,null);
         gridDataBeanInProgressdModel.add(GestusrConstants.userFisrAndLastName,null);
-        gridDataBeanInProgressdModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationJiraTicket);
+        gridDataBeanInProgressdModel.add(GestusrConstants.action, null);
+        gridDataBeanInProgressdModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationJiraTicket,GestusrConstants.action);
         return gridDataBeanInProgressdModel;
     }
 
@@ -151,6 +160,31 @@ public class Index
             ret=  jsonObject.get(String.valueOf(GestusrConstants.firstNameUserCreate)) + " " + jsonObject.get(String.valueOf(GestusrConstants.lastNameUserCreate)) ;
         }
         return  ret;
+    }
+
+
+    EditDeclaration onActionFromEditDeclaration(long idDeclaration)
+    {
+        editFlag=true;
+        declaration=declarationService.findDeclarationById(idDeclaration);
+        return editDeclaration;
+
+    }
+
+    EditDeclaration onActionFromDisplayTraitedDeclaration(long idDeclaration)
+    {
+        editFlag=false;
+        declaration=declarationService.findDeclarationById(idDeclaration);
+        return editDeclaration;
+
+    }
+
+    EditDeclaration onActionFromDisplayInProgressDeclaration(long idDeclaration)
+    {
+        editFlag=false;
+        declaration=declarationService.findDeclarationById(idDeclaration);
+        return editDeclaration;
+
     }
 
 

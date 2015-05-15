@@ -4,6 +4,8 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 07/05/2015.
  */
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.entities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
@@ -20,7 +22,7 @@ import org.apache.tapestry5.ioc.annotations.Inject;
 
 import java.util.Date;
 
-@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
+@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"})
 public class AddDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
@@ -80,8 +82,8 @@ public class AddDeclaration {
         declaration.setDateCreation(new Date());
         declaration.setState(DeclarationState.STANDBY.toString());
         declaration.setUidCreateur(securityService.getUserID());
-        JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
-        declaration.setDonnees(jsonDecDataBean.toString());
+        Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        declaration.setDonnees(gson.toJson(declarationDataBean).toString());
         declarationService.addDeclaration(declaration);
         logger.info("adding declaration with StandBy state -----> success ");
         /*

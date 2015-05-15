@@ -31,7 +31,7 @@
                                     <table  t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
                                             t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" >
                                         <p:actionCell>
-                                            <a t:type="pagelink" t:page="EditDeclaration" t:context="declaration.id"><img src="${context:images/edit.png}" width="20" height="20"/></a>
+                                            <t:actionlink t:id="editDeclaration" context="declaration.id"><img src="${context:images/edit.png}" width="20" height="20"/></t:actionlink>
                                         </p:actionCell>
                                         <p:creatorFisrAndLastNameCell>
                                             ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
@@ -51,6 +51,9 @@
                             <div class="eg largfixe">
                                 <table  t:type="grid" t:source="listDeclarationsraitementInProgress" t:row="declaration"
                                         t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                    <p:actionCell>
+                                        <t:actionlink t:id="displayInProgressDeclaration" context="declaration.id"><img src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    </p:actionCell>
                                     <p:creatorFisrAndLastNameCell>
                                         ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
                                     </p:creatorFisrAndLastNameCell>
@@ -64,10 +67,14 @@
 
                         </div>
 
+
                         <div id="tab3" class="tab-pane">
                             <div class="eg largfixe">
                                 <table  t:type="grid" t:source="listtraitedDeclarations" t:row="declaration"
                                         t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" >
+                                    <p:actionCell>
+                                        <t:actionlink t:id="displayTraitedDeclaration" context="declaration.id"><img src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    </p:actionCell>
                                     <p:creatorFisrAndLastNameCell>
                                         ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
                                     </p:creatorFisrAndLastNameCell>

@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.actions.JiraUtilisateurCreation;
@@ -44,6 +45,11 @@ public class EditDeclaration {
     private static final String exitSubmitTypeAction="exitSubmitType";
 	private String action;
 
+    @Property
+    @SessionState
+    private boolean editFlag ;
+
+
     @InjectPage
     private Index index;
 
@@ -57,7 +63,7 @@ public class EditDeclaration {
 	@Persist
 	private DeclarationDataBean declarationDataBean;
 
-    @Persist
+    @SessionState
     @Property
     private Declaration declaration;
 	
@@ -73,23 +79,24 @@ public class EditDeclaration {
     @Component(id = "exitSubmitType")
     private Submit exitSubmitType;
 
-	@Property
-	private Long idDeclaration;
 
-	 @Component(id = "editDeclarationsform")
-	 private Form form;
+    @Component(id = "editDeclarationsform")
+    private Form form;
 	 
-	 void setupRender() {
+	void setupRender() {
+        logger.info("editFlag= "+editFlag);
         logger.info("Initialisation de la page editDeclaration");
+        // Gson gs=new Gson();
+        Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        if(declaration!=null){
+            logger.debug("declaration Id  wanted: " + declaration.getId());
+            logger.debug("declaration date: "+declaration.getDonnees());
+            declarationDataBean=gson.fromJson(declaration.getDonnees(),DeclarationDataBean.class);
+        }
 	}
 	 
-	void onActivate(Long idDeclaration) {
-        this.idDeclaration = idDeclaration;
-        declaration= declarationService.findDeclarationById(idDeclaration);
-        Gson gs=new Gson();
-        if(declaration!=null){
-            declarationDataBean=gs.fromJson(declaration.getDonnees(),DeclarationDataBean.class);
-        }
+	void onActivate() {
+
     }
 		void onValidateFromEditDeclarationsform() {	
 			
@@ -114,7 +121,8 @@ public class EditDeclaration {
 		@OnEvent(component="editDeclarationsform")
         @CommitAfter
 		public void saveAfterSubmit(){
-            JSONObject jsonDecDataBean= JSONObject.fromObject(declarationDataBean);
+            Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+            String jsonDecDataBean= gson.toJson(declarationDataBean);
 
 	         if(StringUtils.equals(action, saveSubmitTypeAction)){
 	        	 /*
@@ -122,7 +130,7 @@ public class EditDeclaration {
 	              */
 
                  if(declaration!=null){
-                     declaration.setDonnees(jsonDecDataBean.toString());
+                     declaration.setDonnees(jsonDecDataBean);
                      declarationService.updateDeclaration(declaration);
                      logger.info("update of table delaration with id "+ declaration.getId()+ "------> Success");
                  } else {
@@ -141,7 +149,7 @@ public class EditDeclaration {
                      /*
                       * fixme update only  donnees and state
                       */
-                     declaration.setDonnees(jsonDecDataBean.toString());
+                     declaration.setDonnees(jsonDecDataBean);
                      declaration.setState(DeclarationState.VALIDEE.toString());
                      declarationService.updateDeclaration(declaration);
                      logger.info("action : update of table delaration with id "+ declaration.getId()+ "------> Success");
@@ -169,9 +177,6 @@ public class EditDeclaration {
                              }
                          }
                      }
-
-
-
 
              } else {
                  logger.info("action : validate delaration with id "+ declaration.getId()+ "------> failed");

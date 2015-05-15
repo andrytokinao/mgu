@@ -115,11 +115,14 @@
                     </td>
                 </tr>
                   <tr>
-                   <td>
-                       <input type="submit" value="${message:button_update}"  t:id="saveSubmitType" />
-                       <input type="submit" value="${message:button_validate}"  t:id="validateSubmitType" />
-                       <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" />
-                   </td>
+                      <td>
+                          <t:if test="editFlag">
+                              <input type="submit" value="${message:button_update}"  t:id="saveSubmitType" />
+                              <input type="submit" value="${message:button_validate}"  t:id="validateSubmitType" />
+                          </t:if>
+                          <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" />
+                      </td>
+
 
                 </tr>
             </table>
