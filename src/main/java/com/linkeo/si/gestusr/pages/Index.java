@@ -8,6 +8,8 @@ package com.linkeo.si.gestusr.pages;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.entities.Declaration;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -15,7 +17,6 @@ import net.sf.json.JSONObject;
 import org.apache.tapestry5.SymbolConstants;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.beaneditor.BeanModel;
-import org.apache.tapestry5.internal.structure.Page;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.ioc.annotations.Symbol;
@@ -33,6 +34,9 @@ import java.util.List;
 @Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class Index
 {
+
+    @Inject
+    private CommercialDao commercialDao;
 
     @Inject
     private PeopleDao pdao;
@@ -87,9 +91,8 @@ public class Index
 	  * construire un modèle pour la liste des GridDataBeans traitées
 	  */
 
-    void setupRender() {
-        Declaration d=new Declaration();
-    }
+    void setupRender() {Declaration d=new Declaration();
+    logger.info(commercialDao.findById(4).getUidCommercial());}
 
     public  BeanModel<Declaration> getDeclarationTraitedModel(){
         BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class,messages);
@@ -186,6 +189,7 @@ public class Index
         return editDeclaration;
 
     }
+
 
 
 }

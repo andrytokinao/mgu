@@ -380,6 +380,17 @@
 			<scope>compile</scope>
 		</dependency>
 
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+            <version>${spring.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+            <version>3.1.2.RELEASE</version>
+        </dependency>
 		<dependency>
 			<groupId>com.linkeo.si</groupId>
 			<artifactId>siCommons</artifactId>
@@ -559,6 +570,13 @@
             <artifactId>reflections-maven</artifactId>
             <version>0.9.9-RC2</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.quartz-scheduler</groupId>
+            <artifactId>quartz</artifactId>
+            <version>1.7.2</version>
+        </dependency>
+
 
     </dependencies>
 

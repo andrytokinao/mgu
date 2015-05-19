@@ -1,0 +1,184 @@
+package com.linkeo.si.gestusr.hibernate.apc.entities;
+
+import com.linkeo.si.gestusr.entities.GenericEntity;
+
+import javax.persistence.*;
+import java.io.Serializable;
+import java.sql.Date;
+import java.util.List;
+
+/**
+ * Created by wfarhat on 18/05/2015.
+ */
+@Entity
+@Table(name = "commercial", schema = "", catalog = "siapc")
+public class Commercial extends GenericEntity implements Serializable {
+    private Integer idCommercial;
+    private String uidCommercial;
+    private String codeComptable;
+    private Integer trendOrder;
+    private Date dateDepart;
+    private Date nouvelleRem;
+    private Integer priorite;
+    private Integer zone;
+    private Integer commercialProfil;
+    private Integer commercialRole;
+    private Integer cdz;
+
+    @Id
+    @Column(name = "id_commercial")
+    public Integer getIdCommercial() {
+        return idCommercial;
+    }
+
+    public void setIdCommercial(Integer idCommercial) {
+        this.idCommercial = idCommercial;
+    }
+
+    @Basic
+    @Column(name = "uid_commercial")
+    public String getUidCommercial() {
+        return uidCommercial;
+    }
+
+    public void setUidCommercial(String uidCommercial) {
+        this.uidCommercial = uidCommercial;
+    }
+
+    @Basic
+    @Column(name = "code_comptable")
+    public String getCodeComptable() {
+        return codeComptable;
+    }
+
+    public void setCodeComptable(String codeComptable) {
+        this.codeComptable = codeComptable;
+    }
+
+
+    @Basic
+    @Column(name = "trend_order")
+    public Integer getTrendOrder() {
+        return trendOrder;
+    }
+
+    public void setTrendOrder(Integer trendOrder) {
+        this.trendOrder = trendOrder;
+    }
+
+    @Basic
+    @Column(name = "date_depart")
+    public Date getDateDepart() {
+        return dateDepart;
+    }
+
+    public void setDateDepart(Date dateDepart) {
+        this.dateDepart = dateDepart;
+    }
+
+    @Basic
+    @Column(name = "nouvelle_rem")
+    public Date getNouvelleRem() {
+        return nouvelleRem;
+    }
+
+    public void setNouvelleRem(Date nouvelleRem) {
+        this.nouvelleRem = nouvelleRem;
+    }
+
+    @Basic
+    @Column(name = "priorite")
+    public Integer getPriorite() {
+        return priorite;
+    }
+
+    public void setPriorite(Integer priorite) {
+        this.priorite = priorite;
+    }
+
+    @Basic
+    @Column(name="id_profil_commercial")
+    public Integer getCommercialProfil() {
+        return commercialProfil;
+    }
+
+    @Basic
+    @Column(name="id_role_commercial")
+    public Integer getCommercialRole() {
+        return commercialRole;
+    }
+
+    public void setCommercialProfil(Integer commercialProfil) {
+        this.commercialProfil = commercialProfil;
+    }
+
+    public void setCommercialRole(Integer commercialRole) {
+        this.commercialRole = commercialRole;
+    }
+
+    public void setCdz(Integer cdz) {
+        this.cdz = cdz;
+
+    }
+
+    @Basic
+    @Column(name="id_cds")
+    public Integer getCdz() {
+
+        return cdz;
+    }
+
+    @Basic
+    @Column(name="id_zone")
+    public Integer getZone() {
+        return zone;
+    }
+
+    public void setZone(Integer zone) {
+        this.zone = zone;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Commercial)) return false;
+
+        Commercial that = (Commercial) o;
+
+        if (!cdz.equals(that.cdz)) return false;
+        if (!codeComptable.equals(that.codeComptable)) return false;
+        if (!commercialProfil.equals(that.commercialProfil)) return false;
+        if (!commercialRole.equals(that.commercialRole)) return false;
+        if (!dateDepart.equals(that.dateDepart)) return false;
+        if (!idCommercial.equals(that.idCommercial)) return false;
+        if (!nouvelleRem.equals(that.nouvelleRem)) return false;
+        if (!priorite.equals(that.priorite)) return false;
+        if (!trendOrder.equals(that.trendOrder)) return false;
+        if (!uidCommercial.equals(that.uidCommercial)) return false;
+        if (!zone.equals(that.zone)) return false;
+
+        return true;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = idCommercial.hashCode();
+        result = 31 * result + uidCommercial.hashCode();
+        result = 31 * result + codeComptable.hashCode();
+        result = 31 * result + trendOrder.hashCode();
+        result = 31 * result + dateDepart.hashCode();
+        result = 31 * result + nouvelleRem.hashCode();
+        result = 31 * result + priorite.hashCode();
+        result = 31 * result + zone.hashCode();
+        result = 31 * result + commercialProfil.hashCode();
+        result = 31 * result + commercialRole.hashCode();
+        result = 31 * result + cdz.hashCode();
+        return result;
+    }
+
+    @Override
+    @Transient
+    public Object getEntityId() {
+        return idCommercial;
+    }
+}

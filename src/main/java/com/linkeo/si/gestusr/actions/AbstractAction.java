@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.actions;
 
 import net.sf.json.JSONObject;
+import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -8,12 +9,16 @@ import java.util.Map;
 /**
  * Created by wfarhat on 13/05/2015.
  */
+
+
+@Repository
 public abstract class AbstractAction {
 
     protected String message;
     protected boolean result;
     protected final int   priority = 10;
-    protected JSONObject donneesAction;
+    protected String donneesAction;
+    protected int idDeclaration;
 
     /*
      * todo Il faut spécifier les données partagées récupérés de
