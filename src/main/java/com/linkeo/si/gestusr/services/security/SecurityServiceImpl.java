@@ -2,13 +2,10 @@ package com.linkeo.si.gestusr.services.security;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.utils.spring.security.WcbUserDetails;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.security.Authentication;
 import org.springframework.security.GrantedAuthority;
@@ -16,112 +13,92 @@ import org.springframework.security.context.SecurityContext;
 import org.springframework.security.context.SecurityContextHolder;
 import org.springframework.security.userdetails.UserDetails;
 
-import java.util.List;
-
 /**
- * @author sbennisfeddoul
- * 
+ * Default implementation of the {@link SecurityService}.
+ *
+ * @author ravelomanantsoa Created on 15 avr. 2010
  */
 public class SecurityServiceImpl implements SecurityService {
     private Logger log = LoggerFactory.getLogger(getClass());
 
     @Inject
     private PeopleDao peopleDao;
-	/**
-	 * Gets user details
-	 */
-	@Override
-	public UserDetails getUserDetails() {
-		Authentication authentication = getAuthentication();
-		if (authentication == null)
-			return null;
-		return (UserDetails) authentication.getPrincipal();
-	}
 
-	public WcbUserDetails getWcbUserDetails() {
-		return (WcbUserDetails) getUserDetails();
-	}
-	
-    /**
-     * Gets the Authentication
-     */
-	@Override
-    public Authentication getAuthentication()
-    {
-		SecurityContext securityContext = getSecurityContext();
-		if(securityContext == null)
-			return null;
-		return securityContext.getAuthentication();
-    }
-	
-	 /**
-     * Gets the SecurityContext
-     */
-	@Override
-    public SecurityContext getSecurityContext()
-    {
-	    return SecurityContextHolder.getContext();
+    @Override
+    public GrantedAuthority[] getAuthorities() {
+        Authentication authentication = getAuthentication();
+        return (authentication != null ? authentication.getAuthorities() : null);
     }
 
-	@Override
-	public GrantedAuthority[] getAuthorities() {
-		Authentication authentication = getAuthentication();
-		return (authentication != null ? authentication.getAuthorities() : null);
-	}
+    @Override
+    public UserDetails getUserDetails() {
+        Authentication authentication = getAuthentication();
+        return (UserDetails) (authentication != null ? authentication.getPrincipal() : null);
+    }
 
-	public String getUserID() {
-		UserDetails userDetails = getUserDetails();
-		return (userDetails != null ? userDetails.getUsername() : null);
-	}
+    @Override
+    public boolean isUserInRole(String role) {
+        boolean res = false;
+        GrantedAuthority[] grantedAuthorities = getAuthorities();
+        if (grantedAuthorities != null) {
+            for (GrantedAuthority grantedAuthority : grantedAuthorities) {
+                if (StringUtils.equalsIgnoreCase(grantedAuthority.getAuthority(), role)) {
+                    res = true;
+                    break;
+                }
+            }
+        }
+        return res;
+    }
 
-	@Override
-	public boolean isUserInRole(String role) {
-		boolean res = false;
-		GrantedAuthority[] grantedAuthorities = getAuthorities();
-		if (grantedAuthorities != null) {
-			for (GrantedAuthority grantedAuthority : grantedAuthorities) {
-				if (StringUtils.equalsIgnoreCase(grantedAuthority.getAuthority(), role)) {
-					res = true;
-					break;
-				}
-			}
-		}
-		return res;
-	}
+    @Override
+    public boolean isUserInAnyRole(String... roles) {
+        if (roles == null || roles.length == 0)
+            return false;
 
-	@Override
-	public boolean isUserInAnyRole(String... roles) {
-		if (roles == null || roles.length == 0)
-			return false;
+        GrantedAuthority[] grantedAuthorities = getAuthorities();
+        if (grantedAuthorities == null)
+            return false;
 
-		GrantedAuthority[] grantedAuthorities = getAuthorities();
-		if (grantedAuthorities == null)
-			return false;
+        for (GrantedAuthority grantedAuthority : grantedAuthorities) {
+            for (String role : roles) {
+                if (StringUtils.equalsIgnoreCase(grantedAuthority.getAuthority(), role))
+                    return true;
+            }
+        }
 
-		for (GrantedAuthority grantedAuthority : grantedAuthorities) {
-			for (String role : roles) {
-				if (StringUtils.equalsIgnoreCase(grantedAuthority.getAuthority(), role))
-					return true;
-			}
-		}
+        return false;
+    }
 
-		return false;
-	}
+    @Override
+    public Authentication getAuthentication() {
+        SecurityContext securityContext = getSecurityContext();
+        return (securityContext != null ? securityContext.getAuthentication() : null);
+    }
 
+    @Override
+    public SecurityContext getSecurityContext() {
+        return SecurityContextHolder.getContext();
+    }
 
-	public String getUserClient() {
-		return getWcbUserDetails().getClient();
-	}
+    public String getUserID() {
+        UserDetails userDetails = getUserDetails();
+        return (userDetails != null ? userDetails.getUsername() : null);
+    }
 
-	public List<String> getUserCodesBoutons() {
-		return getWcbUserDetails().getCodeBoutons();
-	}
+    public People getPeopleFromUserID() {
+        return getPeopleFromUserID(getUserID());
+    }
 
-	public boolean hasUserCodeBouton(String codeBouton) {
-		List<String> cbs = getUserCodesBoutons();
-		return (CollectionUtils.isNotEmpty(cbs) && StringUtils.isNotBlank(codeBouton) && cbs.contains(codeBouton));
-	}
-
+    public People getPeopleFromUserID(String uid) {
+        People people = null;
+        try {
+            people = peopleDao.findByUid(uid);
+        } catch (NameNotFoundException exc) {
+            log.warn("User " + uid + " was not found in LDAP: " + exc.getMessage());
+        }
+        return people;
+    }
 
     /**
      * Gets the user name.
@@ -183,17 +160,6 @@ public class SecurityServiceImpl implements SecurityService {
     }
 
 
-    public People getPeopleFromUserID(String uid) {
-        People people = null;
-        try {
-            people = peopleDao.findByUid(uid);
-        } catch (NameNotFoundException exc) {
-            log.warn("User " + uid + " was not found in LDAP: " + exc.getMessage());
-        }
-        return people;
-    }
-
-
     public String getUserMainSecurityRole() {
         String mainRole = null;
 
@@ -202,6 +168,7 @@ public class SecurityServiceImpl implements SecurityService {
             for (GrantedAuthority ga : list) {
                 if (StringUtils.equalsIgnoreCase(ga.getAuthority(), "ROLE_ADMIN"))
                     mainRole = "ADMIN";
+
                 if (mainRole != null)
                     break;
             }
@@ -209,5 +176,4 @@ public class SecurityServiceImpl implements SecurityService {
 
         return mainRole;
     }
-
 }
