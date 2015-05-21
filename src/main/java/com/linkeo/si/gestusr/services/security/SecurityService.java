@@ -1,42 +1,45 @@
 package com.linkeo.si.gestusr.services.security;
 
-import com.linkeo.si.gestusr.utils.spring.security.WcbUserDetails;
 import org.springframework.security.Authentication;
 import org.springframework.security.GrantedAuthority;
 import org.springframework.security.context.SecurityContext;
 import org.springframework.security.userdetails.UserDetails;
 
-import java.util.List;
+import com.linkeo.si.commons.directory.People;
 
 /**
- * @author sbennisfeddoul
- * 
+ * Defines all security's methods and constants.
+ *
+ * @author ravelomanantsoa Created on 15 avr. 2010
  */
 public interface SecurityService {
+	/**
+	 * gets {@link SecurityContext}
+	 *
+	 * @return
+	 */
+	SecurityContext getSecurityContext();
 
 	/**
-	 * Gets the SecurityContext
+	 * gets {@link Authentication}
+	 *
+	 * @return
 	 */
-	public SecurityContext getSecurityContext();
+	Authentication getAuthentication();
 
 	/**
-	 * Gets the Authentication
+	 * gets user details
+	 *
+	 * @return
 	 */
-	public Authentication getAuthentication();
-
-	/**
-	 * Gets user details
-	 */
-	public UserDetails getUserDetails();
-
-	public WcbUserDetails getWcbUserDetails();
+	UserDetails getUserDetails();
 
 	/**
 	 * gets authorities granted to the user
 	 *
 	 * @return
 	 */
-	public GrantedAuthority[] getAuthorities();
+	GrantedAuthority[] getAuthorities();
 
 	/**
 	 * checks whether the user is in the given role
@@ -44,7 +47,7 @@ public interface SecurityService {
 	 * @param role
 	 * @return
 	 */
-	public boolean isUserInRole(String role);
+	boolean isUserInRole(String role);
 
 	/**
 	 * checks whether the user is in any of the given roles.
@@ -52,43 +55,39 @@ public interface SecurityService {
 	 * @param role the role
 	 * @return true, if is user in any role
 	 */
-	public boolean isUserInAnyRole(String... role);
+	boolean isUserInAnyRole(String... role);
 
 	/**
 	 * Gets the user ID.
 	 *
 	 * @return the user uid
 	 */
-	public String getUserID();
+	String getUserID();
 
-	public String getUserClient();
+	String getUserMainSecurityRole();
 
-	public List<String> getUserCodesBoutons();
+	People getPeopleFromUserID();
 
-	public boolean hasUserCodeBouton(String codeBouton);
+	People getPeopleFromUserID(String uid);
 
+	/**
+	 * Gets the user name.
+	 *
+	 * @return the user first name, or the user display name, or the user uid
+	 */
+	String getUserName();
 
+	/**
+	 * Gets the user name.
+	 *
+	 * @return the display user name, or the user uid
+	 */
+	String getFullUserName();
 
-    /**
-     * Gets the user name.
-     *
-     * @return the user first name, or the user display name, or the user uid
-     */
-    public String getUserName();
-
-    /**
-     * Gets the user name.
-     *
-     * @return the display user name, or the user uid
-     */
-    public String getFullUserName();
-
-    /**
-     * Gets the user name.
-     *
-     * @return the user first name, or the user uid
-     */
-    public String getUserFirstName();
-
-    public String getUserMainSecurityRole();
+	/**
+	 * Gets the user name.
+	 *
+	 * @return the user first name, or the user uid
+	 */
+	String getUserFirstName();
 }
