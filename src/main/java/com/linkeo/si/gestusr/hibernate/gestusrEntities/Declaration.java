@@ -20,6 +20,8 @@ public class Declaration extends GenericEntity {
 
     @Column(name = "Date_creation")
     private Date dateCreation;
+    @Column(name = "Uid_user")
+    private String uidUser;
     @Column(name = "Uid_createur")
     private String uidCreateur;
     @Column(name = "Date_traitement")
@@ -30,6 +32,14 @@ public class Declaration extends GenericEntity {
     private String donnees;
     @Column(name = "Ticket_Key")
     private String jiraTicket;
+
+    public void setUidUser(String uidUser) {
+        this.uidUser = uidUser;
+    }
+
+    public String getUidUser() {
+        return uidUser;
+    }
 
     public void setId(Long id) {
         this.id = id;

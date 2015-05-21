@@ -3,12 +3,16 @@ package com.linkeo.si.gestusr.actions;
 import com.google.gson.Gson;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
+import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -17,10 +21,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 public class SiapCommercialCreation extends AbstractAction implements  CreateUserAction{
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    public static final String[] params={GestusrConstants.declarationDataBeanfirstName,GestusrConstants.declarationDataBeanLastNme} ;
+    public static final String[] params={GestusrConstants.declarationDataBeanZone} ;
 
     @Autowired
     private CommercialDao commercialDao;
+
+    @Inject
+    @Autowired
+    private DeclarationService declarationService;
+
 
     public CommercialDao getCommercialDao() {
         return commercialDao;
@@ -31,24 +40,52 @@ public class SiapCommercialCreation extends AbstractAction implements  CreateUse
     }
 
     @Override
-    public void init(int idDeclaration, String jsonParameters) {
+    public void init(Long idDeclaration, String jsonParameters) {
         this.idDeclaration=idDeclaration;
         this.donneesAction=jsonParameters;
     }
 
-       @Override
+    @Override
     public void execute(  ){
-        log.info("execution of action addCommercial  "+commercialDao.findById(4).getUidCommercial());
-       /* Commercial commercial =new Commercial();
-        commercial.setUidCommercial("testttt2");
-        commercial.setCdz(4);
-        commercial.setPriorite(2);
-        commercial.setZone(5);
-        commercial.setIdCommercial(0);
-      //commercialDao.add(commercial);
-      */
+        String uid;
+        log.info("begin execution  action SiapcCommercialCreation");
+        Declaration declaration=declarationService.findDeclarationById(idDeclaration);
+        Gson gson=new Gson();
+        if(declaration!=null){
+           uid=declaration.getUidUser();
+            if (!StringUtils.equals(uid,null)){
+                Commercial commercial=new Commercial();
+                commercial.setIdCommercial(0);
+                commercial.setIdCommercial(0);
+                JSONObject jsonObject =JSONObject.fromObject(donneesAction);
+                String idZone=jsonObject.getString(GestusrConstants.declarationDataBeanZone);
+                if(!(StringUtils.equals(idZone,null)) || !StringUtils.isNumeric(idZone)){
+                    commercial.setZone(Integer.parseInt(idZone));
+                    commercial.setPriorite(4);
+                    try {
+                        commercialDao.add(commercial);
+                    } catch(Exception e){
+                        log.error("Errror when executing add commercial");
+                        message="Errror when executing add commercial";
+                        result=false;
+                    }
+                } else{
+                    log.error("Errror idZone format when executing "+this.getClass().getName());
+                    message="Errror idZone format when executing "+this.getClass().getName();
+                    result=false;
+                }
 
+            } else{
+                log.error("Errror gettinguidUser when executing "+this.getClass().getName());
+                message="Errror gettinguidUser when executing "+this.getClass().getName();
+                result=false;
+            }
 
+        } else{
+            log.error("load declaration with id "+idDeclaration+" ---->failed");
+            message="Errror getting declaration";
+            result=false;
+        }
     }
 
 

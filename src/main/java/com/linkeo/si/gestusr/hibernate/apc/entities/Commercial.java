@@ -22,7 +22,7 @@ public class Commercial extends GenericEntity implements Serializable {
     private Integer zone;
     private Integer commercialProfil;
     private Integer commercialRole;
-    private Integer cdz;
+    private Integer cds;
 
     @Id
     @Column(name = "id_commercial")
@@ -115,16 +115,15 @@ public class Commercial extends GenericEntity implements Serializable {
         this.commercialRole = commercialRole;
     }
 
-    public void setCdz(Integer cdz) {
-        this.cdz = cdz;
+    public void setCds(Integer cds) {
+        this.cds = cds;
 
     }
 
     @Basic
     @Column(name="id_cds")
-    public Integer getCdz() {
-
-        return cdz;
+    public Integer getCds() {
+        return cds;
     }
 
     @Basic
@@ -144,7 +143,7 @@ public class Commercial extends GenericEntity implements Serializable {
 
         Commercial that = (Commercial) o;
 
-        if (!cdz.equals(that.cdz)) return false;
+        if (!cds.equals(that.cds)) return false;
         if (!codeComptable.equals(that.codeComptable)) return false;
         if (!commercialProfil.equals(that.commercialProfil)) return false;
         if (!commercialRole.equals(that.commercialRole)) return false;
@@ -171,7 +170,7 @@ public class Commercial extends GenericEntity implements Serializable {
         result = 31 * result + zone.hashCode();
         result = 31 * result + commercialProfil.hashCode();
         result = 31 * result + commercialRole.hashCode();
-        result = 31 * result + cdz.hashCode();
+        result = 31 * result + cds.hashCode();
         return result;
     }
 

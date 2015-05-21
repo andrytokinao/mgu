@@ -9,10 +9,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class LdapPeopleCreation extends AbstractAction implements  CreateUserAction {
     public static final String[] params={GestusrConstants.declarationDataBeanfirstName,GestusrConstants.declarationDataBeanLastNme} ;
-
+    private final int   priority = 10;
 
     @Override
-    public void init(int idDeclaration, String jsonParameters) {
+    public void init(Long idDeclaration, String jsonParameters) {
 
     }
 

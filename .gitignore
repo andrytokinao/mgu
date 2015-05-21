@@ -5,3 +5,6 @@ src/main/webapp/WEB-INF/lib
 src/main/webapp/META-INF
 gestusr.iml
 .idea/
+
+gestusr.ids
+gestusr.ipr

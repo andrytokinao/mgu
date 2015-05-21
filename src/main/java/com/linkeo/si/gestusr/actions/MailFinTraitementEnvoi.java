@@ -14,7 +14,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements  CreateUse
 
 
     @Override
-    public void init(int idDeclaration, String jsonParameters) {
+    public void init(Long idDeclaration, String jsonParameters) {
 
     }
 

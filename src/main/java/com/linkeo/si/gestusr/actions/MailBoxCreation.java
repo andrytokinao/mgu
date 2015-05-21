@@ -12,7 +12,7 @@ public class MailBoxCreation extends AbstractAction implements  CreateUserAction
 
 
     @Override
-    public void init(int idDeclaration, String jsonParameters) {
+    public void init(Long idDeclaration, String jsonParameters) {
 
     }
 

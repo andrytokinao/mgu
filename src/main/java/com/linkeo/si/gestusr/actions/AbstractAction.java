@@ -16,15 +16,15 @@ public abstract class AbstractAction {
 
     protected String message;
     protected boolean result;
-    protected final int   priority = 10;
+    protected final int   priority = 20;
     protected String donneesAction;
-    protected int idDeclaration;
+    protected Long idDeclaration;
 
     /*
      * todo Il faut spécifier les données partagées récupérés de
      */
 
-    public abstract void  init(int idDeclaration,String jsonParameters);
+    public abstract void  init(Long idDeclaration, String jsonParameters);
     public abstract  void execute();
 
     public boolean getExecutionResult(){
