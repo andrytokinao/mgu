@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.DeclarationServiceImp;
 import com.linkeo.si.gestusr.utils.Actionstate;
 import com.linkeo.si.gestusr.utils.CoreUtils;
+import com.linkeo.si.gestusr.utils.DeclarationState;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.quartz.*;
@@ -35,7 +36,8 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
     private Class actionManager;
     private Action action;
     private List<Action> actions;
-
+    private  int compteur;
+    private int minPriority=0;
     private List<Declaration> declarationEncours ;
     @Override
 	public void interrupt() throws UnableToInterruptJobException {
@@ -52,16 +54,32 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
             if(declarationService!=null && actionService!=null){
                 declarationEncours=declarationService.getInProgressDeclarations();
                 for(Declaration declaration:declarationEncours){
-                   actions=actionService.finActionsOfDeclaration(declaration);
-                   for(Action action:actions){
-                     if(StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString())){
-                        hasError=true;
-                       } else{
-                         Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
-                         AbstractAction actionManager= GestusrContext.getApplicationContext(context).getBean(act);
-                         actionManager.execute();
+                    actions=actionService.finActionsOfDeclaration(declaration);
+                    compteur=0;
+                    for(Action action:actions){
+                     compteur++;
+                       if(StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString())){
+                          hasError=true;
+                          minPriority=action.getPriorite();
+                         } else{
+                                if(hasError==false || (hasError==true && action.getPriorite()==minPriority) ){
+                                        Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
+                                        AbstractAction actionManager= GestusrContext.getApplicationContext(context).getBean(act);
+                                        actionManager.execute();
+                                        action.setMessage(actionManager.getExecussionMessage());
+                                        if(actionManager.getExecutionResult()){
+                                            action.setEtat(Actionstate.DONE.toString());
+                                            if(hasError==true && compteur==actions.size()){
+                                                declaration.setState(DeclarationState.TRAITEE.toString());
+                                            }
+                                        }  else {
+                                            action.setEtat(Actionstate.ERROR.toString());
+                                            hasError=true;
+                                            minPriority=action.getPriorite();
+                                        }
+                                }
 
-                     }
+                         }
                    }
                 }
 
