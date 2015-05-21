@@ -1,11 +1,12 @@
 package com.linkeo.si.gestusr.services;
 
-import com.linkeo.si.gestusr.entities.Declaration;
-import com.linkeo.si.gestusr.services.security.SecurityService;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import org.apache.tapestry5.hibernate.HibernateSessionManager;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 
 import java.util.Calendar;
@@ -15,10 +16,14 @@ import java.util.List;
 /**
  * Created by wfarhat on 11/05/2015.
  */
+
+
+
 public class DeclarationServiceImp implements DeclarationService {
 
+
     @Inject
-    private  SecurityService securityService;
+    private HibernateSessionManager manager;
 
     @Inject
     private Session session;
@@ -26,6 +31,7 @@ public class DeclarationServiceImp implements DeclarationService {
     @Override
     public void updateDeclaration(Declaration d) {
         session.update(d);
+        manager.commit();
     }
 
     @Override

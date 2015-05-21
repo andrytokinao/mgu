@@ -7,9 +7,8 @@ package com.linkeo.si.gestusr.pages;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.entities.Declaration;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import com.linkeo.si.gestusr.actions.SiapCommercialCreation;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -35,8 +34,10 @@ import java.util.List;
 public class Index
 {
 
+
     @Inject
-    private CommercialDao commercialDao;
+    private SiapCommercialCreation siapCommercialCreation;
+
 
     @Inject
     private PeopleDao pdao;
@@ -92,7 +93,9 @@ public class Index
 	  */
 
     void setupRender() {Declaration d=new Declaration();
-    logger.info(commercialDao.findById(4).getUidCommercial());}
+       logger.info(siapCommercialCreation.getCommercialDao().findById(4).getUidCommercial());
+
+    }
 
     public  BeanModel<Declaration> getDeclarationTraitedModel(){
         BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class,messages);
@@ -187,7 +190,6 @@ public class Index
         editFlag=false;
         declaration=declarationService.findDeclarationById(idDeclaration);
         return editDeclaration;
-
     }
 
 

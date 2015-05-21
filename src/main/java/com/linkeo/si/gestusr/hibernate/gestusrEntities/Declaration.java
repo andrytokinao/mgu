@@ -1,4 +1,4 @@
-package com.linkeo.si.gestusr.entities;
+package com.linkeo.si.gestusr.hibernate.gestusrEntities;
 
 import org.apache.tapestry5.beaneditor.NonVisual;
 

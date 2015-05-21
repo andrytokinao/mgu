@@ -1,11 +1,10 @@
 package com.linkeo.si.gestusr.hibernate.apc.entities;
 
-import com.linkeo.si.gestusr.entities.GenericEntity;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.GenericEntity;
 
 import javax.persistence.*;
 import java.io.Serializable;
 import java.sql.Date;
-import java.util.List;
 
 /**
  * Created by wfarhat on 18/05/2015.

@@ -1,6 +1,6 @@
 package com.linkeo.si.gestusr.services;
 
-import com.linkeo.si.gestusr.entities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 
 import java.util.List;
 

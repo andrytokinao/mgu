@@ -1,7 +1,7 @@
 package com.linkeo.si.gestusr.utils.tapestry;
 
 
-import com.linkeo.si.gestusr.entities.Action;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import org.apache.tapestry5.ValueEncoder;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.ValueEncoderFactory;

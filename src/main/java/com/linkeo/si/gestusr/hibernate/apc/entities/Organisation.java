@@ -1,21 +1,21 @@
 package com.linkeo.si.gestusr.hibernate.apc.entities;
 
-import com.linkeo.si.gestusr.entities.GenericEntity;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.GenericEntity;
 
 import javax.persistence.*;
+
 import java.io.Serializable;
-import java.util.List;
 
 /**
  * Created by wfarhat on 18/05/2015.
  */
 @Entity
-@javax.persistence.Table(name = "organisation", schema = "", catalog = "siapc")
+@Table(name = "organisation", schema = "", catalog = "siapc")
 public class Organisation extends GenericEntity  implements Serializable {
     private Integer idOrganisation;
 
     @Id
-    @javax.persistence.Column(name = "id_organisation")
+    @Column(name = "id_organisation")
     public Integer getIdOrganisation() {
         return idOrganisation;
     }

@@ -1,16 +1,15 @@
 package com.linkeo.si.gestusr.services;
 
 
-import com.linkeo.si.gestusr.entities.Action;
-import com.linkeo.si.gestusr.entities.Declaration;
-import com.linkeo.si.gestusr.services.quartz.ExecuteActionJob;
-import com.linkeo.si.gestusr.services.quartz.ExecuteActionJobInterface;
+
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.GenericEntity;
 import com.linkeo.si.gestusr.services.security.SecurityServiceImpl;
 import com.linkeo.si.gestusr.utils.tapestry.ActionEncoder;
 import com.linkeo.si.gestusr.utils.tapestry.DeclarationEncoder;
 import com.linkeo.si.utils.date.DateUtils;
 
-import com.linkeo.si.gestusr.entities.GenericEntity;
+
 import com.linkeo.si.gestusr.services.security.SecurityService;
 
 import org.apache.commons.lang.StringUtils;
@@ -55,8 +54,6 @@ public class AppModule {
 		binder.bind(SecurityService.class, SecurityServiceImpl.class);
         binder.bind(DeclarationService.class, DeclarationServiceImp.class);
         binder.bind(ActionService.class, ActionServiceImp.class);
-        binder.bind(ExecuteActionJobInterface.class, ExecuteActionJob.class);
-
 		// Make bind() calls on the binder object to define most IoC services.
 		// Use service builder methods (example below) when the implementation
 		// is provided inline, or requires more initialization than simply
@@ -136,7 +133,7 @@ public class AppModule {
 	 * @param configuration the configuration
 	 */
     public void contributeValueEncoderSource(MappedConfiguration<Class<? extends GenericEntity>, ValueEncoderFactory<? extends GenericEntity>> configuration) {
-        configuration.overrideInstance(Action.class, ActionEncoder.class);
+        configuration.overrideInstance(com.linkeo.si.gestusr.hibernate.gestusrEntities.Action.class, ActionEncoder.class);
         configuration.overrideInstance(Declaration.class, DeclarationEncoder.class);
 
 
@@ -214,4 +211,9 @@ public class AppModule {
     configuration.add(".*[.]do");
     configuration.add(".*[.]jsp");
 }
+
+    public static void contributeHibernateEntityPackageManager(Configuration<String> configuration)
+    {
+        configuration.add("com.linkeo.si.gestusr.hibernate.gestusrEntities");
+    }
 }

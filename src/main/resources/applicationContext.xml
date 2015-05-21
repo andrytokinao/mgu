@@ -12,6 +12,9 @@
 	-->
 	<context:annotation-config />
 
+    <context:component-scan base-package="com.linkeo.si.gestusr" />
+
+
 
     <bean id="LinkeoDirectoryContextSource" class="org.springframework.ldap.core.support.LdapContextSource">
         <property name="url" value="${linkeo.ldap.url}"/>
@@ -31,12 +34,6 @@
     <bean id="JobsDao" class="com.linkeo.si.commons.directory.JobsDao">
         <property name="ldapTemplate" ref="LdapTemplate"/>
     </bean>
-
-    <bean id="commercialDao" class="com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao">
-        <property name="sessionFactory" ref="sessionFactoryApc"/>
-    </bean>
-
-
 
 
     <!-- ==== Quartz ==== -->
@@ -71,10 +68,6 @@
     </bean>
 
     <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton" />
-
-    <bean id="siapCommercialCreation" class="com.linkeo.si.gestusr.actions.SiapCommercialCreation" scope="singleton" >
-        <property  name="commercialDao"  ref="commercialDao"/>
-    </bean>
 
 
 </beans>

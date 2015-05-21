@@ -11,9 +11,11 @@
 
     <bean id="sessionFactory" name="sessionFactory" class="org.springframework.orm.hibernate3.annotation.AnnotationSessionFactoryBean">
         <property name="packagesToScan">
+
             <list>
-                <value>com.linkeo.si.gestusr.entities</value>
+                <value>com.linkeo.si.gestusr.hibernate.gestusrEntities</value>
             </list>
+
         </property>
 
         <property name="configLocation" value="classpath:hibernate.cfg.xml" />
@@ -37,19 +39,18 @@
             </list>
         </property>
 
-        <property name="configLocation" value="classpath:hibernatesiapc.cfg.xml" />
+        <property name="configLocation" value="classpath:hibernate-siapc.cfg.xml" />
     </bean>
 
+
     <!-- Transaction manager for a single Hibernate SessionFactory (alternative to JTA) -->
-    <bean id="transactionManagerApc" class="org.springframework.orm.hibernate3.HibernateTransactionManager">
-        <property name="sessionFactory" ref="sessionFactoryApc"/>
-    </bean>
+
 
     <!-- Enable @Transactional support -->
     <tx:annotation-driven transaction-manager="transactionManager" proxy-target-class="true" />
-    <tx:annotation-driven transaction-manager="transactionManagerApc" proxy-target-class="true" />
 
     <!-- Enabling @AspectJ Support -->
     <aop:aspectj-autoproxy proxy-target-class="true" />
+
 
 </beans>

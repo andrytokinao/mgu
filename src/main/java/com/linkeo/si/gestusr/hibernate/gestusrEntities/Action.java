@@ -1,4 +1,4 @@
-package com.linkeo.si.gestusr.entities;
+package com.linkeo.si.gestusr.hibernate.gestusrEntities;
 
 import org.apache.tapestry5.beaneditor.NonVisual;
 
@@ -29,7 +29,7 @@ public class Action extends GenericEntity {
     private int priorite;
 
     @Column(name = "Id_declaration")
-    private Long IdDeclaration;
+    private Long idDeclaration;
 
     @Column(name = "Donnees")
     private String donnees;
@@ -59,7 +59,7 @@ public class Action extends GenericEntity {
     }
 
     public Long getIdDeclaration() {
-        return IdDeclaration;
+        return idDeclaration;
     }
 
     public String getDonnees() {
@@ -95,7 +95,7 @@ public class Action extends GenericEntity {
     }
 
     public void setIdDeclaration(Long idDeclaration) {
-        this.IdDeclaration = idDeclaration;
+        this.idDeclaration = idDeclaration;
     }
 
     public void setPriorite(int priorite) {

@@ -243,10 +243,10 @@
 			to tapestry-hibernate, and add a dependency on your JDBC driver. You'll also 
 			need to add Hibernate configuration files, such as hibernate.cfg.xml. -->
 		<dependency>
-			<groupId>org.apache.tapestry</groupId>
-			<artifactId>tapestry-hibernate</artifactId>
-			<version>${tapestry-release-version}</version>
-		</dependency>
+        <groupId>org.apache.tapestry</groupId>
+        <artifactId>tapestry-hibernate</artifactId>
+        <version>${tapestry-release-version}</version>
+    </dependency>
 
 		<dependency>
 			<groupId>org.apache.tapestry</groupId>
