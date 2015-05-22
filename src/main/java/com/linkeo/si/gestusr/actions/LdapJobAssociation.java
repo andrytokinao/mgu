@@ -9,7 +9,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class LdapJobAssociation extends AbstractAction implements  CreateUserAction {
     private final int   priority = 30;
-    public static final String[] params={GestusrConstants.declarationDataBeanfirstName,GestusrConstants.declarationDataBeanLastNme} ;
+
+    private String[] params={} ;
+    public  String[] getParams() {
+        return params;
+    }
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
@@ -18,7 +22,7 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
 
     @Override
     public void execute() {
-
+        result = true;
     }
 
     @Override

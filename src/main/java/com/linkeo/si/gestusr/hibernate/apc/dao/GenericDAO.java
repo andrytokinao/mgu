@@ -1,6 +1,6 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.GenericEntity;
+import com.linkeo.si.gestusr.hibernate.GenericEntity;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.hibernate.*;
@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.orm.hibernate3.HibernateCallback;
 import org.springframework.orm.hibernate3.support.HibernateDaoSupport;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collection;

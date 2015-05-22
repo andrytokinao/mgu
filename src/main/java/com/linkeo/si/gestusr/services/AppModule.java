@@ -3,7 +3,7 @@ package com.linkeo.si.gestusr.services;
 
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.GenericEntity;
+import com.linkeo.si.gestusr.hibernate.GenericEntity;
 import com.linkeo.si.gestusr.services.security.SecurityServiceImpl;
 import com.linkeo.si.gestusr.utils.tapestry.ActionEncoder;
 import com.linkeo.si.gestusr.utils.tapestry.DeclarationEncoder;

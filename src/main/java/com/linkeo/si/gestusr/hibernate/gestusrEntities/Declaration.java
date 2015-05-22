@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.hibernate.gestusrEntities;
 
+import com.linkeo.si.gestusr.hibernate.GenericEntity;
 import org.apache.tapestry5.beaneditor.NonVisual;
 
 import javax.persistence.*;

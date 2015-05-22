@@ -116,6 +116,9 @@
                 </tr>
                   <tr>
                       <td>
+                          <t:select t:id="jobs" value="selectedJobs" t:model="jobs" class="selectpicker" />
+                      </td>
+                      <td>
                           <t:if test="editFlag">
                               <input type="submit" value="${message:button_update}"  t:id="saveSubmitType" />
                               <input type="submit" value="${message:button_validate}"  t:id="validateSubmitType" />

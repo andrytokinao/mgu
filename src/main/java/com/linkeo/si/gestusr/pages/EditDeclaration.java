@@ -9,15 +9,13 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.Actionstate;
-import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.*;
 
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.EventConstants;
+import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 
@@ -33,6 +31,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 
 
@@ -85,8 +84,8 @@ public class EditDeclaration {
 	void setupRender() {
         logger.info("editFlag= "+editFlag);
         logger.info("Initialisation de la page editDeclaration");
-        // Gson gs=new Gson();
-        Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+
+        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         if(declaration!=null){
             logger.debug("declaration Id  wanted: " + declaration.getId());
             logger.debug("declaration date: "+declaration.getDonnees());
@@ -101,6 +100,7 @@ public class EditDeclaration {
 			
 			 if(StringUtils.equals(action, saveSubmitTypeAction)){
 	        	 /*
+	        	  todo
 	              * validation fields after clicked save 
 	              */ 
 	        	 
@@ -111,6 +111,7 @@ public class EditDeclaration {
 				 
 	         } else if(StringUtils.equals(action, validateSubmitTypeAction)){
 	        	 /*
+	        	   * todo
 	              * validation of fields  after clicked validate 
 	              */
 
@@ -120,7 +121,8 @@ public class EditDeclaration {
 		@OnEvent(component="editDeclarationsform")
         @CommitAfter
 		public void saveAfterSubmit(){
-            Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+
             String jsonDecDataBean= gson.toJson(declarationDataBean);
 
 	         if(StringUtils.equals(action, saveSubmitTypeAction)){
@@ -140,6 +142,7 @@ public class EditDeclaration {
 	         } else if(StringUtils.equals(action, validateSubmitTypeAction)){
 
 	        	 /*
+	        	  * todo
 	              * opérations after clicked validate
 	              * 1: uppdate declaration table
 	              */
@@ -163,14 +166,14 @@ public class EditDeclaration {
                      for (Class<? extends AbstractAction> c : allClasses){
                          Class[] theInterfaces = c.getInterfaces();
                          if(new ArrayList(Arrays.asList(theInterfaces)).contains(CreateUserAction.class)){
-                            logger.info("interface of the action  "+ c.getName() +"  find");
+                            logger.debug("interface of the action  " + c.getName() + "  find");
                              try {
                                  Object obj = c.newInstance();
+                                 Method  methodgetParams = obj.getClass().getMethod("getParams");
                                  Method  methodBuildJsonData = obj.getClass().getMethod("buildJsonData",String[].class,String.class);
                                  Method  methodGetPriority = obj.getClass().getMethod("getPriority");
-                                 Field field = c.getField("params");
-
-                                 executeAddActions(obj,declaration,methodBuildJsonData,methodGetPriority);
+                                 executeAddActions(obj,declaration,methodBuildJsonData,methodGetPriority,methodgetParams);
+                                 declaration.setState(DeclarationState.EN_COURS.toString());
                              } catch (InstantiationException  | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e ) {
                                  e.printStackTrace();
                              }
@@ -213,11 +216,11 @@ public class EditDeclaration {
     /*
      * method to create actions
      */
-    private void executeAddActions(Object obj,Declaration declaration,Method methodBuildJsonData,Method methodGetPriority ) throws InvocationTargetException, IllegalAccessException {
+    private void executeAddActions(Object obj,Declaration declaration,Method methodBuildJsonData,Method methodGetPriority,Method methodgetParams ) throws InvocationTargetException, IllegalAccessException, NoSuchFieldException {
         Action  action=new Action();
         // String ref=....;
         // String message=....;
-        JSONObject deonnees= (JSONObject) methodBuildJsonData.invoke(obj,JiraUtilisateurCreation.params,declaration.getDonnees().toString());
+        JSONObject deonnees= (JSONObject) methodBuildJsonData.invoke(obj,methodgetParams.invoke(obj),declaration.getDonnees().toString());
         Integer prioriy= (Integer) methodGetPriority.invoke(obj);
         action.setPriorite(prioriy);
         action.setEtat(Actionstate.TODO.toString());
@@ -227,4 +230,15 @@ public class EditDeclaration {
         actionService.addAction(action);
     }
 
+    @Property
+    @Persist
+    private Parameter selectedJobs;
+
+    public List<String> getJobs() {
+        List<String> jobs=new ArrayList<>();
+        for(JobsList jobsList: JobsList.values()) {
+            jobs.add(jobsList.getJob());
+        }
+        return jobs;
+    }
 }

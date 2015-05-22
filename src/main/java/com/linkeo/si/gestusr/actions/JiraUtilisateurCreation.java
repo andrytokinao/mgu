@@ -9,7 +9,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class JiraUtilisateurCreation extends AbstractAction implements CreateUserAction{
 
-     public static final String[] params={GestusrConstants.declarationDataBeanfirstName,GestusrConstants.declarationDataBeanLastNme} ;
+    private String[] params={} ;
+    public  String[] getParams() {
+        return params;
+    }
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
@@ -18,6 +21,6 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
 
     @Override
     public void execute() {
-
+       result = true;
     }
 }

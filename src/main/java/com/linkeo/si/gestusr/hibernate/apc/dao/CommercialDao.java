@@ -47,13 +47,6 @@ public class CommercialDao extends GenericDAO<Commercial> {
         }
     }
 
-    public void add(Commercial commercial) {
-        try {
-            getHibernateTemplate().save(commercial);
-        } catch (DataAccessException re) {
-            log.error("findById failed", re);
-            throw re;
-        }
-    }
+
 
 }

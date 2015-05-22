@@ -29,12 +29,6 @@ public class GestusrConstants {
     public final static String action="action";
 
 
-    /*
-     *  fields of declarationDataBean's name
-     */
-
-     public final static String firstNameUserCreate="firstName";
-     public final static String lastNameUserCreate="lastName";
 
     /*
      * Full names package of actions acions
@@ -49,7 +43,7 @@ public class GestusrConstants {
 
     public final static String  declarationDataBeanId ="id";
     public final static String declarationDataBeanfirstName="firstName";
-    public final static String declarationDataBeanLastNme="lastName";
+    public final static String declarationDataBeanLastName ="lastName";
     public final static String declarationDataBeanAddress="address";
     public final static String declarationDataBeanZip="zip";
     public final static String declarationDataBeanCity="city";

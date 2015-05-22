@@ -10,8 +10,11 @@ import org.springframework.stereotype.Repository;
 public class MailFinTraitementEnvoi extends AbstractAction implements  CreateUserAction {
 
     private final int   priority = 90;
-    public static final String[] params={GestusrConstants.declarationDataBeanfirstName,GestusrConstants.declarationDataBeanLastNme} ;
 
+    private String[] params={} ;
+    public  String[] getParams() {
+        return params;
+    }
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
@@ -20,7 +23,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements  CreateUse
 
     @Override
     public void execute() {
-
+        result = true;
     }
 
     @Override

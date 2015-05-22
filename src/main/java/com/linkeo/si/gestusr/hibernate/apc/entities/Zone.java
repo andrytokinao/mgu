@@ -1,6 +1,6 @@
 package com.linkeo.si.gestusr.hibernate.apc.entities;
 
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.GenericEntity;
+import com.linkeo.si.gestusr.hibernate.GenericEntity;
 
 import javax.persistence.*;
 import java.io.Serializable;

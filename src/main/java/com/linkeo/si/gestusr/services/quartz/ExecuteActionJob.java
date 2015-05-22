@@ -43,7 +43,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
 	@Override
       protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
         try {
-
+            log.debug("begin execussion Job quartz");
             declarationService  = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
             actionService  = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), ActionService.class);
 

@@ -8,7 +8,11 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class MailBoxCreation extends AbstractAction implements  CreateUserAction{
-    public static final String[] params={GestusrConstants.declarationDataBeanfirstName,GestusrConstants.declarationDataBeanLastNme} ;
+
+    private String[] params={} ;
+    public  String[] getParams() {
+        return params;
+    }
 
 
     @Override
@@ -18,6 +22,6 @@ public class MailBoxCreation extends AbstractAction implements  CreateUserAction
 
     @Override
     public void execute() {
-
+        result = true;
     }
 }

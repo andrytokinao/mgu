@@ -21,7 +21,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class SiapCommercialCreation extends AbstractAction implements  CreateUserAction{
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    public static final String[] params={GestusrConstants.declarationDataBeanZone} ;
+
+    private String[] params={GestusrConstants.declarationDataBeanZone};
+
+    public  String[] getParams() {
+        return params;
+    }
 
     @Autowired
     private CommercialDao commercialDao;
@@ -57,19 +62,23 @@ public class SiapCommercialCreation extends AbstractAction implements  CreateUse
                 Commercial commercial=new Commercial();
                 commercial.setIdCommercial(0);
                 commercial.setIdCommercial(0);
+                commercial.setUidCommercial(uid);
                 JSONObject jsonObject =JSONObject.fromObject(donneesAction);
                 String idZone=jsonObject.getString(GestusrConstants.declarationDataBeanZone);
                 if(!(StringUtils.equals(idZone,null)) || !StringUtils.isNumeric(idZone)){
                     commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);
                     try {
-                        commercialDao.add(commercial);
+                       commercialDao.save(commercial);
+                        result=true;
+                        message="success add commercial to siApc";
                     } catch(Exception e){
                         log.error("Errror when executing add commercial");
                         message="Errror when executing add commercial";
                         result=false;
                     }
                 } else{
+
                     log.error("Errror idZone format when executing "+this.getClass().getName());
                     message="Errror idZone format when executing "+this.getClass().getName();
                     result=false;

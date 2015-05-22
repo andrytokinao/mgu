@@ -5,6 +5,7 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 06/05/2015.
  */
 
+import com.linkeo.si.commons.directory.JobsDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.SiapCommercialCreation;
@@ -35,13 +36,12 @@ public class Index
 {
 
 
-    @Inject
-    private SiapCommercialCreation siapCommercialCreation;
-
 
     @Inject
     private PeopleDao pdao;
 
+    @Inject
+    private JobsDao jdao;
 
     @Inject
     private DeclarationService declarationService;
@@ -93,7 +93,6 @@ public class Index
 	  */
 
     void setupRender() {Declaration d=new Declaration();
-       logger.info(siapCommercialCreation.getCommercialDao().findById(4).getUidCommercial());
 
     }
 
@@ -163,7 +162,7 @@ public class Index
         JSONObject jsonObject=JSONObject.fromObject(donnees);
         String ret="";
         if(jsonObject!=null){
-            ret=  jsonObject.get(String.valueOf(GestusrConstants.firstNameUserCreate)) + " " + jsonObject.get(String.valueOf(GestusrConstants.lastNameUserCreate)) ;
+            ret=  jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanfirstName)) + " " + jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanLastName)) ;
         }
         return  ret;
     }

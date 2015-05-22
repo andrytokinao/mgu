@@ -1,4 +1,4 @@
-package com.linkeo.si.gestusr.hibernate.gestusrEntities;
+package com.linkeo.si.gestusr.hibernate;
 
 import javax.persistence.Transient;
 

@@ -21,7 +21,7 @@ public abstract class AbstractAction {
     protected Long idDeclaration;
 
     /*
-     * todo Il faut spécifier les données partagées récupérés de
+     * todo Il faut spécifier les données partagées
      */
 
     public abstract void  init(Long idDeclaration, String jsonParameters);
@@ -41,7 +41,6 @@ public abstract class AbstractAction {
         JSONObject jsonObject=JSONObject.fromObject(jsonParameters);
         Map<String,String> keyValueMap=new HashMap<>();
         for(String param:params){
-
             keyValueMap.put(param,jsonObject.get(param).toString());
         }
         return JSONObject.fromObject(keyValueMap);
