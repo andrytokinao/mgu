@@ -116,7 +116,7 @@
                 </tr>
                   <tr>
                       <td>
-                          <t:select t:id="jobs" value="selectedJobs" t:model="jobs" class="selectpicker" />
+                          <t:select t:id="jobs" t:value="declarationDataBean.job" t:model="jobs" class="selectpicker" />
                       </td>
                       <td>
                           <t:if test="editFlag">

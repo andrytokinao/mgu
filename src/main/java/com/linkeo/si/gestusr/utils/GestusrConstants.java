@@ -62,17 +62,7 @@ public class GestusrConstants {
     public final static String declarationDataBeanHardware="hardware";
     public final static String declarationDataBeanSoftware="software";
     public final static String declarationDataBeanTelLinkeo="telLinkeo";
+    public final static String declarationDataBeanJob="job";
 
-
-    /*
-     * todo
-     * we put here the specefic data for each action
-     */
-
-
-
-    /*
-     * action
-     */
-
+    public final static String ouCommerciaux="Commerciaux terrain";
 }

@@ -29,7 +29,7 @@
 
 	<properties>
 		<!-- definition of internal (Linkeo) dependencies versions -->
-		<lnk.sicommons.version>1.0.4</lnk.sicommons.version>
+		<lnk.sicommons.version>1.1.2-SNAPSHOT</lnk.sicommons.version>
 
 		<!-- definition of external (others) dependencies versions -->
 		<tapestry-release-version>5.3.8</tapestry-release-version>

@@ -33,6 +33,7 @@ public class DeclarationDataBean {
     private String hardware;
     private String software;
     private String telLinkeo;
+    private String job;
 
     public String getFirstName() {
         return firstName;
@@ -156,8 +157,13 @@ public class DeclarationDataBean {
         this.telLinkeo = telLinkeo;
     }
 
+    public String getJob() {
+        return job;
+    }
 
-
+    public void setJob(String job) {
+        this.job = job;
+    }
 
 }
 

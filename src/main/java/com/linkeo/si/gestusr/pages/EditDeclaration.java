@@ -20,6 +20,7 @@ import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 
 
+import org.apache.tapestry5.corelib.components.Select;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -66,8 +67,11 @@ public class EditDeclaration {
     private Declaration declaration;
 	
 	 @Component(id = "firstNameFild")
-	    private TextField firstNameFild;
-	 
+     private TextField firstNameFild;
+
+    @Component(id = "jobs")
+    private Select jobs;
+
 	 @Component(id = "saveSubmitType")
 	 private Submit saveSubmitType;
 	 
@@ -115,12 +119,15 @@ public class EditDeclaration {
 	              * validation of fields  after clicked validate 
 	              */
 
-	         }
+                 if (declarationDataBean.getJob()==null){
+                     form.recordError(jobs,"job is required");
+                 }
+             }
 	    }
 		
-		@OnEvent(component="editDeclarationsform")
+
         @CommitAfter
-		public void saveAfterSubmit(){
+		 void onSuccess(){
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
             String jsonDecDataBean= gson.toJson(declarationDataBean);
@@ -159,7 +166,6 @@ public class EditDeclaration {
                      /*
                       *  todo modier ticket jira
                       */
-
 
                      Reflections reflections=new Reflections(GestusrConstants.basePackageAction);
                      Set<Class<? extends AbstractAction>> allClasses= reflections.getSubTypesOf(AbstractAction.class);
@@ -229,10 +235,6 @@ public class EditDeclaration {
         action.setDonnees(deonnees.toString());
         actionService.addAction(action);
     }
-
-    @Property
-    @Persist
-    private Parameter selectedJobs;
 
     public List<String> getJobs() {
         List<String> jobs=new ArrayList<>();

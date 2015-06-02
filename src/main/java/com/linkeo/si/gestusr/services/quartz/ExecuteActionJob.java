@@ -53,30 +53,26 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                     actions=actionService.finActionsOfDeclaration(declaration);
                     compteur=0;
                     for(Action action:actions){
-                     compteur++;
-                       if(StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString())){
-                          hasError=true;
-                          minPriority=action.getPriorite();
-                         } else{
-                                if(hasError==false || (hasError==true && action.getPriorite()==minPriority) ){
-                                        Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
-                                        AbstractAction actionManager= GestusrContext.getApplicationContext(context).getBean(act);
-                                        actionManager.init(declaration.getId(),action.getDonnees());
-                                        actionManager.execute();
-                                        action.setMessage(actionManager.getExecussionMessage());
-                                        if(actionManager.getExecutionResult()){
-                                            action.setEtat(Actionstate.DONE.toString());
-                                            if(hasError==true && compteur==actions.size()){
-                                                declaration.setState(DeclarationState.TRAITEE.toString());
-                                            }
-                                        }  else {
-                                            action.setEtat(Actionstate.ERROR.toString());
-                                            hasError=true;
-                                            minPriority=action.getPriorite();
-                                        }
-                                }
+                        compteur++;
 
-                         }
+                        if(hasError==false || (hasError==true && action.getPriorite()==minPriority) ){
+                            Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
+                            AbstractAction actionManager= GestusrContext.getApplicationContext(context).getBean(act);
+                            actionManager.init(declaration.getId(),action.getDonnees());
+                            actionManager.execute();
+                            action.setMessage(actionManager.getExecussionMessage());
+                            if(actionManager.getExecutionResult()){
+                                action.setEtat(Actionstate.DONE.toString());
+                                if(hasError==true && compteur==actions.size()){
+                                    declaration.setState(DeclarationState.TRAITEE.toString());
+                                }
+                            }  else {
+                                action.setEtat(Actionstate.ERROR.toString());
+                                hasError=true;
+                                minPriority=action.getPriorite();
+                                minPriority=action.getPriorite();
+                            }
+                        }
                    }
                 }
 
