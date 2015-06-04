@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -80,10 +81,10 @@ public class LdapPeopleCreation extends AbstractAction implements  CreateUserAct
                         p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
                         }
                         /*
-                         * todo
+                         * fixme
                          * password
                          */
-
+                        p.setUserpassword(Utils.generatePassword());
                         if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(),"null")){
                             p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                         }

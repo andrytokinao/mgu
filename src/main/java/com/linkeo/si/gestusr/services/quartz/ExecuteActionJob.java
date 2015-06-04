@@ -63,7 +63,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                             action.setMessage(actionManager.getExecussionMessage());
                             if(actionManager.getExecutionResult()){
                                 action.setEtat(Actionstate.DONE.toString());
-                                if(hasError==true && compteur==actions.size()){
+                                if(hasError==false && compteur==actions.size()){
                                     declaration.setState(DeclarationState.TRAITEE.toString());
                                 }
                             }  else {

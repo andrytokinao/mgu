@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.utils;
 
+import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.actions.JiraUtilisateurCreation;
 
 import java.util.Date;
@@ -65,4 +66,23 @@ public class GestusrConstants {
     public final static String declarationDataBeanJob="job";
 
     public final static String ouCommerciaux="Commerciaux terrain";
+
+    /*
+     * paramètres appel webservices
+     * fixme
+     * to be changed
+     */
+
+    public final static String PREFIX_URL="http://localhost:8081/jiraws/service.do?&action=createJiraUser&userData=";
+
+    public final static String EMAIL_EXPEDITEUR="support@linkeo.com";
+    /*
+     * todo
+     * messga to send to manager
+     */
+
+     public final static String MESSAGE_FIN_TRAITEMENT="Le commercial a été cré";
+     public final static String MESSAGE_FIN_TRAITEMENT_SUBJECT="création d'un nouveau commercial";
+
 }
+
