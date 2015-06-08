@@ -35,6 +35,8 @@ import java.util.List;
 public class Index
 {
 
+    @Property
+    private String urlTicket;
 
 
     @Inject
@@ -93,7 +95,7 @@ public class Index
 	  */
 
     void setupRender() {Declaration d=new Declaration();
-
+        urlTicket=GestusrConstants.URl_BASE_TICKET;
     }
 
     public  BeanModel<Declaration> getDeclarationTraitedModel(){
@@ -196,6 +198,8 @@ public class Index
         return editDeclaration;
     }
 
-
+   public String getUrlTicket(String key){
+      return GestusrConstants.URl_BASE_TICKET+key;
+   }
 
 }

@@ -40,6 +40,9 @@
                                         <p:userFisrAndLastNameCell>
                                             ${getFirstAndLastNameOfUser(declaration.donnees)}
                                         </p:userFisrAndLastNameCell>
+                                        <p:jiraTicketCell>
+                                            <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
+                                        </p:jiraTicketCell>
 
                                     </table>
                                 </div>
@@ -61,6 +64,9 @@
                                     <p:userFisrAndLastNameCell>
                                         ${getFirstAndLastNameOfUser(declaration.donnees)}
                                     </p:userFisrAndLastNameCell>
+                                    <p:jiraTicketCell>
+                                        <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
+                                    </p:jiraTicketCell>
 
                                 </table>
                             </div>
@@ -82,6 +88,9 @@
                                     <p:userFisrAndLastNameCell>
                                         ${getFirstAndLastNameOfUser(declaration.donnees)}
                                     </p:userFisrAndLastNameCell>
+                                    <p:jiraTicketCell>
+                                        <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
+                                    </p:jiraTicketCell>
 
                                 </table>
                             </div>
