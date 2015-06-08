@@ -571,6 +571,12 @@
             <groupId>org.reflections</groupId>
             <artifactId>reflections-maven</artifactId>
             <version>0.9.9-RC2</version>
+            <exclusions>
+                <exclusion>
+                    <artifactId>jade-plugin-common</artifactId>
+                    <groupId>org.jfrog.jade.plugins.common</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
