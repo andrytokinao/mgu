@@ -64,7 +64,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                      */
                 JSONObject dataUser=JSONObject.fromObject(userDataBean);
                 try{
-                    u=GestusrConstants.PREFIX_URL+""+ URLEncoder.encode(dataUser.toString(),"UTF-8");
+                    u=GestusrConstants.PREFIX_URL_CREATE_USER+""+ URLEncoder.encode(dataUser.toString(),"UTF-8");
                     log.debug(u);
                     URL url = new URL(u);
                     URLConnection  connection = (URLConnection)url.openConnection() ;

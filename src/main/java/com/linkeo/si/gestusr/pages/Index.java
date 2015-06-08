@@ -147,7 +147,12 @@ public class Index
 
 
     public String getFirstAndLastNameOfCrator(String uid){
-        People p=pdao.findByUid(uid);
+        People p=null;
+        try{
+            p=pdao.findByUid(uid);
+       } catch(Exception e){
+           logger.info("Error when extraction uid" );
+       }
         String ret="";
         if(p!=null){
           ret=p.getFirstName()!=null?p.getFirstName():"" + " " + p.getLastName()!=null?p.getLastName():"";

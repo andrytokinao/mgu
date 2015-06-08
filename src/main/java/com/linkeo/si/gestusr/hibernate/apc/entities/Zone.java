@@ -237,12 +237,22 @@ public class Zone extends GenericEntity implements Serializable{
 
     @Basic
     @Column(name="id_organisation")
+    public Integer getOrgznisationId() {
+        return orgznisationId;
+    }
+
     public void setOrgznisationId(Integer orgznisationId) {
         this.orgznisationId = orgznisationId;
     }
 
+
+
+
     @Basic
     @Column(name="id_pays ")
+    public Integer getPays() {
+        return pays;
+    }
     public void setPays(Integer pays) {
         this.pays = pays;
     }

@@ -13,9 +13,33 @@ import java.io.Serializable;
 @Table(name = "organisation", schema = "", catalog = "siapc")
 public class Organisation extends GenericEntity  implements Serializable {
     private Integer idOrganisation;
+    private String nomOrganisation;
+    private String canal;
+    private Byte ecritureComptable;
+    private String extensionNdd;
+    private Byte produireFacture;
+    private Byte blocageAgenda;
+    private Byte envoiEmail;
+    private Byte envoiFax;
+    private Byte envoiSms;
+    private Byte envoiEmailValidationRdv;
+    private Byte envoiFaxValidationRdv;
+    private Byte envoiSmsValidationRdv;
+    private Byte envoiEmailConfirmationRdv;
+    private Byte envoiFaxConfirmationRdv;
+    private Byte envoiSmsConfirmationRdv;
+    private Byte envoiSmsAnnulationRdv;
+    private Byte filtrerDateParutionAnnuaire;
+    private Integer creationRdvParConseillerJusquauSemaine;
+    private String parametrage;
+    private Byte envoiEmailResiliation;
+    private Byte envoiLettreConfirmationResiliation;
+    private Integer propositionCreneauSemaineDebut;
+    private Integer propositionCreneauSemaineFin;
+    private Byte synchroPropositionCreneaux;
 
     @Id
-    @Column(name = "id_organisation")
+    @Column(name = "id_organisation", nullable = false, insertable = true, updatable = true)
     public Integer getIdOrganisation() {
         return idOrganisation;
     }
@@ -24,10 +48,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.idOrganisation = idOrganisation;
     }
 
-    private String nomOrganisation;
-
     @Basic
-    @javax.persistence.Column(name = "nom_organisation")
+    @Column(name = "nom_organisation", nullable = true, insertable = true, updatable = true, length = 50)
     public String getNomOrganisation() {
         return nomOrganisation;
     }
@@ -36,10 +58,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.nomOrganisation = nomOrganisation;
     }
 
-    private String canal;
-
     @Basic
-    @javax.persistence.Column(name = "canal")
+    @Column(name = "canal", nullable = true, insertable = true, updatable = true, length = 2)
     public String getCanal() {
         return canal;
     }
@@ -48,10 +68,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.canal = canal;
     }
 
-    private Byte ecritureComptable;
-
     @Basic
-    @javax.persistence.Column(name = "ecriture_comptable")
+    @Column(name = "ecriture_comptable", nullable = true, insertable = true, updatable = true)
     public Byte getEcritureComptable() {
         return ecritureComptable;
     }
@@ -60,10 +78,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.ecritureComptable = ecritureComptable;
     }
 
-    private String extensionNdd;
-
     @Basic
-    @javax.persistence.Column(name = "extension_ndd")
+    @Column(name = "extension_ndd", nullable = true, insertable = true, updatable = true, length = 20)
     public String getExtensionNdd() {
         return extensionNdd;
     }
@@ -72,10 +88,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.extensionNdd = extensionNdd;
     }
 
-    private Byte produireFacture;
-
     @Basic
-    @javax.persistence.Column(name = "produire_facture")
+    @Column(name = "produire_facture", nullable = true, insertable = true, updatable = true)
     public Byte getProduireFacture() {
         return produireFacture;
     }
@@ -84,10 +98,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.produireFacture = produireFacture;
     }
 
-    private Byte blocageAgenda;
-
     @Basic
-    @javax.persistence.Column(name = "blocage_agenda")
+    @Column(name = "blocage_agenda", nullable = true, insertable = true, updatable = true)
     public Byte getBlocageAgenda() {
         return blocageAgenda;
     }
@@ -96,10 +108,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.blocageAgenda = blocageAgenda;
     }
 
-    private Byte envoiEmail;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_email")
+    @Column(name = "envoi_email", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiEmail() {
         return envoiEmail;
     }
@@ -108,10 +118,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiEmail = envoiEmail;
     }
 
-    private Byte envoiFax;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_fax")
+    @Column(name = "envoi_fax", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiFax() {
         return envoiFax;
     }
@@ -120,10 +128,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiFax = envoiFax;
     }
 
-    private Byte envoiSms;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_sms")
+    @Column(name = "envoi_sms", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiSms() {
         return envoiSms;
     }
@@ -132,10 +138,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiSms = envoiSms;
     }
 
-    private Byte envoiEmailValidationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_email_validation_rdv")
+    @Column(name = "envoi_email_validation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiEmailValidationRdv() {
         return envoiEmailValidationRdv;
     }
@@ -144,10 +148,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiEmailValidationRdv = envoiEmailValidationRdv;
     }
 
-    private Byte envoiFaxValidationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_fax_validation_rdv")
+    @Column(name = "envoi_fax_validation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiFaxValidationRdv() {
         return envoiFaxValidationRdv;
     }
@@ -156,10 +158,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiFaxValidationRdv = envoiFaxValidationRdv;
     }
 
-    private Byte envoiSmsValidationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_sms_validation_rdv")
+    @Column(name = "envoi_sms_validation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiSmsValidationRdv() {
         return envoiSmsValidationRdv;
     }
@@ -168,10 +168,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiSmsValidationRdv = envoiSmsValidationRdv;
     }
 
-    private Byte envoiEmailConfirmationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_email_confirmation_rdv")
+    @Column(name = "envoi_email_confirmation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiEmailConfirmationRdv() {
         return envoiEmailConfirmationRdv;
     }
@@ -180,10 +178,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiEmailConfirmationRdv = envoiEmailConfirmationRdv;
     }
 
-    private Byte envoiFaxConfirmationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_fax_confirmation_rdv")
+    @Column(name = "envoi_fax_confirmation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiFaxConfirmationRdv() {
         return envoiFaxConfirmationRdv;
     }
@@ -192,10 +188,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiFaxConfirmationRdv = envoiFaxConfirmationRdv;
     }
 
-    private Byte envoiSmsConfirmationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_sms_confirmation_rdv")
+    @Column(name = "envoi_sms_confirmation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiSmsConfirmationRdv() {
         return envoiSmsConfirmationRdv;
     }
@@ -204,10 +198,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiSmsConfirmationRdv = envoiSmsConfirmationRdv;
     }
 
-    private Byte envoiSmsAnnulationRdv;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_sms_annulation_rdv")
+    @Column(name = "envoi_sms_annulation_rdv", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiSmsAnnulationRdv() {
         return envoiSmsAnnulationRdv;
     }
@@ -216,10 +208,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiSmsAnnulationRdv = envoiSmsAnnulationRdv;
     }
 
-    private Byte filtrerDateParutionAnnuaire;
-
     @Basic
-    @javax.persistence.Column(name = "filtrer_date_parution_annuaire")
+    @Column(name = "filtrer_date_parution_annuaire", nullable = true, insertable = true, updatable = true)
     public Byte getFiltrerDateParutionAnnuaire() {
         return filtrerDateParutionAnnuaire;
     }
@@ -228,10 +218,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.filtrerDateParutionAnnuaire = filtrerDateParutionAnnuaire;
     }
 
-    private Integer creationRdvParConseillerJusquauSemaine;
-
     @Basic
-    @javax.persistence.Column(name = "creation_rdv_par_conseiller_jusquau_semaine")
+    @Column(name = "creation_rdv_par_conseiller_jusquau_semaine", nullable = true, insertable = true, updatable = true)
     public Integer getCreationRdvParConseillerJusquauSemaine() {
         return creationRdvParConseillerJusquauSemaine;
     }
@@ -240,10 +228,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.creationRdvParConseillerJusquauSemaine = creationRdvParConseillerJusquauSemaine;
     }
 
-    private String parametrage;
-
     @Basic
-    @javax.persistence.Column(name = "parametrage")
+    @Column(name = "parametrage", nullable = true, insertable = true, updatable = true, length = 65535)
     public String getParametrage() {
         return parametrage;
     }
@@ -252,10 +238,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.parametrage = parametrage;
     }
 
-    private Byte envoiEmailResiliation;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_email_resiliation")
+    @Column(name = "envoi_email_resiliation", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiEmailResiliation() {
         return envoiEmailResiliation;
     }
@@ -264,10 +248,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiEmailResiliation = envoiEmailResiliation;
     }
 
-    private Byte envoiLettreConfirmationResiliation;
-
     @Basic
-    @javax.persistence.Column(name = "envoi_lettre_confirmation_resiliation")
+    @Column(name = "envoi_lettre_confirmation_resiliation", nullable = true, insertable = true, updatable = true)
     public Byte getEnvoiLettreConfirmationResiliation() {
         return envoiLettreConfirmationResiliation;
     }
@@ -276,10 +258,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.envoiLettreConfirmationResiliation = envoiLettreConfirmationResiliation;
     }
 
-    private Integer propositionCreneauSemaineDebut;
-
     @Basic
-    @javax.persistence.Column(name = "proposition_creneau_semaine_debut")
+    @Column(name = "proposition_creneau_semaine_debut", nullable = true, insertable = true, updatable = true)
     public Integer getPropositionCreneauSemaineDebut() {
         return propositionCreneauSemaineDebut;
     }
@@ -288,10 +268,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.propositionCreneauSemaineDebut = propositionCreneauSemaineDebut;
     }
 
-    private Integer propositionCreneauSemaineFin;
-
     @Basic
-    @javax.persistence.Column(name = "proposition_creneau_semaine_fin")
+    @Column(name = "proposition_creneau_semaine_fin", nullable = true, insertable = true, updatable = true)
     public Integer getPropositionCreneauSemaineFin() {
         return propositionCreneauSemaineFin;
     }
@@ -300,10 +278,8 @@ public class Organisation extends GenericEntity  implements Serializable {
         this.propositionCreneauSemaineFin = propositionCreneauSemaineFin;
     }
 
-    private Byte synchroPropositionCreneaux;
-
     @Basic
-    @javax.persistence.Column(name = "synchro_proposition_creneaux")
+    @Column(name = "synchro_proposition_creneaux", nullable = true, insertable = true, updatable = true)
     public Byte getSynchroPropositionCreneaux() {
         return synchroPropositionCreneaux;
     }

@@ -55,7 +55,7 @@
 
 		<cas-client.version>3.2.0</cas-client.version>
 
-        <lnk.sijiralib.version>1.2.14-SNAPSHOT</lnk.sijiralib.version>
+        <lnk.sijiralib.version>1.2.15-SNAPSHOT</lnk.sijiralib.version>
 
 		<!-- definition of various properties -->
 		<maven.build.timestamp.format>yyyy-MM-dd HH:mm</maven.build.timestamp.format>

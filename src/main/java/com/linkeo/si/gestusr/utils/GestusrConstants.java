@@ -73,7 +73,9 @@ public class GestusrConstants {
      * to be changed
      */
 
-    public final static String PREFIX_URL="http://localhost:8081/jiraws/service.do?&action=createJiraUser&userData=";
+    public final static String PREFIX_URL_CREATE_USER="http://localhost:8081/jiraws/service.do?&action=createJiraUser&userData=";
+
+    public final static String PREFIX_URL_CREATE_TICKET="http://localhost:8081/jiraws/service.do?&action=createTicketUserCreation&ticketdata=";
 
     public final static String EMAIL_EXPEDITEUR="support@linkeo.com";
     /*

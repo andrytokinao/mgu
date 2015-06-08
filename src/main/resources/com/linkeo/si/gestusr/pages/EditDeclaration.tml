@@ -100,8 +100,10 @@
                     </td>
                        
                     <td> 
-                        <t:label for="zone">${message:zone}</t:label>
-                        <t:textfield t:id="zone" t:value="declarationDataBean.zone"  size="40" />
+                        <t:label for="selectedZone">${message:zone}</t:label>
+                        <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                t:value="selectedZone" t:encoder="zoneEncoder" style="width:200px;" t:blankOption="always"
+                                t:blankLabel="literal:Sélectionnez un modèle" />
                     </td>
                   
                     <td> 

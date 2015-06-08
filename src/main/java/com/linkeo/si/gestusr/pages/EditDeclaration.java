@@ -5,12 +5,16 @@ import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.actions.JiraUtilisateurCreation;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.*;
 
+import com.linkeo.si.gestusr.utils.tapestry.ZoneEncoder;
+import com.linkeo.si.gestusr.utils.tapestry.ZoneModel;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -43,6 +47,15 @@ public class EditDeclaration {
 	private static final String validateSubmitTypeAction="validateSubmitType";
     private static final String exitSubmitTypeAction="exitSubmitType";
 	private String action;
+
+    private List<Zone> zones;
+
+    @Inject
+    private ZoneDao zoneDao;
+
+    @Property
+    private Zone selectedZone;
+
 
     @Property
     @SessionState
@@ -95,7 +108,10 @@ public class EditDeclaration {
             logger.debug("declaration date: "+declaration.getDonnees());
             declarationDataBean=gson.fromJson(declaration.getDonnees(),DeclarationDataBean.class);
         }
-	}
+
+        zones=zoneDao.findAll();
+        selectedZone=zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
+    }
 	 
 	void onActivate() {
 
@@ -242,5 +258,14 @@ public class EditDeclaration {
             jobs.add(jobsList.getJob());
         }
         return jobs;
+    }
+
+
+    public SelectModel getZoneModel(){
+        return (new ZoneModel(zones));
+    }
+
+    public ZoneEncoder getZoneEncoder() {
+        return new ZoneEncoder(zoneDao);
     }
 }
