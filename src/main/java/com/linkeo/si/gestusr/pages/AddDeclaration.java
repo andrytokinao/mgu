@@ -16,6 +16,7 @@ import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.gestusr.utils.tapestry.ZoneEncoder;
 import com.linkeo.si.gestusr.utils.tapestry.ZoneModel;
 import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
@@ -135,10 +136,9 @@ public class AddDeclaration {
              organisation =organisationDao.findById(selectedZone.getOrgznisationId());
              summary="Arrivée : commercial " + organisation.getNomOrganisation()+" - "+selectedZone.getNomZone()+" : "+declarationDataBean.getFirstName() +" "+declarationDataBean.getLastName();
          }
-        formater = new SimpleDateFormat("dd/MM/yy");
 
 
-        description="Date d'arrivée : "+formater.format(declarationDataBean.getDateBeginLinkeo());
+        description= Utils.generateDescription(declaration,declarationDataBean);
 
         String u;
         JSONObject reslutExecuteService;

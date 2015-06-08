@@ -1,13 +1,16 @@
 package com.linkeo.si.gestusr.services.quartz;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.SiapCommercialCreation;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.Actionstate;
-import com.linkeo.si.gestusr.utils.CoreUtils;
-import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.*;
+import jdk.nashorn.api.scripting.JSObject;
+import net.sf.json.JSON;
+import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.quartz.*;
 import org.slf4j.Logger;
@@ -42,6 +45,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
 
 	@Override
       protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
+        Utils utils=new Utils();
         try {
             log.debug("begin execussion Job quartz");
             declarationService  = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
@@ -52,9 +56,9 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                 for(Declaration declaration:declarationEncours){
                     actions=actionService.finActionsOfDeclaration(declaration);
                     compteur=0;
+                    hasError=false;
                     for(Action action:actions){
                         compteur++;
-
                         if(hasError==false || (hasError==true && action.getPriorite()==minPriority) ){
                             Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
                             AbstractAction actionManager= GestusrContext.getApplicationContext(context).getBean(act);
@@ -63,9 +67,6 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                             action.setMessage(actionManager.getExecussionMessage());
                             if(actionManager.getExecutionResult()){
                                 action.setEtat(Actionstate.DONE.toString());
-                                if(hasError==false && compteur==actions.size()){
-                                    declaration.setState(DeclarationState.TRAITEE.toString());
-                                }
                             }  else {
                                 action.setEtat(Actionstate.ERROR.toString());
                                 hasError=true;
@@ -74,6 +75,15 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                             }
                         }
                    }
+                    /*
+                     * update Ticket
+                     */
+                  if(hasError==false ){
+                        declaration.setState(DeclarationState.TRAITEE.toString());
+                        declarationService.updateDeclaration(declaration);
+                        log.info("State of declaration chnged to "+DeclarationState.TRAITEE.toString());
+                    }
+
                 }
 
             } else {

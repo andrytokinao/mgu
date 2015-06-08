@@ -75,24 +75,24 @@
 
 
                         <div id="tab3" class="tab-pane">
-                            <div class="eg largfixe">
-                                <table  t:type="grid" t:source="listtraitedDeclarations" t:row="declaration"
-                                        t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" >
-                                    <p:actionCell>
-                                        <t:actionlink t:id="displayTraitedDeclaration" context="declaration.id"><img src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
-                                    </p:actionCell>
-                                    <p:creatorFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                    </p:creatorFisrAndLastNameCell>
+                                <div class="eg largfixe">
+                                    <table  t:type="grid" t:source="listtraitedDeclarations" t:row="declaration"
+                                            t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" >
+                                        <p:actionCell>
+                                            <t:actionlink t:id="displayTraitedDeclaration" context="declaration.id"><img src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                        </p:actionCell>
+                                        <p:creatorFisrAndLastNameCell>
+                                            ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                        </p:creatorFisrAndLastNameCell>
 
-                                    <p:userFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfUser(declaration.donnees)}
-                                    </p:userFisrAndLastNameCell>
-                                    <p:jiraTicketCell>
-                                        <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
-                                    </p:jiraTicketCell>
+                                        <p:userFisrAndLastNameCell>
+                                            ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                        </p:userFisrAndLastNameCell>
+                                        <p:jiraTicketCell>
+                                            <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
+                                        </p:jiraTicketCell>
 
-                                </table>
+                                    </table>
                             </div>
 
                         </div>
