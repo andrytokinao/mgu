@@ -79,7 +79,7 @@
                     </td>
                     <td> 
                        <t:label for="mail">${message:personal_mail} </t:label>
-                        <t:textfield t:id="mail" t:value="declarationDataBean.personalMail" size="40"/>
+                        <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"  t:validate="email" size="40"/>
                     </td>
                        <td> 
                         <t:label for="datebeginLinkeo">${message:date_entree_linkeo}</t:label>

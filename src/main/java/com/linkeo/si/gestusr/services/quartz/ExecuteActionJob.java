@@ -76,15 +76,16 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                         }
                    }
                     /*
-                     * update Ticket
+                     * update Ticket if we enter  to the loop
                      */
-
-                    utils.updateDescriptionOfTicket(declaration);
+                    if(compteur>0){
+                        utils.updateDescriptionOfTicket(declaration);
+                    }
 
                   if(hasError==false ){
                         declaration.setState(DeclarationState.TRAITEE.toString());
                         declarationService.updateDeclaration(declaration);
-                        log.info("State of declaration chnged to "+DeclarationState.TRAITEE.toString());
+                        log.info("State of declaration changed to "+DeclarationState.TRAITEE.toString());
                     }
 
                 }

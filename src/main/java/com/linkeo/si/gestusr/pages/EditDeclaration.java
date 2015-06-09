@@ -20,6 +20,7 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.SelectModel;
+import org.apache.tapestry5.alerts.AlertManager;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 
@@ -48,6 +49,7 @@ public class EditDeclaration {
     private static final String exitSubmitTypeAction="exitSubmitType";
 	private String action;
 
+
     private List<Zone> zones;
 
     @Inject
@@ -56,11 +58,9 @@ public class EditDeclaration {
     @Property
     private Zone selectedZone;
 
-
     @Property
     @SessionState
     private boolean editFlag ;
-
 
     @InjectPage
     private Index index;
@@ -144,6 +144,7 @@ public class EditDeclaration {
 
         @CommitAfter
 		 void onSuccess(){
+            Utils utils=new Utils();
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
             String jsonDecDataBean= gson.toJson(declarationDataBean);
@@ -157,6 +158,7 @@ public class EditDeclaration {
                      declaration.setDonnees(jsonDecDataBean);
                      declarationService.updateDeclaration(declaration);
                      logger.info("update of table delaration with id "+ declaration.getId()+ "------> Success");
+                     utils.updateDescriptionOfTicket(declaration);
                  } else {
                      logger.info("update of table delaration with id "+ declaration.getId()+ "------> failed");
                  }
@@ -177,11 +179,14 @@ public class EditDeclaration {
                      declaration.setDonnees(jsonDecDataBean);
                      declaration.setState(DeclarationState.VALIDEE.toString());
                      declarationService.updateDeclaration(declaration);
+                     logger.info("delaration with id "+ declaration.getId()+ " passed to "+DeclarationState.VALIDEE.toString());
                      logger.info("action : update of table delaration with id "+ declaration.getId()+ "------> Success");
 
                      /*
-                      *  todo modier ticket jira
-                      */
+                     * update Ticket
+                     */
+
+                     utils.updateDescriptionOfTicket(declaration);
 
                      Reflections reflections=new Reflections(GestusrConstants.basePackageAction);
                      Set<Class<? extends AbstractAction>> allClasses= reflections.getSubTypesOf(AbstractAction.class);
@@ -195,13 +200,16 @@ public class EditDeclaration {
                                  Method  methodBuildJsonData = obj.getClass().getMethod("buildJsonData",String[].class,String.class);
                                  Method  methodGetPriority = obj.getClass().getMethod("getPriority");
                                  executeAddActions(obj,declaration,methodBuildJsonData,methodGetPriority,methodgetParams);
-                                 declaration.setState(DeclarationState.EN_COURS.toString());
                              } catch (InstantiationException  | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e ) {
                                  e.printStackTrace();
                              }
                          }
                      }
+                     declaration.setState(DeclarationState.EN_COURS.toString());
+                     declarationService.updateDeclaration(declaration);
+                     logger.info("delaration with id "+ declaration.getId()+ " passed to "+DeclarationState.EN_COURS.toString());
 
+                     logger.debug("action : validate delaration with id "+ declaration.getId()+ "------> success");
              } else {
                  logger.info("action : validate delaration with id "+ declaration.getId()+ "------> failed");
              }
@@ -225,7 +233,7 @@ public class EditDeclaration {
 		    this.action = validateSubmitTypeAction;
 		}
 
-    /*
+        /*
 		 * méthod to détect the button validate clicked
 		 */
         @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)

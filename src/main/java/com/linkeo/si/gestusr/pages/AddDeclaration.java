@@ -28,6 +28,7 @@ import org.apache.log4j.Logger;
 import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.beaneditor.Validate;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -82,7 +83,9 @@ public class AddDeclaration {
 
 
     @Component(id = "firstNameFild")
+    @Validate("email")
     private TextField firstNameFild;
+
         /*
          * todo add other field to make validation
          */
@@ -102,6 +105,7 @@ public class AddDeclaration {
 	        	 /*
 	              * validation fields after clicked save
 	              */
+
 
         if (firstNameFild == null) {
             form.recordError(firstNameFild, "First Name is required.");
