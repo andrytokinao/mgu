@@ -40,7 +40,7 @@
                     </td>
                      <td> 
                         <t:label for="software">${message:software}</t:label>
-                        <t:textfield t:id="software" t:value="declarationDataBean.software"  size="60"/>
+                        <t:TextArea t:id="software" t:value="declarationDataBean.software"  size="60"/>
                     </td>
                         
                     <td>  
@@ -53,7 +53,7 @@
                 <tr>
                    <td> 
                         <t:label for="adress">${message:adr_user}</t:label>
-                        <t:textfield t:id="adress" t:value="declarationDataBean.address" size="50" />
+                        <t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50" />
                     </td>
                     
                     <td> 
@@ -63,7 +63,7 @@
                     
                       <td> 
                        <t:label for="hardware">${message:hardware} </t:label>
-                        <t:textfield t:id="hardware" t:value="declarationDataBean.hardware" size="60"/>
+                        <t:TextArea t:id="hardware" t:value="declarationDataBean.hardware" size="60"/>
                     </td>
                     <td> 
                         <t:label for="weekOfRdv">${message:semaine_prise_rdv}</t:label>

@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
-import java.io.UnsupportedEncodingException;
 import java.util.Properties;
 
 import javax.mail.Message;
@@ -65,7 +64,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements  CreateUse
                 String msgBody =GestusrConstants.MESSAGE_FIN_TRAITEMENT;
                 try {
                     Message msg = new MimeMessage(session);
-                    msg.setFrom(new InternetAddress(GestusrConstants.EMAIL_EXPEDITEUR));
+                    msg.setFrom(new InternetAddress(GestusrConstants.EMAIL_SUPPORT));
                     msg.addRecipient(Message.RecipientType.TO,
                             new InternetAddress(manager.getEmail()));
                     msg.setSubject(GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT);

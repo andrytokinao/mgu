@@ -6,6 +6,8 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
@@ -45,6 +47,9 @@ import java.util.List;
 public class AddDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
+    @Inject
+    private PeopleDao peopleDao;
+
     private List<Zone> zones;
 
     @Inject
@@ -61,6 +66,7 @@ public class AddDeclaration {
 
     @Inject
     private DeclarationService declarationService;
+
     @Property
     @Persist
     private DeclarationDataBean declarationDataBean;
@@ -108,6 +114,7 @@ public class AddDeclaration {
     @OnEvent(component="addDeclarationFrom")
     @CommitAfter
     public Index addDeclaration(){
+        Utils utils=new Utils();
         SimpleDateFormat formater;
         Declaration declaration= new Declaration();
         declaration.setDateCreation(new Date());
@@ -138,7 +145,7 @@ public class AddDeclaration {
          }
 
 
-        description= Utils.generateDescription(declaration,declarationDataBean);
+        description= utils.generateDescription(declaration,declarationDataBean);
 
         String u;
         JSONObject reslutExecuteService;
@@ -180,6 +187,15 @@ public class AddDeclaration {
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.updateDeclaration(declaration);
         logger.info("update  state of declaration from StandBy to A_valider -----> success ");
+        /*
+         * send message to RH
+         */
+
+        String sender = GestusrConstants.EMAIL_SUPPORT;
+        String receiver = GestusrConstants.MESSAGE_RH_ADDRESS;
+        String subject=GestusrConstants.MESSAGE_RH_SUBJECT;
+        String message=utils.generateMassageBodyToRH();
+        utils.sendEmail(sender,receiver,subject,message);
         return index;
 
     }

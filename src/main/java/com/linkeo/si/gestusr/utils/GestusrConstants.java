@@ -75,7 +75,8 @@ public class GestusrConstants {
 
     public final static String PREFIX_URL_CREATE_TICKET = "http://localhost:8081/jiraws/service.do?&action=createTicketUserCreation&ticketdata=";
 
-    public final static String EMAIL_EXPEDITEUR = "support@linkeo.com";
+
+    public final static String EMAIL_SUPPORT = "support@linkeo.com";
     /*
      * todo
      * messga to send to manager
@@ -83,7 +84,13 @@ public class GestusrConstants {
 
     public final static String MESSAGE_FIN_TRAITEMENT = "Le commercial a été cré";
     public final static String MESSAGE_FIN_TRAITEMENT_SUBJECT = "création d'un nouveau commercial";
-
     public final static String URl_BASE_TICKET = "http://jira.linkeo.it:81/browse/";
 
+    /*
+     * send email
+     * fixme
+     * change RH email
+     */
+    public final static String  MESSAGE_RH_SUBJECT = "nouveau commercial";
+    public final static String  MESSAGE_RH_ADDRESS = "walid.farhat@linkeo.com";
 }

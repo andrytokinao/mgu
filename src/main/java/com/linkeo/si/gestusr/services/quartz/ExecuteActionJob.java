@@ -92,7 +92,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
 
         } catch (Exception e) {
             e.printStackTrace();
-        }
+    }
 
     }
 

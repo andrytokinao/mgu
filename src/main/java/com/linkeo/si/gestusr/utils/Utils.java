@@ -7,6 +7,13 @@ import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 
+import javax.mail.Message;
+import javax.mail.MessagingException;
+import javax.mail.Session;
+import javax.mail.Transport;
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeMessage;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -14,6 +21,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
+import java.util.Properties;
 
 /**
  * Created by wfarhat on 04/06/2015.
@@ -43,9 +51,10 @@ public class Utils {
         /*
          * to do add other element of description
          */
-       if(StringUtils.isNotBlank(declaration.getUidUser())){
+      /* if(StringUtils.isNotBlank(declaration.getUidUser())){
             descrption.append("LDAP (copier les droits de ) ||____Fait____|| \\\\ | uid (*"+ declaration.getUidUser()+"* | {color:red}(X){color} | \\\\");
         }
+        */
         return descrption.toString();
 }
         public void updateDescriptionOfTicket(Declaration declaration, DeclarationDataBean declarationDataBean){
@@ -90,4 +99,39 @@ public class Utils {
                 e.printStackTrace();
             }
         }
+
+    public boolean sendEmail(String from, String to, String subject, String msgBody){
+
+        Properties props = new Properties();
+        props.setProperty("mail.smtp.host", "localhost");
+        Session session = Session.getDefaultInstance(props, null);
+        Message msg;
+                try {
+                    msg= new MimeMessage(session);
+                    msg.setFrom(new InternetAddress(from));
+                    msg.addRecipient(Message.RecipientType.TO,
+                            new InternetAddress(to));
+                    msg.setSubject(subject);
+                    msg.setText(msgBody);
+                    Transport.send(msg);
+                    logger.info("Send Mail: success to " + to + " : Success");
+                    return  true;
+                } catch (AddressException e) {
+                    logger.error("Errror while sending email to "+to);
+                    logger.error(e.getMessage());
+                    return  false;
+                } catch (MessagingException e) {
+                    logger.error("Errror while sending email to "+to);
+                    logger.error(e.getMessage());
+                    return  false;
+                }
+
+    }
+
+    public String generateMassageBodyToRH(){
+        /*
+         * to do chager la signature et l'implémentation du méthode
+         */
+         return "un nouvel utilisateur qui arrive";
+    }
 }
