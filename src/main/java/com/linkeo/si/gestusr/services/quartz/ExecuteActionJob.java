@@ -78,6 +78,9 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
                     /*
                      * update Ticket
                      */
+
+                    utils.updateDescriptionOfTicket(declaration);
+
                   if(hasError==false ){
                         declaration.setState(DeclarationState.TRAITEE.toString());
                         declarationService.updateDeclaration(declaration);

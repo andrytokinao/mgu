@@ -205,8 +205,6 @@ public class EditDeclaration {
              } else {
                  logger.info("action : validate delaration with id "+ declaration.getId()+ "------> failed");
              }
-
-
 	         }
 		}
 		

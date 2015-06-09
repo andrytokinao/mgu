@@ -190,7 +190,6 @@ public class AddDeclaration {
         /*
          * send message to RH
          */
-
         String sender = GestusrConstants.EMAIL_SUPPORT;
         String receiver = GestusrConstants.MESSAGE_RH_ADDRESS;
         String subject=GestusrConstants.MESSAGE_RH_SUBJECT;

@@ -1,5 +1,7 @@
 package com.linkeo.si.gestusr.utils;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
@@ -51,14 +53,27 @@ public class Utils {
         /*
          * to do add other element of description
          */
-      /* if(StringUtils.isNotBlank(declaration.getUidUser())){
-            descrption.append("LDAP (copier les droits de ) ||____Fait____|| \\\\ | uid (*"+ declaration.getUidUser()+"* | {color:red}(X){color} | \\\\");
+
+       if(StringUtils.isNotBlank(declaration.getUidUser())){
+            descrption.append("LDAP (copier les droits de ) ||____Fait____|| \\\\ | uid (*"+ declaration.getUidUser()+"* | {color:green}(X){color} | \\\\");
         }
-        */
+
+        /*
+         * to do add other part of description
+         */
         return descrption.toString();
 }
-        public void updateDescriptionOfTicket(Declaration declaration, DeclarationDataBean declarationDataBean){
+        public void updateDescriptionOfTicket(Declaration declaration){
             TicketUserCreationDataBean ticketdata;
+
+            /*
+             * convert String to object
+             */
+            DeclarationDataBean declarationDataBean;
+
+            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+
+            declarationDataBean=gson.fromJson(declaration.getDonnees(),DeclarationDataBean.class);
 
             String description= Utils.generateDescription(declaration,declarationDataBean);
 
