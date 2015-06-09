@@ -222,7 +222,6 @@ public class EditDeclaration {
 		@OnEvent(component = "saveSubmitType", value = EventConstants.SELECTED)
 		void saveSubmitTypeClicked() {
 		    this.action = saveSubmitTypeAction;
-			
 		}
 		
 		/*

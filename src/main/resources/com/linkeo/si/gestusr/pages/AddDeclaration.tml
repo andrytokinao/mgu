@@ -6,7 +6,7 @@
 
             <div class="section">
                 <form t:id="addDeclarationFrom">
-
+                    <t:errors/>
                     <table class="tableEspaceCellule" >
 
                         <tr>

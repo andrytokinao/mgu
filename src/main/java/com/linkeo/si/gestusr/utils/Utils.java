@@ -49,7 +49,10 @@ public class Utils {
          * to do
          * appel generateDescription of class Utils
          */
-        descrption.append("Date d'arrivée : *" + formater.format(declarationDataBean.getDateBeginLinkeo())+"*\\\\");
+        if(declarationDataBean.getDateBeginLinkeo()!=null){
+            descrption.append("Date d'arrivée : *" + formater.format(declarationDataBean.getDateBeginLinkeo())+"*\\\\");
+        }
+
         /*
          * to do add other element of description
          */

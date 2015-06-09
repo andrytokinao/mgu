@@ -115,9 +115,9 @@ public class AddDeclaration {
              */
     }
 
-    @OnEvent(component="addDeclarationFrom")
+
     @CommitAfter
-    public Index addDeclaration(){
+    public Index onSuccess(){
         Utils utils=new Utils();
         SimpleDateFormat formater;
         Declaration declaration= new Declaration();
@@ -147,7 +147,6 @@ public class AddDeclaration {
              organisation =organisationDao.findById(selectedZone.getOrgznisationId());
              summary="Arrivée : commercial " + organisation.getNomOrganisation()+" - "+selectedZone.getNomZone()+" : "+declarationDataBean.getFirstName() +" "+declarationDataBean.getLastName();
          }
-
 
         description= utils.generateDescription(declaration,declarationDataBean);
 
