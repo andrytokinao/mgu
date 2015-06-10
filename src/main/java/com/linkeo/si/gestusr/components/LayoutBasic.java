@@ -1,7 +1,6 @@
 package com.linkeo.si.gestusr.components;
 
 
-import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.utils.date.DateUtils;
@@ -9,18 +8,23 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.Asset;
 import org.apache.tapestry5.BindingConstants;
 import org.apache.tapestry5.ComponentResources;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.AfterRender;
+import org.apache.tapestry5.annotations.Environmental;
+import org.apache.tapestry5.annotations.Import;
+import org.apache.tapestry5.annotations.Parameter;
+import org.apache.tapestry5.annotations.Path;
+import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.Request;
 import org.apache.tapestry5.services.javascript.JavaScriptSupport;
 
 import java.util.Date;
-import java.util.IllegalFormatException;
 
 /**
  * Layout component for pages of application.
  */
-@Import(stylesheet={ "layout/layoutBasic.css" }, library={"context:layout/js/jquery-1.4.2.min.js", "context:layout/js/jquery-noconflict.js"})
+@Import(stylesheet={ "layout/layoutBasic.css", "context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css" },
+		library={"context:layout/js/jquery-1.4.2.min.js", "context:layout/js/jquery-noconflict.js", "context:mybootstrap/js/bootstrap.js"})
 public class LayoutBasic {
 	/** The page title, for the &lt;title&gt; and the page-title elements. */
 	@SuppressWarnings("unused")
@@ -33,9 +37,6 @@ public class LayoutBasic {
 	@Property
 	@Parameter(required = false, defaultPrefix = BindingConstants.LITERAL)
 	private String subTitle;
-
-	@Parameter(required = false, defaultPrefix = BindingConstants.LITERAL)
-	private String helpUrl;
 
 	/** The flag autoRefreshPage, to reload the page every 'autoRefreshPageInterval' seconds. */
 	@Parameter(required = false, value = "false", defaultPrefix = BindingConstants.LITERAL)
@@ -80,8 +81,6 @@ public class LayoutBasic {
 		renderSupport.addScript(String.format("new NavBarLoading('%s');", loadingImage.toClientURL()));
 	}
 
-	private static final String ROOT_WIKI_URL_PATTERN = Config.getEnv("bootstrap.help.root_url_pattern", "http://wiki.linkeo.com/rd/SI_-_Quickstart_project%s");
-
 	public String getUserName() {
 		if (userName == null) {
 			userName = securityService.getUserName();
@@ -122,17 +121,6 @@ public class LayoutBasic {
 		return mainRole;
 	}
 
-	public String getHelpFullUrl() {
-		String url = null;
-		if (getHelpUrl() != null) {
-			try {
-				url = String.format(ROOT_WIKI_URL_PATTERN, getHelpUrl());
-			} catch (IllegalFormatException ignored) {
-			}
-		}
-		return url;
-	}
-
 	public Boolean getAutoRefreshPage() {
 		return autoRefreshPage;
 	}
@@ -149,14 +137,6 @@ public class LayoutBasic {
 		this.autoRefreshPageInterval = autoRefreshPageInterval;
 	}
 
-	public void setHelpUrl(String helpUrl) {
-		this.helpUrl = helpUrl;
-	}
-
-	public String getHelpUrl() {
-		return helpUrl;
-	}
-
 	public Integer getCurrentYear() {
 		return DateUtils.extractYear(new Date());
 	}
@@ -164,6 +144,4 @@ public class LayoutBasic {
 	public String getRenderedPage() {
 		return resources.getPageName();
 	}
-
-
 }
