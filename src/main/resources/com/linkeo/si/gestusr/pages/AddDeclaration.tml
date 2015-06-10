@@ -105,9 +105,10 @@
 
                                 <select t:type="select" t:id="selectedZone" t:model="zoneModel"
                                         t:value="selectedZone" t:encoder="zoneEncoder" style="width:200px;" t:blankOption="always"
-                                        t:blankLabel="literal:Sélectionnez un modèle" />
+                                        t:blankLabel="literal:Sélectionnez un modèle" t:validate="required" />
 
                             </td>
+
 
                             <td>
                                 <t:label for="dateOfarrivalParisTraing">${message:date_arriv_formation_paris}</t:label>
@@ -118,6 +119,7 @@
                                 <t:label for="singleLaunch">${message:Lancement_seul_terrain} </t:label>
                                 <t:textfield t:id="singleLaunch" t:value="declarationDataBean.singleLaunch" />
                             </td>
+
                         </tr>
                         <tr>
                             <td><input type="submit" value="${message:button_save}"/></td>

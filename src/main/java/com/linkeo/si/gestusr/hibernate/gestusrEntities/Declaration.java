@@ -34,6 +34,18 @@ public class Declaration extends GenericEntity {
     @Column(name = "Ticket_Key")
     private String jiraTicket;
 
+    @Column(name = "Type")
+    private String type;
+
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
     public void setUidUser(String uidUser) {
         this.uidUser = uidUser;
     }

@@ -257,61 +257,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.pays = pays;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Zone)) return false;
-
-        Zone zone = (Zone) o;
-
-        if (!canal.equals(zone.canal)) return false;
-        if (!codeGed.equals(zone.codeGed)) return false;
-        if (!commercials.equals(zone.commercials)) return false;
-        if (!destinataireRetoursProspection.equals(zone.destinataireRetoursProspection)) return false;
-        if (!donneesTemplates.equals(zone.donneesTemplates)) return false;
-        if (!idZone.equals(zone.idZone)) return false;
-        if (!intituleZoneCommercial.equals(zone.intituleZoneCommercial)) return false;
-        if (!isAgence.equals(zone.isAgence)) return false;
-        if (!isCanada.equals(zone.isCanada)) return false;
-        if (!isIdep.equals(zone.isIdep)) return false;
-        if (!isMarqueBlanche.equals(zone.isMarqueBlanche)) return false;
-        if (!isPme.equals(zone.isPme)) return false;
-        if (!isTpe.equals(zone.isTpe)) return false;
-        if (!nomZone.equals(zone.nomZone)) return false;
-        if (!organisation.equals(zone.organisation)) return false;
-        if (!orgznisationId.equals(zone.orgznisationId)) return false;
-        if (!pays.equals(zone.pays)) return false;
-        if (!prefixeCodeBouton.equals(zone.prefixeCodeBouton)) return false;
-        if (!prefixeNumeroContrat.equals(zone.prefixeNumeroContrat)) return false;
-        if (!timezoneOffset.equals(zone.timezoneOffset)) return false;
-
-        return true;
-    }
-
-    @Override
-    public int hashCode() {
-        int result = idZone.hashCode();
-        result = 31 * result + nomZone.hashCode();
-        result = 31 * result + intituleZoneCommercial.hashCode();
-        result = 31 * result + isPme.hashCode();
-        result = 31 * result + isTpe.hashCode();
-        result = 31 * result + isAgence.hashCode();
-        result = 31 * result + isIdep.hashCode();
-        result = 31 * result + isCanada.hashCode();
-        result = 31 * result + isMarqueBlanche.hashCode();
-        result = 31 * result + destinataireRetoursProspection.hashCode();
-        result = 31 * result + organisation.hashCode();
-        result = 31 * result + canal.hashCode();
-        result = 31 * result + prefixeCodeBouton.hashCode();
-        result = 31 * result + prefixeNumeroContrat.hashCode();
-        result = 31 * result + donneesTemplates.hashCode();
-        result = 31 * result + timezoneOffset.hashCode();
-        result = 31 * result + codeGed.hashCode();
-        result = 31 * result + commercials.hashCode();
-        result = 31 * result + orgznisationId.hashCode();
-        result = 31 * result + pays.hashCode();
-        return result;
-    }
 
     @Override
     @Transient

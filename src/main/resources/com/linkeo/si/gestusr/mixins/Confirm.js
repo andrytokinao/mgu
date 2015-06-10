@@ -19,7 +19,6 @@ Confirm = Class.create({
                 e.stop();
         }
     }
-        
 });
 
 // Extend the Tapestry.Initializer with a static method that instantiates a Confirm.

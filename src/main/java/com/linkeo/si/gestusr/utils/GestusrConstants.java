@@ -23,6 +23,8 @@ public class GestusrConstants {
     public final static String declarationJiraTicket = "jiraTicket";
     public final static String declarationUidCreateur = "uidCreateur";
     public final static String declarationId = "id";
+    public final static String declarationType ="type";
+
 
     public final static String userFisrAndLastName = "userFisrAndLastName";
     public final static String creatorFisrAndLastName = "creatorFisrAndLastName";
@@ -93,4 +95,6 @@ public class GestusrConstants {
      */
     public final static String  MESSAGE_RH_SUBJECT = "nouveau commercial";
     public final static String  MESSAGE_RH_ADDRESS = "walid.farhat@linkeo.com";
+
+
 }

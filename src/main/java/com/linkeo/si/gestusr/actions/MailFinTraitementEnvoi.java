@@ -57,7 +57,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements  CreateUse
         Properties props = new Properties();
         props.setProperty("mail.smtp.host", "localhost");
         Session session = Session.getDefaultInstance(props, null);
-        Declaration declaration= declarationService.findDeclarationById(idDeclaration);
+        Declaration declaration= declarationService.findDeclarationByIdCreate(idDeclaration);
         if(declaration!=null){
             try{
                 People manager= peopleDao.findByUid(declaration.getUidCreateur());

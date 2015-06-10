@@ -54,7 +54,7 @@ public class SiapCommercialCreation extends AbstractAction implements  CreateUse
     public void execute(  ){
         String uid;
         log.info("begin execution  action SiapcCommercialCreation");
-        Declaration declaration=declarationService.findDeclarationById(idDeclaration);
+        Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         Gson gson=new Gson();
         if(declaration!=null){
            uid=declaration.getUidUser();

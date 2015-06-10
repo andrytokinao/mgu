@@ -57,7 +57,7 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements  Crea
         String lastName;
         String firsName;
         log.info("begin execution  action " + this.getClass().getName());
-        Declaration declaration=declarationService.findDeclarationById(idDeclaration);
+        Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         if(declaration!=null){
             uid=declaration.getUidUser();
             if (!StringUtils.equals(uid, null)){

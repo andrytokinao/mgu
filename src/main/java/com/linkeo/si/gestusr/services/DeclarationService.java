@@ -11,11 +11,11 @@ public interface DeclarationService {
 
     public void addDeclaration(Declaration d);
     public void updateDeclaration(Declaration d);
-    public List<Declaration> getTraitedDeclarationsOfLastMonth();
-    public List<Declaration> getStandByDeclarations();
-    public List<Declaration> getInProgressDeclarations();
-    public List<Declaration> getReadyForValidationDeclarations();
-    public Declaration findDeclarationById(Long id);
+    public List<Declaration> getTraitedDeclarationsCreateOfLastMonth();
+    public List<Declaration> getStandByDeclarationsCreate();
+    public List<Declaration> getInProgressDeclarationsCreate();
+    public List<Declaration> getReadyForValidationDeclarationsCreate();
+    public Declaration findDeclarationByIdCreate(Long id);
 
 
 }

@@ -15,10 +15,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
-import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.gestusr.utils.tapestry.ZoneEncoder;
 import com.linkeo.si.gestusr.utils.tapestry.ZoneModel;
 import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
@@ -119,7 +116,6 @@ public class AddDeclaration {
     @CommitAfter
     public Index onSuccess(){
         Utils utils=new Utils();
-        SimpleDateFormat formater;
         Declaration declaration= new Declaration();
         declaration.setDateCreation(new Date());
         declaration.setState(DeclarationState.STANDBY.toString());
@@ -127,7 +123,7 @@ public class AddDeclaration {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         declarationDataBean.setZone(""+selectedZone.getIdZone());
         declaration.setDonnees(gson.toJson(declarationDataBean).toString());
-
+        declaration.setType(TypeDeclaration.CREATE.toString());
         declarationService.addDeclaration(declaration);
         logger.info("adding declaration with StandBy state -----> success ");
         /*

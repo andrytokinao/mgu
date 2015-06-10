@@ -44,7 +44,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
 
     @Override
     public void execute() {
-        Declaration declaration=declarationService.findDeclarationById(idDeclaration);
+        Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         String fullName;
         String password;
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);

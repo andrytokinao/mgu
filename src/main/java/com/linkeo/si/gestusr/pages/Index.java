@@ -8,7 +8,6 @@ package com.linkeo.si.gestusr.pages;
 import com.linkeo.si.commons.directory.JobsDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.actions.SiapCommercialCreation;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
@@ -109,7 +108,7 @@ public class Index
 
     public List<Declaration> getListtraitedDeclarations(){
 
-        List<Declaration> declarations = declarationService.getTraitedDeclarationsOfLastMonth();
+        List<Declaration> declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth();
         return declarations;
     }
 
@@ -125,7 +124,7 @@ public class Index
 
     public List<Declaration> getListDeclarationsraitementInProgress(){
 
-        List<Declaration> declarations = declarationService.getInProgressDeclarations();
+        List<Declaration> declarations = declarationService.getInProgressDeclarationsCreate();
         return declarations;
     }
 
@@ -143,7 +142,7 @@ public class Index
 
 
     public List<Declaration> getListDeclarationForValidation(){
-        List<Declaration> declarations = declarationService.getReadyForValidationDeclarations();
+        List<Declaration> declarations = declarationService.getReadyForValidationDeclarationsCreate();
         return declarations;
     }
 
@@ -178,7 +177,7 @@ public class Index
     EditDeclaration onActionFromEditDeclaration(long idDeclaration)
     {
         editFlag=true;
-        declaration=declarationService.findDeclarationById(idDeclaration);
+        declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
 
     }
@@ -186,7 +185,7 @@ public class Index
     EditDeclaration onActionFromDisplayTraitedDeclaration(long idDeclaration)
     {
         editFlag=false;
-        declaration=declarationService.findDeclarationById(idDeclaration);
+        declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
 
     }
@@ -194,7 +193,7 @@ public class Index
     EditDeclaration onActionFromDisplayInProgressDeclaration(long idDeclaration)
     {
         editFlag=false;
-        declaration=declarationService.findDeclarationById(idDeclaration);
+        declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
     }
 

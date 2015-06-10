@@ -56,7 +56,7 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
         if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString()) ) {
             try{
                jobs=jobsDao.findByPrimaryKey(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString());
-                Declaration declaration=declarationService.findDeclarationById(idDeclaration);
+                Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
                 try {
                     p= peopleDao.findByUid(declaration.getUidUser());
                     Name fullDn=peopleDao.buildFullDn(p.getUid());

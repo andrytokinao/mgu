@@ -1,6 +1,4 @@
 package com.linkeo.si.gestusr.services.quartz;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.SiapCommercialCreation;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
@@ -8,10 +6,6 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.*;
-import jdk.nashorn.api.scripting.JSObject;
-import net.sf.json.JSON;
-import net.sf.json.JSONObject;
-import org.apache.commons.lang.StringUtils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.Date;
 import java.util.List;
 
 
@@ -51,7 +46,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
             actionService  = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), ActionService.class);
 
             if(declarationService!=null && actionService!=null){
-                declarationEncours=declarationService.getInProgressDeclarations();
+                declarationEncours=declarationService.getInProgressDeclarationsCreate();
                 for(Declaration declaration:declarationEncours){
                     actions=actionService.finActionsOfDeclaration(declaration);
                     compteur=0;
@@ -83,6 +78,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob,  Int
 
                   if(hasError==false ){
                         declaration.setState(DeclarationState.TRAITEE.toString());
+                        declaration.setDateTraitement(new Date());
                         declarationService.updateDeclaration(declaration);
                         log.info("State of declaration changed to "+DeclarationState.TRAITEE.toString());
                     }

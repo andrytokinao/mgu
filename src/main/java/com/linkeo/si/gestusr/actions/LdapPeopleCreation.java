@@ -2,7 +2,6 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -89,7 +88,7 @@ public class LdapPeopleCreation extends AbstractAction implements  CreateUserAct
                             p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                         }
                         peopleDao.addUser(p);
-                        Declaration declaration=declarationService.findDeclarationById(idDeclaration);
+                        Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
                         declaration.setUidUser(p.getUid());
                         declarationService.updateDeclaration(declaration);
                         log.debug(message="execute LdapPeopleCration : success");
