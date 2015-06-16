@@ -59,19 +59,18 @@
 
     <bean id="executeActions"	class="org.springframework.scheduling.quartz.CronTriggerBean">
         <property name="jobDetail" ref="runExecuteAction" />
-        <property name="cronExpression" value="0/5 * * * * ?" />
-        <!--<property name="cronExpression" value="0 0 * * * ?" />-->
+        <!-- every hour, between 7 and 20, at HH:00, from monday to friday -->
+        <property name="cronExpression" value="0 0 7-20 ? * MON-FRI" />
     </bean>
 
     <bean name="runExecuteAction" class="org.springframework.scheduling.quartz.JobDetailBean">
         <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteActionJob" />
     </bean>
 
-
     <bean id="executeModifyState"	class="org.springframework.scheduling.quartz.CronTriggerBean">
         <property name="jobDetail" ref="runExecuteAction" />
-        <property name="cronExpression" value="0/5 * * * * ?" />
-        <!--<property name="cronExpression" value="0 0 * * * ?" />-->
+        <!-- every hour, between 6 and 19, at HH:50, from monday to friday -->
+        <property name="cronExpression" value="0 50 6-19 ? * MON-FRI"/>
     </bean>
 
     <bean name="runModifyState" class="org.springframework.scheduling.quartz.JobDetailBean">
@@ -79,6 +78,4 @@
     </bean>
 
     <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton" />
-
-
 </beans>
