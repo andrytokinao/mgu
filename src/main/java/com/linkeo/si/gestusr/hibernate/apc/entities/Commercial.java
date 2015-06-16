@@ -86,8 +86,8 @@ public class Commercial extends GenericEntity implements Serializable {
     }
 
     @Basic
-    @Column(name = "priorite")
-    public Integer getPriorite() {
+       @Column(name = "priorite")
+       public Integer getPriorite() {
         return priorite;
     }
 

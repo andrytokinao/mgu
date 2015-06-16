@@ -6,7 +6,6 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
@@ -37,7 +36,6 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -127,7 +125,7 @@ public class AddDeclaration {
         declarationService.addDeclaration(declaration);
         logger.info("adding declaration with StandBy state -----> success ");
         /*
-         * todo
+         *
          * Create Jira Ticket
          * send émail to HR
          */
@@ -144,7 +142,7 @@ public class AddDeclaration {
              summary="Arrivée : commercial " + organisation.getNomOrganisation()+" - "+selectedZone.getNomZone()+" : "+declarationDataBean.getFirstName() +" "+declarationDataBean.getLastName();
          }
 
-        description= utils.generateDescription(declaration,declarationDataBean);
+        description= utils.comingDescriptionTicket(declaration, declarationDataBean);
 
         String u;
         JSONObject reslutExecuteService;
@@ -191,7 +189,7 @@ public class AddDeclaration {
          */
         String sender = GestusrConstants.EMAIL_SUPPORT;
         String receiver = GestusrConstants.MESSAGE_RH_ADDRESS;
-        String subject=GestusrConstants.MESSAGE_RH_SUBJECT;
+        String subject=GestusrConstants.MESSAGE_RH_SUBJECT_COME;
         String message=utils.generateMassageBodyToRH();
         utils.sendEmail(sender,receiver,subject,message);
         return index;

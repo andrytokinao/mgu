@@ -30,9 +30,8 @@ import java.util.List;
  * Start page of application testTapestry.
  */
 
-@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
-public class Index
-{
+@Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
+public class Index {
 
     @Property
     private String urlTicket;
@@ -41,28 +40,19 @@ public class Index
     @Inject
     private PeopleDao pdao;
 
-    @Inject
-    private JobsDao jdao;
 
     @Inject
     private DeclarationService declarationService;
-
-    @Inject
-    private JavaScriptSupport javaScriptSupport;
 
 
     @Property
     @SessionState
     private Declaration declaration;
 
-    @Inject
-    private  SecurityService securityService;
 
     @Inject
     private Logger logger;
 
-    @Inject
-    private AjaxResponseRenderer ajaxResponseRenderer;
 
     @Property
     @Inject
@@ -72,15 +62,10 @@ public class Index
     @InjectPage
     private EditDeclaration editDeclaration;
     @SessionState
-    private boolean editFlag ;
+    private boolean editFlag;
 
 
     public Index() {
-    }
-
-
-    void afterRender() {
-        //javaScriptSupport.require("bootstrap/tab");
     }
 
     @Inject
@@ -90,73 +75,73 @@ public class Index
     private Messages messages;
 
 	 /*
-	  * construire un modèle pour la liste des GridDataBeans traitées
+      * construire un modèle pour la liste des GridDataBeans traitées
 	  */
 
-    void setupRender() {Declaration d=new Declaration();
-        urlTicket=GestusrConstants.URl_BASE_TICKET;
+    void setupRender() {
+        Declaration d = new Declaration();
+        urlTicket = GestusrConstants.URl_BASE_TICKET;
     }
 
-    public  BeanModel<Declaration> getDeclarationTraitedModel(){
-        BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class,messages);
+    public BeanModel<Declaration> getDeclarationTraitedModel() {
+        BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class, messages);
         gridDataBeanTraitedModel.add(GestusrConstants.creatorFisrAndLastName, null);
-        gridDataBeanTraitedModel.add(GestusrConstants.userFisrAndLastName,null);
+        gridDataBeanTraitedModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanTraitedModel.add(GestusrConstants.action, null);
-        gridDataBeanTraitedModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationDateTraitement,GestusrConstants.declarationJiraTicket,GestusrConstants.action);
+        gridDataBeanTraitedModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement, GestusrConstants.declarationJiraTicket, GestusrConstants.action);
         return gridDataBeanTraitedModel;
     }
 
-    public List<Declaration> getListtraitedDeclarations(){
+    public List<Declaration> getListtraitedDeclarations() {
 
         List<Declaration> declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth();
         return declarations;
     }
 
-    public  BeanModel<Declaration> getDeclarationInProgressdModel(){
-        BeanModel<Declaration> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(Declaration.class,messages);
-        gridDataBeanInProgressdModel.add(GestusrConstants.creatorFisrAndLastName,null);
-        gridDataBeanInProgressdModel.add(GestusrConstants.userFisrAndLastName,null);
+    public BeanModel<Declaration> getDeclarationInProgressdModel() {
+        BeanModel<Declaration> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(Declaration.class, messages);
+        gridDataBeanInProgressdModel.add(GestusrConstants.creatorFisrAndLastName, null);
+        gridDataBeanInProgressdModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanInProgressdModel.add(GestusrConstants.action, null);
-        gridDataBeanInProgressdModel.include(GestusrConstants.declarationUidCreateur,GestusrConstants.creatorFisrAndLastName,GestusrConstants.userFisrAndLastName,GestusrConstants.declarationDateCreation,GestusrConstants.declarationJiraTicket,GestusrConstants.action);
+        gridDataBeanInProgressdModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationJiraTicket, GestusrConstants.action);
         return gridDataBeanInProgressdModel;
     }
 
 
-    public List<Declaration> getListDeclarationsraitementInProgress(){
+    public List<Declaration> getListDeclarationsraitementInProgress() {
 
         List<Declaration> declarations = declarationService.getInProgressDeclarationsCreate();
         return declarations;
     }
 
 
-
-    public  BeanModel<Declaration> getDeclarationForValidationModel(){
-
-        BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class,messages);
-        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName,null);
-        gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName,null);
-        gridDataBeanForValidationModel.add(GestusrConstants.action,null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationJiraTicket,GestusrConstants.action);
+    public BeanModel<Declaration> getDeclarationForValidationModel() {
+        BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
+        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
+        gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
+        gridDataBeanForValidationModel.add(GestusrConstants.action, null);
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationJiraTicket, GestusrConstants.action);
         return gridDataBeanForValidationModel;
+
     }
 
 
-    public List<Declaration> getListDeclarationForValidation(){
+    public List<Declaration> getListDeclarationForValidation() {
         List<Declaration> declarations = declarationService.getReadyForValidationDeclarationsCreate();
         return declarations;
     }
 
 
-    public String getFirstAndLastNameOfCrator(String uid){
-        People p=null;
-        try{
-            p=pdao.findByUid(uid);
-       } catch(Exception e){
-           logger.info("Error when extraction uid" );
-       }
-        String ret="";
-        if(p!=null){
-          ret=p.getFirstName()!=null?p.getFirstName():"" + " " + p.getLastName()!=null?p.getLastName():"";
+    public String getFirstAndLastNameOfCrator(String uid) {
+        People p = null;
+        try {
+            p = pdao.findByUid(uid);
+        } catch (Exception e) {
+            logger.info("Error when extraction uid");
+        }
+        String ret = "";
+        if (p != null) {
+            ret = p.getFirstName() != null ? p.getFirstName() : "" + " " + p.getLastName() != null ? p.getLastName() : "";
         }
         return ret;
     }
@@ -164,41 +149,38 @@ public class Index
     /*
      * extract firstName and llastName of user created or to crate
      */
-    public String getFirstAndLastNameOfUser(String donnees){
-        JSONObject jsonObject=JSONObject.fromObject(donnees);
-        String ret="";
-        if(jsonObject!=null){
-            ret=  jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanfirstName)) + " " + jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanLastName)) ;
+    public String getFirstAndLastNameOfUser(String donnees) {
+        JSONObject jsonObject = JSONObject.fromObject(donnees);
+        String ret = "";
+        if (jsonObject != null) {
+            ret = jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanfirstName)) + " " + jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanLastName));
         }
-        return  ret;
+        return ret;
     }
 
 
-    EditDeclaration onActionFromEditDeclaration(long idDeclaration)
-    {
-        editFlag=true;
-        declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
+    EditDeclaration onActionFromEditDeclaration(long idDeclaration) {
+        editFlag = true;
+        declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
 
     }
 
-    EditDeclaration onActionFromDisplayTraitedDeclaration(long idDeclaration)
-    {
-        editFlag=false;
-        declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
+    EditDeclaration onActionFromDisplayTraitedDeclaration(long idDeclaration) {
+        editFlag = false;
+        declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
 
     }
 
-    EditDeclaration onActionFromDisplayInProgressDeclaration(long idDeclaration)
-    {
-        editFlag=false;
-        declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
+    EditDeclaration onActionFromDisplayInProgressDeclaration(long idDeclaration) {
+        editFlag = false;
+        declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
     }
 
-   public String getUrlTicket(String key){
-      return GestusrConstants.URl_BASE_TICKET+key;
-   }
+    public String getUrlTicket(String key) {
+        return GestusrConstants.URl_BASE_TICKET + key;
+    }
 
 }

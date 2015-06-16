@@ -2,103 +2,113 @@
                title="Gestion des utilisateurs">
     <div class="main">
         <div class="section">
-                <br/>
-                <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20" height="20"/>${message:declarer_arrivant}</t:pagelink>
-                <div class="eg">
+            <br/>
+            <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20"
+                                                   height="20"/>${message:declarer_arrivant}</t:pagelink>
+            <div class="eg">
 
-                    <!--  The row(s) of tabs. -->
+                <!--  The row(s) of tabs. -->
 
-                    <ul t:id="tabs" t:type="any" class="nav nav-tabs">
-                        <li class="active">
-                            <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
-                        </li>
-                        <li>
-                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
-                        </li>
+                <ul t:id="tabs" t:type="any" class="nav nav-tabs">
+                    <li class="active">
+                        <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
+                    </li>
+                    <li>
+                        <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
+                    </li>
 
-                        <li>
-                            <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois}</a>
-                        </li>
-                    </ul>
+                    <li>
+                        <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois}</a>
+                    </li>
+                </ul>
 
-                    <!-- The contents of each tab. -->
+                <!-- The contents of each tab. -->
 
-                    <div class="tab-content">
-
+                <div class="tab-content">
+                    <t:security.ifuserinrole role="GESTUSR_ADMIN">
                         <div id="tab1" class="tab-pane active">
-                            <t:security.ifuserinrole role="GESTUSR_ADMIN">
-                                <div class="eg largfixe">
-                                    <table  t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
-                                            t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" >
-                                        <p:actionCell>
-                                            <t:actionlink t:id="editDeclaration" context="declaration.id"><img src="${context:images/edit.png}" width="20" height="20"/></t:actionlink>
-                                        </p:actionCell>
-                                        <p:creatorFisrAndLastNameCell>
-                                            ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                        </p:creatorFisrAndLastNameCell>
-
-                                        <p:userFisrAndLastNameCell>
-                                            ${getFirstAndLastNameOfUser(declaration.donnees)}
-                                        </p:userFisrAndLastNameCell>
-                                        <p:jiraTicketCell>
-                                            <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
-                                        </p:jiraTicketCell>
-
-                                    </table>
-                                </div>
-                            </t:security.ifuserinrole>
-                        </div>
-
-                        <div id="tab2" class="tab-pane">
 
                             <div class="eg largfixe">
-                                <table  t:type="grid" t:source="listDeclarationsraitementInProgress" t:row="declaration"
-                                        t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
-                                    <p:actionCell>
-                                        <t:actionlink t:id="displayInProgressDeclaration" context="declaration.id"><img src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
-                                    </p:actionCell>
-                                    <p:creatorFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                    </p:creatorFisrAndLastNameCell>
+                                <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
+                                               t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                <p:actionCell>
+                                    <t:actionlink t:id="editDeclaration" context="declaration.id"><img
+                                            src="${context:images/edit.png}" width="20" height="20"/></t:actionlink>
+                                </p:actionCell>
 
-                                    <p:userFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfUser(declaration.donnees)}
-                                    </p:userFisrAndLastNameCell>
-                                    <p:jiraTicketCell>
-                                        <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
-                                    </p:jiraTicketCell>
+                                <p:creatorFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                </p:creatorFisrAndLastNameCell>
 
-                                </table>
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       data-toggle="tab">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
+
+                            </table>
                             </div>
 
                         </div>
+                    </t:security.ifuserinrole>
 
+                    <div id="tab2" class="tab-pane">
 
-                        <div id="tab3" class="tab-pane">
-                                <div class="eg largfixe">
-                                    <table  t:type="grid" t:source="listtraitedDeclarations" t:row="declaration"
-                                            t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" >
-                                        <p:actionCell>
-                                            <t:actionlink t:id="displayTraitedDeclaration" context="declaration.id"><img src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
-                                        </p:actionCell>
-                                        <p:creatorFisrAndLastNameCell>
-                                            ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                        </p:creatorFisrAndLastNameCell>
+                        <div class="eg largfixe">
+                            <table t:type="grid" t:source="listDeclarationsraitementInProgress" t:row="declaration"
+                                   t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                <p:actionCell>
+                                    <t:actionlink t:id="displayInProgressDeclaration" context="declaration.id"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                </p:actionCell>
+                                <p:creatorFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                </p:creatorFisrAndLastNameCell>
 
-                                        <p:userFisrAndLastNameCell>
-                                            ${getFirstAndLastNameOfUser(declaration.donnees)}
-                                        </p:userFisrAndLastNameCell>
-                                        <p:jiraTicketCell>
-                                            <a href="${getUrlTicket(declaration.jiraTicket)}" data-toggle="tab">${declaration.jiraTicket}</a>
-                                        </p:jiraTicketCell>
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       data-toggle="tab">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
 
-                                    </table>
-                            </div>
-
+                            </table>
                         </div>
 
                     </div>
+
+
+                    <div id="tab3" class="tab-pane">
+                        <div class="eg largfixe">
+                            <table t:type="grid" t:source="listtraitedDeclarations" t:row="declaration"
+                                   t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                <p:actionCell>
+                                    <t:actionlink t:id="displayTraitedDeclaration" context="declaration.id"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                </p:actionCell>
+                                <p:creatorFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                </p:creatorFisrAndLastNameCell>
+
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       data-toggle="tab">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
+
+                            </table>
+                        </div>
+
+                    </div>
+
                 </div>
-      </div>
+            </div>
+        </div>
     </div>
-    </t:layoutBasic>
+    <a href="DeclarationDepart" >depart</a>
+</t:layoutBasic>

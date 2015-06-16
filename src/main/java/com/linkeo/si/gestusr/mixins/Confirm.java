@@ -32,9 +32,6 @@ public class Confirm {
     @AfterRender
     public void afterRender() {
 
-        // Tell the Tapestry.Initializer to do the initializing of a Confirm, which it will do when the DOM has been
-        // fully loaded.
-
         JSONObject spec = new JSONObject();
         spec.put("elementId", clientElement.getClientId());
         spec.put("message", message);

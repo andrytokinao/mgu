@@ -93,8 +93,22 @@ public class GestusrConstants {
      * fixme
      * change RH email
      */
-    public final static String  MESSAGE_RH_SUBJECT = "nouveau commercial";
+    public final static String MESSAGE_RH_SUBJECT_COME = "nouveau commercial";
     public final static String  MESSAGE_RH_ADDRESS = "walid.farhat@linkeo.com";
+
+    public final static String  MESSAGE_RH_SUBJECT_DEPART = "depart commercial";
+
+
+
+    /*
+     * usersModel non des champs
+     * used in DeclarationDepart.java
+     *
+     */
+    public final static String  COMMERCIAL_DATEDEPART = "dateDepart";
+
+
+
 
 
 }

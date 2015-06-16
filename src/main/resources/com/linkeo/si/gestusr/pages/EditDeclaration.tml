@@ -30,7 +30,7 @@
                 </tr>
                 
                 <tr>
-                  <td> 
+                   <td>
                         <t:label for="lastName">${message:lastName_user}</t:label>
                         <t:textfield t:id="lastName" t:value="declarationDataBean.lastname" size="50" />
                     </td>     
@@ -120,6 +120,7 @@
                       <td>
                           <t:select t:id="jobs" t:value="declarationDataBean.job" t:model="jobs" class="selectpicker" />
                       </td>
+
                       <td>
                           <t:if test="editFlag">
                               <input type="submit" value="${message:button_update}"  t:id="saveSubmitType" />

@@ -55,7 +55,7 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
         Jobs jobs;
         if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString()) ) {
             try{
-               jobs=jobsDao.findByPrimaryKey(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString());
+                jobs=jobsDao.findByPrimaryKey(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString());
                 Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
                 try {
                     p= peopleDao.findByUid(declaration.getUidUser());
@@ -68,7 +68,7 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
 
                 } catch (NameNotFoundException e){
                     log.error("Errror while executing  LdapJobAssociation uid "+ declaration.getUidUser()+" not founfd in Ldap");
-                    message="Errror while executing  LdapJobAssociation uid "+ declaration.getUidUser()+" not founfd in Ldap";
+                    message="Errror while executing  LdapJobAssociation uid "+ declaration.getUidUser()+" not found in Ldap";
                     result=false;
                 }
 

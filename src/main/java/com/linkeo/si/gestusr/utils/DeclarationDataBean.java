@@ -34,6 +34,15 @@ public class DeclarationDataBean {
     private String software;
     private String telLinkeo;
     private String job;
+    private Date dateDepart;
+
+    public Date getDateDepart() {
+        return dateDepart;
+    }
+
+    public void setDateDepart(Date dateDepart) {
+        this.dateDepart = dateDepart;
+    }
 
     public String getFirstName() {
         return firstName;

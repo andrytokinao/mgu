@@ -16,6 +16,7 @@ public interface DeclarationService {
     public List<Declaration> getInProgressDeclarationsCreate();
     public List<Declaration> getReadyForValidationDeclarationsCreate();
     public Declaration findDeclarationByIdCreate(Long id);
+    public Declaration findDeclarationByUid(String uid);
 
 
 }

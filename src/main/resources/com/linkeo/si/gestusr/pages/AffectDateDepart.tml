@@ -1,0 +1,58 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="Gestion des utilisateurs">
+
+    <div class="main">
+
+        <div class="section">
+            <t:form t:id="updateDateDepart">
+            <table class="tableEspaceCellule">
+
+                <tr>
+                    <td>
+                        <t:label for="firstName">${message:firstName} </t:label>
+                        <t:textfield t:id="firstName" t:value="people.firstName" size="50"/>
+                    </td>
+                    <td>
+                        <t:label for="lastName">${message:lastName} </t:label>
+                        <t:textfield t:id="lastName" t:value="people.lastName" size="40"/>
+                    </td>
+
+                    <td>
+                        <t:label for="zone">${message:zone} </t:label>
+                        <t:textfield t:id="zone" t:value="zone.nomZone" size="40"/>
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        <t:label for="uid">${message:uid} </t:label>
+                        <t:textfield t:id="uid" t:value="people.uid" size="50"/>
+                    </td>
+
+                    <td>
+                        <t:label for="email">${message:email} </t:label>
+                        <t:textfield t:id="email" t:value="people.email" size="40"/>
+                    </td>
+
+                    <td>
+                        <t:label for="dateDepart">${message:dateDepart}</t:label>
+                        <t:datefield t:id="dateDepart" t:value="dateDepart"  size="60" data-provide="datepicker"/>
+                    </td>
+
+
+                </tr>
+                <tr>
+                    <td>
+                        <input t:type="submit" value="${message:valider}" t:id="valider" />
+                    </td>
+                </tr>
+
+            </table>
+        </t:form>
+
+        </div>
+    </div>
+</t:layoutBasic>
+

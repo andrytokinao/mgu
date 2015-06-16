@@ -67,6 +67,17 @@
         <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteActionJob" />
     </bean>
 
+
+    <bean id="executeModifyState"	class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runExecuteAction" />
+        <property name="cronExpression" value="0/5 * * * * ?" />
+        <!--<property name="cronExpression" value="0 0 * * * ?" />-->
+    </bean>
+
+    <bean name="runModifyState" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteModifyStateAction" />
+    </bean>
+
     <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton" />
 
 

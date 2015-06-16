@@ -1,9 +1,11 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.pages.DeclarationDepart;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.hibernate.HibernateSessionManager;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
@@ -21,6 +23,8 @@ import java.util.List;
 
 
 public class DeclarationServiceImp implements DeclarationService {
+
+
 
 
     @Inject
@@ -91,5 +95,12 @@ public class DeclarationServiceImp implements DeclarationService {
     @Override
     public Declaration findDeclarationByIdCreate(Long id) {
         return (Declaration) session.createCriteria(Declaration.class).add(Restrictions.idEq(id)).uniqueResult();
+    }
+
+    @Override
+    public Declaration findDeclarationByUid(String uid) {
+        return (Declaration) session.createCriteria(Declaration.class)
+                .add(Restrictions.eq("uidUser", uid)).uniqueResult();
+
     }
 }
