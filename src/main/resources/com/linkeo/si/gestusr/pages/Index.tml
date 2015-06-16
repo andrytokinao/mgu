@@ -3,16 +3,21 @@
     <div class="main">
         <div class="section">
             <br/>
-            <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20"
+            <t:security.ifuserinrole role="ROLE_CAN_CREATE">
+                <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20"
                                                    height="20"/>${message:declarer_arrivant}</t:pagelink>
+            </t:security.ifuserinrole>
+
             <div class="eg">
 
                 <!--  The row(s) of tabs. -->
 
                 <ul t:id="tabs" t:type="any" class="nav nav-tabs">
+                    <t:security.ifuserinrole role="ROLE_CAN_VALIDATE">
                     <li class="active">
                         <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
                     </li>
+                    </t:security.ifuserinrole>
                     <li>
                         <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
                     </li>
@@ -25,9 +30,8 @@
                 <!-- The contents of each tab. -->
 
                 <div class="tab-content">
-                    <t:security.ifuserinrole role="GESTUSR_ADMIN">
+                    <t:security.ifuserinrole role="ROLE_CAN_VALIDATE">
                         <div id="tab1" class="tab-pane active">
-
                             <div class="eg largfixe">
                                 <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
                                                t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top">
@@ -110,5 +114,7 @@
             </div>
         </div>
     </div>
-    <a href="DeclarationDepart" >depart</a>
+    <t:security.ifuserinrole role="ROLE_CAN_SET_DEPART_DATE">
+        <a href="DeclarationDepart" >depart</a>
+    </t:security.ifuserinrole>
 </t:layoutBasic>

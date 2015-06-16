@@ -98,8 +98,10 @@
 	<bean id="appSpecificRoleMap" class="org.springframework.beans.factory.config.MapFactoryBean"> 
 		<property name="sourceMap"> 
 			<map>
-				<entry key="GESTUSR_ADMIN" value="ROLE_GESTUSR, ROLE_ADMIN"/>
-                <entry key="GESTUSR_USER" value="ROLE_GESTUSR" />
+				<entry key="GESTUSR_ADMIN" value="ROLE_GESTUSR, ROLE_ADMIN, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE, ROLE_CAN_SET_DEPART_DATE"/>
+				<entry key="GESTUSR_SUPPORT" value="ROLE_GESTUSR, ROLE_SUPPORT, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE"/>
+				<entry key="GESTUSR_RH" value="ROLE_GESTUSR, ROLE_RH, ROLE_CAN_SET_DEPART_DATE"/>
+                <entry key="GESTUSR_USER" value="ROLE_GESTUSR, ROLE_CAN_CREATE" />
 			</map>
 		</property> 
 	</bean>

@@ -1,7 +1,7 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
                title="Gestion des utilisateurs">
 
-
+    <t:security.ifuserinrole role="ROLE_CAN_CREATE">
     <div class="main">
 
             <div class="section">
@@ -128,5 +128,6 @@
                 </form>
             </div>
     </div>
+    </t:security.ifuserinrole>
 </t:layoutBasic>
 
