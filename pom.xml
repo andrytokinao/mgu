@@ -43,7 +43,7 @@
 		<test.tapestry-testify.version>1.0.1</test.tapestry-testify.version>
 		<test.mysql-connector.version>5.1.6</test.mysql-connector.version>
 
-		<spring.version>3.1.0.RELEASE</spring.version>
+		<spring.version>3.1.2.RELEASE</spring.version>
 		<aspectj.version>1.7.2</aspectj.version>
 
 		<springframework-ldap.version>1.2.1</springframework-ldap.version>
@@ -386,11 +386,6 @@
             <artifactId>spring-context-support</artifactId>
             <version>${spring.version}</version>
             <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context-support</artifactId>
-            <version>3.1.2.RELEASE</version>
         </dependency>
 		<dependency>
 			<groupId>com.linkeo.si</groupId>
