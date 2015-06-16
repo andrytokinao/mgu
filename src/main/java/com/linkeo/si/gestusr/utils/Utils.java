@@ -48,19 +48,83 @@ public class Utils {
         return ("12345");
     }
 
-    public String comingDescriptionTicket(Declaration declaration, DeclarationDataBean declarationDataBean) {
+    public String comingDescriptionTicket(Declaration declaration) {
+
+        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+
 
         StringBuilder descrption = new StringBuilder("");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
 
         if (declarationDataBean.getDateBeginLinkeo() != null) {
-            descrption.append("Date d'arrivée : *" + formater.format(declarationDataBean.getDateBeginLinkeo()) + "*\\\\");
+            descrption.append("Date d'arrivée : *" + formater.format(declarationDataBean.getDateBeginLinkeo()) + "*");
+        }
+
+        if (declarationDataBean.getHardware() != null) {
+            descrption.append("\\\\ \\\\ " +
+                    "\n" +
+                    "|| Hardware à Fournir  ||____Fourni____||\n" +
+                    "| "+declarationDataBean.getHardware()+" |  (x)  |\n" +
+                    "| Telephone portable (IMEI: ___ S/N: ___) |  (x)  |\n" +
+                    "\n" +
+                    "\\\\\n" +
+                    "\\\\");
         }
 
 
-        if (StringUtils.isNotBlank(declaration.getUidUser())) {
+
+        descrption.append("*Accès* \\\\ \\\\");
+
+        if (declarationDataBean.getPersonalMail() != null) {
+            descrption.append("|| Optimail-LNK  ||_____Fait_____||\n" +
+                    "| Boite perso "+declarationDataBean.getPersonalMail()+" |   (/)  |\n" +
+                    "| Liste service-site |   (/)  |\n" +
+                    "\n" +
+                    "\\\\");
+        }
+
+
+        if(StringUtils.isNotBlank(declaration.getUidUser())){
+            descrption.append("\n" +
+                    "\\\\\n" +
+                    "\n" +
+                    "|| LDAP (copier les droits de ___)  ||_____Fait_____||\n" +
+                    "|  uid "+declaration.getUidUser()+"  |   (/)  |\n" +
+                    "|  Associer le bon job  |   (/)  |\n" +
+                    "\n" +
+                    "\\\\\n");
+        }
+
+
+        if (declarationDataBean.getTelLinkeo() != null) {
+            descrption.append("\\\\\n" +
+                    "\n" +
+                    "||  ORANGE  ||_____Fait_____||\n" +
+                    "|  Attribution abonnement voix (Numéro:"+declarationDataBean.getTelLinkeo()+")  |  (/)  |\n" +
+                    "| Test entrant |  (/)  |\n" +
+                    "| Test sortant  |  (/)  |\n" +
+                    "\n" +
+                    "\\\\");
+        }
+
+        if(StringUtils.isBlank(declaration.getJiraTicket())){
+            descrption.append("||   JIRA ||_____Fait_____||\n" +
+                    "| Compte créé "+declarationDataBean.getTelLinkeo()+" |  (/)  |\n" +
+                    "| Mettre dans groupe \n" +
+                    "* Linkeo\n" +
+                    "* jira-users\n" +
+                    "* Groupe Linkeo |  (/)  |\n" +
+                    "\\\\");
+        }
+
+
+        /*if (StringUtils.isNotBlank(declaration.getUidUser())) {
             descrption.append("LDAP (copier les droits de ) ||____Fait____|| \\\\ | uid (*" + declaration.getUidUser() + "* | {color:green}(X){color} | \\\\");
         }
+*/
+
+
         /*
          * todo add other element of description
          */
@@ -95,7 +159,7 @@ public class Utils {
 
         declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
 
-        String description = comingDescriptionTicket(declaration, declarationDataBean);
+        String description = comingDescriptionTicket(declaration);
 
         String u;
         JSONObject reslutExecuteService;
@@ -228,11 +292,8 @@ public class Utils {
             logger.error(e.getMessage());
             e.printStackTrace();
         }
-       return null;
+        return null;
     }
-
-
-
 
 
 }

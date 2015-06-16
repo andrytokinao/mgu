@@ -148,7 +148,7 @@ public class AddDeclaration {
              summary="Arrivée : commercial " + organisation.getNomOrganisation()+" - "+selectedZone.getNomZone()+" : "+declarationDataBean.getFirstName() +" "+declarationDataBean.getLastName();
          }
 
-        description= utils.comingDescriptionTicket(declaration, declarationDataBean);
+        description= utils.comingDescriptionTicket(declaration);
 
         String u;
         JSONObject reslutExecuteService;

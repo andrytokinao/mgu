@@ -30,6 +30,7 @@ import java.util.List;
  * Start page of application testTapestry.
  */
 
+@Import(stylesheet = {"context:css/js.css","context:mybootstrap/css/bootstrap.css","context:mybootstrap/css/bootstrap-responsive.css"},library = {"context:mybootstrap/js/bootstrap.js"})
 public class Index
 {
 
@@ -186,7 +187,6 @@ public class Index
         editFlag=false;
         declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
         return editDeclaration;
-
     }
 
     EditDeclaration onActionFromDisplayInProgressDeclaration(long idDeclaration)
