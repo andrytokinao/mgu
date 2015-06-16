@@ -2,15 +2,16 @@ package com.linkeo.si.gestusr.utils;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.ldap.NameNotFoundException;
 
 import javax.mail.Message;
 import javax.mail.MessagingException;
@@ -22,8 +23,6 @@ import javax.mail.internet.MimeMessage;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
@@ -48,7 +47,30 @@ public class Utils {
         return ("12345");
     }
 
-    public String comingDescriptionTicket(Declaration declaration) {
+    public static String generateUid(PeopleDao peopleDao, String firstName, String lastName) {
+        int index = 2;
+        String uid = firstName.charAt(0) + lastName;
+        try {
+            People p = peopleDao.findByUid(uid);
+            while (index < firstName.length()) {
+                uid = firstName.substring(0, index) + "" + lastName;
+                p = peopleDao.findByUid(uid);
+                index++;
+            }
+            int cmp = 1;
+            while (cmp < 100) {
+                uid = firstName + lastName + cmp;
+                p = peopleDao. findByUid(uid);
+                cmp++;
+            }
+        } catch (NameNotFoundException e) {
+            return uid;
+        }
+        return uid;
+    }
+
+
+    public static String comingDescriptionTicket(Declaration declaration) {
 
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
@@ -132,7 +154,7 @@ public class Utils {
     }
 
 
-    public String departDescriptionTicket(Declaration declaration, DeclarationDataBean declarationDataBean) {
+    public static String departDescriptionTicket(Declaration declaration, DeclarationDataBean declarationDataBean) {
 
         StringBuilder descrption = new StringBuilder("");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
