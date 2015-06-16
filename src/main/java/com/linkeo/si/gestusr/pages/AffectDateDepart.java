@@ -129,7 +129,7 @@ public class AffectDateDepart {
          * send message to RH
          */
         String sender = GestusrConstants.EMAIL_SUPPORT;
-        String receiver = GestusrConstants.MESSAGE_RH_ADDRESS;
+        String receiver = GestusrConstants.EMAIL_RH;
         String subject=GestusrConstants.MESSAGE_RH_SUBJECT_DEPART;
         String message=utils.generateMessageDepart();
         utils.sendEmail(sender,receiver,subject,message);
@@ -155,7 +155,7 @@ public class AffectDateDepart {
                     Method  methodGetPriority = obj.getClass().getMethod("getPriority");
                     executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, actionService, Actionstate.DELAYED.toString());
                 } catch (InstantiationException  | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e ) {
-                    e.printStackTrace();
+                    logger.error("Exception occurred", e);
                 }
             }
         }

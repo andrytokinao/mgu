@@ -203,7 +203,7 @@ public class EditDeclaration {
                                  Method  methodGetPriority = obj.getClass().getMethod("getPriority");
                                  executeAddActions(obj,declaration,methodBuildJsonData,methodGetPriority,methodgetParams);
                              } catch (InstantiationException  | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e ) {
-                                 e.printStackTrace();
+                                 logger.error("Exception occurred", e);
                              }
                          }
                      }

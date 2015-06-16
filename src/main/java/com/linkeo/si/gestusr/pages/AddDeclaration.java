@@ -172,19 +172,16 @@ public class AddDeclaration {
                 res=reslutExecuteService.get("result").toString();
                 ticketKey=reslutExecuteService.get("message").toString();
                 if(StringUtils.equalsIgnoreCase(res, "true")){
-                    logger.info("Ticket created with key "+ticketKey);
+                    logger.info("Ticket created with key "+ ticketKey);
                     declaration.setJiraTicket(ticketKey);
                 } else{
-                    logger.error("Errror while creating Ticket");
-                    logger.error(ticketKey);
+                    logger.error("Errror while creating Ticket " + ticketKey);
                 }
-                logger.info("le resultat d'execusion de webservice est " + res);
+                logger.info("le resultat d'execution de webservice est " + res);
             }
 
         } catch (Exception e){
-            logger.error("Errror while calling the webservice of ticket creation");
-            logger.error(e.getMessage());
-            e.printStackTrace();
+            logger.error("Errror while calling the webservice of ticket creation", e);
         }
 
         declaration.setState(DeclarationState.A_VALIDER.toString());
@@ -194,8 +191,8 @@ public class AddDeclaration {
          * send message to RH
          */
         String sender = GestusrConstants.EMAIL_SUPPORT;
-        String receiver = GestusrConstants.MESSAGE_RH_ADDRESS;
-        String subject=GestusrConstants.MESSAGE_RH_SUBJECT_COME;
+        String receiver = GestusrConstants.EMAIL_RH;
+        String subject=GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
         String message=utils.generateMassageBodyToRH();
         utils.sendEmail(sender,receiver,subject,message);
         return index;

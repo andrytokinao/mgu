@@ -208,16 +208,13 @@ public class Utils {
                     logger.info("Ticket updated  key " + ticketKey);
                     declaration.setJiraTicket(ticketKey);
                 } else {
-                    logger.error("Errror while updating  Ticket");
-                    logger.error(ticketKey);
+                    logger.error("Errror while updating  Ticket " + ticketKey);
                 }
                 logger.debug("le resultat d'execusion de webservice est " + res);
             }
 
         } catch (Exception e) {
-            logger.error("Errror while calling the webservice of ticket update");
-            logger.error(e.getMessage());
-            e.printStackTrace();
+            logger.error("Errror while calling the webservice of ticket update", e);
         }
     }
 
@@ -238,12 +235,10 @@ public class Utils {
             logger.info("Send Mail: success to " + to + " : Success");
             return true;
         } catch (AddressException e) {
-            logger.error("Errror while sending email to " + to);
-            logger.error(e.getMessage());
+            logger.error("Errror while sending email to " + to + ": " + e.getMessage());
             return false;
         } catch (MessagingException e) {
-            logger.error("Errror while sending email to " + to);
-            logger.error(e.getMessage());
+            logger.error("Errror while sending email to " + to + ": " + e.getMessage());
             return false;
         }
 
@@ -303,16 +298,13 @@ public class Utils {
                     declaration.setJiraTicket(ticketKey);
                     return ticketKey;
                 } else {
-                    logger.error("Errror while creating Ticket");
-                    logger.error(ticketKey);
+                    logger.error("Errror while creating Ticket " + ticketKey);
 
                 }
             }
 
         } catch (Exception e) {
-            logger.error("Errror while calling the webservice of ticket creation");
-            logger.error(e.getMessage());
-            e.printStackTrace();
+            logger.error("Errror while calling the webservice of ticket creation", e);
         }
         return null;
     }

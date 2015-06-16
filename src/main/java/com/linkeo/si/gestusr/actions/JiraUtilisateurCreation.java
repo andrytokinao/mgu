@@ -81,32 +81,27 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                             message="add User to jira : success";
                             result=true;
                         } else{
-                            log.error("Errror while executing  JiraUtilisateur Creation : result false of webservice");
-                            message="Errror while executing  JiraUtilisateur Creation : result false of webservice";
+                            message = "Errror while executing  JiraUtilisateur Creation : result false of webservice";
+                            log.error(message);
                             result=false;
                         }
-                        log.info("le resultat d'execusion de webservice est "+res);
+                        log.info("le resultat d'execution de webservice est "+res);
                     }
                 } catch (Exception e){
-                    log.error("Errror while executing  JiraUtilisateur Creation: exception when calling the webservice");
-                    log.error(e.getMessage());
-                    e.printStackTrace();
-                    message="Errror while executing  JiraUtilisateur Creation: exception when calling the webservice "+e.getMessage();
+                    message = "Errror while executing  JiraUtilisateur Creation: exception when calling the webservice : " + e.getMessage();
+                    log.error(message, e);
                     result=false;
                 }
 
             } else{
-                log.error("Errror while executing  JiraUtilisateur Creation:  declaration with id = "+declaration.getId()+"email, firstname or lastname should be mentioned");
-                //log.error(e.getMessage());
-                message="Errror while executing  JiraUtilisateur Creation:  declaration with id = "+declaration.getId()+"email, firstname or lastname should be mentioned";
+                message = "Errror while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "email, firstname or lastname should be mentioned";
+                log.error(message);
                 result=false;
             }
         } else {
-            log.error("Errror while executing  JiraUtilisateur Creation:  declaration with id = "+declaration.getId()+"not found");
-            //log.error(e.getMessage());
-            message="Errror while executing  JiraUtilisateur Creation:  declaration with id = "+declaration.getId()+"not found";
+            message = "Errror while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "not found";
+            log.error(message);
             result=false;
         }
-
     }
 }

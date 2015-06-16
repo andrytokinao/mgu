@@ -6,27 +6,28 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.JobsList;
-import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
 import org.apache.tapestry5.ComponentResources;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.Import;
+import org.apache.tapestry5.annotations.InjectPage;
+import org.apache.tapestry5.annotations.OnEvent;
+import org.apache.tapestry5.annotations.Persist;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.beaneditor.BeanModel;
 import org.apache.tapestry5.corelib.components.DateField;
 import org.apache.tapestry5.corelib.components.Zone;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.BeanModelSource;
-import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
 import org.apache.tapestry5.services.Request;
 import org.springframework.ldap.NameNotFoundException;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -153,8 +154,7 @@ public class DeclarationDepart {
                    }
                }
            } catch(Exception e){
-               e.printStackTrace();
-               logger.error(e.getMessage());
+               logger.error("Exception occurred", e);
            }
         }
 
@@ -168,8 +168,7 @@ public class DeclarationDepart {
             modeUpdate = true;
             return affectDateDepart;
         } catch (NameNotFoundException e) {
-            logger.debug(e.getMessage());
-            logger.debug(" user not found in ldap with uid =" + uid);
+            logger.debug("user not found in ldap with uid =" + uid + ". " + e.getMessage());
             return null;
         }
     }
