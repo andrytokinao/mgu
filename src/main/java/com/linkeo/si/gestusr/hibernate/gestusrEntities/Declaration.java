@@ -5,6 +5,8 @@ import org.apache.tapestry5.beaneditor.NonVisual;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Created by wfarhat on 11/05/2015.
@@ -37,6 +39,9 @@ public class Declaration extends GenericEntity {
     @Column(name = "Type")
     private String type;
 
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "declaration")
+    private Set<Action> actions;
+
 
     public String getType() {
         return type;
@@ -46,72 +51,94 @@ public class Declaration extends GenericEntity {
         this.type = type;
     }
 
-    public void setUidUser(String uidUser) {
-        this.uidUser = uidUser;
-    }
-
     public String getUidUser() {
         return uidUser;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setJiraTicket(String jiraTicket) {
-        this.jiraTicket = jiraTicket;
-    }
-
-    public void setDonnees(String donnees) {
-        this.donnees = donnees;
-    }
-
-    public void setState(String state) {
-        this.state = state;
-    }
-
-    public void setDateTraitement(Date dateTraitement) {
-        this.dateTraitement = dateTraitement;
-    }
-
-    public void setUidCreateur(String uidCreateur) {
-        this.uidCreateur = uidCreateur;
-    }
-
-    public void setDateCreation(Date dateCreation) {
-        this.dateCreation = dateCreation;
+    public void setUidUser(String uidUser) {
+        this.uidUser = uidUser;
     }
 
     public String getJiraTicket() {
         return jiraTicket;
     }
 
+    public void setJiraTicket(String jiraTicket) {
+        this.jiraTicket = jiraTicket;
+    }
+
     public String getDonnees() {
         return donnees;
+    }
+
+    public void setDonnees(String donnees) {
+        this.donnees = donnees;
     }
 
     public String getState() {
         return state;
     }
 
+    public void setState(String state) {
+        this.state = state;
+    }
+
     public Date getDateTraitement() {
         return dateTraitement;
+    }
+
+    public void setDateTraitement(Date dateTraitement) {
+        this.dateTraitement = dateTraitement;
     }
 
     public String getUidCreateur() {
         return uidCreateur;
     }
 
+    public void setUidCreateur(String uidCreateur) {
+        this.uidCreateur = uidCreateur;
+    }
+
     public Date getDateCreation() {
         return dateCreation;
+    }
+
+    public void setDateCreation(Date dateCreation) {
+        this.dateCreation = dateCreation;
     }
 
     public Long getId() {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     @Override
     public Object getEntityId() {
         return id;
+    }
+
+    public Set<Action> getActions() {
+        return actions;
+    }
+
+    public void setActions(Set<Action> actions) {
+        this.actions = actions;
+    }
+
+    public boolean addAction(Action action) {
+        if (actions == null) {
+            actions = new HashSet<Action>();
+        }
+        return actions.add(action);
+    }
+
+    public boolean removeAction(Action action) {
+        if (actions != null) {
+            return actions.remove(action);
+        }
+        return false;
     }
 }

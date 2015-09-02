@@ -180,7 +180,8 @@ public class AffectDateDepart {
         action.setPriorite(prioriy);
         action.setEtat(state);
         action.setType(obj.getClass().getName());
-        action.setIdDeclaration(declaration.getId());
+        action.setDeclaration(declaration);
+        declaration.addAction(action);
         action.setDonnees(deonnees.toString());
         actionService.addAction(action);
     }

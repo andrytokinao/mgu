@@ -29,8 +29,9 @@ public class Action extends GenericEntity {
     @Column(name = "Priorite")
     private int priorite;
 
-    @Column(name = "Id_declaration")
-    private Long idDeclaration;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="ID_declaration")
+    private Declaration declaration;
 
     @Column(name = "Donnees")
     private String donnees;
@@ -59,8 +60,8 @@ public class Action extends GenericEntity {
         return reference;
     }
 
-    public Long getIdDeclaration() {
-        return idDeclaration;
+    public Declaration getDeclaration() {
+        return declaration;
     }
 
     public String getDonnees() {
@@ -95,8 +96,8 @@ public class Action extends GenericEntity {
         this.donnees = donnees;
     }
 
-    public void setIdDeclaration(Long idDeclaration) {
-        this.idDeclaration = idDeclaration;
+    public void setDeclaration(Declaration declaration) {
+        this.declaration = declaration;
     }
 
     public void setPriorite(int priorite) {
