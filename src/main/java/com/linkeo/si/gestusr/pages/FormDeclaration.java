@@ -45,12 +45,12 @@ public class FormDeclaration {
             logger.debug("declaration Id  wanted: " + declaration.getId());
             logger.debug("declaration date: " + declaration.getDonnees());
             declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+            selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
         } else {
             declarationDataBean = new DeclarationDataBean();
         }
 
         zones = zoneDao.findAll();
-        selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
     }
 
     public SelectModel getZoneModel() {
