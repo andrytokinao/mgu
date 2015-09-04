@@ -60,8 +60,6 @@ public class SiapCommercialCreation extends AbstractAction implements  CreateUse
            uid=declaration.getUidUser();
             if (!StringUtils.equals(uid,null)){
                 Commercial commercial=new Commercial();
-                commercial.setIdCommercial(0);
-                commercial.setIdCommercial(0);
                 commercial.setUidCommercial(uid);
                 JSONObject jsonObject =JSONObject.fromObject(donneesAction);
                 String idZone=jsonObject.getString(GestusrConstants.declarationDataBeanZone);

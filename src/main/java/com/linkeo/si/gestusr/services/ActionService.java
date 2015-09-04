@@ -13,5 +13,5 @@ public interface ActionService {
     public void addAction(Action action);
     public void updateActionState(Long idAction,String state);
     public void updateMessage(Long idAction,String newMessage);
-    public List<Action> finActionsOfDeclaration(Declaration declaration);
+    public List<Action> findActionsOfDeclaration(Declaration declaration);
 }

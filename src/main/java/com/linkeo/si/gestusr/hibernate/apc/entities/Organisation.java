@@ -39,6 +39,7 @@ public class Organisation extends GenericEntity  implements Serializable {
     private Byte synchroPropositionCreneaux;
 
     @Id
+    @GeneratedValue
     @Column(name = "id_organisation", nullable = false, insertable = true, updatable = true)
     public Integer getIdOrganisation() {
         return idOrganisation;

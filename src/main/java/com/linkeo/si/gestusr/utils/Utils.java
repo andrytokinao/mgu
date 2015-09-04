@@ -7,7 +7,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
+import com.linkeo.si.gestusr.services.JiraService;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -20,13 +20,8 @@ import javax.mail.Transport;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.URL;
-import java.net.URLConnection;
-import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Properties;
 
 /**
@@ -38,13 +33,29 @@ public class Utils {
      */
     protected final Logger logger = Logger.getLogger(getClass());
 
-    /*
-     * todo
-     * change the implémentation of this method to be more intelligent and get more informations about
-     * the strategy to be applicated
-     */
-    public static String generatePassword() {
-        return ("12345");
+    public static String generatePassword(String firstName, String lastName, String arrivalDate) {
+
+        StringBuilder builder = new StringBuilder();
+        if(firstName.length()<3){
+            builder.append(firstName);
+        }
+        else{
+            builder.append(firstName.substring(0,3));
+        }
+        if(lastName.length()<3){
+            builder.append(lastName);
+        }
+        else{
+            builder.append(lastName.substring(0,3));
+        }
+        builder.append("@");
+        //arrivalDate de la forme yyyy-MM-dd'T'HH:mm:ssz, on veut recuperer le jour et le mois
+        String[] split = arrivalDate.split("-");
+        builder.append(split[1]);
+        split = split[2].split("T");
+        builder.append(split[0]);
+
+        return builder.toString();
     }
 
     public static String generateUid(PeopleDao peopleDao, String firstName, String lastName) {
@@ -60,7 +71,7 @@ public class Utils {
             int cmp = 1;
             while (cmp < 100) {
                 uid = firstName + lastName + cmp;
-                p = peopleDao. findByUid(uid);
+                p = peopleDao.findByUid(uid);
                 cmp++;
             }
         } catch (NameNotFoundException e) {
@@ -87,7 +98,7 @@ public class Utils {
             descrption.append("\\\\ \\\\ " +
                     "\n" +
                     "|| Hardware à Fournir  ||____Fourni____||\n" +
-                    "| "+declarationDataBean.getHardware()+" |  (x)  |\n" +
+                    "| " + declarationDataBean.getHardware() + " |  (x)  |\n" +
                     "| Telephone portable (IMEI: ___ S/N: ___) |  (x)  |\n" +
                     "\n" +
                     "\\\\\n" +
@@ -95,24 +106,23 @@ public class Utils {
         }
 
 
-
         descrption.append("*Accès* \\\\ \\\\");
 
         if (declarationDataBean.getPersonalMail() != null) {
             descrption.append("|| Optimail-LNK  ||_____Fait_____||\n" +
-                    "| Boite perso "+declarationDataBean.getPersonalMail()+" |   (/)  |\n" +
+                    "| Boite perso " + declarationDataBean.getPersonalMail() + " |   (/)  |\n" +
                     "| Liste service-site |   (/)  |\n" +
                     "\n" +
                     "\\\\");
         }
 
 
-        if(StringUtils.isNotBlank(declaration.getUidUser())){
+        if (StringUtils.isNotBlank(declaration.getUidUser())) {
             descrption.append("\n" +
                     "\\\\\n" +
                     "\n" +
                     "|| LDAP (copier les droits de ___)  ||_____Fait_____||\n" +
-                    "|  uid "+declaration.getUidUser()+"  |   (/)  |\n" +
+                    "|  uid " + declaration.getUidUser() + "  |   (/)  |\n" +
                     "|  Associer le bon job  |   (/)  |\n" +
                     "\n" +
                     "\\\\\n");
@@ -123,16 +133,16 @@ public class Utils {
             descrption.append("\\\\\n" +
                     "\n" +
                     "||  ORANGE  ||_____Fait_____||\n" +
-                    "|  Attribution abonnement voix (Numéro:"+declarationDataBean.getTelLinkeo()+")  |  (/)  |\n" +
+                    "|  Attribution abonnement voix (Numéro:" + declarationDataBean.getTelLinkeo() + ")  |  (/)  |\n" +
                     "| Test entrant |  (/)  |\n" +
                     "| Test sortant  |  (/)  |\n" +
                     "\n" +
                     "\\\\");
         }
 
-        if(StringUtils.isBlank(declaration.getJiraTicket())){
+        if (StringUtils.isBlank(declaration.getJiraTicket())) {
             descrption.append("||   JIRA ||_____Fait_____||\n" +
-                    "| Compte créé "+declarationDataBean.getTelLinkeo()+" |  (/)  |\n" +
+                    "| Compte créé " + declarationDataBean.getTelLinkeo() + " |  (/)  |\n" +
                     "| Mettre dans groupe \n" +
                     "* Linkeo\n" +
                     "* jira-users\n" +
@@ -169,59 +179,11 @@ public class Utils {
         return descrption.toString();
     }
 
-    public void updateDescriptionOfTicket(Declaration declaration) {
-        TicketUserCreationDataBean ticketdata;
-
-            /*
-             * convert String to object
-             */
-        DeclarationDataBean declarationDataBean;
-
-        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-
-        declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-
-        String description = comingDescriptionTicket(declaration);
-
-        String u;
-        JSONObject reslutExecuteService;
-        String ticketKey;
-        String res;
-        try {
-            ticketdata = new TicketUserCreationDataBean(declaration.getJiraTicket(), description, null, null);
-            JSONObject data = JSONObject.fromObject(ticketdata);
-
-            u = GestusrConstants.PREFIX_URL_CREATE_TICKET + "" + URLEncoder.encode(data.toString(), "UTF-8");
-            logger.debug(u);
-            URL url = new URL(u);
-            URLConnection connection = (URLConnection) url.openConnection();
-            InputStream i = connection.getInputStream();
-            BufferedReader br = new BufferedReader(new InputStreamReader(i));
-            StringBuffer s = new StringBuffer();
-            String line;
-            boolean testFind = false;
-            while ((line = br.readLine()) != null) {
-                reslutExecuteService = JSONObject.fromObject(line);
-                res = reslutExecuteService.get("result").toString();
-                ticketKey = reslutExecuteService.get("message").toString();
-                if (StringUtils.equalsIgnoreCase(res, "true")) {
-                    logger.info("Ticket updated  key " + ticketKey);
-                    declaration.setJiraTicket(ticketKey);
-                } else {
-                    logger.error("Errror while updating  Ticket " + ticketKey);
-                }
-                logger.debug("le resultat d'execusion de webservice est " + res);
-            }
-
-        } catch (Exception e) {
-            logger.error("Errror while calling the webservice of ticket update", e);
-        }
-    }
 
     public boolean sendEmail(String from, String to, String subject, String msgBody) {
 
         Properties props = new Properties();
-        props.setProperty("mail.smtp.host", "localhost");
+        props.setProperty("mail.smtp.host", "smtp.linkeo.com");
         Session session = Session.getDefaultInstance(props, null);
         Message msg;
         try {
@@ -241,7 +203,6 @@ public class Utils {
             logger.error("Errror while sending email to " + to + ": " + e.getMessage());
             return false;
         }
-
     }
 
     public String generateMassageBodyToRH() {
@@ -261,53 +222,51 @@ public class Utils {
 
     public String createTicket(Declaration declaration, Zone zone, Organisation organisation) {
 
-
-        TicketUserCreationDataBean ticketdata;
-
-        String key = "null";
-        String description = "";
-        String summary = "";
-        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-        DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-        summary = "Depart : commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
-        description = departDescriptionTicket(declaration, declarationDataBean);
-
-        String u;
-        JSONObject reslutExecuteService;
-        String ticketKey;
-        String res;
+        String ticketKey = null;
         try {
-            ticketdata = new TicketUserCreationDataBean(key, description, summary, declaration.getUidCreateur());
-            JSONObject data = JSONObject.fromObject(ticketdata);
-
-            u = GestusrConstants.PREFIX_URL_CREATE_TICKET + "" + URLEncoder.encode(data.toString(), "UTF-8");
-            logger.debug(u);
-            URL url = new URL(u);
-            URLConnection connection = (URLConnection) url.openConnection();
-            InputStream i = connection.getInputStream();
-            BufferedReader br = new BufferedReader(new InputStreamReader(i));
-            StringBuffer s = new StringBuffer();
-            String line;
-            boolean testFind = false;
-            while ((line = br.readLine()) != null) {
-                reslutExecuteService = JSONObject.fromObject(line);
-                res = reslutExecuteService.get("result").toString();
-                ticketKey = reslutExecuteService.get("message").toString();
-                if (StringUtils.equalsIgnoreCase(res, "true")) {
-                    logger.info("Ticket created with key " + ticketKey);
-                    declaration.setJiraTicket(ticketKey);
-                    return ticketKey;
-                } else {
-                    logger.error("Errror while creating Ticket " + ticketKey);
-
-                }
+            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+            DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+            String summary = "";
+            String description = "";
+            if (zone != null && organisation != null) {
+                summary = "Arrivée : commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
             }
+            description = comingDescriptionTicket(declaration);
+            JiraService jiraService = new JiraService();
+            JSONObject resultExecuteService = jiraService.createTicket(description, summary, declaration.getUidCreateur());
+            String res = resultExecuteService.get("result").toString();
+            ticketKey = resultExecuteService.get("message").toString();
+            if (StringUtils.equalsIgnoreCase(res, "true")) {
+                logger.info("Ticket created with key " + ticketKey);
+                declaration.setJiraTicket(ticketKey);
+            } else {
+                logger.error("Errror while creating Ticket " + ticketKey);
+            }
+            logger.info("le resultat d'execution de webservice est " + res);
 
         } catch (Exception e) {
             logger.error("Errror while calling the webservice of ticket creation", e);
         }
-        return null;
+        return ticketKey;
     }
 
+    public void updateDescriptionOfTicket(Declaration declaration) {
+        try {
+            String description = comingDescriptionTicket(declaration);
+            JiraService jiraService = new JiraService();
+            JSONObject resultExecuteService = jiraService.updateTicket(declaration.getJiraTicket(), description);
+            String res = resultExecuteService.get("result").toString();
+            String ticketKey = resultExecuteService.get("message").toString();
+            if (StringUtils.equalsIgnoreCase(res, "true")) {
+                logger.info("Ticket updated with key " + ticketKey);
+                declaration.setJiraTicket(ticketKey);
+            } else {
+                logger.error("Errror while updated Ticket " + ticketKey);
+            }
+            logger.info("le resultat d'execution de webservice est " + res);
 
+        } catch (Exception e) {
+            logger.error("Errror while calling the webservice of ticket update", e);
+        }
+    }
 }

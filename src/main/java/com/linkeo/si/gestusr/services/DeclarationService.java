@@ -10,13 +10,21 @@ import java.util.List;
 public interface DeclarationService {
 
     public void addDeclaration(Declaration d);
+
     public void updateDeclaration(Declaration d);
+
     public List<Declaration> getTraitedDeclarationsCreateOfLastMonth();
+
     public List<Declaration> getStandByDeclarationsCreate();
+
     public List<Declaration> getInProgressDeclarationsCreate();
+
     public List<Declaration> getReadyForValidationDeclarationsCreate();
+
     public Declaration findDeclarationByIdCreate(Long id);
+
     public Declaration findDeclarationByUid(String uid);
 
+    public void clear();
 
 }

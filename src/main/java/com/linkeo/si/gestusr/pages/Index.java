@@ -11,6 +11,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
+import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.tapestry5.SymbolConstants;
@@ -96,7 +97,11 @@ public class Index {
 
     void setupRender() {
         Declaration d = new Declaration();
-        urlTicket = GestusrConstants.URl_BASE_TICKET;
+        if (CoreUtils.isEnvProd()) {
+            urlTicket = GestusrConstants.URl_BASE_TICKET_PROD;
+        } else {
+            urlTicket = GestusrConstants.URl_BASE_TICKET_DEV;
+        }
     }
 
     public BeanModel<Declaration> getDeclarationTraitedModel() {
@@ -195,7 +200,7 @@ public class Index {
     }
 
     public String getUrlTicket(String key) {
-        return GestusrConstants.URl_BASE_TICKET + key;
+        return urlTicket + key;
     }
 
 }

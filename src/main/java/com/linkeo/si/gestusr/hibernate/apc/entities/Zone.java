@@ -15,6 +15,7 @@ public class Zone extends GenericEntity implements Serializable{
     private Integer idZone;
 
     @Id
+    @GeneratedValue
     @javax.persistence.Column(name = "id_zone")
     public Integer getIdZone() {
         return idZone;

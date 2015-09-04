@@ -25,6 +25,7 @@ public class Commercial extends GenericEntity implements Serializable {
     private Integer cds;
 
     @Id
+    @GeneratedValue
     @Column(name = "id_commercial")
     public Integer getIdCommercial() {
         return idCommercial;

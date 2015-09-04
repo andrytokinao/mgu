@@ -18,6 +18,7 @@ public class CrmUtilisateur extends GenericEntity{
     private Integer idUtilisateur;
 
     @Id
+    @GeneratedValue
     @Column(name = "id_utilisateur")
     public Integer getIdUtilisateur() {
         return idUtilisateur;

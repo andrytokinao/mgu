@@ -35,7 +35,7 @@ public class ActionServiceImp implements  ActionService{
                 .setString("idAction", String.valueOf(idAction ))
                 .executeUpdate();
     }
-    
+
     @Override
     public void updateMessage(Long idAction, String newMessage) {
         String hqlUpdate;
@@ -47,13 +47,13 @@ public class ActionServiceImp implements  ActionService{
     }
 
     @Override
-     public List<Action> finActionsOfDeclaration(Declaration declaration) {
+     public List<Action> findActionsOfDeclaration(Declaration declaration) {
         final List<String> states= new ArrayList<>();
         states.add(Actionstate.TODO.toString());
         states.add(Actionstate.ERROR.toString());
         List<Action> actions = session.createCriteria(Action.class)
                 .add(Restrictions.in("etat", states))
-                .add(Restrictions.ge("idDeclaration", declaration.getId()))
+                .add(Restrictions.ge("declaration", declaration))
                 .addOrder(Order.asc("priorite"))
                 .list();
         return actions;

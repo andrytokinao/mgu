@@ -19,6 +19,7 @@ public class Pays  extends GenericEntity implements Serializable {
     private String config;
 
     @Id
+    @GeneratedValue
     @Column(name = "id_pays")
     public Integer getIdPays() {
         return idPays;

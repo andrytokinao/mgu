@@ -1,15 +1,12 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.pages.DeclarationDepart;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
-import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.hibernate.HibernateSessionManager;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
-import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 
 import java.util.Calendar;
@@ -21,11 +18,7 @@ import java.util.List;
  */
 
 
-
 public class DeclarationServiceImp implements DeclarationService {
-
-
-
 
     @Inject
     private HibernateSessionManager manager;
@@ -77,10 +70,10 @@ public class DeclarationServiceImp implements DeclarationService {
         return declarations;
     }
 
-    private Date getDateBeforOneMonth(){
+    private Date getDateBeforOneMonth() {
         Calendar d1 = Calendar.getInstance();
         d1.add(Calendar.MONTH, -1);
-        return d1.getTime() ;
+        return d1.getTime();
     }
 
     @Override
@@ -102,5 +95,10 @@ public class DeclarationServiceImp implements DeclarationService {
         return (Declaration) session.createCriteria(Declaration.class)
                 .add(Restrictions.eq("uidUser", uid)).uniqueResult();
 
+    }
+
+    @Override
+    public void clear() {
+        session.clear();
     }
 }

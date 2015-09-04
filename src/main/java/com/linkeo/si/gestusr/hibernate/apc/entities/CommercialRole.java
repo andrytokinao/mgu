@@ -15,9 +15,8 @@ public class CommercialRole extends GenericEntity implements Serializable {
     private String nomRole;
     private String description;
 
-
-
     @Id
+    @GeneratedValue
     @Column(name = "id_role")
     public Integer getIdRole() {
         return idRole;

@@ -14,9 +14,8 @@ public class CommercialProfil  extends GenericEntity implements Serializable {
     private Integer idProfil;
     private String nomProfil;
 
-
-
     @Id
+    @GeneratedValue
     @Column(name = "id_profil")
     public Integer getIdProfil() {
         return idProfil;

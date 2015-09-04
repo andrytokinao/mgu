@@ -1,0 +1,77 @@
+package com.linkeo.si.gestusr.services;
+
+/**
+ * Created by tvillard on 04/09/2015.
+ */
+
+import com.linkeo.si.commons.configuration.Config;
+import com.linkeo.si.gestusr.utils.CoreUtils;
+import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
+import com.linkeo.si.jira.ws.services.beans.UserDataBean;
+import com.linkeo.si.ws.HttpJsonWebService;
+import net.sf.json.JSONObject;
+import org.apache.commons.httpclient.NameValuePair;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class JiraService extends HttpJsonWebService<JSONObject> {
+
+    public JiraService() {
+        super(new JSONObject());
+        // let's use double value for timeouts.
+        setConnectionManagerTimeout(3000l);
+        setSoTimeout(120000);
+    }
+
+    private final static String SERVICE_JIRA_URL_DEV = Config.getEnv("jira.ws.url", "http://si.linkeo.it/jiraws");
+    private final static String SERVICE_JIRA_URL_PROD = Config.getEnv("jira.ws.url", "http://jira.linkeo.com/jiraws");
+    private final static String SERVICE = "service.do";
+    private static final String SERVICE_ACTION = "action";
+    private static final String REQUEST_ACTION_CREATE_USER = "createJiraUser";
+    private static final String REQUEST_ACTION_CREATE_TICKET = "createTicketUserCreation";
+    private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
+    private static final String REQUEST_PARAM_USER_DATA = "userData";
+
+
+    @Override
+    public String getUrlBase() {
+        String urlToUse = (CoreUtils.isEnvProd() ? SERVICE_JIRA_URL_PROD : SERVICE_JIRA_URL_DEV);
+        return (this.urlBase == null ? urlToUse : super.getUrlBase());
+    }
+
+    public JSONObject createTicket(String description, String summary, String uidCreateur) {
+        NameValuePair[] params = encodeParametersForTicketCreation("null", description, summary, uidCreateur);
+        return super.serviceRequest(SERVICE, null, params);
+    }
+
+    public JSONObject updateTicket(String key, String description) {
+        NameValuePair[] params = encodeParametersForTicketCreation(key, description, null, null);
+        return super.serviceRequest(SERVICE, null, params);
+    }
+
+    public JSONObject createUser(String uidUser, String personalMail, String fullName, String password) {
+        NameValuePair[] params = encodeParametersForUserCreation(uidUser, personalMail, fullName, password);
+        return super.serviceRequest(SERVICE, null, params);
+    }
+
+    protected static NameValuePair[] encodeParametersForTicketCreation(String key, String description, String summary, String uidCreateur) {
+        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+
+        TicketUserCreationDataBean ticketData = new TicketUserCreationDataBean(key, description, summary, uidCreateur);
+        parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_TICKET));
+        parameters.add(new NameValuePair(REQUEST_PARAM_MANAGEDBEAN, JSONObject.fromObject(ticketData).toString()));
+
+        return parameters.toArray(new NameValuePair[parameters.size()]);
+    }
+
+    protected static NameValuePair[] encodeParametersForUserCreation(String uidUser, String personalMail, String fullName, String password) {
+        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+
+        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password);
+        parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
+        parameters.add(new NameValuePair(REQUEST_PARAM_USER_DATA, JSONObject.fromObject(userDataBean).toString()));
+
+        return parameters.toArray(new NameValuePair[parameters.size()]);
+    }
+}

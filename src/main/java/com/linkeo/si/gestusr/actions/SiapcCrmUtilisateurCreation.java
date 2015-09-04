@@ -62,7 +62,6 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements  Crea
             uid=declaration.getUidUser();
             if (!StringUtils.equals(uid, null)){
                 CrmUtilisateur crmUtilisateur=new CrmUtilisateur();
-                crmUtilisateur.setIdUtilisateur(0);
                 crmUtilisateur.setUidUtilisateur(uid);
                 try{
                     JSONObject jsonObject =JSONObject.fromObject(donneesAction);

@@ -20,25 +20,19 @@ public interface GestusrConstants {
     String declarationJiraTicket = "jiraTicket";
     String declarationUidCreateur = "uidCreateur";
     String declarationId = "id";
-    String declarationType ="type";
-
-
+    String declarationType = "type";
     String userFisrAndLastName = "userFisrAndLastName";
     String creatorFisrAndLastName = "creatorFisrAndLastName";
     String action = "action";
-
 
     /*
      * Full names package of actions acions
      */
     String basePackageAction = "com.linkeo.si.gestusr.actions";
 
-
     /*
      * the name of fields in the json data
      */
-
-
     String declarationDataBeanId = "id";
     String declarationDataBeanfirstName = "firstName";
     String declarationDataBeanLastName = "lastName";
@@ -64,22 +58,20 @@ public interface GestusrConstants {
 
     String ouCommerciaux = Config.getEnv("gestusr.ldap.ou.commerciaux", "Commerciaux terrain");
 
-
-    String JIRA_WS_BASE_URL = Config.getEnv("gestusr.jiraws.baseUrl", "http://localhost:8081/jiraws/service.do");
-    String PREFIX_URL_CREATE_USER = JIRA_WS_BASE_URL + "?&action=createJiraUser&userData=";
-    String PREFIX_URL_CREATE_TICKET = JIRA_WS_BASE_URL + "?&action=createTicketUserCreation&ticketdata=";
-
-    String URl_BASE_TICKET = Config.getEnv("gestusr.jira.browse.url", "http://jira.linkeo.it:81/browse/");
+    String URl_BASE_TICKET_DEV = Config.getEnv("gestusr.jira.browse.url", "http://jira.linkeo.it:81/browse/");
+    String URl_BASE_TICKET_PROD = Config.getEnv("gestusr.jira.browse.url", "http://jira.linkeo.com:81/browse/");
 
     String EMAIL_SUPPORT = Config.getEnv("gestusr.support.email", "support@linkeo.com");
     String EMAIL_RH = Config.getEnv("gestusr.rh.email", "rh@linkeo.com");
+
+    String EMAIL_DEV = Config.getEnv("gestusr.dev.email", "teddy.villard@linkeo.com");
 
     /*
      * todo
      * messga to send to manager
      */
     String MESSAGE_FIN_TRAITEMENT = "Le commercial a été créé";
-    String MESSAGE_FIN_TRAITEMENT_SUBJECT = "création d'un nouveau commercial";
+    String MESSAGE_FIN_TRAITEMENT_SUBJECT = "Création d'un nouveau commercial";
 
 
     /*
@@ -87,8 +79,8 @@ public interface GestusrConstants {
      * fixme
      * change RH email
      */
-    String MESSAGE_RH_SUBJECT_ARRIVEE = "arrivée commercial";
-    String MESSAGE_RH_SUBJECT_DEPART = "depart commercial";
+    String MESSAGE_RH_SUBJECT_ARRIVEE = "Arrivée commercial";
+    String MESSAGE_RH_SUBJECT_DEPART = "Depart commercial";
 
 
     /*
@@ -96,6 +88,6 @@ public interface GestusrConstants {
      * used in DeclarationDepart.java
      *
      */
-    String  COMMERCIAL_DATEDEPART = "dateDepart";
+    String COMMERCIAL_DATEDEPART = "dateDepart";
 
 }
