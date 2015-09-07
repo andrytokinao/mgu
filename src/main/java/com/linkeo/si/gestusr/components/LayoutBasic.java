@@ -78,7 +78,7 @@ public class LayoutBasic {
 
 	@AfterRender
 	void afterRender() {
-		renderSupport.addScript(String.format("new NavBarLoading('%s');", loadingImage.toClientURL()));
+	//	renderSupport.addScript(String.format("new NavBarLoading('%s');", loadingImage.toClientURL()));
 	}
 
 	public String getUserName() {
