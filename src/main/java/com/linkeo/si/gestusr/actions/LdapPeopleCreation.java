@@ -73,7 +73,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         p.setUid(Utils.generateUid(peopleDao, jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString()));
                         p.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " " + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
-                        p.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
+                        p.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), "null")) {
                             p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
                         }

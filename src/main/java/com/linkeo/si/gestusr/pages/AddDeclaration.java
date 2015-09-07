@@ -6,17 +6,12 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
-import net.sf.json.JSONObject;
-import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.annotations.Component;
@@ -32,11 +27,6 @@ import java.util.Date;
 public class AddDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
-    @Inject
-    private PeopleDao peopleDao;
-
-    @Inject
-    private ZoneDao zoneDao;
 
     @Inject
     private OrganisationDao organisationDao;
@@ -99,7 +89,7 @@ public class AddDeclaration {
 
         //  Create Jira Ticket
         Utils utils = new Utils();
-        utils.createTicket(declaration,selectedZone,organisationDao.findById(selectedZone.getOrgznisationId()));
+        utils.createTicket(declaration, selectedZone, organisationDao.findById(selectedZone.getOrgznisationId()));
 
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.updateDeclaration(declaration);
@@ -116,7 +106,8 @@ public class AddDeclaration {
             receiver = GestusrConstants.EMAIL_DEV;
         }
         String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
-        String message = utils.generateMassageBodyToRH();
+        String message = utils.generateMessageBodyToRH(declarationDataBean.getFirstName(),
+                declarationDataBean.getLastName(), declarationDataBean.getPosteOccupe());
         utils.sendEmail(sender, receiver, subject, message);
         return index;
     }

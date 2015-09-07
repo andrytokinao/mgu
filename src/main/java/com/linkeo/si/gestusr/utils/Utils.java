@@ -51,9 +51,11 @@ public class Utils {
         builder.append("@");
         //arrivalDate de la forme yyyy-MM-dd'T'HH:mm:ssz, on veut recuperer le jour et le mois
         String[] split = arrivalDate.split("-");
-        builder.append(split[1]);
+        String month = split[1];
         split = split[2].split("T");
-        builder.append(split[0]);
+        String day = split[0];
+        builder.append(day);
+        builder.append(month);
 
         return builder.toString();
     }
@@ -197,19 +199,45 @@ public class Utils {
             logger.info("Send Mail: success to " + to + " : Success");
             return true;
         } catch (AddressException e) {
-            logger.error("Errror while sending email to " + to + ": " + e.getMessage());
+            logger.error("Error while sending email to " + to + ": " + e.getMessage());
             return false;
         } catch (MessagingException e) {
-            logger.error("Errror while sending email to " + to + ": " + e.getMessage());
+            logger.error("Error while sending email to " + to + ": " + e.getMessage());
             return false;
         }
     }
 
-    public String generateMassageBodyToRH() {
-        /*
-         * to do chager la signature et l'implémentation du méthode
-         */
-        return "un nouvel utilisateur qui arrive";
+    public String generateMessageBodyToRH(String firstName, String lastName, String poste) {
+
+        StringBuilder builder = new StringBuilder();
+        builder.append("Nous vous informons que ");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" vient d'être enregistré au poste de ");
+        builder.append(poste);
+        builder.append(".\n\nCordialement,\n\n");
+        builder.append("L'équipe support");
+
+        return builder.toString();
+    }
+
+    public String generateMessageBodyToManager(String firstName, String lastName, String uid, String password) {
+
+        StringBuilder builder = new StringBuilder();
+        builder.append("Nous vous informons que ");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" vient d'être enregistré dans le LDAP, Jira et CRM avec les identifiants suivants :\n");
+        builder.append("Login : ");
+        builder.append(uid);
+        builder.append("\nMot de passe : ");
+        builder.append(password);
+        builder.append("\n\nCordialement,\n\n");
+        builder.append("L'équipe support");
+
+        return builder.toString();
     }
 
 

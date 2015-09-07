@@ -1,8 +1,6 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
                title="Gestion des utilisateurs">
-
     <div class="main">
-
         <div class="section">
             <form t:id="editDeclarationsform">
                 <t:errors/>
@@ -14,8 +12,9 @@
                     </tr>
                     <tr>
                         <td>
-                            <t:select t:id="jobs" t:value="formDeclaration.declarationDataBean.job" t:model="jobs"
-                                      class="selectpicker"/>
+                            <select t:type="select" t:id="selectedJobs" t:model="jobsModel"
+                                    t:value="selectedJobs" t:encoder="jobsEncoder"
+                                    t:validate="required" />
                         </td>
                     </tr>
                     <tr>

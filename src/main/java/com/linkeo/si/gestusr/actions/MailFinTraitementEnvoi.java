@@ -6,16 +6,12 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
-import net.sf.json.JSONObject;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
-
-import javax.mail.Session;
-import java.util.Properties;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -52,23 +48,24 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
         if (declaration != null) {
             try {
                 People manager = peopleDao.findByUid(declaration.getUidCreateur());
-                String msgBody = GestusrConstants.MESSAGE_FIN_TRAITEMENT;
                 Utils utils = new Utils();
+                People user = peopleDao.findByUid(declaration.getUidUser());
+                String msgBody = utils.generateMessageBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
                 utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, manager.getEmail(), GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
 
                 log.info("Send Mail fin Traitement : success");
                 message = "Send Mail fin Traitement : success";
                 result = true;
             } catch (NameNotFoundException e) {
-                log.error("Errror while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found");
-                message = "Errror while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found";
+                log.error("Error while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found");
+                message = "Error while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found";
                 result = false;
             }
 
         } else {
-            log.error("Errror while executing  MailFainTraitement :  declaration with id = " + declaration.getId() + "not found");
+            log.error("Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + "not found");
             //log.error(e.getMessage());
-            message = "Errror while executing  MailFainTraitement :  declaration with id = " + declaration.getId() + "not found";
+            message = "Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + "not found";
             result = false;
         }
 

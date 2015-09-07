@@ -6,10 +6,17 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.Jobs;
+import com.linkeo.si.commons.directory.JobsDao;
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.tapestry.JobsEncoder;
+import com.linkeo.si.gestusr.utils.tapestry.JobsModel;
 import com.linkeo.si.gestusr.utils.tapestry.ZoneEncoder;
 import com.linkeo.si.gestusr.utils.tapestry.ZoneModel;
 import org.apache.log4j.Logger;
@@ -17,6 +24,7 @@ import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.Persist;
 import org.apache.tapestry5.ioc.annotations.Inject;
 
+import java.util.Date;
 import java.util.List;
 
 public class FormDeclaration {
@@ -33,7 +41,6 @@ public class FormDeclaration {
     private DeclarationDataBean declarationDataBean;
 
     private Declaration declaration;
-
 
 //    @Component(id = "firstNameFild")
 //    private TextField firstNameFild;

@@ -66,21 +66,10 @@ public interface GestusrConstants {
 
     String EMAIL_DEV = Config.getEnv("gestusr.dev.email", "teddy.villard@linkeo.com");
 
-    /*
-     * todo
-     * messga to send to manager
-     */
-    String MESSAGE_FIN_TRAITEMENT = "Le commercial a été créé";
-    String MESSAGE_FIN_TRAITEMENT_SUBJECT = "Création d'un nouveau commercial";
+    String MESSAGE_FIN_TRAITEMENT_SUBJECT = "Création d'un nouveau collaborateur";
 
-
-    /*
-     * send email
-     * fixme
-     * change RH email
-     */
-    String MESSAGE_RH_SUBJECT_ARRIVEE = "Arrivée commercial";
-    String MESSAGE_RH_SUBJECT_DEPART = "Depart commercial";
+    String MESSAGE_RH_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
+    String MESSAGE_RH_SUBJECT_DEPART = "Depart d'un collaborateur";
 
 
     /*

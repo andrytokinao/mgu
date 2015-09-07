@@ -2,6 +2,10 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.Jobs;
+import com.linkeo.si.commons.directory.JobsDao;
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
@@ -9,13 +13,15 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.gestusr.utils.tapestry.JobsEncoder;
+import com.linkeo.si.gestusr.utils.tapestry.JobsModel;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.EventConstants;
+import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
-import org.apache.tapestry5.corelib.components.Select;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -52,9 +58,6 @@ public class EditDeclaration {
     @Property
     private Declaration declaration;
 
-    @Component(id = "jobs")
-    private Select jobs;
-
     @Component(id = "saveSubmitType")
     private Submit saveSubmitType;
 
@@ -70,11 +73,39 @@ public class EditDeclaration {
     @Component
     private FormDeclaration formDeclaration;
 
+    @Inject
+    private JobsDao jobsDao;
+
+    private List<Jobs> allJobs;
+
+    @Inject
+    private PeopleDao peopleDao;
+
+    private Jobs selectedJob;
+
     void setupRender() {
         logger.info("editFlag= " + editFlag);
         logger.info("Initialisation de la page editDeclaration");
 
         formDeclaration.setDeclaration(declaration);
+        People user = peopleDao.findByUid(declaration.getUidCreateur());
+
+        allJobs = jobsDao.findByOu(user.getOu());
+        if (allJobs.isEmpty()) {
+            //En prod, avec un manager qui a cree l'utilisateur, cela ne devrait pas arriver
+            allJobs = new ArrayList<Jobs>();
+            allJobs.add(jobsDao.findByPrimaryKey(JobsList.TPE.getJob()));
+            allJobs.add(jobsDao.findByPrimaryKey(JobsList.CDS.getJob()));
+            allJobs.add(jobsDao.findByPrimaryKey(JobsList.DOMTOM.getJob()));
+        }
+        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+        String job = declarationDataBean.getJob();
+        if (job != null && !job.isEmpty()) {
+            selectedJob = jobsDao.findByPrimaryKey(job);
+        } else {
+            selectedJob = allJobs.get(0);
+        }
     }
 
     void onActivate() {
@@ -101,23 +132,27 @@ public class EditDeclaration {
 	              * validation of fields  after clicked validate
 	              */
 
-            if (formDeclaration.getDeclarationDataBean().getJob() == null) {
-                form.recordError(jobs, "job is required");
-            }
+//            if (formDeclaration.getDeclarationDataBean().getJob() == null) {
+//                form.recordError(jobs, "job is required");
+//            } else {
+            editFlag = false;
+            // }
         }
     }
 
 
     @CommitAfter
-    void onSuccess() {
+    Index onSuccess() {
         Utils utils = new Utils();
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
-        String jsonDecDataBean = gson.toJson(formDeclaration.getDeclarationDataBean());
+        DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
+        declarationDataBean.setJob("" + selectedJob.getCn());
+        String jsonDecDataBean = gson.toJson(declarationDataBean);
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
                  /*
-	              * opérations after clicked save
+                  * opérations after clicked save
 	              */
 
             if (declaration != null) {
@@ -133,7 +168,7 @@ public class EditDeclaration {
         } else if (StringUtils.equals(action, validateSubmitTypeAction)) {
 
 	        	 /*
-	        	  * todo
+                  * todo
 	              * opérations after clicked validate
 	              * 1: uppdate declaration table
 	              */
@@ -180,6 +215,7 @@ public class EditDeclaration {
                 logger.info("action : validate delaration with id " + declaration.getId() + "------> failed");
             }
         }
+        return index;
     }
 
     /*
@@ -224,15 +260,23 @@ public class EditDeclaration {
         actionService.addAction(action);
     }
 
-    public List<String> getJobs() {
-        List<String> jobs = new ArrayList<>();
-        for (JobsList jobsList : JobsList.values()) {
-            jobs.add(jobsList.getJob());
-        }
-        return jobs;
-    }
-
     public FormDeclaration getFormDeclaration() {
         return formDeclaration;
+    }
+
+    public SelectModel getJobsModel() {
+        return (new JobsModel(allJobs));
+    }
+
+    public JobsEncoder getJobsEncoder() {
+        return new JobsEncoder(jobsDao);
+    }
+
+    public Jobs getSelectedJobs() {
+        return selectedJob;
+    }
+
+    public void setSelectedJobs(Jobs selectedJob) {
+        this.selectedJob = selectedJob;
     }
 }

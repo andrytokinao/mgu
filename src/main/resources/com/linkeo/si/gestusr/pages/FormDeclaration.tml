@@ -134,7 +134,7 @@
                 <td><select t:type="select" t:id="selectedZone" t:model="zoneModel"
                             t:value="selectedZone" t:encoder="zoneEncoder" style="width:200px;"
                             t:blankOption="always"
-                            t:blankLabel="literal:Sélectionnez un modèle" t:validate="required" validate="required"/>
+                            t:blankLabel="literal:Sélectionnez un modèle" t:validate="required"/>
                 </td>
             </tr>
             <tr>
