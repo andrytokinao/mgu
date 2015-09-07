@@ -70,7 +70,8 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                 if (zone != null) {
                     p.setEmployeetype(zone.getIntituleZoneCommercial());
                     if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString()) || StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
-                        p.setUid(Utils.generateUid(peopleDao, jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString()));
+                        String uid = Utils.generateUid(peopleDao, jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
+                        p.setUid(uid.toLowerCase());
                         p.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " " + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
