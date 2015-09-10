@@ -76,7 +76,6 @@ public class Index {
     @SessionState
     private boolean editFlag;
 
-
     public Index() {
     }
 
@@ -113,9 +112,14 @@ public class Index {
         return gridDataBeanTraitedModel;
     }
 
-    public List<Declaration> getListtraitedDeclarations() {
+    public List<Declaration> getListTraitedDeclarations() {
 
-        List<Declaration> declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth();
+        List<Declaration> declarations;
+        if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
+            declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth();
+        } else {
+            declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth(securityService.getUserID());
+        }
         return declarations;
     }
 
@@ -129,9 +133,15 @@ public class Index {
     }
 
 
-    public List<Declaration> getListDeclarationsraitementInProgress() {
+    public List<Declaration> getListDeclarationsInProgress() {
 
-        List<Declaration> declarations = declarationService.getInProgressDeclarationsCreate();
+        List<Declaration> declarations;
+        if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
+            declarations = declarationService.getInProgressDeclarationsCreate();
+        } else {
+            declarations = declarationService.getInProgressDeclarationsCreate(securityService.getUserID());
+            declarations.addAll(declarationService.getReadyForValidationDeclarationsCreate(securityService.getUserID()));
+        }
         return declarations;
     }
 
@@ -162,7 +172,8 @@ public class Index {
         }
         String ret = "";
         if (p != null) {
-            ret = p.getFirstName() != null ? p.getFirstName() : "" + " " + p.getLastName() != null ? p.getLastName() : "";
+            ret = p.getFirstName() != null ? (p.getFirstName() + " ") : "";
+            ret =  p.getLastName() != null ? ret + p.getLastName() : ret;
         }
         return ret;
     }
@@ -201,6 +212,21 @@ public class Index {
 
     public String getUrlTicket(String key) {
         return urlTicket + key;
+    }
+
+    public boolean isUserValidate() {
+        return securityService.isUserInRole("ROLE_CAN_VALIDATE");
+    }
+
+    public String getTabPaneforTab2() {
+
+        boolean canValidate = securityService.isUserInRole("ROLE_CAN_VALIDATE");
+        if(canValidate) {
+            return "tab-pane";
+        }
+        else {
+            return "tab-pane active";
+        }
     }
 
 }

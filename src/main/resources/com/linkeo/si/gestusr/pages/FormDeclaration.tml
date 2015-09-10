@@ -12,170 +12,197 @@
     <div class="tableEspaceCellule">
         <table>
             <tr>
-                <td>
-                    <t:label for="lastName">${message:lastName_user}</t:label>
+                <td valign="top">
+                    <table>
+                        <tr>
+                            <td>
+                                <t:label for="lastName">${message:lastName_user} *</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="lastName" t:value="declarationDataBean.lastname" size="50"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="firstNameField">${message:firsName_user} *</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="firstNameField" t:value="declarationDataBean.firstName" size="50"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="adress">${message:adr_user} *</t:label>
+                            </td>
+                            <td>
+                                <t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50"
+                                            validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="zip">${message:zip} *</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="zip" t:value="declarationDataBean.zip" size="50"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="city">${message:city} *</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="city" t:value="declarationDataBean.city" size="50"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="personalTel">${message:personal_tel} *</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="personalTel" t:value="declarationDataBean.personalTel" size="40"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="mail">${message:personal_mail} *</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
+                                             t:validate="email,required"
+                                             size="40" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="datebeginLinkeo">${message:date_entree_linkeo} *</t:label>
+                            </td>
+                            <td>
+                                <t:datefield t:id="datebeginLinkeo" t:value="declarationDataBean.dateBeginLinkeo"
+                                             size="60"
+                                             data-provide="datepicker" validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="selectedJob">${message:poste_occupe} *</t:label>
+                            </td>
+                            <td>
+                                <!--<t:textfield t:id="posteoccupe" t:value="declarationDataBean.posteOccupe" size="60"-->
+                                <!--validate="required"/>-->
+                                <select t:type="select" t:id="selectedJob" t:model="jobsModel"
+                                        t:value="selectedJob" t:encoder="jobsEncoder"
+                                        t:blankOption="always"
+                                        t:blankLabel="literal:Sélectionnez un poste" t:validate="required" t:disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="selectedZone">${message:zone} *</t:label>
+                            </td>
+                            <td>
+                                <t:if test="zoneEditable">
+                                    <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                            t:value="selectedZone" t:encoder="zoneEncoder"
+                                            t:blankOption="always"
+                                            t:blankLabel="literal:Sélectionnez une zone" t:validate="required"/>
+                                </t:if>
+                                <t:if test="!zoneEditable">
+                                    <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone" disabled="true"/>
+                                </t:if>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="departement">${message:departements} </t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="departement" t:value="declarationDataBean.departement" size="40" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="dateOfarrivalParisTraing">${message:date_arriv_formation_paris}</t:label>
+                            </td>
+                            <td>
+                                <t:datefield t:id="dateOfarrivalParisTraing"
+                                             t:value="declarationDataBean.dateOfarrivalParisTraing" size="60" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
-                <td>
-                    <t:textfield t:id="lastName" t:value="declarationDataBean.lastname" size="50" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="firstNameFild">${message:firsName_user} </t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="firstNameFild" t:value="declarationDataBean.firstName" size="50" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="adress">${message:adr_user}</t:label>
-                </td>
-                <td>
-                    <t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="zip">${message:zip}</t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="zip" t:value="declarationDataBean.zip" size="50" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="city">${message:city} </t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="city" t:value="declarationDataBean.city" size="50" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="personalTel">${message:personal_tel}</t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="personalTel" t:value="declarationDataBean.personalTel" size="40" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="mail">${message:personal_mail} </t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="mail" t:value="declarationDataBean.personalMail" t:validate="email,required"
-                                 size="40"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="posteoccupe">${message:poste_occupe}</t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="posteoccupe" t:value="declarationDataBean.posteOccupe" size="60" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="datebeginLinkeo">${message:date_entree_linkeo}</t:label>
-                </td>
-                <td>
-                    <t:datefield t:id="datebeginLinkeo" t:value="declarationDataBean.dateBeginLinkeo"
-                                 size="60"
-                                 data-provide="datepicker" validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="firstWeekAccomp">${message:premier_semaine_accomp} </t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="firstWeekAccomp" t:value="declarationDataBean.firstWeekAccomp"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="weekTraining">${message:semaine_formation}</t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="weekTraining" t:value="declarationDataBean.weekTraining"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="secondWeekTraing">${message:second_semaine_accomp} </t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="secondWeekTraing" t:value="declarationDataBean.secondWeekTraing"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="weekOfRdv">${message:semaine_prise_rdv}</t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="weekOfRdv" t:value="declarationDataBean.weekOfRdv"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="singleLaunch">${message:Lancement_seul_terrain} </t:label>
-                </td>
-
-                <td>
-                    <t:textfield t:id="singleLaunch" t:value="declarationDataBean.singleLaunch"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="selectedZone">${message:zone}</t:label>
-                </td>
-                <td><select t:type="select" t:id="selectedZone" t:model="zoneModel"
-                            t:value="selectedZone" t:encoder="zoneEncoder" style="width:200px;"
-                            t:blankOption="always"
-                            t:blankLabel="literal:Sélectionnez un modèle" t:validate="required"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="departement">${message:departement} </t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="departement" t:value="declarationDataBean.departement" size="40"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="dateOfarrivalParisTraing">${message:date_arriv_formation_paris}</t:label>
-                </td>
-                <td>
-                    <t:datefield t:id="dateOfarrivalParisTraing"
-                                 t:value="declarationDataBean.dateOfarrivalParisTraing" size="60"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="hardware">${message:hardware} </t:label>
-                </td>
-                <td>
-                    <t:TextArea t:id="hardware" t:value="declarationDataBean.hardware" size="60"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="software">${message:software}</t:label>
-                </td>
-                <td>
-                    <t:TextArea t:id="software" t:value="declarationDataBean.software" size="60"/>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <t:label for="linkeoTel">${message:tel_linkeo}</t:label>
-                </td>
-                <td>
-                    <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40"/>
+                <td valign="top">
+                    <table>
+                        <tr>
+                            <td>
+                                <t:label for="firstWeekAccomp">${message:premier_semaine_accomp} </t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="firstWeekAccomp" t:value="declarationDataBean.firstWeekAccomp" placeholder="ex: S1" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="weekTraining">${message:semaine_formation}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="weekTraining" t:value="declarationDataBean.weekTraining" placeholder="ex: S1" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="secondWeekTraing">${message:second_semaine_accomp} </t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="secondWeekTraing" t:value="declarationDataBean.secondWeekTraing" placeholder="ex: S1" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="singleLaunch">${message:Lancement_seul_terrain} </t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="singleLaunch" t:value="declarationDataBean.singleLaunch" placeholder="ex: S1" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="hardware">${message:hardware} </t:label>
+                            </td>
+                            <td>
+                                <t:TextArea t:id="hardware" t:value="declarationDataBean.hardware" size="60" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="software">${message:software}</t:label>
+                            </td>
+                            <td>
+                                <t:TextArea t:id="software" t:value="declarationDataBean.software" size="60" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="linkeoTel">${message:tel_linkeo}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="weekOfRdv">${message:semaine_prise_rdv}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="weekOfRdv" t:value="declarationDataBean.weekOfRdv" placeholder="ex: S1" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
             </tr>
         </table>

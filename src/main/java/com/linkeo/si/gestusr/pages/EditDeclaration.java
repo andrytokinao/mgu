@@ -73,39 +73,12 @@ public class EditDeclaration {
     @Component
     private FormDeclaration formDeclaration;
 
-    @Inject
-    private JobsDao jobsDao;
-
-    private List<Jobs> allJobs;
-
-    @Inject
-    private PeopleDao peopleDao;
-
-    private Jobs selectedJob;
 
     void setupRender() {
         logger.info("editFlag= " + editFlag);
         logger.info("Initialisation de la page editDeclaration");
 
         formDeclaration.setDeclaration(declaration);
-        People user = peopleDao.findByUid(declaration.getUidCreateur());
-
-        allJobs = jobsDao.findByOu(user.getOu());
-        if (allJobs.isEmpty()) {
-            //En prod, avec un manager qui a cree l'utilisateur, cela ne devrait pas arriver
-            allJobs = new ArrayList<Jobs>();
-            allJobs.add(jobsDao.findByPrimaryKey(JobsList.TPE.getJob()));
-            allJobs.add(jobsDao.findByPrimaryKey(JobsList.CDS.getJob()));
-            allJobs.add(jobsDao.findByPrimaryKey(JobsList.DOMTOM.getJob()));
-        }
-        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-        DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-        String job = declarationDataBean.getJob();
-        if (job != null && !job.isEmpty()) {
-            selectedJob = jobsDao.findByPrimaryKey(job);
-        } else {
-            selectedJob = allJobs.get(0);
-        }
     }
 
     void onActivate() {
@@ -147,7 +120,6 @@ public class EditDeclaration {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-        declarationDataBean.setJob("" + selectedJob.getCn());
         String jsonDecDataBean = gson.toJson(declarationDataBean);
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
@@ -174,9 +146,6 @@ public class EditDeclaration {
 	              */
 
             if (declaration != null) {
-                     /*
-                      * fixme update only  donnees and state
-                      */
                 declaration.setDonnees(jsonDecDataBean);
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.updateDeclaration(declaration);
@@ -262,21 +231,5 @@ public class EditDeclaration {
 
     public FormDeclaration getFormDeclaration() {
         return formDeclaration;
-    }
-
-    public SelectModel getJobsModel() {
-        return (new JobsModel(allJobs));
-    }
-
-    public JobsEncoder getJobsEncoder() {
-        return new JobsEncoder(jobsDao);
-    }
-
-    public Jobs getSelectedJobs() {
-        return selectedJob;
-    }
-
-    public void setSelectedJobs(Jobs selectedJob) {
-        this.selectedJob = selectedJob;
     }
 }

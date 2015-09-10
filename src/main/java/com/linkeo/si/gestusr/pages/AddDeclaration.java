@@ -14,10 +14,7 @@ import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.PersistenceConstants;
-import org.apache.tapestry5.annotations.Component;
-import org.apache.tapestry5.annotations.InjectPage;
-import org.apache.tapestry5.annotations.Persist;
-import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -26,7 +23,6 @@ import java.util.Date;
 
 public class AddDeclaration {
     private Logger logger = Logger.getLogger(getClass());
-
 
     @Inject
     private OrganisationDao organisationDao;
@@ -47,11 +43,20 @@ public class AddDeclaration {
 
     @Property
     private Long idDeclaration;
+
     @Component(id = "addDeclarationFrom")
     private Form form;
 
     @Component
     private FormDeclaration formDeclaration;
+
+    @Property
+    @SessionState
+    private boolean editFlag;
+
+    void onActivate() {
+        editFlag = true;
+    }
 
 
     void onValidateFromAddDeclarationFrom() {
@@ -80,8 +85,8 @@ public class AddDeclaration {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-        Zone selectedZone = formDeclaration.getSelectedZone();
-        declarationDataBean.setZone("" + selectedZone.getIdZone());
+        Zone selectedZone = formDeclaration.getZone();
+        declarationDataBean.setJob("" + formDeclaration.getJob().getCn());
         declaration.setDonnees(gson.toJson(declarationDataBean).toString());
         declaration.setType(TypeDeclaration.CREATE.toString());
         declarationService.addDeclaration(declaration);
@@ -107,7 +112,7 @@ public class AddDeclaration {
         }
         String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
         String message = utils.generateMessageBodyToRH(declarationDataBean.getFirstName(),
-                declarationDataBean.getLastName(), declarationDataBean.getPosteOccupe());
+                declarationDataBean.getLastName(), declarationDataBean.getJob());
         utils.sendEmail(sender, receiver, subject, message);
         return index;
     }

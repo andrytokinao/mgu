@@ -61,6 +61,7 @@
         <property name="jobDetail" ref="runExecuteAction" />
         <!-- every hour, between 7 and 20, at HH:00, from monday to friday -->
         <property name="cronExpression" value="0 0 7-20 ? * MON-FRI" />
+        <!--<property name="cronExpression" value="0 0/2 * * * ?" />-->
     </bean>
 
     <bean name="runExecuteAction" class="org.springframework.scheduling.quartz.JobDetailBean">

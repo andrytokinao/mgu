@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
-               title="Gestion des utilisateurs">
+               title="Visualisation d'une déclaration">
     <div class="main">
         <div class="section">
             <form t:id="editDeclarationsform">
@@ -12,17 +12,10 @@
                     </tr>
                     <tr>
                         <td>
-                            <select t:type="select" t:id="selectedJobs" t:model="jobsModel"
-                                    t:value="selectedJobs" t:encoder="jobsEncoder"
-                                    t:validate="required" />
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
                             <t:if test="editFlag">
                                 <input type="submit" value="${message:button_update}" t:id="saveSubmitType"/>
                                 <input type="submit" value="${message:button_validate}" t:id="validateSubmitType"
-                                       t:mixins="Confirm" t:message="validate ?"/>
+                                       t:mixins="Confirm" t:message="Confirmer la validation ?"/>
                             </t:if>
                             <input type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
                         </td>

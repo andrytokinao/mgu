@@ -20,7 +20,6 @@ public class DeclarationDataBean {
     private String city;
     private String personalMail;
     private String personalTel;
-    private String posteOccupe;
     private Date dateBeginLinkeo;
     private String firstWeekAccomp;
     private String weekTraining;
@@ -85,12 +84,6 @@ public class DeclarationDataBean {
     }
     public void setPersonalTel(String personalTel) {
         this.personalTel = personalTel;
-    }
-    public String getPosteOccupe() {
-        return posteOccupe;
-    }
-    public void setPosteOccupe(String posteOccupe) {
-        this.posteOccupe = posteOccupe;
     }
     public Date getDateBeginLinkeo() {
         return dateBeginLinkeo;

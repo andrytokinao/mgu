@@ -41,7 +41,6 @@ public interface GestusrConstants {
     String declarationDataBeanCity = "city";
     String declarationDataBeanPersonalMail = "personalMail";
     String declarationDataBeanPersonalTel = "personalTel";
-    String declarationDataBeanPosteOccupe = "posteOccupe";
     String declarationDataBeanDateBeginLinkeo = "dateBeginLinkeo";
     String declarationDataBeanFirstWeekAccomp = "firstWeekAccomp";
     String declarationDataBeanWeekTraining = "weekTraining";
@@ -79,4 +78,5 @@ public interface GestusrConstants {
      */
     String COMMERCIAL_DATEDEPART = "dateDepart";
 
+    String UID_DEV = "tvillard";
 }

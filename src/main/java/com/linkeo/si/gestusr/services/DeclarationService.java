@@ -27,4 +27,9 @@ public interface DeclarationService {
 
     public void clear();
 
+    public  List<Declaration> getTraitedDeclarationsCreateOfLastMonth(String userID);
+
+    public List<Declaration> getInProgressDeclarationsCreate(String userID);
+
+    public  List<Declaration> getReadyForValidationDeclarationsCreate(String userID);
 }

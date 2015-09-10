@@ -4,9 +4,9 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
-import org.apache.tapestry5.hibernate.HibernateSessionManager;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Restrictions;
 
 import java.util.Calendar;
@@ -20,16 +20,19 @@ import java.util.List;
 
 public class DeclarationServiceImp implements DeclarationService {
 
-    @Inject
-    private HibernateSessionManager manager;
+//    @Inject
+//    private HibernateSessionManager manager;
 
     @Inject
     private Session session;
 
+    private boolean isInjectedSession = true;
+
     @Override
     public void updateDeclaration(Declaration d) {
         session.update(d);
-        manager.commit();
+        session.flush();
+        //    manager.commit();
     }
 
     @Override
@@ -44,9 +47,8 @@ public class DeclarationServiceImp implements DeclarationService {
          */
 
         List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq("state", DeclarationState.TRAITEE.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
                 .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
                 .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
                 .list();
         return declarations;
@@ -99,6 +101,46 @@ public class DeclarationServiceImp implements DeclarationService {
 
     @Override
     public void clear() {
-        session.clear();
+        SessionFactory sessionFactory = session.getSessionFactory();
+        if (!isInjectedSession) {
+            //Si session ouverte et qui n'est pas celle injectee, on la ferme
+            session.close();
+        } else {
+            //Si session injectee, on ne la ferme pas car partagee avec d'autres services
+            isInjectedSession = false;
+        }
+        //Pour corriger un probleme de session pas a jour, on en ouvre une autre
+        session = sessionFactory.openSession();
+    }
+
+    @Override
+    public List<Declaration> getInProgressDeclarationsCreate(String userID) {
+        List<Declaration> declarations = session.createCriteria(Declaration.class)
+                .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+                .list();
+        return declarations;
+    }
+
+    @Override
+    public List<Declaration> getTraitedDeclarationsCreateOfLastMonth(String userID) {
+        List<Declaration> declarations = session.createCriteria(Declaration.class)
+                .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
+                .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+                .list();
+        return declarations;
+    }
+
+    @Override
+    public List<Declaration> getReadyForValidationDeclarationsCreate(String userID) {
+        List<Declaration> declarations = session.createCriteria(Declaration.class)
+                .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
+                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+                .list();
+        return declarations;
     }
 }

@@ -13,6 +13,7 @@ import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -23,7 +24,9 @@ import java.util.List;
 public class ExecuteActionJob extends QuartzJobBean implements StatefulJob, InterruptableJob {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
     private SiapCommercialCreation siapCommercialCreation;
+
     private DeclarationService declarationService;
+
     private ActionService actionService;
 
     private boolean hasError;
@@ -59,7 +62,7 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob, Inte
 
                         compteur++;
 
-                        if (hasError == false || (hasError == true && action.getPriorite() == minPriority)) {
+                        if (!hasError || (hasError && action.getPriorite() == minPriority)) {
                             Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
                             AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
                             actionManager.init(declaration.getId(), action.getDonnees());
@@ -70,7 +73,6 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob, Inte
                             } else {
                                 action.setEtat(Actionstate.ERROR.toString());
                                 hasError = true;
-                                minPriority = action.getPriorite();
                                 minPriority = action.getPriorite();
                             }
                         }

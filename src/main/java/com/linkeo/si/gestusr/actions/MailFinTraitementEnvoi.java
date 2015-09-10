@@ -4,6 +4,7 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -48,10 +49,15 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
         if (declaration != null) {
             try {
                 People manager = peopleDao.findByUid(declaration.getUidCreateur());
+                String emailManager = manager.getEmail();
+                if (!CoreUtils.isEnvProd()) {
+                    emailManager = GestusrConstants.EMAIL_DEV;
+                }
                 Utils utils = new Utils();
                 People user = peopleDao.findByUid(declaration.getUidUser());
                 String msgBody = utils.generateMessageBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
-                utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, manager.getEmail(), GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
+
+                utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
 
                 log.info("Send Mail fin Traitement : success");
                 message = "Send Mail fin Traitement : success";

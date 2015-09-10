@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.utils;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
@@ -12,6 +13,11 @@ import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.ldap.NameNotFoundException;
+import org.springframework.ldap.core.AttributesMapper;
+import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.filter.AndFilter;
+import org.springframework.ldap.filter.EqualsFilter;
+import org.springframework.ldap.filter.LikeFilter;
 
 import javax.mail.Message;
 import javax.mail.MessagingException;
@@ -20,8 +26,10 @@ import javax.mail.Transport;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
+import javax.naming.NamingException;
+import javax.naming.directory.Attributes;
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.List;
 import java.util.Properties;
 
 /**
@@ -36,17 +44,15 @@ public class Utils {
     public static String generatePassword(String firstName, String lastName, String arrivalDate) {
 
         StringBuilder builder = new StringBuilder();
-        if(firstName.length()<3){
+        if (firstName.length() < 3) {
             builder.append(firstName);
+        } else {
+            builder.append(firstName.substring(0, 3));
         }
-        else{
-            builder.append(firstName.substring(0,3));
-        }
-        if(lastName.length()<3){
+        if (lastName.length() < 3) {
             builder.append(lastName);
-        }
-        else{
-            builder.append(lastName.substring(0,3));
+        } else {
+            builder.append(lastName.substring(0, 3));
         }
         builder.append("@");
         //arrivalDate de la forme yyyy-MM-dd'T'HH:mm:ssz, on veut recuperer le jour et le mois
@@ -264,6 +270,13 @@ public class Utils {
             JSONObject resultExecuteService = jiraService.createTicket(description, summary, declaration.getUidCreateur());
             String res = resultExecuteService.get("result").toString();
             ticketKey = resultExecuteService.get("message").toString();
+            if (!CoreUtils.isEnvProd() && StringUtils.equalsIgnoreCase(res, "false")) {
+                //Si on est en dev, il est possible que le jira it n'ait pas l'utilisateur associé,
+                // on utilise alors un UID de l'équipe IT
+                resultExecuteService = jiraService.createTicket(description, summary, GestusrConstants.UID_DEV);
+                res = resultExecuteService.get("result").toString();
+                ticketKey = resultExecuteService.get("message").toString();
+            }
             if (StringUtils.equalsIgnoreCase(res, "true")) {
                 logger.info("Ticket created with key " + ticketKey);
                 declaration.setJiraTicket(ticketKey);
@@ -295,6 +308,26 @@ public class Utils {
 
         } catch (Exception e) {
             logger.error("Errror while calling the webservice of ticket update", e);
+        }
+    }
+
+    public List<Jobs> getJobsForUser(LdapTemplate ldapTemplate, String member) {
+        AndFilter filter = new AndFilter();
+        filter.and(new EqualsFilter("objectclass", "groupOfNames"));
+        filter.and(new LikeFilter("member", member));
+        return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
+    }
+
+    private static class JobsAttributMapper implements AttributesMapper {
+        private JobsAttributMapper() {
+        }
+
+        public Jobs mapFromAttributes(Attributes attrs) throws NamingException {
+            Jobs j = new Jobs();
+            j.setMembers(attrs.get("member").getAll());
+            j.setOu(attrs.get("ou").getAll());
+            j.setCn(attrs.get("cn").get().toString());
+            return j;
         }
     }
 }

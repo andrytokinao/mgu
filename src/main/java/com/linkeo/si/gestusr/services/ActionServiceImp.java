@@ -29,7 +29,7 @@ public class ActionServiceImp implements  ActionService{
     @Override
     public void updateActionState(Long idAction, String newState) {
         String hqlUpdate;
-        hqlUpdate = "update Action a set a.state = :newState where a.id = :idAction ";
+        hqlUpdate = "update Action a set a.etat = :newState where a.id = :idAction ";
         int updatedEntities = session.createQuery(hqlUpdate)
                 .setString("newState", newState )
                 .setString("idAction", String.valueOf(idAction ))
