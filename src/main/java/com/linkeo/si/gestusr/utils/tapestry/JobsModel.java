@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.utils.tapestry;
 
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
+import com.linkeo.si.gestusr.utils.JobsList;
 import org.apache.tapestry5.OptionGroupModel;
 import org.apache.tapestry5.OptionModel;
 import org.apache.tapestry5.internal.OptionModelImpl;
@@ -15,9 +16,9 @@ import java.util.List;
  */
 
 public class JobsModel extends AbstractSelectModel {
-    private List<Jobs> jobs;
+    private List<JobsList> jobs;
 
-    public JobsModel(List<Jobs> jobs) {
+    public JobsModel(List<JobsList> jobs) {
         this.jobs = jobs;
     }
 
@@ -29,8 +30,8 @@ public class JobsModel extends AbstractSelectModel {
     @Override
     public List<OptionModel> getOptions() {
         List<OptionModel> options = new ArrayList<OptionModel>();
-        for (Jobs job : jobs) {
-            options.add(new OptionModelImpl(job.getCn(), job));
+        for (JobsList job : jobs) {
+            options.add(new OptionModelImpl(job.getLabel(), job));
         }
         return options;
     }

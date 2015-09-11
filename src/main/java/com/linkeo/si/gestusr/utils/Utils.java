@@ -220,7 +220,7 @@ public class Utils {
         builder.append(firstName);
         builder.append(" ");
         builder.append(lastName);
-        builder.append(" vient d'être enregistré au poste de ");
+        builder.append(" vient d'être enregistré(e) au poste de ");
         builder.append(poste);
         builder.append(".\n\nCordialement,\n\n");
         builder.append("L'équipe support");
@@ -235,7 +235,7 @@ public class Utils {
         builder.append(firstName);
         builder.append(" ");
         builder.append(lastName);
-        builder.append(" vient d'être enregistré dans le LDAP, Jira et CRM avec les identifiants suivants :\n");
+        builder.append(" vient d'être enregistré(e) dans le LDAP, Jira et CRM avec les identifiants suivants :\n");
         builder.append("Login : ");
         builder.append(uid);
         builder.append("\nMot de passe : ");

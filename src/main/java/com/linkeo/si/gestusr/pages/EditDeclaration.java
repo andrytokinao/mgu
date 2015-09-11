@@ -105,12 +105,13 @@ public class EditDeclaration {
 	              * validation of fields  after clicked validate
 	              */
 
-//            if (formDeclaration.getDeclarationDataBean().getJob() == null) {
+//            if (formDeclaration.getDeclarationDataBean().getLdapId() == null) {
 //                form.recordError(jobs, "job is required");
 //            } else {
             editFlag = false;
             // }
         }
+        formDeclaration.validateForm(form);
     }
 
 
@@ -146,6 +147,9 @@ public class EditDeclaration {
 	              */
 
             if (declaration != null) {
+                     /*
+                      * fixme update only  donnees and state
+                      */
                 declaration.setDonnees(jsonDecDataBean);
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.updateDeclaration(declaration);
@@ -208,6 +212,7 @@ public class EditDeclaration {
      */
     @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)
     Index exitSubmitTypeClicked() {
+        form.clearErrors();
         return index;
     }
 

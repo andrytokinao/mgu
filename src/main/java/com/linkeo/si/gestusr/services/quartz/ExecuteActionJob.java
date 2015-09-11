@@ -23,7 +23,6 @@ import java.util.List;
 
 public class ExecuteActionJob extends QuartzJobBean implements StatefulJob, InterruptableJob {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private SiapCommercialCreation siapCommercialCreation;
 
     private DeclarationService declarationService;
 

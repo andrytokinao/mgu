@@ -98,7 +98,8 @@
                                 <select t:type="select" t:id="selectedJob" t:model="jobsModel"
                                         t:value="selectedJob" t:encoder="jobsEncoder"
                                         t:blankOption="always"
-                                        t:blankLabel="literal:Sélectionnez un poste" t:validate="required" t:disabled="${!editFlag}"/>
+                                        t:blankLabel="literal:Sélectionnez un poste" t:validate="required"
+                                        t:disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -117,12 +118,27 @@
                                 </t:if>
                             </td>
                         </tr>
+                        <t:if test="home">
+                            <tr>
+                                <td>
+                                    <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>
+                                </td>
+                                <td>
+                                    <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
+                                            t:value="selectedCDS" t:encoder="commercialEncoder"
+                                            t:blankOption="always"
+                                            t:blankLabel="literal:Sélectionnez un CDS"
+                                            t:disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                        </t:if>
                         <tr>
                             <td>
                                 <t:label for="departement">${message:departements} </t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="departement" t:value="declarationDataBean.departement" size="40" disabled="${!editFlag}"/>
+                                <t:textfield t:id="departement" t:value="declarationDataBean.departement" size="40"
+                                             disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -131,7 +147,8 @@
                             </td>
                             <td>
                                 <t:datefield t:id="dateOfarrivalParisTraing"
-                                             t:value="declarationDataBean.dateOfarrivalParisTraing" size="60" disabled="${!editFlag}"/>
+                                             t:value="declarationDataBean.dateOfarrivalParisTraing" size="60"
+                                             disabled="${!editFlag}"/>
                             </td>
                         </tr>
                     </table>
@@ -143,7 +160,8 @@
                                 <t:label for="firstWeekAccomp">${message:premier_semaine_accomp} </t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="firstWeekAccomp" t:value="declarationDataBean.firstWeekAccomp" placeholder="ex: S1" disabled="${!editFlag}"/>
+                                <t:textfield t:id="firstWeekAccomp" t:value="declarationDataBean.firstWeekAccomp"
+                                             placeholder="ex: S1" disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -151,7 +169,8 @@
                                 <t:label for="weekTraining">${message:semaine_formation}</t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="weekTraining" t:value="declarationDataBean.weekTraining" placeholder="ex: S1" disabled="${!editFlag}"/>
+                                <t:textfield t:id="weekTraining" t:value="declarationDataBean.weekTraining"
+                                             placeholder="ex: S1" disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -159,7 +178,8 @@
                                 <t:label for="secondWeekTraing">${message:second_semaine_accomp} </t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="secondWeekTraing" t:value="declarationDataBean.secondWeekTraing" placeholder="ex: S1" disabled="${!editFlag}"/>
+                                <t:textfield t:id="secondWeekTraing" t:value="declarationDataBean.secondWeekTraing"
+                                             placeholder="ex: S1" disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -167,7 +187,8 @@
                                 <t:label for="singleLaunch">${message:Lancement_seul_terrain} </t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="singleLaunch" t:value="declarationDataBean.singleLaunch" placeholder="ex: S1" disabled="${!editFlag}"/>
+                                <t:textfield t:id="singleLaunch" t:value="declarationDataBean.singleLaunch"
+                                             placeholder="ex: S1" disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -175,7 +196,8 @@
                                 <t:label for="hardware">${message:hardware} </t:label>
                             </td>
                             <td>
-                                <t:TextArea t:id="hardware" t:value="declarationDataBean.hardware" size="60" disabled="${!editFlag}"/>
+                                <t:TextArea t:id="hardware" t:value="declarationDataBean.hardware" size="60"
+                                            disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -183,7 +205,8 @@
                                 <t:label for="software">${message:software}</t:label>
                             </td>
                             <td>
-                                <t:TextArea t:id="software" t:value="declarationDataBean.software" size="60" disabled="${!editFlag}"/>
+                                <t:TextArea t:id="software" t:value="declarationDataBean.software" size="60"
+                                            disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -191,7 +214,8 @@
                                 <t:label for="linkeoTel">${message:tel_linkeo}</t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40" disabled="${!editFlag}"/>
+                                <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40"
+                                             disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -199,7 +223,8 @@
                                 <t:label for="weekOfRdv">${message:semaine_prise_rdv}</t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="weekOfRdv" t:value="declarationDataBean.weekOfRdv" placeholder="ex: S1" disabled="${!editFlag}"/>
+                                <t:textfield t:id="weekOfRdv" t:value="declarationDataBean.weekOfRdv"
+                                             placeholder="ex: S1" disabled="${!editFlag}"/>
                             </td>
                         </tr>
                     </table>

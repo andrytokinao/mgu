@@ -72,6 +72,7 @@ public class AddDeclaration {
             /*
              * todo validate other field
              */
+        formDeclaration.validateForm(form);
     }
 
 
@@ -86,7 +87,7 @@ public class AddDeclaration {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         Zone selectedZone = formDeclaration.getZone();
-        declarationDataBean.setJob("" + formDeclaration.getJob().getCn());
+        declarationDataBean.setJob("" + formDeclaration.getJob().getLabel());
         declaration.setDonnees(gson.toJson(declarationDataBean).toString());
         declaration.setType(TypeDeclaration.CREATE.toString());
         declarationService.addDeclaration(declaration);

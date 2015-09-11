@@ -33,6 +33,7 @@ public class DeclarationDataBean {
     private String software;
     private String telLinkeo;
     private String job;
+    private String idCDS;
     private Date dateDepart;
 
     public Date getDateDepart() {
@@ -167,6 +168,13 @@ public class DeclarationDataBean {
         this.job = job;
     }
 
+    public String getIdCDS() {
+        return idCDS;
+    }
+
+    public void setIdCDS(String idCDS) {
+        this.idCDS = idCDS;
+    }
 }
 
 

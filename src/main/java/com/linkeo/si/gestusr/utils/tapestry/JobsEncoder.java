@@ -4,28 +4,18 @@ package com.linkeo.si.gestusr.utils.tapestry;
  * Created by wfarhat on 08/06/2015.
  */
 
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.commons.directory.JobsDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
+import com.linkeo.si.gestusr.utils.JobsList;
 import org.apache.tapestry5.ValueEncoder;
 
-public class JobsEncoder implements ValueEncoder<Jobs> {
+public class JobsEncoder implements ValueEncoder<JobsList> {
 
-    private JobsDao jobsDao;
-
-    public JobsEncoder(JobsDao jobsDao) {
-        this.jobsDao = jobsDao;
+    @Override
+    public String toClient(JobsList value) {
+        return String.valueOf(value.getLabel());
     }
 
     @Override
-    public String toClient(Jobs value) {
-        return String.valueOf(value.getCn());
+    public JobsList toValue(String id) {
+        return JobsList.getJobByName(id);
     }
-
-    @Override
-    public Jobs toValue(String id) {
-        return jobsDao.findByPrimaryKey(id);
-    }
-
 }

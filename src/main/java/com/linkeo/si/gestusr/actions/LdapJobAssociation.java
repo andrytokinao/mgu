@@ -7,6 +7,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.JobsList;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -55,7 +56,8 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
         Jobs jobs;
         if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString()) ) {
             try{
-                jobs=jobsDao.findByPrimaryKey(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString());
+                String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
+                jobs=jobsDao.findByPrimaryKey(JobsList.getJobByName(jobName).getLdapId());
                 Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
                 try {
                     p= peopleDao.findByUid(declaration.getUidUser());

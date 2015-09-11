@@ -136,11 +136,11 @@ public class DeclarationDepart {
         List<People> ret = new ArrayList<>();
         List<String> dnOfPeoples;
         People p;
-        Jobs job = jdao.findByPrimaryKey(JobsList.TPE.getJob());
+        Jobs job = jdao.findByPrimaryKey(JobsList.TPE.getLdapId());
         dnOfPeoples = job.getMembers();
-        job = jdao.findByPrimaryKey(JobsList.CDS.getJob());
+        job = jdao.findByPrimaryKey(JobsList.CDS.getLdapId());
         dnOfPeoples.addAll(job.getMembers());
-        job = jdao.findByPrimaryKey(JobsList.DOMTOM.getJob());
+        job = jdao.findByPrimaryKey(JobsList.DOMTOM.getLdapId());
         dnOfPeoples.addAll(job.getMembers());
         for(String dn : dnOfPeoples ){
            try{

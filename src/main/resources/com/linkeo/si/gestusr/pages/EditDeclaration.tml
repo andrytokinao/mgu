@@ -17,7 +17,7 @@
                                 <input type="submit" value="${message:button_validate}" t:id="validateSubmitType"
                                        t:mixins="Confirm" t:message="Confirmer la validation ?"/>
                             </t:if>
-                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
+                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL"/>
                         </td>
                     </tr>
                 </table>

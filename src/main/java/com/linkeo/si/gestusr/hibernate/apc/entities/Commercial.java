@@ -87,8 +87,8 @@ public class Commercial extends GenericEntity implements Serializable {
     }
 
     @Basic
-       @Column(name = "priorite")
-       public Integer getPriorite() {
+    @Column(name = "priorite")
+    public Integer getPriorite() {
         return priorite;
     }
 
@@ -97,13 +97,13 @@ public class Commercial extends GenericEntity implements Serializable {
     }
 
     @Basic
-    @Column(name="id_profil_commercial")
+    @Column(name = "id_profil_commercial")
     public Integer getCommercialProfil() {
         return commercialProfil;
     }
 
     @Basic
-    @Column(name="id_role_commercial")
+    @Column(name = "id_role_commercial")
     public Integer getCommercialRole() {
         return commercialRole;
     }
@@ -122,13 +122,13 @@ public class Commercial extends GenericEntity implements Serializable {
     }
 
     @Basic
-    @Column(name="id_cds")
+    @Column(name = "id_cds")
     public Integer getCds() {
         return cds;
     }
 
     @Basic
-    @Column(name="id_zone")
+    @Column(name = "id_zone")
     public Integer getZone() {
         return zone;
     }
@@ -144,17 +144,88 @@ public class Commercial extends GenericEntity implements Serializable {
 
         Commercial that = (Commercial) o;
 
-        if (!cds.equals(that.cds)) return false;
-        if (!codeComptable.equals(that.codeComptable)) return false;
-        if (!commercialProfil.equals(that.commercialProfil)) return false;
-        if (!commercialRole.equals(that.commercialRole)) return false;
-        if (!dateDepart.equals(that.dateDepart)) return false;
         if (!idCommercial.equals(that.idCommercial)) return false;
-        if (!nouvelleRem.equals(that.nouvelleRem)) return false;
-        if (!priorite.equals(that.priorite)) return false;
-        if (!trendOrder.equals(that.trendOrder)) return false;
+
         if (!uidCommercial.equals(that.uidCommercial)) return false;
-        if (!zone.equals(that.zone)) return false;
+
+        if ((cds == null && that.cds != null)
+                || (cds != null && that.cds == null)) {
+            return false;
+        } else if (cds != null && that.cds != null && !cds.equals(that.cds)) {
+            return false;
+        }
+
+        if ((codeComptable == null && that.codeComptable != null)
+                || (codeComptable != null && that.codeComptable == null)) {
+            return false;
+        } else if (codeComptable != null && that.codeComptable != null
+                && !codeComptable.equals(that.codeComptable)) {
+            return false;
+        }
+
+        if ((commercialProfil == null && that.commercialProfil != null)
+                || (commercialProfil != null && that.commercialProfil == null)) {
+            return false;
+        } else if (commercialProfil != null && that.commercialProfil != null
+                && !commercialProfil.equals(that.codeComptable)) {
+            return false;
+        }
+
+        if ((commercialRole == null && that.commercialRole != null)
+                || (commercialRole != null && that.commercialRole == null)) {
+            return false;
+        } else if (commercialRole != null && that.commercialRole != null
+                && !commercialRole.equals(that.commercialRole)) {
+            return false;
+        }
+
+        if ((dateDepart == null && that.dateDepart != null)
+                || (dateDepart != null && that.dateDepart == null)) {
+            return false;
+        } else if (dateDepart != null && that.dateDepart != null
+                && !dateDepart.equals(that.dateDepart)) {
+            return false;
+        }
+
+        if ((dateDepart == null && that.dateDepart != null)
+                || (dateDepart != null && that.dateDepart == null)) {
+            return false;
+        } else if (dateDepart != null && that.dateDepart != null
+                && !dateDepart.equals(that.dateDepart)) {
+            return false;
+        }
+
+        if ((nouvelleRem == null && that.nouvelleRem != null)
+                || (nouvelleRem != null && that.nouvelleRem == null)) {
+            return false;
+        } else if (nouvelleRem != null && that.nouvelleRem != null
+                && !nouvelleRem.equals(that.nouvelleRem)) {
+            return false;
+        }
+
+        if ((priorite == null && that.priorite != null)
+                || (priorite != null && that.priorite == null)) {
+            return false;
+        } else if (priorite != null && that.priorite != null
+                && !priorite.equals(that.priorite)) {
+            return false;
+        }
+
+        if ((trendOrder == null && that.trendOrder != null)
+                || (trendOrder != null && that.trendOrder == null)) {
+            return false;
+        } else if (trendOrder != null && that.trendOrder != null
+                && !trendOrder.equals(that.priorite)) {
+            return false;
+        }
+
+        if ((zone == null && that.zone != null)
+                || (zone != null && that.zone == null)) {
+            return false;
+        } else if (zone != null && that.zone != null
+                && !zone.equals(that.priorite)) {
+            return false;
+        }
 
         return true;
     }
@@ -163,15 +234,33 @@ public class Commercial extends GenericEntity implements Serializable {
     public int hashCode() {
         int result = idCommercial.hashCode();
         result = 31 * result + uidCommercial.hashCode();
-        result = 31 * result + codeComptable.hashCode();
-        result = 31 * result + trendOrder.hashCode();
-        result = 31 * result + dateDepart.hashCode();
-        result = 31 * result + nouvelleRem.hashCode();
-        result = 31 * result + priorite.hashCode();
-        result = 31 * result + zone.hashCode();
-        result = 31 * result + commercialProfil.hashCode();
-        result = 31 * result + commercialRole.hashCode();
-        result = 31 * result + cds.hashCode();
+        if (codeComptable != null) {
+            result = 31 * result + codeComptable.hashCode();
+        }
+        if (trendOrder != null) {
+            result = 31 * result + trendOrder.hashCode();
+        }
+        if (dateDepart != null) {
+            result = 31 * result + dateDepart.hashCode();
+        }
+        if (nouvelleRem != null) {
+            result = 31 * result + nouvelleRem.hashCode();
+        }
+        if (priorite != null) {
+            result = 31 * result + priorite.hashCode();
+        }
+        if (zone != null) {
+            result = 31 * result + zone.hashCode();
+        }
+        if (commercialProfil != null) {
+            result = 31 * result + commercialProfil.hashCode();
+        }
+        if (commercialRole != null) {
+            result = 31 * result + commercialRole.hashCode();
+        }
+        if (cds != null) {
+            result = 31 * result + cds.hashCode();
+        }
         return result;
     }
 

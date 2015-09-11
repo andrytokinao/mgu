@@ -1,14 +1,8 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
-import org.hibernate.Criteria;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.springframework.context.ApplicationContext;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -38,7 +32,6 @@ public class CommercialDao extends GenericDAO<Commercial> {
     }
 
     public void update(Commercial commercial) {
-
         try {
             getHibernateTemplate().update(commercial);
         } catch (DataAccessException re) {
@@ -47,6 +40,14 @@ public class CommercialDao extends GenericDAO<Commercial> {
         }
     }
 
+    public List<Commercial> findCDSForZone(Integer zoneID) {
+        String additionalCond = "id_role_commercial = 3";
+        String query = queryForFindByProperty("zone", zoneID, additionalCond);
+        return getHibernateTemplate().find(query);
+    }
 
-
+    public List<Commercial> findAllCDS() {
+        String query = queryForFindByProperty("commercialRole", 3);
+        return getHibernateTemplate().find(query);
+    }
 }
