@@ -46,30 +46,27 @@ public class DeclarationServiceImp implements DeclarationService {
          * on calcule le date avant un mois
          */
 
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
-                .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
+	            .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 
     @Override
     public List<Declaration> getStandByDeclarationsCreate() {
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.STANDBY.toString()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.STANDBY.toString()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 
     @Override
     public List<Declaration> getInProgressDeclarationsCreate() {
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 
     private Date getDateBeforOneMonth() {
@@ -80,11 +77,10 @@ public class DeclarationServiceImp implements DeclarationService {
 
     @Override
     public List<Declaration> getReadyForValidationDeclarationsCreate() {
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 
     @Override
@@ -115,32 +111,29 @@ public class DeclarationServiceImp implements DeclarationService {
 
     @Override
     public List<Declaration> getInProgressDeclarationsCreate(String userID) {
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 
     @Override
     public List<Declaration> getTraitedDeclarationsCreateOfLastMonth(String userID) {
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
-                .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
+	            .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 
     @Override
     public List<Declaration> getReadyForValidationDeclarationsCreate(String userID) {
-        List<Declaration> declarations = session.createCriteria(Declaration.class)
-                .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
-                .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
-                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .list();
-        return declarations;
+	    return session.createCriteria(Declaration.class)
+	            .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
+	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
+	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+	            .list();
     }
 }

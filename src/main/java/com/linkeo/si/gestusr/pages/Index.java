@@ -158,8 +158,7 @@ public class Index {
 
 
     public List<Declaration> getListDeclarationForValidation() {
-        List<Declaration> declarations = declarationService.getReadyForValidationDeclarationsCreate();
-        return declarations;
+	    return declarationService.getReadyForValidationDeclarationsCreate();
     }
 
 

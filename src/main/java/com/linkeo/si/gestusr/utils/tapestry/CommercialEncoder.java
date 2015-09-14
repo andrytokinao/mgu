@@ -4,8 +4,6 @@ package com.linkeo.si.gestusr.utils.tapestry;
  * Created by wfarhat on 08/06/2015.
  */
 
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.commons.directory.JobsDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import org.apache.tapestry5.ValueEncoder;

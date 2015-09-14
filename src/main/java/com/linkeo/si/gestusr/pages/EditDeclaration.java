@@ -2,10 +2,6 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.commons.directory.JobsDao;
-import com.linkeo.si.commons.directory.People;
-import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
@@ -13,13 +9,10 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.*;
-import com.linkeo.si.gestusr.utils.tapestry.JobsEncoder;
-import com.linkeo.si.gestusr.utils.tapestry.JobsModel;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
@@ -31,7 +24,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Set;
 
 public class EditDeclaration {
@@ -117,7 +109,6 @@ public class EditDeclaration {
 
     @CommitAfter
     Index onSuccess() {
-        Utils utils = new Utils();
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
@@ -132,7 +123,7 @@ public class EditDeclaration {
                 declaration.setDonnees(jsonDecDataBean);
                 declarationService.updateDeclaration(declaration);
                 logger.info("update of table delaration with id " + declaration.getId() + "------> Success");
-                utils.updateDescriptionOfTicket(declaration);
+                Utils.updateDescriptionOfTicket(declaration);
             } else {
                 logger.info("update of table delaration with id " + declaration.getId() + "------> failed");
             }
@@ -160,7 +151,7 @@ public class EditDeclaration {
                      * update Ticket
                      */
 
-                utils.updateDescriptionOfTicket(declaration);
+                Utils.updateDescriptionOfTicket(declaration);
 
                 Reflections reflections = new Reflections(GestusrConstants.basePackageAction);
                 Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);

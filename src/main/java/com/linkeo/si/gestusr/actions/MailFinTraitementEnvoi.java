@@ -53,11 +53,10 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 if (!CoreUtils.isEnvProd()) {
                     emailManager = GestusrConstants.EMAIL_DEV;
                 }
-                Utils utils = new Utils();
                 People user = peopleDao.findByUid(declaration.getUidUser());
-                String msgBody = utils.generateMessageBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
+                String msgBody = Utils.generateMessageBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
 
-                utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
+                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
 
                 log.info("Send Mail fin Traitement : success");
                 message = "Send Mail fin Traitement : success";

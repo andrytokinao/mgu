@@ -10,7 +10,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class SchedulerListener extends SchedulerListenerSupport {
-	private static Set<String> pausedJobsList = new HashSet<String>();
+	private static final Set<String> pausedJobsList = new HashSet<>();
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 

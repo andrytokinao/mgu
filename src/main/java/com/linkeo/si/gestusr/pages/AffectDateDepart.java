@@ -110,13 +110,12 @@ public class AffectDateDepart {
         /*
          * création ticket
          */
-        Utils utils=new Utils();
 
         Zone zone= zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
         if(zone!=null){
             Organisation organisation=organisationDao.findById(zone.getOrgznisationId());
             if(organisation!=null){
-                String ticket= utils.createTicket(declaration, zone, organisation);
+                String ticket= Utils.createTicket(declaration, zone, organisation);
                 if (ticket != null) {
 
                     declaration.setJiraTicket(ticket);
@@ -131,8 +130,8 @@ public class AffectDateDepart {
         String sender = GestusrConstants.EMAIL_SUPPORT;
         String receiver = GestusrConstants.EMAIL_RH;
         String subject=GestusrConstants.MESSAGE_RH_SUBJECT_DEPART;
-        String message=utils.generateMessageDepart();
-        utils.sendEmail(sender,receiver,subject,message);
+        String message=Utils.generateMessageDepart();
+        Utils.sendEmail(sender,receiver,subject,message);
         logger.debug("email envoy& à l'équipe RH");
         declaration.setState(DeclarationState.VALIDEE.toString());
         declarationService.updateDeclaration(declaration);
@@ -140,7 +139,7 @@ public class AffectDateDepart {
           * update Ticket
           */
 
-        utils.updateDescriptionOfTicket(declaration);
+        Utils.updateDescriptionOfTicket(declaration);
 
         Reflections reflections=new Reflections(GestusrConstants.basePackageAction);
         Set<Class<? extends AbstractAction>> allClasses= reflections.getSubTypesOf(AbstractAction.class);

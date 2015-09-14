@@ -3,8 +3,6 @@ package com.linkeo.si.gestusr.services;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.Actionstate;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
 import org.hibernate.criterion.Order;
@@ -51,12 +49,11 @@ public class ActionServiceImp implements  ActionService{
         final List<String> states= new ArrayList<>();
         states.add(Actionstate.TODO.toString());
         states.add(Actionstate.ERROR.toString());
-        List<Action> actions = session.createCriteria(Action.class)
-                .add(Restrictions.in("etat", states))
-                .add(Restrictions.ge("declaration", declaration))
-                .addOrder(Order.asc("priorite"))
-                .list();
-        return actions;
+	    return session.createCriteria(Action.class)
+	            .add(Restrictions.in("etat", states))
+	            .add(Restrictions.ge("declaration", declaration))
+	            .addOrder(Order.asc("priorite"))
+	            .list();
     }
 
 }

@@ -36,6 +36,7 @@ import org.springframework.ldap.core.LdapTemplate;
 
 import javax.naming.Name;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class FormDeclaration {
@@ -147,8 +148,7 @@ public class FormDeclaration {
 
             if (userJob == null) {
                 Name name = peopleDao.buildFullDn(currentUser.getUid());
-                Utils utils = new Utils();
-                List<Jobs> jobsForUser = utils.getJobsForUser(ldapTemplate, name.toString());
+                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
                 if (!jobsForUser.isEmpty()) {
                     for (Jobs job : jobsForUser) {
                         userJob = JobsList.getJobByName(job.getCn());
@@ -195,9 +195,7 @@ public class FormDeclaration {
             // On est dans un cas ou le job de l'utilisateur connecté n'est pas repertorié
             // On met tous les jobs dans la liste
             JobsList[] values = JobsList.values();
-            for (JobsList currentJob : values) {
-                allJobs.add(currentJob);
-            }
+	        Collections.addAll(allJobs, values);
         }
     }
 
@@ -236,8 +234,7 @@ public class FormDeclaration {
 
         People currentUser = securityService.getPeopleFromUserID();
         Name name = peopleDao.buildFullDn(currentUser.getUid());
-        Utils utils = new Utils();
-        List<Jobs> jobsForUser = utils.getJobsForUser(ldapTemplate, name.toString());
+        List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
         JobsList userJob = null;
         if (!jobsForUser.isEmpty()) {
             for (Jobs job : jobsForUser) {
@@ -251,7 +248,7 @@ public class FormDeclaration {
         // Si la déclaration est non nulle, on est en validation/edition.
         // Les informations sont éditables quelles qu'elles soient
         return selectedZone == null || declaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
-                || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA)));
+                || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN");
     }
 
     public Zone getSelectedZone() {
@@ -315,12 +312,8 @@ public class FormDeclaration {
     }
 
     public void validateForm(Form form) {
-        if (selectedJob != null) {
-            if (selectedJob != null && selectedJob.equals(JobsList.TPE)) {
-                if (selectedCDS == null) {
-                    form.recordError(selectedCDSComponent, "CDS obligatoire pour Commercial TPE.");
-                }
-            }
+        if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
+	        form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent dépendre d'un CDS.");
         }
     }
 }

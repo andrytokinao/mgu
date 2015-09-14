@@ -1,6 +1,5 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.linkeo.si.gestusr.utils.GestusrConstants;
 import org.springframework.stereotype.Repository;
 
 /**

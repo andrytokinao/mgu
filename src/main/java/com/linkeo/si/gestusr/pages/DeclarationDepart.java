@@ -120,8 +120,7 @@ public class DeclarationDepart {
         if (filter == null) {
             filter = "";
         }
-        this.filter = filter;
-        allUsers.clear();
+	    allUsers.clear();
         logger.debug("ok");
         return request.isXHR() ? usersZone.getBody() : null;
     }

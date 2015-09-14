@@ -1,7 +1,5 @@
 package com.linkeo.si.gestusr.utils.tapestry;
 
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.utils.JobsList;
 import org.apache.tapestry5.OptionGroupModel;
 import org.apache.tapestry5.OptionModel;

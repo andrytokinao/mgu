@@ -94,8 +94,7 @@ public class AddDeclaration {
         logger.info("adding declaration with StandBy state -----> success ");
 
         //  Create Jira Ticket
-        Utils utils = new Utils();
-        utils.createTicket(declaration, selectedZone, organisationDao.findById(selectedZone.getOrgznisationId()));
+        Utils.createTicket(declaration, selectedZone, organisationDao.findById(selectedZone.getOrgznisationId()));
 
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.updateDeclaration(declaration);
@@ -112,9 +111,9 @@ public class AddDeclaration {
             receiver = GestusrConstants.EMAIL_DEV;
         }
         String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
-        String message = utils.generateMessageBodyToRH(declarationDataBean.getFirstName(),
+        String message = Utils.generateMessageBodyToRH(declarationDataBean.getFirstName(),
                 declarationDataBean.getLastName(), declarationDataBean.getJob());
-        utils.sendEmail(sender, receiver, subject, message);
+        Utils.sendEmail(sender, receiver, subject, message);
         return index;
     }
 }

@@ -1,7 +1,6 @@
 package com.linkeo.si.gestusr.services.quartz;
 
 import com.linkeo.si.gestusr.actions.AbstractAction;
-import com.linkeo.si.gestusr.actions.SiapCommercialCreation;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
@@ -13,7 +12,6 @@ import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -44,7 +42,6 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob, Inte
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
-        Utils utils = new Utils();
         try {
             log.debug("begin execution Job quartz");
             declarationService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
@@ -80,10 +77,10 @@ public class ExecuteActionJob extends QuartzJobBean implements StatefulJob, Inte
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0) {
-                        utils.updateDescriptionOfTicket(declaration);
+                        Utils.updateDescriptionOfTicket(declaration);
                     }
 
-                    if (hasError == false) {
+                    if (!hasError) {
                         declaration.setState(DeclarationState.TRAITEE.toString());
                         declaration.setDateTraitement(new Date());
                         declarationService.updateDeclaration(declaration);

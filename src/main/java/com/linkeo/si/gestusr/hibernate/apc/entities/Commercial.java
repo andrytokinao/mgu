@@ -167,7 +167,7 @@ public class Commercial extends GenericEntity implements Serializable {
                 || (commercialProfil != null && that.commercialProfil == null)) {
             return false;
         } else if (commercialProfil != null && that.commercialProfil != null
-                && !commercialProfil.equals(that.codeComptable)) {
+                && !commercialProfil.equals(that.commercialProfil)) {
             return false;
         }
 

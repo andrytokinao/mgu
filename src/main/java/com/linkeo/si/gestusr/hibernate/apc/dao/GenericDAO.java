@@ -214,6 +214,24 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
 		}
 	}
 
+	public boolean existsByProperty(String propertyName, Object value) {
+		log.debug("checks whether " + getPersistentClass().getSimpleName() + " instance with property: " + propertyName + ", value: " + value + " exists or not");
+		try {
+			String queryStr = "select count(*) " + queryForFindByProperty(propertyName, value);
+			Integer res;
+			Query query = getHibernateTemplate().getSessionFactory().getCurrentSession().createQuery(queryStr);
+			if (StringUtils.contains(queryStr, ":value")) {
+				res = (Integer) query.setParameter("value", value).uniqueResult();
+			} else {
+				res = (Integer) query.uniqueResult();
+			}
+			return res != null && res > 0;
+		} catch (RuntimeException re) {
+			log.error("exists by property name failed", re);
+			throw re;
+		}
+	}
+
 
 	@SuppressWarnings("unchecked")
 	public T merge(T detachedInstance) {

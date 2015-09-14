@@ -29,7 +29,6 @@ public class Test {
         declarationDataBean.setPersonalMail("walid.farhat@linkeo.com");
         declarationDataBean.setHardware("PC portale");
         declaration.setDonnees(gson.toJson(declarationDataBean).toString());
-        Utils util=new Utils();
-        util.updateDescriptionOfTicket(declaration);
+        Utils.updateDescriptionOfTicket(declaration);
     }
 }
