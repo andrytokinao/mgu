@@ -1,23 +1,120 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
+import org.apache.tapestry5.ioc.annotations.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
 /**
  * Created by wfarhat on 15/06/2015.
  */
-public class SiapcCrmUtilisateurModification extends  AbstractAction implements DepartUserAction {
-    private final int   priority = 10;
+@Repository
+public class SiapcCrmUtilisateurModification extends AbstractAction implements DepartUserAction, UpdateUserAction {
+
+    protected Logger log = LoggerFactory.getLogger(this.getClass());
+
+    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
+            GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanAddress,
+            GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo};
+
+    private final int priority = 10;
+
+    @Autowired
+    private CrmUtilisateurDao crmUtilisateurDao;
+
+    @Inject
+    @Autowired
+    private DeclarationService declarationService;
+
+    public String[] getParams() {
+        return params;
+    }
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
-
+        this.idDeclaration = idDeclaration;
+        this.donneesAction = jsonParameters;
     }
 
     @Override
     public void execute() {
 
+        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+        if (declaration != null) {
+            CrmUtilisateur crmUtilisateur = null;
+            List<CrmUtilisateur> crmUsers = crmUtilisateurDao.findByProperty("uidUtilisateur", declaration.getUidUser());
+            if (!crmUsers.isEmpty()) {
+                crmUtilisateur = crmUsers.get(0);
+            }
+            if (crmUtilisateur != null) {
+                try {
+
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                    String lastName = jsonObject.getString(GestusrConstants.declarationDataBeanLastName);
+                    String firstName = jsonObject.getString(GestusrConstants.declarationDataBeanfirstName);
+                    if (StringUtils.isNotBlank(lastName) || (StringUtils.isNotBlank(lastName))) {
+                        crmUtilisateur.setPseudoUtilisateur(firstName + " " + lastName);
+                    } else {
+                        crmUtilisateur.setPseudoUtilisateur(declaration.getUidUser());
+                    }
+                    String email = jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString();
+                    if (StringUtils.isNotBlank(email)) {
+                        crmUtilisateur.setEmail(email);
+                    }
+                    if (StringUtils.isNotBlank(firstName)) {
+                        crmUtilisateur.setFirstName(firstName);
+                    }
+                    if (StringUtils.isNotBlank(lastName)) {
+                        crmUtilisateur.setLastName(lastName);
+                    }
+
+                    String adress = jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString();
+                    if (StringUtils.isNotBlank(adress)) {
+                        crmUtilisateur.setAdresse(adress);
+                    }
+
+                    String city = jsonObject.get(GestusrConstants.declarationDataBeanCity).toString();
+                    if (StringUtils.isNotBlank(city)) {
+                        crmUtilisateur.setVille(city);
+                    }
+
+                    String zip = jsonObject.get(GestusrConstants.declarationDataBeanZip).toString();
+                    if (StringUtils.isNotBlank(zip)) {
+                        crmUtilisateur.setCodePostal(zip);
+                    }
+
+                    crmUtilisateurDao.update(crmUtilisateur);
+                    result = true;
+                    message = "Execute modify user in siApc - CrmUtilisateur : success";
+                } catch (Exception e) {
+                    message = "Error when execute SiapcCrmUtilisateurModification";
+                    log.error(message);
+                    result = false;
+                }
+            } else {
+                message = "Error getting CrmUtilisateur when executing " + this.getClass().getName() + " with UID " + declaration.getUidUser();
+                log.error(message);
+                result = false;
+            }
+        } else {
+            log.error("load declaration with id " + idDeclaration + " ---->failed");
+            message = "Error getting declaration";
+            result = false;
+        }
     }
 
     @Override
-    public int  getPriority(){
+    public int getPriority() {
         return priority;
     }
 

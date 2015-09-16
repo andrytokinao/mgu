@@ -6,37 +6,25 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.PersistenceConstants;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.Persist;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
 
 import java.util.Date;
 
-public class AddDeclaration {
-    private Logger logger = Logger.getLogger(getClass());
+public class AddDeclaration extends AbstractPage {
 
-    @Inject
-    private OrganisationDao organisationDao;
-
-    @InjectPage
-    private Index index;
-
-    @Inject
-    private DeclarationService declarationService;
-
-    @Inject
-    private SecurityService securityService;
-
-    // Other pages
     @Property
     @Persist(PersistenceConstants.FLASH)
     private Declaration declaration;
@@ -50,14 +38,15 @@ public class AddDeclaration {
     @Component
     private FormDeclaration formDeclaration;
 
-    @Property
     @SessionState
     private boolean editFlag;
 
-    void onActivate() {
+    @Inject
+    protected OrganisationDao organisationDao;
+
+    void setupRender() {
         editFlag = true;
     }
-
 
     void onValidateFromAddDeclarationFrom() {
 
@@ -79,20 +68,11 @@ public class AddDeclaration {
     @CommitAfter
     public Index onSuccess() {
 
-        Declaration declaration = new Declaration();
-        declaration.setDateCreation(new Date());
-        declaration.setState(DeclarationState.STANDBY.toString());
-        declaration.setUidCreateur(securityService.getUserID());
-        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-        Zone selectedZone = formDeclaration.getZone();
         declarationDataBean.setJob("" + formDeclaration.getJob().getLabel());
-        declaration.setDonnees(gson.toJson(declarationDataBean).toString());
-        declaration.setType(TypeDeclaration.CREATE.toString());
-        declarationService.addDeclaration(declaration);
-        logger.info("adding declaration with StandBy state -----> success ");
+        Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
 
+        Zone selectedZone = formDeclaration.getZone();
         //  Create Jira Ticket
         Utils.createTicket(declaration, selectedZone, organisationDao.findById(selectedZone.getOrgznisationId()));
 

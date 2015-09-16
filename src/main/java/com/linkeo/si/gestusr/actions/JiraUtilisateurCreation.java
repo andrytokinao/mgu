@@ -1,5 +1,7 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
@@ -20,7 +22,7 @@ import java.util.Date;
  * Created by wfarhat on 13/05/2015.
  */
 @Repository
-public class JiraUtilisateurCreation extends AbstractAction implements CreateUserAction {
+public class JiraUtilisateurCreation extends AbstractAction { //implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     @Inject
@@ -32,7 +34,6 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
     public String[] getParams() {
         return params;
     }
-
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {

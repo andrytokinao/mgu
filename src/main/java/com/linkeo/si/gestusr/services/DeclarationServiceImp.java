@@ -5,6 +5,7 @@ import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import org.apache.tapestry5.ioc.annotations.Inject;
+import org.hibernate.Criteria;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Restrictions;
@@ -16,12 +17,7 @@ import java.util.List;
 /**
  * Created by wfarhat on 11/05/2015.
  */
-
-
 public class DeclarationServiceImp implements DeclarationService {
-
-//    @Inject
-//    private HibernateSessionManager manager;
 
     @Inject
     private Session session;
@@ -35,65 +31,6 @@ public class DeclarationServiceImp implements DeclarationService {
         //    manager.commit();
     }
 
-    @Override
-    public void addDeclaration(Declaration d) {
-        session.save(d);
-    }
-
-    @Override
-    public List<Declaration> getTraitedDeclarationsCreateOfLastMonth() {
-        /*
-         * on calcule le date avant un mois
-         */
-
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
-	            .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
-    }
-
-    @Override
-    public List<Declaration> getStandByDeclarationsCreate() {
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.STANDBY.toString()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
-    }
-
-    @Override
-    public List<Declaration> getInProgressDeclarationsCreate() {
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
-    }
-
-    private Date getDateBeforOneMonth() {
-        Calendar d1 = Calendar.getInstance();
-        d1.add(Calendar.MONTH, -1);
-        return d1.getTime();
-    }
-
-    @Override
-    public List<Declaration> getReadyForValidationDeclarationsCreate() {
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
-    }
-
-    @Override
-    public Declaration findDeclarationByIdCreate(Long id) {
-        return (Declaration) session.createCriteria(Declaration.class).add(Restrictions.idEq(id)).uniqueResult();
-    }
-
-    @Override
-    public Declaration findDeclarationByUid(String uid) {
-        return (Declaration) session.createCriteria(Declaration.class)
-                .add(Restrictions.eq("uidUser", uid)).uniqueResult();
-
-    }
 
     @Override
     public void clear() {
@@ -110,30 +47,58 @@ public class DeclarationServiceImp implements DeclarationService {
     }
 
     @Override
-    public List<Declaration> getInProgressDeclarationsCreate(String userID) {
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
+    public void addDeclaration(Declaration d) {
+        session.save(d);
     }
 
     @Override
-    public List<Declaration> getTraitedDeclarationsCreateOfLastMonth(String userID) {
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
-	            .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, getDateBeforOneMonth()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state) {
+        return getDeclarations(type, state, null, null);
     }
 
     @Override
-    public List<Declaration> getReadyForValidationDeclarationsCreate(String userID) {
-	    return session.createCriteria(Declaration.class)
-	            .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID))
-	            .add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.A_VALIDER.toString()))
-	            .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-	            .list();
+    public List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration type, DeclarationState state) {
+        return getDeclarations(type, state, null, getDateBeforOneMonth());
+    }
+
+    @Override
+    public List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration type, DeclarationState state, String userID) {
+        return getDeclarations(type, state, userID, getDateBeforOneMonth());
+    }
+
+    @Override
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, String userID, Date date) {
+
+        Criteria criteria = session.createCriteria(Declaration.class);
+        criteria.add(Restrictions.eq(GestusrConstants.declarationState, state.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, type.toString()));
+        if (userID != null) {
+            criteria = criteria
+                    .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID));
+        }
+        if (date != null) {
+            criteria = criteria
+                    .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, date));
+        }
+        List<Declaration> list = criteria.list();
+        return list;
+    }
+
+    private Date getDateBeforOneMonth() {
+        Calendar d1 = Calendar.getInstance();
+        d1.add(Calendar.MONTH, -1);
+        return d1.getTime();
+    }
+
+    @Override
+    public Declaration findDeclarationByIdCreate(Long id) {
+        return (Declaration) session.createCriteria(Declaration.class).add(Restrictions.idEq(id)).uniqueResult();
+    }
+
+    @Override
+    public Declaration findDeclarationByUid(String uid) {
+        return (Declaration) session
+                .createCriteria(Declaration.class)
+                .add(Restrictions.eq("uidUser", uid)).uniqueResult();
     }
 }

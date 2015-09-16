@@ -12,13 +12,13 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
+import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import net.sf.json.JSONObject;
+import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.SymbolConstants;
-import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.InjectPage;
-import org.apache.tapestry5.annotations.Property;
-import org.apache.tapestry5.annotations.SessionState;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.beaneditor.BeanModel;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -73,6 +73,7 @@ public class Index {
 
     @InjectPage
     private EditDeclaration editDeclaration;
+
     @SessionState
     private boolean editFlag;
 
@@ -104,63 +105,87 @@ public class Index {
     }
 
     public BeanModel<Declaration> getDeclarationTraitedModel() {
-        BeanModel<Declaration> gridDataBeanTraitedModel = beanModelSource.createDisplayModel(Declaration.class, messages);
-        gridDataBeanTraitedModel.add(GestusrConstants.creatorFisrAndLastName, null);
-        gridDataBeanTraitedModel.add(GestusrConstants.userFisrAndLastName, null);
-        gridDataBeanTraitedModel.add(GestusrConstants.action, null);
-        gridDataBeanTraitedModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement, GestusrConstants.declarationJiraTicket, GestusrConstants.action);
-        return gridDataBeanTraitedModel;
+        if (isUserUpdate()) {
+            return getDeclarationModelForUpdate();
+        } else {
+            return getDeclarationModel();
+        }
     }
 
     public List<Declaration> getListTraitedDeclarations() {
 
         List<Declaration> declarations;
         if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
-            declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth();
+            declarations = declarationService.getDeclarationsOfLastMonth(TypeDeclaration.CREATE, DeclarationState.TRAITEE);
+            declarations.addAll(declarationService.getDeclarationsOfLastMonth(TypeDeclaration.UPDATE, DeclarationState.TRAITEE));
         } else {
-            declarations = declarationService.getTraitedDeclarationsCreateOfLastMonth(securityService.getUserID());
+            declarations = declarationService.getDeclarationsOfLastMonth(TypeDeclaration.CREATE, DeclarationState.TRAITEE,
+                    securityService.getUserID());
         }
         return declarations;
     }
 
     public BeanModel<Declaration> getDeclarationInProgressdModel() {
-        BeanModel<Declaration> gridDataBeanInProgressdModel = beanModelSource.createDisplayModel(Declaration.class, messages);
-        gridDataBeanInProgressdModel.add(GestusrConstants.creatorFisrAndLastName, null);
-        gridDataBeanInProgressdModel.add(GestusrConstants.userFisrAndLastName, null);
-        gridDataBeanInProgressdModel.add(GestusrConstants.action, null);
-        gridDataBeanInProgressdModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationJiraTicket, GestusrConstants.action);
-        return gridDataBeanInProgressdModel;
+        if (isUserUpdate()) {
+            return getDeclarationModelForUpdate();
+        } else {
+            return getDeclarationModel();
+        }
     }
-
 
     public List<Declaration> getListDeclarationsInProgress() {
 
         List<Declaration> declarations;
         if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
-            declarations = declarationService.getInProgressDeclarationsCreate();
+            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS,
+                    securityService.getUserID(), null));
         } else {
-            declarations = declarationService.getInProgressDeclarationsCreate(securityService.getUserID());
-            declarations.addAll(declarationService.getReadyForValidationDeclarationsCreate(securityService.getUserID()));
+            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS,
+                    securityService.getUserID(), null);
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
+                    securityService.getUserID(), null));
         }
         return declarations;
     }
 
 
     public BeanModel<Declaration> getDeclarationForValidationModel() {
+        return getDeclarationModel();
+    }
+
+
+    public List<Declaration> getListDeclarationForValidation() {
+        return declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER);
+    }
+
+    private BeanModel<Declaration> getDeclarationModel() {
 
         BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
         gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName, GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationJiraTicket, GestusrConstants.action);
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation,
+                GestusrConstants.declarationJiraTicket, GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 
+    private BeanModel<Declaration> getDeclarationModelForUpdate() {
 
-    public List<Declaration> getListDeclarationForValidation() {
-	    return declarationService.getReadyForValidationDeclarationsCreate();
+        BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
+        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
+        gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
+        gridDataBeanForValidationModel.add(GestusrConstants.action, null);
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation,
+                GestusrConstants.declarationJiraTicket, GestusrConstants.declarationType, GestusrConstants.action);
+        return gridDataBeanForValidationModel;
     }
 
+    public String getTypeDeclaration(Declaration declaration) {
+        return declaration.getType();
+    }
 
     public String getFirstAndLastNameOfCrator(String uid) {
         People p = null;
@@ -172,7 +197,7 @@ public class Index {
         String ret = "";
         if (p != null) {
             ret = p.getFirstName() != null ? (p.getFirstName() + " ") : "";
-            ret =  p.getLastName() != null ? ret + p.getLastName() : ret;
+            ret = p.getLastName() != null ? ret + p.getLastName() : ret;
         }
         return ret;
     }
@@ -188,7 +213,6 @@ public class Index {
         }
         return ret;
     }
-
 
     EditDeclaration onActionFromEditDeclaration(long idDeclaration) {
         editFlag = true;
@@ -217,15 +241,19 @@ public class Index {
         return securityService.isUserInRole("ROLE_CAN_VALIDATE");
     }
 
+    public boolean isUserUpdate() {
+        return securityService.isUserInRole("ROLE_CAN_UPDATE");
+    }
+
     public String getTabPaneforTab2() {
 
         boolean canValidate = securityService.isUserInRole("ROLE_CAN_VALIDATE");
-        if(canValidate) {
+        if (canValidate) {
             return "tab-pane";
-        }
-        else {
+        } else {
             return "tab-pane active";
         }
     }
+
 
 }

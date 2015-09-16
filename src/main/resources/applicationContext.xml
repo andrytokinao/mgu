@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xmlns:aop="http://www.springframework.org/schema/aop"
-	xmlns:context="http://www.springframework.org/schema/context"
-	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
-						http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.2.xsd
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+
 						http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd">
 
-	<!--
-		Activates various annotations to be detected in bean classes:
-		Spring's @Required and @Autowired, as well as JSR 250's @Resource.
-	-->
-	<context:annotation-config />
+    <!--
+        Activates various annotations to be detected in bean classes:
+        Spring's @Required and @Autowired, as well as JSR 250's @Resource.
+    -->
+    <context:annotation-config/>
 
-    <context:component-scan base-package="com.linkeo.si.gestusr" />
-
+    <context:component-scan base-package="com.linkeo.si.gestusr"/>
 
 
     <bean id="LinkeoDirectoryContextSource" class="org.springframework.ldap.core.support.LdapContextSource">
@@ -35,16 +33,16 @@
         <property name="ldapTemplate" ref="LdapTemplate"/>
     </bean>
 
-
     <!-- ==== Quartz ==== -->
 
-    <bean id="quartzScheduler" class="org.springframework.scheduling.quartz.SchedulerFactoryBean" lazy-init="false" scope="singleton">
-        <property name="exposeSchedulerInRepository" value="true" />
-        <property name="configLocation" value="classpath:quartz.properties" />
-        <property name="startupDelay" value="60" />
-        <property name="autoStartup" value="true" />
-        <property name="applicationContextSchedulerContextKey" value="applicationContext" />
-        <property name="waitForJobsToCompleteOnShutdown" value="false" />
+    <bean id="quartzScheduler" class="org.springframework.scheduling.quartz.SchedulerFactoryBean" lazy-init="false"
+          scope="singleton">
+        <property name="exposeSchedulerInRepository" value="true"/>
+        <property name="configLocation" value="classpath:quartz.properties"/>
+        <property name="startupDelay" value="60"/>
+        <property name="autoStartup" value="true"/>
+        <property name="applicationContextSchedulerContextKey" value="applicationContext"/>
+        <property name="waitForJobsToCompleteOnShutdown" value="false"/>
         <property name="schedulerListeners">
             <list>
                 <ref bean="quartzSchedulerListener"/>
@@ -52,31 +50,33 @@
         </property>
         <property name="triggers">
             <list>
-                <ref bean="executeActions" />
+                <ref bean="executeActions"/>
+                <ref bean="executeModifyState"/>
             </list>
         </property>
     </bean>
 
-    <bean id="executeActions"	class="org.springframework.scheduling.quartz.CronTriggerBean">
-        <property name="jobDetail" ref="runExecuteAction" />
+    <bean id="executeActions" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runExecuteAction"/>
         <!-- every hour, between 7 and 20, at HH:00, from monday to friday -->
-        <property name="cronExpression" value="0 0 7-20 ? * MON-FRI" />
+        <property name="cronExpression" value="0 0 7-20 ? * MON-FRI"/>
         <!--<property name="cronExpression" value="0 0/2 * * * ?" />-->
     </bean>
 
     <bean name="runExecuteAction" class="org.springframework.scheduling.quartz.JobDetailBean">
-        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteActionJob" />
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteActionJob"/>
     </bean>
 
-    <bean id="executeModifyState"	class="org.springframework.scheduling.quartz.CronTriggerBean">
-        <property name="jobDetail" ref="runExecuteAction" />
+    <bean id="executeModifyState" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runModifyState"/>
         <!-- every hour, between 6 and 19, at HH:50, from monday to friday -->
         <property name="cronExpression" value="0 50 6-19 ? * MON-FRI"/>
+        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
     </bean>
 
     <bean name="runModifyState" class="org.springframework.scheduling.quartz.JobDetailBean">
-        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteModifyStateAction" />
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteModifyStateAction"/>
     </bean>
 
-    <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton" />
+    <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton"/>
 </beans>

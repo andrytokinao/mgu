@@ -18,13 +18,13 @@ import org.springframework.stereotype.Repository;
  */
 
 @Repository
-public class SiapcCrmUtilisateurCreation extends AbstractAction implements  CreateUserAction{
+public class SiapcCrmUtilisateurCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private  String[] params = { GestusrConstants.declarationDataBeanZone,GestusrConstants.declarationDataBeanTelLinkeo
-            ,GestusrConstants.declarationDataBeanZip,GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity,GestusrConstants.declarationDataBeanPersonalMail
-            ,GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo
+            , GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanPersonalMail
+            , GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName};
 
-    public  String[] getParams() {
+    public String[] getParams() {
         return params;
     }
 
@@ -46,8 +46,8 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements  Crea
     @Override
 
     public void init(Long idDeclaration, String jsonParameters) {
-       this.idDeclaration=idDeclaration;
-        this.donneesAction=jsonParameters;
+        this.idDeclaration = idDeclaration;
+        this.donneesAction = jsonParameters;
     }
 
     @Override
@@ -57,73 +57,72 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements  Crea
         String lastName;
         String firsName;
         log.info("begin execution  action " + this.getClass().getName());
-        Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
-        if(declaration!=null){
-            uid=declaration.getUidUser();
-            if (!StringUtils.equals(uid, null)){
-                CrmUtilisateur crmUtilisateur=new CrmUtilisateur();
+        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+        if (declaration != null) {
+            uid = declaration.getUidUser();
+            if (!StringUtils.equals(uid, null)) {
+                CrmUtilisateur crmUtilisateur = new CrmUtilisateur();
                 crmUtilisateur.setUidUtilisateur(uid);
-                try{
-                    JSONObject jsonObject =JSONObject.fromObject(donneesAction);
-                    lastName=jsonObject.getString(GestusrConstants.declarationDataBeanLastName);
-                    firsName=jsonObject.getString(GestusrConstants.declarationDataBeanfirstName);
-                    if (StringUtils.isNotBlank(lastName) || (StringUtils.isNotBlank(lastName))){
-                         crmUtilisateur.setPseudoUtilisateur(firsName+" " + lastName);
+                try {
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                    lastName = jsonObject.getString(GestusrConstants.declarationDataBeanLastName);
+                    firsName = jsonObject.getString(GestusrConstants.declarationDataBeanfirstName);
+                    if (StringUtils.isNotBlank(lastName) || (StringUtils.isNotBlank(lastName))) {
+                        crmUtilisateur.setPseudoUtilisateur(firsName + " " + lastName);
                     } else {
                         crmUtilisateur.setPseudoUtilisateur(uid);
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
                         crmUtilisateur.setIdZone(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString())) {
                         crmUtilisateur.setMobile(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString())) {
                         crmUtilisateur.setCodePostal(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString());
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString())) {
                         crmUtilisateur.setAdresse(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString());
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString())) {
                         crmUtilisateur.setVille(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString())) {
                         crmUtilisateur.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())) {
                         crmUtilisateur.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
                     }
-                    if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())){
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
                         crmUtilisateur.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                     }
-                    try{
+                    try {
                         crmUtilisateurDao.save(crmUtilisateur);
-                        result=true;
-                        message="success add user to siApc";
-                    }catch(Exception e){
-                        log.error("Errror when execute addCrmUtilisateur");
-                        message="Errror  when execute addCrmUtilisateur";
-                        result=false;
+                        result = true;
+                        message = "Execute add user to siApc - CrmUtilisateur : success";
+                    } catch (Exception e) {
+                        log.error("Error when execute addCrmUtilisateur");
+                        message = "Error  when execute addCrmUtilisateur";
+                        result = false;
                     }
 
-                } catch (Exception e){
-                    log.error("Errror when extracting data from Json");
-                    message="Errror gettinguidUser when executing "+this.getClass().getName();
-                    result=false;
+                } catch (Exception e) {
+                    log.error("Error when extracting data from Json");
+                    message = "Error gettinguidUser when executing " + this.getClass().getName();
+                    result = false;
                 }
 
 
-
-            } else{
-                log.error("Errror gettinguidUser when executing "+this.getClass().getName());
-                message="Errror gettinguidUser when executing "+this.getClass().getName();
-                result=false;
+            } else {
+                log.error("Error gettinguidUser when executing " + this.getClass().getName());
+                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                result = false;
             }
 
-        } else{
-            log.error("load declaration with id "+idDeclaration+" ---->failed");
-            message="Errror getting declaration";
-            result=false;
+        } else {
+            log.error("load declaration with id " + idDeclaration + " ---->failed");
+            message = "Error getting declaration";
+            result = false;
         }
     }
 

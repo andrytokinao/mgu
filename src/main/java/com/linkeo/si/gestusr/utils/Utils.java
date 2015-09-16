@@ -13,6 +13,7 @@ import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.ldap.core.AttributesMapper;
+import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.filter.AndFilter;
 import org.springframework.ldap.filter.EqualsFilter;
@@ -25,8 +26,12 @@ import javax.mail.Transport;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
+import javax.naming.Name;
 import javax.naming.NamingException;
 import javax.naming.directory.Attributes;
+import javax.naming.directory.BasicAttribute;
+import javax.naming.directory.DirContext;
+import javax.naming.directory.ModificationItem;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -171,14 +176,14 @@ public class Utils {
         Properties props = new Properties();
         props.setProperty("mail.smtp.host", "smtp.linkeo.com");
         Session session = Session.getDefaultInstance(props, null);
-        Message msg;
+        MimeMessage msg;
         try {
             msg = new MimeMessage(session);
             msg.setFrom(new InternetAddress(from));
             msg.addRecipient(Message.RecipientType.TO,
                     new InternetAddress(to));
-            msg.setSubject(subject);
-            msg.setText(msgBody);
+            msg.setSubject(subject, "UTF-8");
+            msg.setText(msgBody, "UTF-8");
             Transport.send(msg);
             logger.info("Send Mail: success to " + to + " : Success");
             return true;
@@ -291,6 +296,25 @@ public class Utils {
         filter.and(new EqualsFilter("objectclass", "groupOfNames"));
         filter.and(new LikeFilter("member", member));
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
+    }
+
+    public static void removeMember(LdapTemplate ldapTemplate,Jobs jobs, String buildFullDn) {
+        assert jobs != null;
+        Name dn =buildDn(jobs.getCn());
+
+        if(jobs.getMembers().contains(buildFullDn.toString())){
+            ModificationItem member[] = new ModificationItem[1];
+            member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member",""+buildFullDn));
+            ldapTemplate.modifyAttributes(dn, member);
+        }
+    }
+
+    private static Name buildDn(String cn) {
+
+        DistinguishedName dn = new DistinguishedName();
+        dn.add("ou", "Jobs");
+        dn.add("cn", cn);
+        return dn;
     }
 
     private static class JobsAttributMapper implements AttributesMapper {

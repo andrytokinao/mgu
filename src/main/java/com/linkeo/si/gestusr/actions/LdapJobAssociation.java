@@ -23,10 +23,10 @@ import javax.naming.Name;
  * Created by wfarhat on 13/05/2015.
  */
 @Repository
-public class LdapJobAssociation extends AbstractAction implements  CreateUserAction {
+public class LdapJobAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private final int   priority = 30;
-    private String[] params={GestusrConstants.declarationDataBeanJob};
+    private final int priority = 30;
+    private String[] params = {GestusrConstants.declarationDataBeanJob};
 
     @Autowired
     private JobsDao jobsDao;
@@ -38,15 +38,14 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
     @Autowired
     private DeclarationService declarationService;
 
-
-    public  String[] getParams() {
+    public String[] getParams() {
         return params;
     }
 
-      @Override
+    @Override
     public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration=idDeclaration;
-        this.donneesAction=jsonParameters;
+        this.idDeclaration = idDeclaration;
+        this.donneesAction = jsonParameters;
     }
 
     @Override
@@ -54,43 +53,45 @@ public class LdapJobAssociation extends AbstractAction implements  CreateUserAct
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         People p;
         Jobs jobs;
-        if(StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString()) ) {
-            try{
-                String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
-                jobs=jobsDao.findByPrimaryKey(JobsList.getJobByName(jobName).getLdapId());
-                Declaration declaration=declarationService.findDeclarationByIdCreate(idDeclaration);
+        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanJob).toString())) {
+            try {
+
+                Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+                p = peopleDao.findByUid(declaration.getUidUser());
+                Name fullDn = peopleDao.buildFullDn(p.getUid());
+
                 try {
-                    p= peopleDao.findByUid(declaration.getUidUser());
-                    Name fullDn=peopleDao.buildFullDn(p.getUid());
-                    jobsDao.addMember(jobs,fullDn);
+                    String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
+                    jobs = jobsDao.findByPrimaryKey(JobsList.getJobByName(jobName).getLdapId());
+                    jobsDao.addMember(jobs, fullDn);
 
-                    log.debug(message="execute LdapJobAssociation : success");
-                    message="LdapJobAssociation : sucess";
-                    result=true;
+                    log.debug(message = "execute LdapJobAssociation : success");
+                    message = "LdapJobAssociation : sucess";
+                    result = true;
 
-                } catch (NameNotFoundException e){
-                    log.error("Errror while executing  LdapJobAssociation uid "+ declaration.getUidUser()+" not founfd in Ldap");
-                    message="Errror while executing  LdapJobAssociation uid "+ declaration.getUidUser()+" not found in Ldap";
-                    result=false;
+                } catch (NameNotFoundException e) {
+                    message = "Errror while executing  LdapJobAssociation uid " + declaration.getUidUser() + " not found in Ldap";
+                    log.error(message);
+                    result = false;
                 }
 
-            } catch (Exception e){
-                log.error("Errror while executing  LdapJobAssociation: job with Id "+jsonObject.get(GestusrConstants.declarationDataBeanJob).toString()+" not found ");
+            } catch (Exception e) {
+                message = "Errror while executing  LdapJobAssociation: job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanJob).toString() + " not found \"";
+                log.error(message);
                 log.error(e.getMessage());
-                message="Errror while executing  LdapJobAssociation: job with Id "+jsonObject.get(GestusrConstants.declarationDataBeanJob).toString()+" not found \"";
-                result=false;
+                result = false;
             }
 
 
-        } else{
-            log.error("Errror while executing  LdapJobAssociation job should be mentioned");
-            message="Errror while executing  LdapJobAssociation job should be mentioned";
-            result=false;
+        } else {
+            message = "Errror while executing  LdapJobAssociation job should be mentioned";
+            log.error(message);
+            result = false;
         }
     }
 
     @Override
-    public int  getPriority(){
+    public int getPriority() {
         return priority;
     }
 }

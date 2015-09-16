@@ -10,18 +10,18 @@ import java.util.List;
 
 public enum JobsList {  // dans le fichier Civilite.java
     //HOME
-    TPE("Commercial TPE", "Commercial TPE", 1),
-    DOMTOM("Commercial TPE DOM/TOM", "Commercial TPE DOM/TOM", 1),
-    CDS("Commercial TPE Chef de Secteur", "Commercial TPE Chef de Secteur", 3, TPE, DOMTOM),
-    CDZ("Chef de zone", "Chef de zone", 2, TPE, CDS, DOMTOM),
-    DIRCOM_HOME("Directeur Commercial Home", "Directeur Commercial Home", null, CDZ, TPE, CDS, DOMTOM),
+    TPE("Commercial TPE", "Commercial TPE", 1, true),
+    DOMTOM("Commercial TPE DOM/TOM", "Commercial TPE DOM/TOM", 1, true),
+    CDS("Commercial TPE Chef de Secteur", "Commercial TPE Chef de Secteur", 3, true, TPE, DOMTOM),
+    CDZ("Chef de zone", "Chef de zone", 2, true, TPE, CDS, DOMTOM),
+    DIRCOM_HOME("Directeur Commercial Home", "Directeur Commercial Home", null, true, CDZ, TPE, CDS, DOMTOM),
 
     //OFFICE
-    COM_AGENCE("Commercial Agence", "Commercial Agence", 1),
-    CDV_OFFICE("Chef des ventes Office", "Chef des ventes Office", 6, COM_AGENCE),
-    RB("Responsable de Bureau", "Directeur Agence", 5, CDV_OFFICE, COM_AGENCE),
-    DA("Directeur Agence", "Directeur Agence", 4, COM_AGENCE, RB, CDV_OFFICE),
-    DIRCOM_OFFICE("Directeur Commercial Office", "Directeur Commercial Office", null, CDV_OFFICE, RB, DA, COM_AGENCE);
+    COM_AGENCE("Commercial Agence", "Commercial Agence", 1, false),
+    CDV_OFFICE("Chef des ventes Office", "Chef des ventes Office", 6, false, COM_AGENCE),
+    RB("Responsable de Bureau", "Directeur Agence", 5, false, CDV_OFFICE, COM_AGENCE),
+    DA("Directeur Agence", "Directeur Agence", 4, false, COM_AGENCE, RB, CDV_OFFICE),
+    DIRCOM_OFFICE("Directeur Commercial Office", "Directeur Commercial Office", null, false, CDV_OFFICE, RB, DA, COM_AGENCE);
 
     private String label;
 
@@ -31,17 +31,18 @@ public enum JobsList {  // dans le fichier Civilite.java
 
     private Integer idRole;
 
-    private JobsList(String label, String ldapId) {
+    private boolean home;
+
+    private JobsList(String label, String ldapId, boolean home) {
         this.label = label;
         this.ldapId = ldapId;
+        this.home = home;
     }
 
-    private JobsList(String label, String ldapId, Integer idRole, JobsList... subJobs) {
-        this(label, ldapId);
+    private JobsList(String label, String ldapId, Integer idRole, boolean home, JobsList... subJobs) {
+        this(label, ldapId, home);
         this.idRole = idRole;
         this.subJobs = Arrays.asList(subJobs);
-        //On ajoute aussi l'element a la liste
-        //  this.subJobs.add(this);
     }
 
     public String getLdapId() {
@@ -83,5 +84,9 @@ public enum JobsList {  // dans le fichier Civilite.java
 
     public String getLabel() {
         return label;
+    }
+
+    public boolean isHome() {
+        return home;
     }
 }

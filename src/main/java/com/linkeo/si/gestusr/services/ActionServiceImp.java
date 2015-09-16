@@ -5,6 +5,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.Actionstate;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 
@@ -14,14 +15,15 @@ import java.util.List;
 /**
  * Created by wfarhat on 12/05/2015.
  */
-public class ActionServiceImp implements  ActionService{
+public class ActionServiceImp implements ActionService {
 
     @Inject
     private Session session;
+    private boolean isInjectedSession = false;
 
     @Override
     public void addAction(Action action) {
-        session.save(action) ;
+        session.save(action);
     }
 
     @Override
@@ -29,8 +31,8 @@ public class ActionServiceImp implements  ActionService{
         String hqlUpdate;
         hqlUpdate = "update Action a set a.etat = :newState where a.id = :idAction ";
         int updatedEntities = session.createQuery(hqlUpdate)
-                .setString("newState", newState )
-                .setString("idAction", String.valueOf(idAction ))
+                .setString("newState", newState)
+                .setString("idAction", String.valueOf(idAction))
                 .executeUpdate();
     }
 
@@ -39,14 +41,14 @@ public class ActionServiceImp implements  ActionService{
         String hqlUpdate;
         hqlUpdate = "update Action a set a.message = :newMessage where a.id = :idAction ";
         int updatedEntities = session.createQuery(hqlUpdate)
-                .setString("newMessage", newMessage )
-                .setString("idAction", String.valueOf(idAction ))
+                .setString("newMessage", newMessage)
+                .setString("idAction", String.valueOf(idAction))
                 .executeUpdate();
     }
 
     @Override
-     public List<Action> findActionsOfDeclaration(Declaration declaration) {
-        final List<String> states= new ArrayList<>();
+    public List<Action> findActionsOfDeclaration(Declaration declaration) {
+        final List<String> states = new ArrayList<>();
         states.add(Actionstate.TODO.toString());
         states.add(Actionstate.ERROR.toString());
 	    return session.createCriteria(Action.class)
@@ -56,4 +58,17 @@ public class ActionServiceImp implements  ActionService{
 	            .list();
     }
 
+    @Override
+    public void clear() {
+        SessionFactory sessionFactory = session.getSessionFactory();
+        if (!isInjectedSession) {
+            //Si session ouverte et qui n'est pas celle injectee, on la ferme
+            session.close();
+        } else {
+            //Si session injectee, on ne la ferme pas car partagee avec d'autres services
+            isInjectedSession = false;
+        }
+        //Pour corriger un probleme de session pas a jour, on en ouvre une autre
+        session = sessionFactory.openSession();
+    }
 }

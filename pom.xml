@@ -29,7 +29,7 @@
 
 	<properties>
 		<!-- definition of internal (Linkeo) dependencies versions -->
-		<lnk.sicommons.version>1.1.5-SNAPSHOT</lnk.sicommons.version>
+		<lnk.sicommons.version>1.1.7</lnk.sicommons.version>
 		<lnk.sijiralib.version>1.2.15-SNAPSHOT</lnk.sijiralib.version>
 
 		<!-- definition of external (others) dependencies versions -->

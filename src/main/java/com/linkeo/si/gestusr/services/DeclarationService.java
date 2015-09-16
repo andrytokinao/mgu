@@ -1,7 +1,10 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.TypeDeclaration;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -9,27 +12,21 @@ import java.util.List;
  */
 public interface DeclarationService {
 
+    public void clear();
+
     public void addDeclaration(Declaration d);
 
     public void updateDeclaration(Declaration d);
 
-    public List<Declaration> getTraitedDeclarationsCreateOfLastMonth();
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state);
 
-    public List<Declaration> getStandByDeclarationsCreate();
+    List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration type, DeclarationState state);
 
-    public List<Declaration> getInProgressDeclarationsCreate();
-
-    public List<Declaration> getReadyForValidationDeclarationsCreate();
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, String userID, Date date);
 
     public Declaration findDeclarationByIdCreate(Long id);
 
     public Declaration findDeclarationByUid(String uid);
 
-    public void clear();
-
-    public  List<Declaration> getTraitedDeclarationsCreateOfLastMonth(String userID);
-
-    public List<Declaration> getInProgressDeclarationsCreate(String userID);
-
-    public  List<Declaration> getReadyForValidationDeclarationsCreate(String userID);
+    public List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration create, DeclarationState traitee, String userID);
 }

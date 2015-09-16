@@ -1,17 +1,21 @@
 package com.linkeo.si.gestusr.services.quartz;
 
 
-import org.quartz.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.quartz.QuartzJobBean;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import org.quartz.JobExecutionContext;
+import org.quartz.JobExecutionException;
+import org.quartz.UnableToInterruptJobException;
+
+import java.util.List;
 
 
 /**
- * Created by wfarhat on 15/06/2015.
+ * Created by tvillard on 14/09/2015.
  */
-public class ExecuteModifyStateAction extends QuartzJobBean implements StatefulJob, InterruptableJob{
-    protected Logger log = LoggerFactory.getLogger(this.getClass());
+public class ExecuteModifyStateAction extends AbstractExecuteJob {
 
 
     @Override
@@ -20,8 +24,15 @@ public class ExecuteModifyStateAction extends QuartzJobBean implements StatefulJ
     }
 
     @Override
-    protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
-          log.debug("I begin update Action");
+    protected List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context) {
+        return declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS);
     }
 
+    @Override
+    protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
+        log.debug("begin execution User Modification Job quartz");
+        super.executeInternal(context);
+    }
 }
+
+

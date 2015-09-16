@@ -1,24 +1,109 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.google.gson.Gson;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.JobsList;
+import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
+import org.apache.tapestry5.ioc.annotations.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
 /**
  * Created by wfarhat on 15/06/2015.
  */
-public class SiapcCommercialModification extends  AbstractAction implements DepartUserAction {
-    private final int   priority = 10;
+@Repository
+public class SiapcCommercialModification extends AbstractAction implements DepartUserAction, UpdateUserAction {
+    protected Logger log = LoggerFactory.getLogger(this.getClass());
+
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS};
+
+    public String[] getParams() {
+        return params;
+    }
+
+    @Autowired
+    private CommercialDao commercialDao;
+
+    @Inject
+    @Autowired
+    private DeclarationService declarationService;
+
+
+    public CommercialDao getCommercialDao() {
+        return commercialDao;
+    }
+
+    public void setCommercialDao(CommercialDao commercialDao) {
+        this.commercialDao = commercialDao;
+    }
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
-
+        this.idDeclaration = idDeclaration;
+        this.donneesAction = jsonParameters;
     }
 
     @Override
     public void execute() {
+        String uid;
+        log.info("begin execution  action SiapcCommercialModification");
+        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+        Gson gson = new Gson();
+        if (declaration != null) {
+            uid = declaration.getUidUser();
+            if (!StringUtils.equals(uid, null)) {
+                List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
+                if (!commercials.isEmpty()) {
+                    Commercial commercial = commercials.get(0);
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                    String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
+                    if (!(StringUtils.equals(idZone, null)) && StringUtils.isNumeric(idZone)) {
+                        JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                        String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
+                        if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
+                            commercial.setCds(null);
+                        } else if (jobByName.isHome()) {
+                            commercial.setCds(Integer.parseInt(idCDS));
+                        }
+                        commercial.setCommercialRole(jobByName.getIdRole());
+                        commercial.setZone(Integer.parseInt(idZone));
+                        try {
+                            commercialDao.update(commercial);
+                            result = true;
+                            message = "success modify commercial to siApc";
+                        } catch (Exception e) {
+                            message = "Error when executing modify commercial";
+                            log.error(message);
+                            result = false;
+                        }
+                    } else {
 
-    }
+                        message = "Error idZone format when executing " + this.getClass().getName();
+                        log.error(message);
+                        result = false;
+                    }
+                }
 
-    @Override
-    public int  getPriority(){
-        return priority;
+            } else {
+                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                log.error(message);
+                result = false;
+            }
+
+        } else {
+            log.error("load declaration with id " + idDeclaration + " ---->failed");
+            message = "Error getting declaration";
+            result = false;
+        }
     }
 
 }

@@ -49,6 +49,9 @@ public class FormDeclaration {
     @Persist
     private DeclarationDataBean declarationDataBean;
 
+    @Persist
+    private DeclarationDataBean oldDeclarationDataBean;
+
     private Declaration declaration;
 
     @Inject
@@ -76,6 +79,8 @@ public class FormDeclaration {
     @SessionState
     private boolean editFlag;
 
+    private boolean updateFlag = false;
+
     private JobsList selectedJob;
 
     private List<JobsList> allJobs;
@@ -89,113 +94,212 @@ public class FormDeclaration {
     @Component(id = "selectedCDS")
     private Select selectedCDSComponent;
 
+    @Component(id = "selectedZone")
+    private Select selectedZoneComponent;
+
+    private People user;
+
+
     void setupRender() {
 
         allJobs = new ArrayList<JobsList>();
 
-        People currentUser = securityService.getPeopleFromUserID();
-        //On va chercher la zone au niveau des commerciaux
-        List<Commercial> commerciaux = commercialDao.findByProperty("uidCommercial", currentUser.getUid());
-        Commercial comUser = null;
-        if (!commerciaux.isEmpty()) {
-            //En principe il n'y en a qu'un seul
-            comUser = commerciaux.get(0);
-        }
-
-        JobsList userJob = null;
-        if (comUser != null) {
-            userIdZone = comUser.getZone();
-            userJob = JobsList.getJobByIdRole(comUser.getCommercialRole());
-        }
-
-        if (userJob != null && userIdZone == null) {
-            //Si zone non trouvée, on va regarder dans CrmUtilisateur
-            List<CrmUtilisateur> crmUsers = crmDao.findByProperty("uidUtilisateur", currentUser.getUid());
-            CrmUtilisateur crmUser = null;
-            if (!crmUsers.isEmpty()) {
+        if (!updateFlag) {
+            People currentUser = securityService.getPeopleFromUserID();
+            //On va chercher la zone au niveau des commerciaux
+            List<Commercial> commerciaux = commercialDao.findByProperty("uidCommercial", currentUser.getUid());
+            Commercial comUser = null;
+            if (!commerciaux.isEmpty()) {
                 //En principe il n'y en a qu'un seul
-                crmUser = crmUsers.get(0);
+                comUser = commerciaux.get(0);
             }
-            userIdZone = null;
-            if (crmUser != null) {
-                userIdZone = crmUser.getIdZone();
-            }
-        }
 
-        if (declaration != null) {
-            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-            logger.debug("declaration Id  wanted: " + declaration.getId());
-            logger.debug("declaration date: " + declaration.getDonnees());
-            declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-            selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
-            String job = declarationDataBean.getJob();
-            if (job != null && !job.isEmpty()) {
-                selectedJob = JobsList.getJobByName(job);
+            JobsList userJob = null;
+            if (comUser != null) {
+                userIdZone = comUser.getZone();
+                userJob = JobsList.getJobByIdRole(comUser.getCommercialRole());
             }
-            zones = zoneDao.findAll();
-            String idCDS = declarationDataBean.getIdCDS();
-            if (idCDS != null && !idCDS.isEmpty()) {
-                selectedCDS = commercialDao.findById(Integer.parseInt(idCDS));
+
+            if (userJob != null && userIdZone == null) {
+                //Si zone non trouvée, on va regarder dans CrmUtilisateur
+                List<CrmUtilisateur> crmUsers = crmDao.findByProperty("uidUtilisateur", currentUser.getUid());
+                CrmUtilisateur crmUser = null;
+                if (!crmUsers.isEmpty()) {
+                    //En principe il n'y en a qu'un seul
+                    crmUser = crmUsers.get(0);
+                }
+                userIdZone = null;
+                if (crmUser != null) {
+                    userIdZone = crmUser.getIdZone();
+                }
             }
-            allCDS = commercialDao.findAllCDS();
+
+            if (declaration != null) {
+                Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+                logger.debug("declaration Id  wanted: " + declaration.getId());
+                logger.debug("declaration date: " + declaration.getDonnees());
+                declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
+                String job = declarationDataBean.getJob();
+                if (job != null && !job.isEmpty()) {
+                    selectedJob = JobsList.getJobByName(job);
+                }
+                zones = zoneDao.findAll();
+                String idCDS = declarationDataBean.getIdCDS();
+                if (idCDS != null && !idCDS.isEmpty()) {
+                    selectedCDS = commercialDao.findById(Integer.parseInt(idCDS));
+                }
+                allCDS = commercialDao.findAllCDS();
+            } else {
+                declarationDataBean = new DeclarationDataBean();
+
+                if (userIdZone != null) {
+                    selectedZone = zoneDao.findById(userIdZone);
+                    declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                }
+
+                if (userJob == null) {
+                    Name name = peopleDao.buildFullDn(currentUser.getUid());
+                    List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
+                    if (!jobsForUser.isEmpty()) {
+                        for (Jobs job : jobsForUser) {
+                            userJob = JobsList.getJobByName(job.getCn());
+                            if (userJob != null) {
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (userJob != null) {
+                    List<JobsList> subJobs = userJob.getSubJobs();
+                    allJobs.addAll(subJobs);
+                }
+
+                List<Zone> zones = zoneDao.findAll();
+                this.zones = new ArrayList<Zone>();
+                if (selectedZone != null) {
+                    Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
+                    for (Zone zone : zones) {
+                        Organisation zoneOrga = organisationDao.findById(zone.getOrgznisationId());
+                        if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation())) {
+                            this.zones.add(zone);
+                        }
+                    }
+                    allCDS = commercialDao.findCDSForZone(userIdZone);
+                    for (Commercial currentCommercial : allCDS) {
+                        if (currentCommercial.getUidCommercial().equals(currentUser.getUid())) {
+                            //Initialisation de la liste avec l'utilisateur courant dans le cas d'un CDS
+                            selectedCDS = currentCommercial;
+                            break;
+                        }
+                    }
+                    if (allCDS.isEmpty()) {
+                        allCDS = commercialDao.findAllCDS();
+                    }
+                } else {
+                    this.zones.addAll(zones);
+                    allCDS = commercialDao.findAllCDS();
+                }
+            }
+
+            if (allJobs.isEmpty()) {
+                // On est dans un cas ou le job de l'utilisateur connecté n'est pas repertorié
+                // On met tous les jobs dans la liste
+                JobsList[] values = JobsList.values();
+                Collections.addAll(allJobs, values);
+            }
         } else {
             declarationDataBean = new DeclarationDataBean();
+            if (user != null) {
+                String userUID = user.getUid();
+                String lastName = user.getLastName();
+                String firstName = user.getFirstName();
+                String personnalMail = user.getEmail();
+                String adress = null;
+                String city = null;
+                String zip = null;
+                CrmUtilisateur crmUser = null;
+                List<CrmUtilisateur> crmUsers = crmDao.findByProperty("uidUtilisateur", user.getUid());
+                if (!crmUsers.isEmpty()) {
+                    crmUser = crmUsers.get(0);
+                }
 
-            if (userIdZone != null) {
-                selectedZone = zoneDao.findById(userIdZone);
-                declarationDataBean.setZone(selectedZone.getIdZone().toString());
-            }
+                if (crmUser != null) {
+                    if (lastName == null || lastName.isEmpty()) {
+                        lastName = crmUser.getLastName();
+                    }
+                    if (firstName == null || firstName.isEmpty()) {
+                        firstName = crmUser.getFirstName();
+                    }
+                    if (personnalMail == null || personnalMail.isEmpty()) {
+                        personnalMail = crmUser.getEmail();
+                    }
+                    adress = crmUser.getAdresse();
+                    city = crmUser.getVille();
+                    zip = crmUser.getCodePostal();
+                }
 
-            if (userJob == null) {
-                Name name = peopleDao.buildFullDn(currentUser.getUid());
+                Commercial commercialUser = null;
+                List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", user.getUid());
+                if (!commercials.isEmpty()) {
+                    commercialUser = commercials.get(0);
+                }
+                if (commercialUser != null) {
+                    selectedZone = zoneDao.findById(commercialUser.getZone());
+                    declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                    List<Zone> zones = zoneDao.findAll();
+                    this.zones = new ArrayList<Zone>();
+                    Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
+                    for (Zone zone : zones) {
+                        Organisation zoneOrga = organisationDao.findById(zone.getOrgznisationId());
+                        if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation())) {
+                            this.zones.add(zone);
+                        }
+                    }
+
+                    Integer idCDS = commercialUser.getCds();
+                    if (idCDS != null) {
+                        selectedCDS = commercialDao.findById(idCDS);
+                        declarationDataBean.setIdCDS(idCDS.toString());
+                    }
+                    allCDS = commercialDao.findAllCDS();
+                }
+
+                declarationDataBean.setLastName(lastName);
+                declarationDataBean.setFirstName(firstName);
+                declarationDataBean.setPersonalMail(personnalMail);
+                declarationDataBean.setAddress(adress);
+                declarationDataBean.setCity(city);
+                declarationDataBean.setZip(zip);
+
+                Name name = peopleDao.buildFullDn(userUID);
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
                 if (!jobsForUser.isEmpty()) {
                     for (Jobs job : jobsForUser) {
-                        userJob = JobsList.getJobByName(job.getCn());
-                        if (userJob != null) {
+                        JobsList current = JobsList.getJobByName(job.getCn());
+                        if (current != null) {
+                            selectedJob = current;
                             break;
                         }
                     }
                 }
-            }
 
-            if (userJob != null) {
-                List<JobsList> subJobs = userJob.getSubJobs();
-                allJobs.addAll(subJobs);
-            }
-
-            List<Zone> zones = zoneDao.findAll();
-            this.zones = new ArrayList<Zone>();
-            if (selectedZone != null) {
-                Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
-                for (Zone zone : zones) {
-                    Organisation zoneOrga = organisationDao.findById(zone.getOrgznisationId());
-                    if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation())) {
-                        this.zones.add(zone);
+                allJobs = new ArrayList<JobsList>();
+                JobsList[] values = JobsList.values();
+                if (selectedJob == null) {
+                    Collections.addAll(allJobs, values);
+                } else {
+                    declarationDataBean.setJob(selectedJob.getLabel());
+                    declarationDataBean.setOldJob(selectedJob.getLabel());
+                    for (JobsList job : values) {
+                        if (job.isHome() == selectedJob.isHome()) {
+                            allJobs.add(job);
+                        }
                     }
                 }
-                allCDS = commercialDao.findCDSForZone(userIdZone);
-                for (Commercial currentCommercial : allCDS) {
-                    if (currentCommercial.getUidCommercial().equals(currentUser.getUid())) {
-                        //Initialisation de la liste avec l'utilisateur courant dans le cas d'un CDS
-                        selectedCDS = currentCommercial;
-                        break;
-                    }
-                }
-                if (allCDS.isEmpty()) {
-                    allCDS = commercialDao.findAllCDS();
-                }
-            } else {
-                this.zones.addAll(zones);
-                allCDS = commercialDao.findAllCDS();
             }
-        }
-
-        if (allJobs.isEmpty()) {
-            // On est dans un cas ou le job de l'utilisateur connecté n'est pas repertorié
-            // On met tous les jobs dans la liste
-            JobsList[] values = JobsList.values();
-	        Collections.addAll(allJobs, values);
+            oldDeclarationDataBean = (DeclarationDataBean) declarationDataBean.clone();
         }
     }
 
@@ -209,6 +313,10 @@ public class FormDeclaration {
 
     public DeclarationDataBean getDeclarationDataBean() {
         return declarationDataBean;
+    }
+
+    public DeclarationDataBean getOldDeclarationDataBean() {
+        return oldDeclarationDataBean;
     }
 
     public boolean validateFields() {
@@ -279,14 +387,22 @@ public class FormDeclaration {
 
     public boolean isHome() {
 
-        boolean home = true;
-
-        if (userIdZone != null) {
-            Zone userZone = zoneDao.findById(userIdZone);
-            Organisation userOrga = organisationDao.findById(userZone.getOrgznisationId());
-            home = (userOrga.getNomOrganisation().equals("Home"));
+        boolean home;
+        if (updateFlag) {
+            //Dans le cas Update, on se base sur le Job de la personne qui va etre modifee
+            home = false;
+            if (selectedJob != null) {
+                home = selectedJob.isHome();
+            }
+        } else {
+            //Dans le cas Create et Edit, on se base sur la zone de la personne connectee
+            home = true;
+            if (userIdZone != null) {
+                Zone userZone = zoneDao.findById(userIdZone);
+                Organisation userOrga = organisationDao.findById(userZone.getOrgznisationId());
+                home = (userOrga.getNomOrganisation().equals("Home"));
+            }
         }
-
         return home;
     }
 
@@ -307,14 +423,49 @@ public class FormDeclaration {
         if (selectedCDS != null) {
             if (isHome() && selectedJob != null && selectedJob.equals(JobsList.TPE)) {
                 declarationDataBean.setIdCDS(Integer.toString(selectedCDS.getIdCommercial()));
+            } else {
+                declarationDataBean.setIdCDS(null);
             }
+        } else {
+            declarationDataBean.setIdCDS(null);
         }
     }
 
     public void validateForm(Form form) {
         if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
-	        form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent dépendre d'un CDS.");
+            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent dépendre d'un CDS.");
+        }
+        if (selectedJob != null && selectedZone != null) {
+            Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
+            if (zoneOrga.getNomOrganisation().equals("Home") && !selectedJob.isHome()) {
+                form.recordError(selectedZoneComponent, "Une zone 'Office' ne peut pas être associée à un job 'Home'.");
+            } else if (!zoneOrga.getNomOrganisation().equals("Home") && selectedJob.isHome()) {
+                form.recordError(selectedZoneComponent, "Une zone 'Home' ne peut pas être associée à un job 'Office'.");
+            }
         }
     }
+
+    public People getUser() {
+        return user;
+    }
+
+    public void setUser(People user) {
+        this.user = user;
+    }
+
+    public boolean isUpdateFlag() {
+        return updateFlag;
+    }
+
+    public void setUpdateFlag(boolean updateFlag) {
+        this.updateFlag = updateFlag;
+    }
+
+    public boolean isJobFound() {
+        //Dans les autres cas que Update, on affiche les champs du job même si pas trouvé
+        return !updateFlag || (updateFlag && selectedJob != null);
+    }
+
+
 }
 

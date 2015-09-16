@@ -4,6 +4,8 @@ import com.linkeo.si.gestusr.hibernate.GenericEntity;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.hibernate.*;
+import org.hibernate.Session;
+import org.hibernate.classic.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -160,7 +162,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
 		return "from " + getPersistentClass().getSimpleName() +
 			(StringUtils.isNotBlank(additionalCondition) ? " where " + additionalCondition : "");
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	public List<T> findAll() {
 		log.debug("finding all " + getPersistentClass().getSimpleName() + " instances");
@@ -195,7 +197,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
 				"where " + propertyName + "=" + value +
 				(StringUtils.isNotBlank(additionalCondition) ? " and " + additionalCondition : "");
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	public List<T> findByProperty(String propertyName, Object value) {
 		log.debug("finding " + getPersistentClass().getSimpleName() + " instance with property: " + propertyName + ", value: " + value);
@@ -218,13 +220,16 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
 		log.debug("checks whether " + getPersistentClass().getSimpleName() + " instance with property: " + propertyName + ", value: " + value + " exists or not");
 		try {
 			String queryStr = "select count(*) " + queryForFindByProperty(propertyName, value);
-			Integer res;
-			Query query = getHibernateTemplate().getSessionFactory().getCurrentSession().createQuery(queryStr);
+			Long res;
+			SessionFactory sessionFactory = getHibernateTemplate().getSessionFactory();
+			Session session = sessionFactory.openSession();
+			Query query = session.createQuery(queryStr);
 			if (StringUtils.contains(queryStr, ":value")) {
-				res = (Integer) query.setParameter("value", value).uniqueResult();
+				res = (Long) query.setParameter("value", value).uniqueResult();
 			} else {
-				res = (Integer) query.uniqueResult();
+				res = (Long) query.uniqueResult();
 			}
+			session.close();
 			return res != null && res > 0;
 		} catch (RuntimeException re) {
 			log.error("exists by property name failed", re);
@@ -332,7 +337,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
 			throw re;
 		}
 	}
-	
+
 	/**
 	 * copy properties from a src bean to a target bean ignoring some
 	 * FIXME : this utility method should probably fit better somewhere else
@@ -343,6 +348,6 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
 	protected static void copyProperties(Object src,Object target,String ... ignoredProperties){
 		BeanUtils.copyProperties(src, target,ignoredProperties);
 	}
-	
+
 
 }

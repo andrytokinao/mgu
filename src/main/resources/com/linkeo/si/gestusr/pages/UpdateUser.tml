@@ -1,0 +1,171 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+               title="Modification d'un utilisateur">
+
+    <style type="text/css">
+        td {
+            text-align: left;
+        }
+    </style>
+
+    <t:security.ifuserinrole role="ROLE_CAN_UPDATE">
+        <div class="main">
+            <div class="section">
+                <form t:id="searchUserForm">
+                    <t:errors/>
+                    <table>
+                        <tr>
+                            <td>
+                                <t:label for="userUID">${message:search_user}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="userUID" t:value="userUID" size="50"/>
+                            </td>
+                            <td>
+                                <input type="submit" value="${message:button_search}" t:id="searchSubmitType"/>
+                            </td>
+                        </tr>
+                        <t:if test="userNotFound">
+                            <tr>
+                                <td>
+                                    ${message:user_not_found}
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="!userFound">
+                            <tr>
+                                <td>
+                                    <input type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
+                                </td>
+                            </tr>
+                        </t:if>
+                    </table>
+                </form>
+                <t:if test="userFound">
+                    <form t:id="updateUserForm">
+                        <t:errors/>
+                        <table>
+                            <tr>
+                                <td>
+                                    <t:FormDeclaration t:id="formDeclaration"/>
+                                </td>
+                            </tr>
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="lastName">${message:lastName_user} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<t:textfield t:id="lastName" t:value="declarationDataBean.lastname" size="50"-->
+                            <!--validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="firstName">${message:firsName_user} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<t:textfield t:id="firstName" t:value="declarationDataBean.firstName" size="50"-->
+                            <!--validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="adress">${message:adr_user} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50"-->
+                            <!--validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="zip">${message:zip} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<t:textfield t:id="zip" t:value="declarationDataBean.zip" size="50"-->
+                            <!--validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="city">${message:city} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<t:textfield t:id="city" t:value="declarationDataBean.city" size="50"-->
+                            <!--validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="mail">${message:personal_mail} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<t:textfield t:id="mail" t:value="declarationDataBean.personalMail"-->
+                            <!--t:validate="email,required"-->
+                            <!--size="40"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<t:if test="jobFound">-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="selectedJob">${message:poste_occupe} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--&lt;!&ndash;<t:textfield t:id="posteoccupe" t:value="declarationDataBean.posteOccupe" size="60"&ndash;&gt;-->
+                            <!--&lt;!&ndash;validate="required"/>&ndash;&gt;-->
+                            <!--<select t:type="select" t:id="selectedJob" t:model="jobsModel"-->
+                            <!--t:value="selectedJob" t:encoder="jobsEncoder" t:validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="selectedZone">${message:zone} *</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<select t:type="select" t:id="selectedZone" t:model="zoneModel"-->
+                            <!--t:value="selectedZone" t:encoder="zoneEncoder"-->
+                            <!--t:blankOption="always"-->
+                            <!--t:blankLabel="literal:Sélectionnez une zone" t:validate="required"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--<t:if test="home">-->
+                            <!--<tr>-->
+                            <!--<td>-->
+                            <!--<t:label for="selectedCDS">${message:chef_de_secteur}</t:label>-->
+                            <!--</td>-->
+                            <!--<td>-->
+                            <!--<select t:type="select" t:id="selectedCDS" t:model="commercialModel"-->
+                            <!--t:value="selectedCDS" t:encoder="commercialEncoder"-->
+                            <!--t:blankOption="always"-->
+                            <!--t:blankLabel="literal:Sélectionnez un CDS"/>-->
+                            <!--</td>-->
+                            <!--</tr>-->
+                            <!--</t:if>-->
+                            <!--</t:if>-->
+                            <tr>
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <input type="submit" value="${message:button_save}"
+                                                       t:id="updateSubmitType"
+                                                       t:mixins="Confirm" t:message="Confirmer les modifications ?"/>
+                                            </td>
+                                            <t:if test="userFound">
+                                                <td>
+                                                    <input type="submit" value="${message:button_exit}"
+                                                           t:id="exitSubmitType2"
+                                                           mode="CANCEL"/>
+                                                </td>
+                                            </t:if>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </form>
+                </t:if>
+            </div>
+        </div>
+    </t:security.ifuserinrole>
+</t:layoutBasic>
+

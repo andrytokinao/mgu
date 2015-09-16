@@ -42,8 +42,8 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     @Autowired
     private PeopleDao peopleDao;
 
-	@Autowired
-	private CommercialDao commercialDao;
+    @Autowired
+    private CommercialDao commercialDao;
 
     @Autowired
     private ZoneDao zoneDao;
@@ -77,9 +77,9 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                 if (zone != null) {
                     p.setEmployeetype(zone.getIntituleZoneCommercial());
                     if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString()) || StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
-	                    Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+                        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
 
-	                    String uid = Utils.generateUid(commercialDao, jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
+                        String uid = Utils.generateUid(commercialDao, jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setUid(uid.toLowerCase());
                         p.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " " + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
@@ -90,15 +90,15 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString();
                         String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString();
                         String arrivalDate = jsonObject.get(GestusrConstants.declarationDataBeanDateBeginLinkeo).toString();
-	                    Date date = DateUtils.parseDate(arrivalDate, "yyyy-MM-dd'T'HH:mm:ssz");
-	                    if (date == null) {
-		                    // it seems that arrivalDate is not formatted properly. Let's try with predefined formats...
-		                    date = DateUtils.parseDate(arrivalDate);
-		                    if (date == null) {
-			                    date = declaration.getDateCreation();
-		                    }
-	                    }
-	                    p.setUserpassword(Utils.generatePassword(firstName, lastName, date));
+                        Date date = DateUtils.parseDate(arrivalDate, "yyyy-MM-dd'T'HH:mm:ssz");
+                        if (date == null) {
+                            // it seems that arrivalDate is not formatted properly. Let's try with predefined formats...
+                            date = DateUtils.parseDate(arrivalDate);
+                            if (date == null) {
+                                date = declaration.getDateCreation();
+                            }
+                        }
+                        p.setUserpassword(Utils.generatePassword(firstName, lastName, date));
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
                             p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                         }
@@ -110,25 +110,22 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         result = true;
 
                     } else {
-	                    message = "Errror when execute LdapPeopleCreation firstName and lastName should be mentioned";
-	                    log.error(message);
+                        message = "Errror when execute LdapPeopleCreation firstName and lastName should be mentioned";
+                        log.error(message);
                         result = false;
                     }
 
 
                 } else {
-	                message = "Errror when execute LdapPeopleCreation : zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + "not found";
-	                log.error(message);
+                    message = "Errror when execute LdapPeopleCreation : zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + "not found";
+                    log.error(message);
                     result = false;
                 }
             }
         } catch (Exception e) {
-	        message = "Errror  when execute LdapPeopleCreation";
-	        log.error(message, e);
+            message = "Errror  when execute LdapPeopleCreation";
+            log.error(message, e);
             result = false;
         }
-
     }
-
-
 }

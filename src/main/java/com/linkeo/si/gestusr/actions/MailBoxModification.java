@@ -3,7 +3,7 @@ package com.linkeo.si.gestusr.actions;
 /**
  * Created by wfarhat on 15/06/2015.
  */
-public class MailBoxModification extends  AbstractAction implements DepartUserAction {
+public class MailBoxModification extends  AbstractAction implements DepartUserAction  {
     private final int   priority = 10;
 
     @Override

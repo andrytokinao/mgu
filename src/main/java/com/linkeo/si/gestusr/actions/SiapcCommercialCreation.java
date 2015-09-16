@@ -20,7 +20,7 @@ import org.springframework.stereotype.Repository;
  */
 
 @Repository
-public class SiapCommercialCreation extends AbstractAction implements CreateUserAction {
+public class SiapcCommercialCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS};
@@ -65,13 +65,16 @@ public class SiapCommercialCreation extends AbstractAction implements CreateUser
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
                 if (!(StringUtils.equals(idZone, null)) && StringUtils.isNumeric(idZone)) {
-                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
-                    if (!(StringUtils.equals(idCDS, null)) && StringUtils.isNumeric(idCDS)) {
-                        commercial.setCds(Integer.parseInt(idCDS));
-                    }
+
                     JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
+                    }
+                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
+                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
+                        commercial.setCds(null);
+                    } else if (jobByName.isHome()) {
+                        commercial.setCds(Integer.parseInt(idCDS));
                     }
                     commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);
@@ -80,26 +83,26 @@ public class SiapCommercialCreation extends AbstractAction implements CreateUser
                         result = true;
                         message = "success add commercial to siApc";
                     } catch (Exception e) {
-                        log.error("Errror when executing add commercial");
-                        message = "Errror when executing add commercial";
+                        message = "Error when executing add commercial";
+                        log.error(message);
                         result = false;
                     }
                 } else {
 
-                    log.error("Errror idZone format when executing " + this.getClass().getName());
-                    message = "Errror idZone format when executing " + this.getClass().getName();
+                    message = "Error idZone format when executing " + this.getClass().getName();
+                    log.error(message);
                     result = false;
                 }
 
             } else {
-                log.error("Errror gettinguidUser when executing " + this.getClass().getName());
-                message = "Errror gettinguidUser when executing " + this.getClass().getName();
+                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                log.error(message);
                 result = false;
             }
 
         } else {
             log.error("load declaration with id " + idDeclaration + " ---->failed");
-            message = "Errror getting declaration";
+            message = "Error getting declaration";
             result = false;
         }
     }

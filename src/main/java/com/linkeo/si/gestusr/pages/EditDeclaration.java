@@ -4,20 +4,20 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.ActionService;
-import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.*;
-import net.sf.json.JSONObject;
+import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.log4j.Logger;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.OnEvent;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Set;
 
-public class EditDeclaration {
-    private Logger logger = Logger.getLogger(getClass());
+public class EditDeclaration extends AbstractPage {
+
     private static final String saveSubmitTypeAction = "saveSubmitType";
     private static final String validateSubmitTypeAction = "validateSubmitType";
     private static final String exitSubmitTypeAction = "exitSubmitType";
@@ -36,15 +36,6 @@ public class EditDeclaration {
     @Property
     @SessionState
     private boolean editFlag;
-
-    @InjectPage
-    private Index index;
-
-    @Inject
-    private DeclarationService declarationService;
-
-    @Inject
-    private ActionService actionService;
 
     @SessionState
     @Property
@@ -69,7 +60,6 @@ public class EditDeclaration {
     void setupRender() {
         logger.info("editFlag= " + editFlag);
         logger.info("Initialisation de la page editDeclaration");
-
         formDeclaration.setDeclaration(declaration);
     }
 
@@ -104,6 +94,12 @@ public class EditDeclaration {
             // }
         }
         formDeclaration.validateForm(form);
+        if (form.getHasErrors() && !StringUtils.equals(action, exitSubmitTypeAction)) {
+            editFlag = true;
+        } else {
+            editFlag = false;
+            form.clearErrors();
+        }
     }
 
 
@@ -115,9 +111,6 @@ public class EditDeclaration {
         String jsonDecDataBean = gson.toJson(declarationDataBean);
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
-                 /*
-                  * opérations after clicked save
-	              */
 
             if (declaration != null) {
                 declaration.setDonnees(jsonDecDataBean);
@@ -131,25 +124,12 @@ public class EditDeclaration {
 
         } else if (StringUtils.equals(action, validateSubmitTypeAction)) {
 
-	        	 /*
-                  * todo
-	              * opérations after clicked validate
-	              * 1: uppdate declaration table
-	              */
-
             if (declaration != null) {
-                     /*
-                      * fixme update only  donnees and state
-                      */
                 declaration.setDonnees(jsonDecDataBean);
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.updateDeclaration(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
                 logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
-
-                     /*
-                     * update Ticket
-                     */
 
                 Utils.updateDescriptionOfTicket(declaration);
 
@@ -203,27 +183,10 @@ public class EditDeclaration {
      */
     @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)
     Index exitSubmitTypeClicked() {
-        form.clearErrors();
+        this.action = exitSubmitTypeAction;
         return index;
     }
 
-    /*
-     * method to create actions
-     */
-    private void executeAddActions(Object obj, Declaration declaration, Method methodBuildJsonData, Method methodGetPriority, Method methodgetParams) throws InvocationTargetException, IllegalAccessException, NoSuchFieldException {
-        Action action = new Action();
-        // String ref=....;
-        // String message=....;
-        JSONObject deonnees = (JSONObject) methodBuildJsonData.invoke(obj, methodgetParams.invoke(obj), declaration.getDonnees().toString());
-        Integer prioriy = (Integer) methodGetPriority.invoke(obj);
-        action.setPriorite(prioriy);
-        action.setEtat(Actionstate.TODO.toString());
-        action.setType(obj.getClass().getName());
-        action.setDeclaration(declaration);
-        declaration.addAction(action);
-        action.setDonnees(deonnees.toString());
-        actionService.addAction(action);
-    }
 
     public FormDeclaration getFormDeclaration() {
         return formDeclaration;

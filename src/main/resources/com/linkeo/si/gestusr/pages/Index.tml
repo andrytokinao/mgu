@@ -5,28 +5,27 @@
             <br/>
             <t:security.ifuserinrole role="ROLE_CAN_CREATE">
                 <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20"
-                                                   height="20"/>${message:declarer_arrivant}</t:pagelink>
+                                                       height="20"/>${message:declarer_arrivant}</t:pagelink>
             </t:security.ifuserinrole>
             &nbsp;
-            <!--<t:security.ifuserinrole role="ROLE_CAN_UPDATE">-->
-                <!--<t:pagelink page="UpdateUser"><img src="${context:images/edit.png}" width="20"-->
-                                                       <!--height="20"/>${message:modifier_utilisateur}</t:pagelink>-->
-            <!--</t:security.ifuserinrole>-->
+            <t:security.ifuserinrole role="ROLE_CAN_UPDATE">
+                <t:pagelink page="UpdateUser"><img src="${context:images/edit.png}" width="20"
+                                                   height="20"/>${message:modifier_utilisateur}</t:pagelink>
+            </t:security.ifuserinrole>
 
             <div class="eg">
 
                 <!--  The row(s) of tabs. -->
 
                 <ul t:id="tabs" t:type="any" class="nav nav-tabs">
-                    <t:security.ifuserinrole role="ROLE_CAN_VALIDATE">
-                    <li class="active">
-                        <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
-                    </li>
-                    </t:security.ifuserinrole>
+
                     <t:if test="userValidate">
-                    <li>
-                        <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
-                    </li>
+                        <li class="active">
+                            <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
+                        </li>
+                        <li>
+                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
+                        </li>
                     </t:if>
                     <t:if test="!userValidate">
                         <li class="active">
@@ -45,32 +44,30 @@
                         <div id="tab1" class="tab-pane active">
                             <div class="eg largfixe">
                                 <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
-                                               t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top">
-                                <p:actionCell>
-                                    <t:actionlink t:id="editDeclaration" context="declaration.id"><img
-                                            src="${context:images/edit.png}" width="20" height="20"/></t:actionlink>
-                                </p:actionCell>
+                                       t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                    <p:actionCell>
+                                        <t:actionlink t:id="editDeclaration" context="declaration.id"><img
+                                                src="${context:images/edit.png}" width="20" height="20"/></t:actionlink>
+                                    </p:actionCell>
 
-                                <p:creatorFisrAndLastNameCell>
-                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                </p:creatorFisrAndLastNameCell>
+                                    <p:creatorFisrAndLastNameCell>
+                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
+                                    </p:creatorFisrAndLastNameCell>
 
-                                <p:userFisrAndLastNameCell>
-                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
-                                </p:userFisrAndLastNameCell>
-                                <p:jiraTicketCell>
-                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
-                                       data-toggle="tab">${declaration.jiraTicket}</a>
-                                </p:jiraTicketCell>
+                                    <p:userFisrAndLastNameCell>
+                                        ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                    </p:userFisrAndLastNameCell>
+                                    <p:jiraTicketCell>
+                                        <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                           data-toggle="tab">${declaration.jiraTicket}</a>
+                                    </p:jiraTicketCell>
 
-                            </table>
+                                </table>
                             </div>
 
                         </div>
                     </t:security.ifuserinrole>
-
                     <div id="tab2" class="${tabPaneForTab2}">
-
                         <div class="eg largfixe">
                             <table t:type="grid" t:source="listDeclarationsInProgress" t:row="declaration"
                                    t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
@@ -115,7 +112,11 @@
                                     <a href="${getUrlTicket(declaration.jiraTicket)}"
                                        data-toggle="tab">${declaration.jiraTicket}</a>
                                 </p:jiraTicketCell>
-
+                                <t:if test="userUpdate">
+                                    <p:typeDeclarationCell>
+                                        ${getTypeDeclaration(declaration)}
+                                    </p:typeDeclarationCell>
+                                </t:if>
                             </table>
                         </div>
 
@@ -126,6 +127,6 @@
         </div>
     </div>
     <!--<t:security.ifuserinrole role="ROLE_CAN_SET_DEPART_DATE">-->
-        <!--<a href="DeclarationDepart" >depart</a>-->
+    <!--<a href="DeclarationDepart" >depart</a>-->
     <!--</t:security.ifuserinrole>-->
 </t:layoutBasic>
