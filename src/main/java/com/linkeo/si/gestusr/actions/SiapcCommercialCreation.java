@@ -7,6 +7,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.JobsList;
+import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -59,16 +60,17 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
         Gson gson = new Gson();
         if (declaration != null) {
             uid = declaration.getUidUser();
-            if (!StringUtils.equals(uid, null)) {
+            if (StringUtils.isNotBlank(uid)) {
                 Commercial commercial = new Commercial();
                 commercial.setUidCommercial(uid);
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
-                if (!(StringUtils.equals(idZone, null)) && StringUtils.isNumeric(idZone)) {
+                if (StringUtils.isNotBlank(idZone) && StringUtils.isNumeric(idZone)) {
 
                     JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
+	                    commercial.setCommercialProfil(jobByName.isHome() ? 2 /*mixte*/ : 3 /*chasseur*/);
                     }
                     String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
                     if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
@@ -76,12 +78,14 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     } else if (jobByName.isHome()) {
                         commercial.setCds(Integer.parseInt(idCDS));
                     }
-                    commercial.setZone(Integer.parseInt(idZone));
+	                commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);
-                    try {
+
+	                commercial.setNouvelleRem(new java.sql.Date(DateUtils.getDate("20150701").getTime()));
+	                try {
                         commercialDao.save(commercial);
                         result = true;
-                        message = "success add commercial to siApc";
+                        message = "success add commercial to siapc";
                     } catch (Exception e) {
                         message = "Error when executing add commercial";
                         log.error(message);
@@ -95,7 +99,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                 }
 
             } else {
-                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                message = "Error uid when executing " + this.getClass().getName();
                 log.error(message);
                 result = false;
             }

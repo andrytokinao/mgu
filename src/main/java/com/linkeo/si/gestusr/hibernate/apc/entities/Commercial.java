@@ -14,8 +14,6 @@ import java.sql.Date;
 public class Commercial extends GenericEntity implements Serializable {
     private Integer idCommercial;
     private String uidCommercial;
-    private String codeComptable;
-    private Integer trendOrder;
     private Date dateDepart;
     private Date nouvelleRem;
     private Integer priorite;
@@ -43,27 +41,6 @@ public class Commercial extends GenericEntity implements Serializable {
 
     public void setUidCommercial(String uidCommercial) {
         this.uidCommercial = uidCommercial;
-    }
-
-    @Basic
-    @Column(name = "code_comptable")
-    public String getCodeComptable() {
-        return codeComptable;
-    }
-
-    public void setCodeComptable(String codeComptable) {
-        this.codeComptable = codeComptable;
-    }
-
-
-    @Basic
-    @Column(name = "trend_order")
-    public Integer getTrendOrder() {
-        return trendOrder;
-    }
-
-    public void setTrendOrder(Integer trendOrder) {
-        this.trendOrder = trendOrder;
     }
 
     @Basic
@@ -155,14 +132,6 @@ public class Commercial extends GenericEntity implements Serializable {
             return false;
         }
 
-        if ((codeComptable == null && that.codeComptable != null)
-                || (codeComptable != null && that.codeComptable == null)) {
-            return false;
-        } else if (codeComptable != null && that.codeComptable != null
-                && !codeComptable.equals(that.codeComptable)) {
-            return false;
-        }
-
         if ((commercialProfil == null && that.commercialProfil != null)
                 || (commercialProfil != null && that.commercialProfil == null)) {
             return false;
@@ -211,14 +180,6 @@ public class Commercial extends GenericEntity implements Serializable {
             return false;
         }
 
-        if ((trendOrder == null && that.trendOrder != null)
-                || (trendOrder != null && that.trendOrder == null)) {
-            return false;
-        } else if (trendOrder != null && that.trendOrder != null
-                && !trendOrder.equals(that.priorite)) {
-            return false;
-        }
-
         if ((zone == null && that.zone != null)
                 || (zone != null && that.zone == null)) {
             return false;
@@ -234,12 +195,6 @@ public class Commercial extends GenericEntity implements Serializable {
     public int hashCode() {
         int result = idCommercial.hashCode();
         result = 31 * result + uidCommercial.hashCode();
-        if (codeComptable != null) {
-            result = 31 * result + codeComptable.hashCode();
-        }
-        if (trendOrder != null) {
-            result = 31 * result + trendOrder.hashCode();
-        }
         if (dateDepart != null) {
             result = 31 * result + dateDepart.hashCode();
         }
