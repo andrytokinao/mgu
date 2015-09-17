@@ -93,5 +93,4 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
     public int getPriority() {
         return priority;
     }
-
 }
