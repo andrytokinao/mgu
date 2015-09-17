@@ -41,17 +41,14 @@ public abstract class AbstractPage {
     @Inject
     protected DeclarationService declarationService;
 
-    @InjectPage
-    protected Index index;
-
-    protected void executeAddActions(Object obj, Declaration declaration, Method methodBuildJsonData, Method methodGetPriority, Method methodgetParams) throws InvocationTargetException, IllegalAccessException, NoSuchFieldException {
+    protected void executeAddActions(Object obj, Declaration declaration, Method methodBuildJsonData, Method methodGetPriority, Method methodgetParams, Actionstate actionstate) throws InvocationTargetException, IllegalAccessException, NoSuchFieldException {
         Action action = new Action();
         // String ref=....;
         // String message=....;
         JSONObject deonnees = (JSONObject) methodBuildJsonData.invoke(obj, methodgetParams.invoke(obj), declaration.getDonnees().toString());
         Integer prioriy = (Integer) methodGetPriority.invoke(obj);
         action.setPriorite(prioriy);
-        action.setEtat(Actionstate.TODO.toString());
+        action.setEtat(actionstate.toString());
         action.setType(obj.getClass().getName());
         action.setDeclaration(declaration);
         declaration.addAction(action);

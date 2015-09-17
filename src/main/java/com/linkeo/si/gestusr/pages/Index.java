@@ -16,9 +16,10 @@ import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import net.sf.json.JSONObject;
-import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.SymbolConstants;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Import;
+import org.apache.tapestry5.annotations.InjectPage;
+import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.beaneditor.BeanModel;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -52,11 +53,6 @@ public class Index {
     @Inject
     private JavaScriptSupport javaScriptSupport;
 
-
-    @Property
-    @SessionState
-    private Declaration declaration;
-
     @Inject
     private SecurityService securityService;
 
@@ -71,10 +67,10 @@ public class Index {
     @Symbol(SymbolConstants.TAPESTRY_VERSION)
     private String tapestryVersion;
 
-    @InjectPage
-    private EditDeclaration editDeclaration;
+    @Property
+    private Declaration declaration;
 
-    @SessionState
+    @Property
     private boolean editFlag;
 
     public Index() {
@@ -212,25 +208,6 @@ public class Index {
             ret = jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanfirstName)) + " " + jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanLastName));
         }
         return ret;
-    }
-
-    EditDeclaration onActionFromEditDeclaration(long idDeclaration) {
-        editFlag = true;
-        declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        return editDeclaration;
-
-    }
-
-    EditDeclaration onActionFromDisplayTraitedDeclaration(long idDeclaration) {
-        editFlag = false;
-        declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        return editDeclaration;
-    }
-
-    EditDeclaration onActionFromDisplayInProgressDeclaration(long idDeclaration) {
-        editFlag = false;
-        declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        return editDeclaration;
     }
 
     public String getUrlTicket(String key) {

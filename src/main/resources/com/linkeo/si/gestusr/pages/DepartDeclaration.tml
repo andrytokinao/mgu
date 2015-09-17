@@ -1,0 +1,100 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+               title="Déclaration d'un départ">
+
+    <style type="text/css">
+        td {
+            text-align: left;
+        }
+
+        tr.row1 td {
+            padding-top: 15px;
+        }
+    </style>
+
+    <t:security.ifuserinrole role="ROLE_RH">
+        <div class="main">
+            <div class="section">
+                <form t:id="searchUserForm">
+                    <t:errors/>
+                    <table>
+                        <tr>
+                            <td>
+                                <t:label for="userUID">${message:search_user} &nbsp;</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="userUID" t:value="userUID" size="50"/>
+                            </td>
+                            <td>
+                                <input type="submit" value="${message:button_search}" t:id="searchSubmitType"/>
+                            </td>
+                        </tr>
+                        <t:if test="userNotFound">
+                            <tr>
+                                <td>
+                                    ${message:user_not_found}
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="!userFound">
+                            <tr>
+                                <td>
+                                    <input type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
+                                </td>
+                            </tr>
+                        </t:if>
+                    </table>
+                </form>
+                <t:if test="userFound">
+                    <form t:id="updateUserForm">
+                        <t:errors/>
+                        <table>
+                            <tr>
+                                <td>
+                                    <t:FormDeclaration t:id="formDeclaration"/>
+                                </td>
+                            </tr>
+                            <tr class ="row1">
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <t:label for="dateDepartLinkeo">${message:date_depart_linkeo}* &nbsp;
+                                                </t:label>
+                                            </td>
+                                            <td>
+                                                <t:datefield t:id="dateDepartLinkeo" t:value="dateDepartLinkeo"
+                                                             size="60"
+                                                             data-provide="datepicker" validate="required"/>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <input type="submit" value="${message:button_save}"
+                                                       t:id="updateSubmitType"
+                                                       t:mixins="Confirm" t:message="Confirmer le départ ?"/>
+                                            </td>
+                                            <t:if test="userFound">
+                                                <td>
+                                                    <input type="submit" value="${message:button_exit}"
+                                                           t:id="exitSubmitType2"
+                                                           mode="CANCEL"/>
+                                                </td>
+                                            </t:if>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </form>
+                </t:if>
+            </div>
+        </div>
+    </t:security.ifuserinrole>
+</t:layoutBasic>
+

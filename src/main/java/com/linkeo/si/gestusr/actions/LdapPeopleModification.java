@@ -22,7 +22,8 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
     private final int priority = 10;
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
-            GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanTelLinkeo};
+            GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanTelLinkeo,
+            GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanDescription};
 
     @Autowired
     private PeopleDao peopleDao;
@@ -57,6 +58,18 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), "null")) {
                 userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
             }
+
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString(), "null")) {
+                userToUpdate.setDescription(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString());
+            }
+
+            if (StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString(), "null")) {
+                userToUpdate.setUserpassword(null);
+            }
+            else {
+                userToUpdate.setUserpassword(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+            }
+
             peopleDao.updateUser(userToUpdate);
             log.debug(message = "execute LdapPeopleModification : success");
             message = "Update user in ldap with uid=" + userToUpdate.getUid();

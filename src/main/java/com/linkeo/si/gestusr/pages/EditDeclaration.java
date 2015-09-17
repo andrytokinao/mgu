@@ -5,15 +5,11 @@ import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.gestusr.utils.*;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
@@ -33,13 +29,7 @@ public class EditDeclaration extends AbstractPage {
     private static final String exitSubmitTypeAction = "exitSubmitType";
     private String action;
 
-    @Property
-    @SessionState
-    private boolean editFlag;
-
-    @SessionState
-    @Property
-    private Declaration declaration;
+    private Long idDeclaration;
 
     @Component(id = "saveSubmitType")
     private Submit saveSubmitType;
@@ -56,15 +46,25 @@ public class EditDeclaration extends AbstractPage {
     @Component
     private FormDeclaration formDeclaration;
 
+    @SessionState
+    private boolean editFlag;
 
-    void setupRender() {
-        logger.info("editFlag= " + editFlag);
+    void onActivate(Long idDeclaration, boolean editFlag) {
         logger.info("Initialisation de la page editDeclaration");
-        formDeclaration.setDeclaration(declaration);
+        this.idDeclaration = idDeclaration;
+        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+        if (declaration != null) {
+            formDeclaration.setDonneesDeclaration(declaration.getDonnees());
+        }
+        this.editFlag = editFlag;
     }
 
-    void onActivate() {
+    Long onPassivate() {
+        return idDeclaration;
+    }
 
+    void onActivate(Long idDeclaration) {
+        this.idDeclaration = idDeclaration;
     }
 
     void onValidateFromEditDeclarationsform() {
@@ -90,23 +90,20 @@ public class EditDeclaration extends AbstractPage {
 //            if (formDeclaration.getDeclarationDataBean().getLdapId() == null) {
 //                form.recordError(jobs, "job is required");
 //            } else {
-            editFlag = false;
             // }
         }
         formDeclaration.validateForm(form);
-        if (form.getHasErrors() && !StringUtils.equals(action, exitSubmitTypeAction)) {
-            editFlag = true;
-        } else {
-            editFlag = false;
+        if (!form.getHasErrors() || StringUtils.equals(action, exitSubmitTypeAction)) {
             form.clearErrors();
         }
     }
 
 
     @CommitAfter
-    Index onSuccess() {
+    String onSuccess() {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
+        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         String jsonDecDataBean = gson.toJson(declarationDataBean);
 
@@ -118,7 +115,7 @@ public class EditDeclaration extends AbstractPage {
                 logger.info("update of table delaration with id " + declaration.getId() + "------> Success");
                 Utils.updateDescriptionOfTicket(declaration);
             } else {
-                logger.info("update of table delaration with id " + declaration.getId() + "------> failed");
+                logger.info("update of table delaration with id " + idDeclaration + "------> failed");
             }
 
 
@@ -144,7 +141,7 @@ public class EditDeclaration extends AbstractPage {
                             Method methodgetParams = obj.getClass().getMethod("getParams");
                             Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
                             Method methodGetPriority = obj.getClass().getMethod("getPriority");
-                            executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams);
+                            executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
                         } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
                             logger.error("Exception occurred", e);
                         }
@@ -159,7 +156,7 @@ public class EditDeclaration extends AbstractPage {
                 logger.info("action : validate delaration with id " + declaration.getId() + "------> failed");
             }
         }
-        return index;
+        return "Index";
     }
 
     /*
@@ -182,13 +179,17 @@ public class EditDeclaration extends AbstractPage {
      * méthod to détect the button validate clicked
      */
     @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)
-    Index exitSubmitTypeClicked() {
+    String exitSubmitTypeClicked() {
         this.action = exitSubmitTypeAction;
-        return index;
+        return "Index";
     }
 
 
     public FormDeclaration getFormDeclaration() {
         return formDeclaration;
+    }
+
+    public boolean isEditFlag() {
+        return editFlag;
     }
 }

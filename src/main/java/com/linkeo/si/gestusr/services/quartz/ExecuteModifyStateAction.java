@@ -17,12 +17,6 @@ import java.util.List;
  */
 public class ExecuteModifyStateAction extends AbstractExecuteJob {
 
-
-    @Override
-    public void interrupt() throws UnableToInterruptJobException {
-
-    }
-
     @Override
     protected List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context) {
         return declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS);

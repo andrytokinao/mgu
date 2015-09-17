@@ -32,6 +32,7 @@ import javax.naming.directory.Attributes;
 import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -47,63 +48,63 @@ public class Utils {
     protected static final Logger logger = Logger.getLogger(Utils.class);
 
     public static String generatePassword(String rawFirstName, String rawLastName, Date arrivalDate) {
-	    String firstName = StringUtils.defaultIfEmpty(cleanUp(rawFirstName), "john");
-	    String lastName = StringUtils.defaultIfEmpty(cleanUp(rawLastName), "doe");
+        String firstName = StringUtils.defaultIfEmpty(cleanUp(rawFirstName), "john");
+        String lastName = StringUtils.defaultIfEmpty(cleanUp(rawLastName), "doe");
 
         StringBuilder builder = new StringBuilder();
 
-	    builder.append(StringUtils.left(firstName, 3));
-	    builder.append(StringUtils.left(lastName, 3));
+        builder.append(StringUtils.left(firstName, 3));
+        builder.append(StringUtils.left(lastName, 3));
 
         builder.append('@');
 
         //arrivalDate de la forme yyyy-MM-dd'T'HH:mm:ssz, on veut recuperer le jour et le mois
-	    builder.append(String.format("%02d", DateUtils.extractDay(arrivalDate)));
-	    builder.append(String.format("%02d", DateUtils.extractMonth(arrivalDate)));
+        builder.append(String.format("%02d", DateUtils.extractDay(arrivalDate)));
+        builder.append(String.format("%02d", DateUtils.extractMonth(arrivalDate)));
 
         return builder.toString();
     }
 
     public static String generateUid(CommercialDao commercialDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
-	    String firstName = cleanUp(rawFirstName);
-	    String lastName = cleanUp(rawLastName);
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
 
-	    if (StringUtils.isBlank(firstName) && StringUtils.isBlank(lastName)) {
-		    throw new IllegalArgumentException("First and last names cannot be empty (make sure that they contains at least one allowed character)");
-	    }
+        if (StringUtils.isBlank(firstName) && StringUtils.isBlank(lastName)) {
+            throw new IllegalArgumentException("First and last names cannot be empty (make sure that they contains at least one allowed character)");
+        }
 
         String uid = String.format("%s%s", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName);
 
-	    // let's try with more letters of firstname
+        // let's try with more letters of firstname
         boolean found = commercialDao.existsByProperty("uidCommercial", uid);
-	    int index = 2;
-	    while (found && index <= firstName.length()) {
-		    uid = String.format("%s%s", firstName.substring(0, index), lastName);
+        int index = 2;
+        while (found && index <= firstName.length()) {
+            uid = String.format("%s%s", firstName.substring(0, index), lastName);
             index++;
             found = commercialDao.existsByProperty("uidCommercial", uid);
         }
 
-	    // let's try with initial uid and a counter
+        // let's try with initial uid and a counter
         int cmp = 2;
         while (found && cmp < 100) {
             uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
             cmp++;
-	        found = commercialDao.existsByProperty("uidCommercial", uid);
+            found = commercialDao.existsByProperty("uidCommercial", uid);
         }
 
         return uid;
     }
 
-	public static String cleanUp(String rawName) {
-		// remove unwanted chars
-		String res = StringUtils.deleteWhitespace(StringUtils.lowerCase(rawName));
-		res = com.linkeo.si.commons.text.StringUtils.removeAccents(res);
-		res = com.linkeo.si.commons.text.StringUtils.keepOnlyAlphanumericAndWantedCharsFromString(res, "_");
-		return res;
-	}
+    public static String cleanUp(String rawName) {
+        // remove unwanted chars
+        String res = StringUtils.deleteWhitespace(StringUtils.lowerCase(rawName));
+        res = com.linkeo.si.commons.text.StringUtils.removeAccents(res);
+        res = com.linkeo.si.commons.text.StringUtils.keepOnlyAlphanumericAndWantedCharsFromString(res, "_");
+        return res;
+    }
 
 
-	public static String comingDescriptionTicket(Declaration declaration) {
+    public static String comingDescriptionTicket(Declaration declaration) {
 
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
@@ -161,7 +162,7 @@ public class Utils {
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
 
         if (declarationDataBean.getDateBeginLinkeo() != null) {
-            descrption.append("Date départ : *").append(formater.format(declarationDataBean.getDateDepart())).append("*\\\\");
+            descrption.append("Date départ : *").append(formater.format(declarationDataBean.getDateLeavingLinkeo())).append("*\\\\");
         }
 
         /*
@@ -196,7 +197,7 @@ public class Utils {
         }
     }
 
-    public static String generateMessageBodyToRH(String firstName, String lastName, String poste) {
+    public static String generateMessageArriveeBodyToRH(String firstName, String lastName, String poste) {
 
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que ");
@@ -205,6 +206,21 @@ public class Utils {
         builder.append(lastName);
         builder.append(" vient d'être enregistré(e) au poste de ");
         builder.append(poste);
+        builder.append(".\n\nCordialement,\n\n");
+        builder.append("L'équipe support");
+
+        return builder.toString();
+    }
+
+    public static String generateMessageDepartBodyToRH(String firstName, String lastName, Date dateDepart) {
+
+        StringBuilder builder = new StringBuilder();
+        builder.append("Nous vous informons du départ prochain de Linkeo de ");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" à partir du ");
+        builder.append(DateFormat.getDateInstance().format(dateDepart));
         builder.append(".\n\nCordialement,\n\n");
         builder.append("L'équipe support");
 
@@ -235,17 +251,33 @@ public class Utils {
         return "depart utilisateur";
     }
 
-    public static String createTicket(Declaration declaration, Zone zone, Organisation organisation) {
+    public static String createTicketArrivee(Declaration declaration, Zone zone, Organisation organisation) {
+        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+        String summary = "";
+        if (zone != null && organisation != null) {
+            summary = "Arrivée : Commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+        }
+        String description = comingDescriptionTicket(declaration);
+        return createTicket(declaration, summary, description);
+    }
+
+    public static String createTicketDepart(Declaration declaration, Zone zone, Organisation organisation) {
+        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+        String summary = "";
+        if (zone != null && organisation != null) {
+            summary = "Départ : Commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+        }
+        String description = departDescriptionTicket(declaration, declarationDataBean);
+        return createTicket(declaration, summary, description);
+    }
+
+    public static String createTicket(Declaration declaration, String summary, String description) {
         String ticketKey = null;
         try {
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
             DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-            String summary = "";
-            String description = "";
-            if (zone != null && organisation != null) {
-                summary = "Arrivée : commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
-            }
-            description = comingDescriptionTicket(declaration);
             JiraService jiraService = new JiraService();
             JSONObject resultExecuteService = jiraService.createTicket(description, summary, declaration.getUidCreateur());
             String res = resultExecuteService.get("result").toString();
@@ -261,12 +293,12 @@ public class Utils {
                 logger.info("Ticket created with key " + ticketKey);
                 declaration.setJiraTicket(ticketKey);
             } else {
-                logger.error("Errror while creating Ticket " + ticketKey);
+                logger.error("Error while creating Ticket " + ticketKey);
             }
             logger.info("le resultat d'execution de webservice est " + res);
 
         } catch (Exception e) {
-            logger.error("Errror while calling the webservice of ticket creation", e);
+            logger.error("Error while calling the webservice of ticket creation", e);
         }
         return ticketKey;
     }
@@ -298,13 +330,13 @@ public class Utils {
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
     }
 
-    public static void removeMember(LdapTemplate ldapTemplate,Jobs jobs, String buildFullDn) {
+    public static void removeMember(LdapTemplate ldapTemplate, Jobs jobs, String buildFullDn) {
         assert jobs != null;
-        Name dn =buildDn(jobs.getCn());
+        Name dn = buildDn(jobs.getCn());
 
-        if(jobs.getMembers().contains(buildFullDn.toString())){
+        if (jobs.getMembers().contains(buildFullDn.toString())) {
             ModificationItem member[] = new ModificationItem[1];
-            member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member",""+buildFullDn));
+            member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
             ldapTemplate.modifyAttributes(dn, member);
         }
     }
@@ -331,6 +363,9 @@ public class Utils {
     }
 
 
-	/** Helper classes cannot be instanciated. */
-	private Utils() {}
+    /**
+     * Helper classes cannot be instanciated.
+     */
+    private Utils() {
+    }
 }

@@ -38,14 +38,16 @@ public class DeclarationDataBean implements Cloneable {
     private String job;
     private String oldJob;
     private String idCDS;
-    private Date dateDepart;
+    private Date dateLeavingLinkeo;
+    private String password;
+    private String description;
 
-    public Date getDateDepart() {
-        return dateDepart;
+    public Date getDateLeavingLinkeo() {
+        return dateLeavingLinkeo;
     }
 
-    public void setDateDepart(Date dateDepart) {
-        this.dateDepart = dateDepart;
+    public void setDateLeavingLinkeo(Date dateLeavingLinkeo) {
+        this.dateLeavingLinkeo = dateLeavingLinkeo;
     }
 
     public String getFirstName() {
@@ -231,6 +233,22 @@ public class DeclarationDataBean implements Cloneable {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }
 

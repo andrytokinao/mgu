@@ -110,20 +110,20 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         result = true;
 
                     } else {
-                        message = "Errror when execute LdapPeopleCreation firstName and lastName should be mentioned";
+                        message = "Error when execute LdapPeopleCreation firstName and lastName should be mentioned";
                         log.error(message);
                         result = false;
                     }
 
 
                 } else {
-                    message = "Errror when execute LdapPeopleCreation : zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + "not found";
+                    message = "Error when execute LdapPeopleCreation : zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + "not found";
                     log.error(message);
                     result = false;
                 }
             }
         } catch (Exception e) {
-            message = "Errror  when execute LdapPeopleCreation";
+            message = "Error  when execute LdapPeopleCreation";
             log.error(message, e);
             result = false;
         }

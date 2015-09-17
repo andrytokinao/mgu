@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
  * Created by wfarhat on 15/06/2015.
  */
 @Repository
-public class JiraUtilisateurModification extends AbstractAction implements DepartUserAction {
+public class JiraUtilisateurModification extends AbstractAction { //implements UpdateUserAction, DepartUserAction {
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 

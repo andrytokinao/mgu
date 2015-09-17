@@ -5,6 +5,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -25,7 +27,8 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanAddress,
-            GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo};
+            GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo,
+            GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
     private final int priority = 10;
 
@@ -91,6 +94,20 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     String zip = jsonObject.get(GestusrConstants.declarationDataBeanZip).toString();
                     if (StringUtils.isNotBlank(zip)) {
                         crmUtilisateur.setCodePostal(zip);
+                    }
+
+                    String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
+                    if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
+                        Date dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
+                        if (dateDepartLinkeo == null) {
+                            // it seems that the date is not formatted properly. Let's try with predefined formats...
+                            dateDepartLinkeo = DateUtils.parseDate(leavingDate);
+                        }
+                        Date currentDate = new Date();
+                        if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
+                            //La date de départ est antérieure à la date actuelle, l'utilisateur est rendu inactif
+                            crmUtilisateur.setActif((byte) 0);
+                        }
                     }
 
                     crmUtilisateurDao.update(crmUtilisateur);

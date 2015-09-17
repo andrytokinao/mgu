@@ -56,6 +56,9 @@ public interface GestusrConstants {
     String declarationDataBeanJob = "job";
     String declarationDataBeanOldJob = "oldJob";
     String declarationDataBeanIdCDS = "idCDS";
+    String declarationDataBeanDateLeavingLinkeo = "dateLeavingLinkeo";
+    String declarationDataBeanPassword = "password";
+    String declarationDataBeanDescription= "description";
 
     String ouCommerciaux = Config.getEnv("gestusr.ldap.ou.commerciaux", "Commerciaux terrain");
 

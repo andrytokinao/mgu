@@ -9,10 +9,7 @@ import com.linkeo.si.gestusr.utils.Actionstate;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.Utils;
-import org.quartz.InterruptableJob;
-import org.quartz.JobExecutionContext;
-import org.quartz.JobExecutionException;
-import org.quartz.StatefulJob;
+import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
@@ -31,6 +28,11 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
     private int minPriority = 0;
 
     protected abstract List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context);
+
+    @Override
+    public void interrupt() throws UnableToInterruptJobException {
+
+    }
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {

@@ -7,6 +7,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.JobsList;
+import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -24,7 +26,8 @@ import java.util.List;
 public class SiapcCommercialModification extends AbstractAction implements DepartUserAction, UpdateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob,
+            GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
     public String[] getParams() {
         return params;
@@ -76,6 +79,20 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                         }
                         commercial.setCommercialRole(jobByName.getIdRole());
                         commercial.setZone(Integer.parseInt(idZone));
+
+                        String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
+                        if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
+                            Date date = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
+                            if (date == null) {
+                                // it seems that arrivalDate is not formatted properly. Let's try with predefined formats...
+                                date = DateUtils.parseDate(leavingDate);
+                            }
+                            if (date != null) {
+                                java.sql.Date sqlDate = new java.sql.Date(date.getTime());
+                                commercial.setDateDepart(sqlDate);
+                            }
+                        }
+
                         try {
                             commercialDao.update(commercial);
                             result = true;

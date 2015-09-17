@@ -24,6 +24,7 @@ import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.gestusr.utils.tapestry.*;
 import org.apache.log4j.Logger;
+import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Persist;
@@ -52,7 +53,7 @@ public class FormDeclaration {
     @Persist
     private DeclarationDataBean oldDeclarationDataBean;
 
-    private Declaration declaration;
+    private String donneesDeclaration;
 
     @Inject
     private ZoneDao zoneDao;
@@ -75,8 +76,8 @@ public class FormDeclaration {
     @Inject
     private LdapTemplate ldapTemplate;
 
-    @Property
     @SessionState
+    @Property
     private boolean editFlag;
 
     private boolean updateFlag = false;
@@ -98,7 +99,6 @@ public class FormDeclaration {
     private Select selectedZoneComponent;
 
     private People user;
-
 
     void setupRender() {
 
@@ -134,11 +134,9 @@ public class FormDeclaration {
                 }
             }
 
-            if (declaration != null) {
+            if (donneesDeclaration != null) {
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-                logger.debug("declaration Id  wanted: " + declaration.getId());
-                logger.debug("declaration date: " + declaration.getDonnees());
-                declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                declarationDataBean = gson.fromJson(donneesDeclaration, DeclarationDataBean.class);
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
@@ -272,6 +270,7 @@ public class FormDeclaration {
                 declarationDataBean.setAddress(adress);
                 declarationDataBean.setCity(city);
                 declarationDataBean.setZip(zip);
+                declarationDataBean.setPassword(user.getUserpassword());
 
                 Name name = peopleDao.buildFullDn(userUID);
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
@@ -331,8 +330,9 @@ public class FormDeclaration {
         return selectedJob;
     }
 
-    public void setDeclaration(Declaration declaration) {
-        this.declaration = declaration;
+
+    public void setDonneesDeclaration(String donneesDeclaration) {
+        this.donneesDeclaration = donneesDeclaration;
     }
 
     public boolean isZoneEditable() {
@@ -355,7 +355,7 @@ public class FormDeclaration {
 
         // Si la déclaration est non nulle, on est en validation/edition.
         // Les informations sont éditables quelles qu'elles soient
-        return selectedZone == null || declaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
+        return selectedZone == null || donneesDeclaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
                 || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN");
     }
 
@@ -465,7 +465,5 @@ public class FormDeclaration {
         //Dans les autres cas que Update, on affiche les champs du job même si pas trouvé
         return !updateFlag || (updateFlag && selectedJob != null);
     }
-
-
 }
 

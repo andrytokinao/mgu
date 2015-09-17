@@ -15,14 +15,6 @@ public class ExecuteActionJob extends AbstractExecuteJob implements StatefulJob,
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private int minPriority = 0;
-
-
-    @Override
-    public void interrupt() throws UnableToInterruptJobException {
-
-    }
-
     @Override
     protected List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context) {
         return declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);

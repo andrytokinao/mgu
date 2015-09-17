@@ -96,6 +96,7 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                     if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
                         crmUtilisateur.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                     }
+                    crmUtilisateur.setActif((byte) 1);
                     try {
                         crmUtilisateurDao.save(crmUtilisateur);
                         result = true;

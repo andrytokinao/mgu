@@ -18,5 +18,7 @@ public interface ActionService {
 
     public List<Action> findActionsOfDeclaration(Declaration declaration);
 
+    List<Action> findDelayedActionsOfDeclaration(Declaration declaration);
+
     public void clear();
 }

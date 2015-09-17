@@ -59,6 +59,17 @@ public class ActionServiceImp implements ActionService {
     }
 
     @Override
+    public List<Action> findDelayedActionsOfDeclaration(Declaration declaration) {
+        final List<String> states = new ArrayList<>();
+        states.add(Actionstate.DELAYED.toString());
+        return session.createCriteria(Action.class)
+                .add(Restrictions.in("etat", states))
+                .add(Restrictions.ge("declaration", declaration))
+                .addOrder(Order.asc("priorite"))
+                .list();
+    }
+
+    @Override
     public void clear() {
         SessionFactory sessionFactory = session.getSessionFactory();
         if (!isInjectedSession) {

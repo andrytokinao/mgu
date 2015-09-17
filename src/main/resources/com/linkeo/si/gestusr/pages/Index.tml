@@ -5,12 +5,17 @@
             <br/>
             <t:security.ifuserinrole role="ROLE_CAN_CREATE">
                 <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20"
-                                                       height="20"/>${message:declarer_arrivant}</t:pagelink>
+                                                       height="20"/> ${message:declarer_arrivant}</t:pagelink>
             </t:security.ifuserinrole>
             &nbsp;
             <t:security.ifuserinrole role="ROLE_CAN_UPDATE">
                 <t:pagelink page="UpdateUser"><img src="${context:images/edit.png}" width="20"
-                                                   height="20"/>${message:modifier_utilisateur}</t:pagelink>
+                                                   height="20"/> ${message:modifier_utilisateur}</t:pagelink>
+            </t:security.ifuserinrole>
+            &nbsp;
+            <t:security.ifuserinrole role="ROLE_RH">
+                <t:pagelink page="DepartDeclaration"><img src="${context:images/Button-Close-icon.png}" width="20"
+                                                   height="20"/> ${message:declarer_depart}</t:pagelink>
             </t:security.ifuserinrole>
 
             <div class="eg">
@@ -46,8 +51,8 @@
                                 <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
                                        t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top">
                                     <p:actionCell>
-                                        <t:actionlink t:id="editDeclaration" context="declaration.id"><img
-                                                src="${context:images/edit.png}" width="20" height="20"/></t:actionlink>
+                                        <t:pagelink page="EditDeclaration" context="[declaration.id,true]"><img
+                                                src="${context:images/edit.png}" width="20" height="20"/></t:pagelink><br/>
                                     </p:actionCell>
 
                                     <p:creatorFisrAndLastNameCell>
@@ -72,8 +77,8 @@
                             <table t:type="grid" t:source="listDeclarationsInProgress" t:row="declaration"
                                    t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
                                 <p:actionCell>
-                                    <t:actionlink t:id="displayInProgressDeclaration" context="declaration.id"><img
-                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    <t:pagelink page="EditDeclaration" context="[declaration.id,false]"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:pagelink><br/>
                                 </p:actionCell>
                                 <p:creatorFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
@@ -98,8 +103,8 @@
                             <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
                                    t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top">
                                 <p:actionCell>
-                                    <t:actionlink t:id="displayTraitedDeclaration" context="declaration.id"><img
-                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    <t:pagelink page="EditDeclaration" context="[declaration.id,false]"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:pagelink><br/>
                                 </p:actionCell>
                                 <p:creatorFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
@@ -126,7 +131,4 @@
             </div>
         </div>
     </div>
-    <!--<t:security.ifuserinrole role="ROLE_CAN_SET_DEPART_DATE">-->
-    <!--<a href="DeclarationDepart" >depart</a>-->
-    <!--</t:security.ifuserinrole>-->
 </t:layoutBasic>

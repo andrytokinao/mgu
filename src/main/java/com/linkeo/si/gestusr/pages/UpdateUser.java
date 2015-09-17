@@ -8,22 +8,18 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.UpdateUserAction;
-import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.PersistenceConstants;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.OnEvent;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
-import org.springframework.ldap.core.LdapTemplate;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -41,7 +37,6 @@ public class UpdateUser extends AbstractPage {
     private Form searchForm;
 
     @Property
-    @Persist(PersistenceConstants.SESSION)
     private People user;
 
     @Component(id = "searchSubmitType")
@@ -59,10 +54,6 @@ public class UpdateUser extends AbstractPage {
     @Property
     private String userUID;
 
-    @Property
-    @Persist(PersistenceConstants.FLASH)
-    private boolean userNotFound;
-
     @Component
     private FormDeclaration formDeclaration;
 
@@ -73,16 +64,29 @@ public class UpdateUser extends AbstractPage {
     protected PeopleDao peopleDao;
 
     void setupRender() {
-        if (user != null) {
-            userUID = user.getUid();
+        if (userUID != null) {
             editFlag = true;
             formDeclaration.setUpdateFlag(true);
             formDeclaration.setUser(user);
         }
     }
 
+    String onPassivate() {
+        return userUID;
+    }
+
+    void onActivate(String userUID) {
+        this.userUID = userUID;
+        if (userUID != null) {
+            try {
+                user = peopleDao.findByUid(userUID);
+            } catch (Exception e) {
+            }
+        }
+    }
+
     @CommitAfter
-    public Index onSuccess() {
+    public String onSuccess() {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         DeclarationDataBean oldDeclarationDataBean = formDeclaration.getOldDeclarationDataBean();
@@ -133,7 +137,7 @@ public class UpdateUser extends AbstractPage {
                 for (Class<? extends AbstractAction> c : allClasses) {
                     Class[] theInterfaces = c.getInterfaces();
                     if (new ArrayList(Arrays.asList(theInterfaces)).contains(UpdateUserAction.class)) {
-                        logger.debug("interface of the action  " + c.getName() + "  find");
+                        logger.debug("interface of the action  " + c.getName() + " find");
                         try {
                             Object obj = c.newInstance();
                             Method methodgetParams = obj.getClass().getMethod("getParams");
@@ -146,7 +150,7 @@ public class UpdateUser extends AbstractPage {
                                     if (strings.contains(param)) {
                                         Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
                                         Method methodGetPriority = obj.getClass().getMethod("getPriority");
-                                        executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams);
+                                        executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
                                         break;
                                     }
                                 }
@@ -163,47 +167,36 @@ public class UpdateUser extends AbstractPage {
                 logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
             }
         }
-        user = null;
-        return index;
+        return "Index";
     }
 
     @OnEvent(component = "searchSubmitType", value = EventConstants.SELECTED)
     UpdateUser searchSubmitTypeClicked() {
-        if (userUID != null && !userUID.isEmpty()) {
-            try {
-                user = peopleDao.findByPrimaryKey(userUID);
-                userNotFound = false;
-            } catch (Exception e) {
-                userNotFound = true;
-                user = null;
-            }
-        }
         return this;
     }
 
-    @OnEvent(component = "updateSubmitType", value = EventConstants.SELECTED)
-    void updateSubmitTypeClicked() {
-    }
-
     @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)
-    Index exitSubmitTypeClicked() {
-        user = null;
-        return index;
+    String exitSubmitTypeClicked() {
+        return "Index";
     }
 
     @OnEvent(component = "exitSubmitType2", value = EventConstants.SELECTED)
-    Index exitSubmitType2Clicked() {
-        user = null;
+    String exitSubmitType2Clicked() {
         updateForm.clearErrors();
-        return index;
+        return "Index";
     }
 
     public boolean isUserFound() {
-        return user != null;
+        return user != null && user.isActive();
     }
 
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
+    }
+
+    public boolean isUserNotFound() {
+        return (userUID != null && user == null) ||
+                (user != null && !user.isActive());
     }
 }
 
