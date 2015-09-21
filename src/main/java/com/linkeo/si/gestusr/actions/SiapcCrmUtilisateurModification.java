@@ -30,8 +30,6 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
             GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
-    private final int priority = 10;
-
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
 

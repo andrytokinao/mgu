@@ -44,7 +44,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
             if (declarationService != null && actionService != null) {
                 List<Declaration> declarationEncours = getDeclarationsEnCours(declarationService, context);
                 for (Declaration declaration : declarationEncours) {
-                    List<Action> actions = actionService.findActionsOfDeclaration(declaration);
+                    List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
                     int compteur = 0;
                     boolean hasError = false;
                     for (Action action : actions) {
@@ -70,7 +70,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0 && declaration.getJiraTicket() != null) {
-                        Utils.updateDescriptionOfTicket(declaration);
+                        Utils.updateDescriptionOfTicket(declaration, actionService);
                     }
 
                     if (!hasError) {

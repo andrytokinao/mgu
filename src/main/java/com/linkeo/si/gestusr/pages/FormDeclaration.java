@@ -323,7 +323,12 @@ public class FormDeclaration {
     }
 
     public Zone getZone() {
-        return zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
+        try {
+            return zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
+        }
+        catch (Exception e) {
+            return null;
+        }
     }
 
     public JobsList getJob() {
@@ -464,6 +469,11 @@ public class FormDeclaration {
     public boolean isJobFound() {
         //Dans les autres cas que Update, on affiche les champs du job même si pas trouvé
         return !updateFlag || (updateFlag && selectedJob != null);
+    }
+
+    public boolean isZoneFound() {
+        //Dans les autres cas que Update, on affiche les champs du job même si pas trouvé
+        return !updateFlag || (updateFlag && selectedZone != null);
     }
 }
 

@@ -22,7 +22,7 @@ import java.util.Date;
  * Created by wfarhat on 13/05/2015.
  */
 @Repository
-public class JiraUtilisateurCreation extends AbstractAction { //implements CreateUserAction {
+public class JiraUtilisateurCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     @Inject
@@ -73,24 +73,24 @@ public class JiraUtilisateurCreation extends AbstractAction { //implements Creat
 	                    log.info(message);
                         result = true;
                     } else {
-                        message = "Errror while executing  JiraUtilisateur Creation : result false of webservice";
+                        message = "Error while executing  JiraUtilisateur Creation : result false of webservice";
                         log.error(message);
                         result = false;
                     }
                     log.info("le resultat d'execution de webservice est " + res);
                 } catch (Exception e) {
-                    message = "Errror while executing  JiraUtilisateur Creation: exception when calling the webservice : " + e.getMessage();
+                    message = "Error while executing  JiraUtilisateur Creation: exception when calling the webservice : " + e.getMessage();
                     log.error(message, e);
                     result = false;
                 }
 
             } else {
-                message = "Errror while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "email, firstname or lastname should be mentioned";
+                message = "Error while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "email, firstname or lastname should be mentioned";
                 log.error(message);
                 result = false;
             }
         } else {
-            message = "Errror while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "not found";
+            message = "Error while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "not found";
             log.error(message);
             result = false;
         }

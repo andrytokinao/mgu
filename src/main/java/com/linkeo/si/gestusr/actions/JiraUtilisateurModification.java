@@ -66,24 +66,24 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
                         message = "update User in jira : success";
                         result = true;
                     } else {
-                        message = "Errror while executing  JiraUtilisateur Update : result false of webservice";
+                        message = "Error while executing  JiraUtilisateur Update : result false of webservice";
                         log.error(message);
                         result = false;
                     }
                     log.info("le resultat d'execution de webservice est " + res);
                 } catch (Exception e) {
-                    message = "Errror while executing  JiraUtilisateur Update: exception when calling the webservice : " + e.getMessage();
+                    message = "Error while executing  JiraUtilisateur Update: exception when calling the webservice : " + e.getMessage();
                     log.error(message, e);
                     result = false;
                 }
 
             } else {
-                message = "Errror while executing  JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "email, firstname or lastname should be mentioned";
+                message = "Error while executing  JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "email, firstname or lastname should be mentioned";
                 log.error(message);
                 result = false;
             }
         } else {
-            message = "Errror while executing  JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "not found";
+            message = "Error while executing  JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "not found";
             log.error(message);
             result = false;
         }

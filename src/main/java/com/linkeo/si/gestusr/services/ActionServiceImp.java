@@ -47,13 +47,22 @@ public class ActionServiceImp implements ActionService {
     }
 
     @Override
-    public List<Action> findActionsOfDeclaration(Declaration declaration) {
+    public List<Action> findAllActionsOfDeclaration(Declaration declaration) {
+        final List<String> states = new ArrayList<>();
+        return session.createCriteria(Action.class)
+                .add(Restrictions.eq("declaration", declaration))
+                .addOrder(Order.asc("priorite"))
+                .list();
+    }
+
+    @Override
+    public List<Action> findUnfinishedActionsOfDeclaration(Declaration declaration) {
         final List<String> states = new ArrayList<>();
         states.add(Actionstate.TODO.toString());
         states.add(Actionstate.ERROR.toString());
 	    return session.createCriteria(Action.class)
 	            .add(Restrictions.in("etat", states))
-	            .add(Restrictions.ge("declaration", declaration))
+	            .add(Restrictions.eq("declaration", declaration))
 	            .addOrder(Order.asc("priorite"))
 	            .list();
     }

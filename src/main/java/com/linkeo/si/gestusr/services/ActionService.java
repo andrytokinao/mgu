@@ -16,9 +16,11 @@ public interface ActionService {
 
     public void updateMessage(Long idAction, String newMessage);
 
-    public List<Action> findActionsOfDeclaration(Declaration declaration);
+    public List<Action> findAllActionsOfDeclaration(Declaration declaration);
 
-    List<Action> findDelayedActionsOfDeclaration(Declaration declaration);
+    public List<Action> findUnfinishedActionsOfDeclaration(Declaration declaration);
+
+   public List<Action> findDelayedActionsOfDeclaration(Declaration declaration);
 
     public void clear();
 }

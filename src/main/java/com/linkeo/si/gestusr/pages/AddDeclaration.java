@@ -5,6 +5,7 @@ package com.linkeo.si.gestusr.pages;
  */
 
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
@@ -64,8 +65,15 @@ public class AddDeclaration extends AbstractPage {
         Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
 
         Zone selectedZone = formDeclaration.getZone();
+        Organisation orga;
+        try {
+            orga = organisationDao.findById(selectedZone.getOrgznisationId());
+        }
+        catch (Exception e) {
+            orga = null;
+        }
         //  Create Jira Ticket
-        Utils.createTicketArrivee(declaration, selectedZone, organisationDao.findById(selectedZone.getOrgznisationId()));
+        Utils.createTicketArrivee(declaration, selectedZone, orga, actionService);
 
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.updateDeclaration(declaration);

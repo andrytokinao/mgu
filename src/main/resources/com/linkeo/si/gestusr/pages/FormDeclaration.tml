@@ -107,23 +107,26 @@
                                             t:disabled="${!editFlag}"/>
                                 </td>
                             </tr>
-                            <tr>
-                                <td>
-                                    <t:label for="selectedZone">${message:zone} *</t:label>
-                                </td>
-                                <td>
-                                    <t:if test="zoneEditable">
-                                        <select t:type="select" t:id="selectedZone" t:model="zoneModel"
-                                                t:value="selectedZone" t:encoder="zoneEncoder"
-                                                t:blankOption="always"
-                                                t:blankLabel="literal:Sélectionnez une zone" t:validate="required"/>
-                                    </t:if>
-                                    <t:if test="!zoneEditable">
-                                        <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
-                                                     disabled="true"/>
-                                    </t:if>
-                                </td>
-                            </tr>
+                            <t:if test="zoneFound">
+                                <tr>
+                                    <td>
+                                        <t:label for="selectedZone">${message:zone} *</t:label>
+                                    </td>
+                                    <td>
+                                        <t:if test="zoneEditable">
+                                            <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                                    t:value="selectedZone" t:encoder="zoneEncoder"
+                                                    t:blankOption="always"
+                                                    t:blankLabel="literal:Sélectionnez une zone" t:validate="required"/>
+                                        </t:if>
+                                        <t:if test="!zoneEditable">
+
+                                            <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
+                                                         disabled="true"/>
+                                        </t:if>
+                                    </td>
+                                </tr>
+                            </t:if>
                             <t:if test="home">
                                 <tr>
                                     <td>

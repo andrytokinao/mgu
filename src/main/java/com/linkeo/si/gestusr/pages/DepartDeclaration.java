@@ -9,12 +9,15 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.DepartUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.PersistenceConstants;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.OnEvent;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -104,8 +107,16 @@ public class DepartDeclaration extends AbstractPage {
             Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
 
             Zone selectedZone = formDeclaration.getZone();
+            Organisation orga;
+            try {
+                orga = organisationDao.findById(selectedZone.getOrgznisationId());
+            }
+            catch (Exception e) {
+                orga = null;
+            }
+
             //  Create Jira Ticket
-            Utils.createTicketDepart(declaration, selectedZone, organisationDao.findById(selectedZone.getOrgznisationId()));
+            Utils.createTicketDepart(declaration, selectedZone, orga, actionService);
 
             declaration.setUidUser(user.getUid());
             declaration.setState(DeclarationState.VALIDEE.toString());
