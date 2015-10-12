@@ -53,6 +53,7 @@
                 <ref bean="executeActions"/>
                 <ref bean="executeModifyState"/>
                 <ref bean="executeCheckDelayedActions"/>
+                <ref bean="executeCheckDeclarationsToValidate"/>
             </list>
         </property>
     </bean>
@@ -88,6 +89,17 @@
 
     <bean name="runCheckDelayedActions" class="org.springframework.scheduling.quartz.JobDetailBean">
         <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDelayedActionsJob"/>
+    </bean>
+
+    <bean id="executeCheckDeclarationsToValidate" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runCheckDeclarationsToValidate"/>
+        <!-- every day, at 5:00, from monday to friday -->
+        <property name="cronExpression" value="0 0 5 ? * MON-FRI"/>
+        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
+    </bean>
+
+    <bean name="runCheckDeclarationsToValidate" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToValidateJob"/>
     </bean>
 
     <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton"/>

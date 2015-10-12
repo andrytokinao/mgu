@@ -22,7 +22,7 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
     private final int priority = 10;
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
-            GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanTelLinkeo,
+            GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanDescription};
 
     @Autowired
@@ -55,8 +55,8 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                         + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), "null")) {
-                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
             }
 
             if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString(), "null")) {

@@ -70,17 +70,17 @@
                                 </td>
                             </tr>
                         </t:if>
-                        <tr>
-                            <td>
-                                <t:label for="mail">${message:personal_mail} *</t:label>
-                            </td>
-                            <td>
-                                <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
-                                             t:validate="email,required"
-                                             size="40" disabled="${!editFlag}"/>
-                            </td>
-                        </tr>
                         <t:if test="!updateFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="mail">${message:personal_mail} *</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
+                                                 t:validate="email,required"
+                                                 size="40" disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
                             <tr>
                                 <td>
                                     <t:label for="datebeginLinkeo">${message:date_entree_linkeo} *</t:label>
@@ -107,25 +107,28 @@
                                             t:disabled="${!editFlag}"/>
                                 </td>
                             </tr>
-                            <t:if test="zoneFound">
-                                <tr>
-                                    <td>
-                                        <t:label for="selectedZone">${message:zone} *</t:label>
-                                    </td>
-                                    <td>
-                                        <t:if test="zoneEditable">
-                                            <select t:type="select" t:id="selectedZone" t:model="zoneModel"
-                                                    t:value="selectedZone" t:encoder="zoneEncoder"
-                                                    t:blankOption="always"
-                                                    t:blankLabel="literal:Sélectionnez une zone" t:validate="required"/>
-                                        </t:if>
-                                        <t:if test="!zoneEditable">
+                            <t:if test="!updateFlag">
+                                <t:if test="zoneFound">
+                                    <tr>
+                                        <td>
+                                            <t:label for="selectedZone">${message:zone} *</t:label>
+                                        </td>
+                                        <td>
+                                            <t:if test="zoneEditable">
+                                                <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                                        t:value="selectedZone" t:encoder="zoneEncoder"
+                                                        t:blankOption="always"
+                                                        t:blankLabel="literal:Sélectionnez une zone"
+                                                        t:validate="required"/>
+                                            </t:if>
+                                            <t:if test="!zoneEditable">
 
-                                            <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
-                                                         disabled="true"/>
-                                        </t:if>
-                                    </td>
-                                </tr>
+                                                <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
+                                                             disabled="true"/>
+                                            </t:if>
+                                        </td>
+                                    </tr>
+                                </t:if>
                             </t:if>
                             <t:if test="home">
                                 <tr>
@@ -142,7 +145,11 @@
                                 </tr>
                             </t:if>
                         </t:if>
-                        <t:if test="!updateFlag">
+                    </table>
+                </td>
+                <t:if test="!updateFlag">
+                    <td valign="top">
+                        <table>
                             <tr>
                                 <td>
                                     <t:label for="departement">${message:departements} </t:label>
@@ -155,20 +162,14 @@
                             <tr>
                                 <td>
                                     <t:label
-                                            for="dateOfarrivalParisTraing">${message:date_arriv_formation_paris}</t:label>
+                                            for="dateOfarrivalParisTraining">${message:date_arriv_formation_paris}</t:label>
                                 </td>
                                 <td>
-                                    <t:datefield t:id="dateOfarrivalParisTraing"
-                                                 t:value="declarationDataBean.dateOfarrivalParisTraing" size="60"
+                                    <t:datefield t:id="dateOfarrivalParisTraining"
+                                                 t:value="declarationDataBean.dateOfarrivalParisTraining" size="60"
                                                  disabled="${!editFlag}"/>
                                 </td>
                             </tr>
-                        </t:if>
-                    </table>
-                </td>
-                <t:if test="!updateFlag">
-                    <td valign="top">
-                        <table>
                             <tr>
                                 <td>
                                     <t:label for="firstWeekAccomp">${message:premier_semaine_accomp} </t:label>
@@ -211,15 +212,6 @@
                                 </td>
                                 <td>
                                     <t:TextArea t:id="hardware" t:value="declarationDataBean.hardware" size="60"
-                                                disabled="${!editFlag}"/>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <t:label for="software">${message:software}</t:label>
-                                </td>
-                                <td>
-                                    <t:TextArea t:id="software" t:value="declarationDataBean.software" size="60"
                                                 disabled="${!editFlag}"/>
                                 </td>
                             </tr>

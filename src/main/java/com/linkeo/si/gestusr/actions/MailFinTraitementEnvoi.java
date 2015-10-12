@@ -54,23 +54,30 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                     emailManager = GestusrConstants.EMAIL_DEV;
                 }
                 People user = peopleDao.findByUid(declaration.getUidUser());
-                String msgBody = Utils.generateMessageBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
+                String msgBody = Utils.generateMessageArriveeBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
 
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
 
-                log.info("Send Mail fin Traitement : success");
+                String emailSupport = GestusrConstants.EMAIL_SUPPORT;
+                if (!CoreUtils.isEnvProd()) {
+                    emailSupport = GestusrConstants.EMAIL_DEV;
+                }
+                 msgBody = Utils.generateMessageArriveeBodyToSupport(user.getFirstName(), user.getLastName(), user.getUid());
+
+                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
+
                 message = "Send Mail fin Traitement : success";
+                log.info(message);
                 result = true;
             } catch (NameNotFoundException e) {
-                log.error("Error while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found");
                 message = "Error while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found";
+                log.error(message);
                 result = false;
             }
 
         } else {
-            log.error("Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + "not found");
-            //log.error(e.getMessage());
             message = "Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + "not found";
+            log.error(message);
             result = false;
         }
 

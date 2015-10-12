@@ -213,7 +213,7 @@ public class FormDeclaration {
                 String userUID = user.getUid();
                 String lastName = user.getLastName();
                 String firstName = user.getFirstName();
-                String personnalMail = user.getEmail();
+                String linkeoMail = user.getEmail();
                 String adress = null;
                 String city = null;
                 String zip = null;
@@ -230,8 +230,8 @@ public class FormDeclaration {
                     if (firstName == null || firstName.isEmpty()) {
                         firstName = crmUser.getFirstName();
                     }
-                    if (personnalMail == null || personnalMail.isEmpty()) {
-                        personnalMail = crmUser.getEmail();
+                    if (linkeoMail == null || linkeoMail.isEmpty()) {
+                        linkeoMail = crmUser.getEmail();
                     }
                     adress = crmUser.getAdresse();
                     city = crmUser.getVille();
@@ -266,7 +266,7 @@ public class FormDeclaration {
 
                 declarationDataBean.setLastName(lastName);
                 declarationDataBean.setFirstName(firstName);
-                declarationDataBean.setPersonalMail(personnalMail);
+                declarationDataBean.setLinkeoMail(linkeoMail);
                 declarationDataBean.setAddress(adress);
                 declarationDataBean.setCity(city);
                 declarationDataBean.setZip(zip);
@@ -405,7 +405,7 @@ public class FormDeclaration {
             if (userIdZone != null) {
                 Zone userZone = zoneDao.findById(userIdZone);
                 Organisation userOrga = organisationDao.findById(userZone.getOrgznisationId());
-                home = (userOrga.getNomOrganisation().equals("Home"));
+                home = (userOrga.getNomOrganisation().equalsIgnoreCase("home"));
             }
         }
         return home;

@@ -70,6 +70,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0 && declaration.getJiraTicket() != null) {
+                        actionService.clear();
                         Utils.updateDescriptionOfTicket(declaration, actionService);
                     }
 

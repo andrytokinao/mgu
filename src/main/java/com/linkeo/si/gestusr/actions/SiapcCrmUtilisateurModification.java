@@ -26,7 +26,7 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
-            GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanAddress,
+            GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanAddress,
             GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
@@ -68,7 +68,7 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     } else {
                         crmUtilisateur.setPseudoUtilisateur(declaration.getUidUser());
                     }
-                    String email = jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString();
+                    String email = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
                     if (StringUtils.isNotBlank(email)) {
                         crmUtilisateur.setEmail(email);
                     }

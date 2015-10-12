@@ -58,7 +58,9 @@ public interface GestusrConstants {
     String declarationDataBeanIdCDS = "idCDS";
     String declarationDataBeanDateLeavingLinkeo = "dateLeavingLinkeo";
     String declarationDataBeanPassword = "password";
-    String declarationDataBeanDescription= "description";
+    String declarationDataBeanDescription = "description";
+    String declarationDataBeanLinkeoMail = "linkeoMail";
+
 
     String ouCommerciaux = Config.getEnv("gestusr.ldap.ou.commerciaux", "Commerciaux terrain");
 
@@ -75,7 +77,11 @@ public interface GestusrConstants {
     String MESSAGE_RH_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
     String MESSAGE_RH_SUBJECT_DEPART = "Depart d'un collaborateur";
 
+    String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT = "Déclarations d'arrivée à valider";
+    String MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT = "Modification d'un collaborateur";
 
+    String URl_APP_DEV = "http://si.linkeo.it/gestusr/";
+    String URl_APP_PROD = "http://si.linkeo.com/gestusr/";
     /*
      * usersModel non des champs
      * used in DeclarationDepart.java

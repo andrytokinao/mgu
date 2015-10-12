@@ -65,6 +65,7 @@ public abstract class AbstractPage {
 
         declaration.setDonnees(gson.toJson(declarationDataBean).toString());
         declaration.setType(type);
+        declarationService.clear();
         declarationService.addDeclaration(declaration);
         logger.info("adding declaration with StandBy state -----> success ");
 

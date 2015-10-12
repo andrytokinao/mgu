@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -8,7 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class MailBoxCreation extends AbstractAction implements  CreateUserAction{
 
-    private String[] params={} ;
+    private String[] params={GestusrConstants.declarationDataBeanLinkeoMail} ;
     public  String[] getParams() {
         return params;
     }

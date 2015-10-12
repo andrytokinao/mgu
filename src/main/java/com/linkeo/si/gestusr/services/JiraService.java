@@ -13,6 +13,7 @@ import net.sf.json.JSONObject;
 import org.apache.commons.httpclient.NameValuePair;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class JiraService extends HttpJsonWebService<JSONObject> {
@@ -32,8 +33,8 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String REQUEST_ACTION_CREATE_TICKET = "createTicketUserCreation";
     private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
     private static final String REQUEST_PARAM_USER_DATA = "userData";
-    private static final String JIRA_USER_DEV ="gestusr";
-    private static final String JIRA_USER_PROD ="proder";
+    private static final String JIRA_USER_DEV = "gestusr";
+    private static final String JIRA_USER_PROD = "proder";
 
 
     @Override
@@ -42,14 +43,14 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
         return (this.urlBase == null ? urlToUse : super.getUrlBase());
     }
 
-    public JSONObject createTicket(String description, String summary) {
+    public JSONObject createTicket(String description, String summary, Date dueDate) {
         String uidCreateur = (CoreUtils.isEnvProd() ? JIRA_USER_PROD : JIRA_USER_DEV);
-        NameValuePair[] params = encodeParametersForTicketCreation("null", description, summary, uidCreateur);
+        NameValuePair[] params = encodeParametersForTicketCreation("null", description, summary, uidCreateur, dueDate);
         return super.serviceRequest(SERVICE, null, params);
     }
 
     public JSONObject updateTicket(String key, String description) {
-        NameValuePair[] params = encodeParametersForTicketCreation(key, description, null, null);
+        NameValuePair[] params = encodeParametersForTicketCreation(key, description, null, null, null);
         return super.serviceRequest(SERVICE, null, params);
     }
 
@@ -58,10 +59,10 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
         return super.serviceRequest(SERVICE, null, params);
     }
 
-    protected static NameValuePair[] encodeParametersForTicketCreation(String key, String description, String summary, String uidCreateur) {
+    protected static NameValuePair[] encodeParametersForTicketCreation(String key, String description, String summary, String uidCreateur, Date date) {
         List<NameValuePair> parameters = new ArrayList<NameValuePair>();
 
-        TicketUserCreationDataBean ticketData = new TicketUserCreationDataBean(key, description, summary, uidCreateur);
+        TicketUserCreationDataBean ticketData = new TicketUserCreationDataBean(key, description, summary, uidCreateur, date);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_TICKET));
         parameters.add(new NameValuePair(REQUEST_PARAM_MANAGEDBEAN, JSONObject.fromObject(ticketData).toString()));
 

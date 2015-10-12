@@ -29,7 +29,7 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
     @Autowired
     private PeopleDao peopleDao;
 
-    private String[] params = {GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName};
+    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName};
 
     public String[] getParams() {
         return params;
@@ -48,8 +48,8 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         if (declaration != null) {
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString())
-                    && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), "null")
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())
+                    && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")
                     && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())
                     && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
                 try {
@@ -59,7 +59,7 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
                     JiraService jiraService = new JiraService();
                     People people = peopleDao.findByUid(declaration.getUidUser());
                     JSONObject resultExecuteService = jiraService.updateUser(declaration.getUidUser(),
-                            jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), fullName, people.getUserpassword());
+                            jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), fullName, people.getUserpassword());
                     String res = resultExecuteService.get("result").toString();
                     if (StringUtils.equalsIgnoreCase(res, "true")) {
                         log.info("update User in jira : success");

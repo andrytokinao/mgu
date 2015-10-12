@@ -3,6 +3,8 @@ package com.linkeo.si.gestusr.utils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.directory.Jobs;
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
@@ -71,7 +73,8 @@ public class Utils {
         builder.append(String.format("%02d", DateUtils.extractDay(arrivalDate)));
         builder.append(String.format("%02d", DateUtils.extractMonth(arrivalDate)));
 
-        return builder.toString();
+        char[] pswd = RandomPasswordGenerator.generatePswd(8, 8, 0, 4, 1);
+        return new String(pswd);
     }
 
     public static String generateUid(CommercialDao commercialDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
@@ -104,6 +107,34 @@ public class Utils {
         return uid;
     }
 
+    public static String generateMailLinkeo(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
+
+        String firstName = StringUtils.defaultIfEmpty(cleanUp(rawFirstName), "john");
+        String lastName = StringUtils.defaultIfEmpty(cleanUp(rawLastName), "doe");
+        StringBuilder mailBuilder = new StringBuilder();
+        ;
+        boolean isValid = false;
+        int i = 0;
+        while (!isValid) {
+            mailBuilder.append(firstName);
+            mailBuilder.append(".");
+            mailBuilder.append(lastName);
+            if (i > 0) {
+                mailBuilder.append(i);
+            }
+            mailBuilder.append("@linkeo.com");
+            List<People> peoples = peopleDao.findByAttribute(People.MAIL, mailBuilder.toString());
+            if (peoples.isEmpty()) {
+                isValid = true;
+            } else {
+                mailBuilder = new StringBuilder();
+            }
+            i++;
+        }
+
+        return mailBuilder.toString();
+    }
+
     public static String cleanUp(String rawName) {
         // remove unwanted chars
         String res = StringUtils.deleteWhitespace(StringUtils.lowerCase(rawName));
@@ -121,42 +152,34 @@ public class Utils {
             descrption.append("Date d'arrivée : *").append(formater.format(declarationDataBean.getDateBeginLinkeo())).append("*");
         }
 
+        descrption.append(" \\\\ \\\\ " + "\n" + "|| Hardware à fournir  ||____Fourni____||\n");
+        descrption.append("| ").append("Poste de travail (Nom: ___ S/N: ___)").append(" |  (x)  |\n");
+        descrption.append("| ").append("Telephone portable (IMEI: ___ S/N: ___)").append(" |  (x)  |\n");
         String hardware = declarationDataBean.getHardware();
         if (hardware != null) {
             hardware = hardware.replace("\r\n", "\n");
-            descrption.append("\\\\ \\\\ " + "\n" + "|| Hardware à fournir  ||____Fourni____||\n");
+
             String[] pieces = hardware.split("\n");
             for (String piece : pieces) {
                 descrption.append("| ").append(piece).append(" |  (x)  |\n");
             }
-            descrption.append("\n").append("\\\\");
         }
-
-        String software = declarationDataBean.getSoftware();
-        if (software != null) {
-            software = software.replace("\r\n", "\n");
-            descrption.append("\\\\ \\\\ " + "\n" + "|| Software à fournir  ||____Fourni____||\n");
-            String[] pieces = software.split("\n");
-            for (String piece : pieces) {
-                descrption.append("| ").append(piece).append(" |  (x)  |\n");
-            }
-            descrption.append("\n").append("\\\\");
-        }
+        descrption.append("\n").append(" \\\\ ");
 
         List<Action> actions = actionService.findAllActionsOfDeclaration(declaration);
 
-        descrption.append(" \\\\ *Accès* \\\\ ");
+        descrption.append(" \\\\ *Accès* ");
 
 //        if (declarationDataBean.getPersonalMail() != null) {
 //            descrption.append("\n" + "\\\\\n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso *").append(declarationDataBean.getPersonalMail()).append("* |   (x)  |\n").append("| Liste service-site |   (/)  |\n").append("\n").append("\\\\");
 //        }
-        descrption.append("\n" + "\\\\\n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso ").append(" |   (x)  |\n").append("| Liste service-site |   (x)  |\n").append("\n").append("\\\\");
+        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso ").append(declarationDataBean.getLinkeoMail()).append(" |   (x)  |\n").append("| Liste service-site |   (x)  |\n").append("\n").append(" \\\\ ");
 
 
         if (StringUtils.isNotBlank(declaration.getUidUser())) {
-            descrption.append("\n" + "\\\\\n" + "\n" + "|| LDAP (copier les droits de )  ||_____Fait_____||\n" + "|  uid (").append(declaration.getUidUser()).append(")  |   (/)  |\n");
+            descrption.append("\n" + " \\\\ \n" + "\n" + "|| LDAP (copier les droits de )  ||_____Fait_____||\n" + "|  uid (").append(declaration.getUidUser()).append(")  |   (/)  |\n");
         } else {
-            descrption.append("\n" + "\\\\\n" + "\n" + "|| LDAP (copier les droits de )  ||_____Fait_____||\n" + "|  uid ").append("  |   (x)  |\n");
+            descrption.append("\n" + " \\\\ \n" + "\n" + "|| LDAP (copier les droits de )  ||_____Fait_____||\n" + "|  uid (___)").append("  |   (x)  |\n");
         }
 
         String done = "(x)";
@@ -173,9 +196,9 @@ public class Utils {
         descrption.append("|  Associer le bon job  |   " + done + "  |\n").append("\n").append("\\\\\n");
 
         if (declarationDataBean.getTelLinkeo() != null) {
-            descrption.append("\\\\\n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro:").append(declarationDataBean.getTelLinkeo()).append(")  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n").append("\\\\");
+            descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro: ").append(declarationDataBean.getTelLinkeo()).append(")  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n").append(" \\\\ ");
         } else {
-            descrption.append("\\\\\n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix ").append("  |  (x)  |\n").append("\n").append("\\\\");
+            descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro: ___)").append("  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n").append(" \\\\ ");
         }
 
         done = "(x)";
@@ -190,20 +213,34 @@ public class Utils {
             }
         }
         if (declaration.getUidUser() != null) {
-            descrption.append("\n" + "\\\\\n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé (").append(declaration.getUidUser()).append(") |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  (x)  |\n").append("\\\\");
+            descrption.append("\n" + " \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé (").append(declaration.getUidUser()).append(") |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  (x)  |\n").append(" \\\\ ");
         } else {
-            descrption.append("\n" + "\\\\\n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé ").append(" |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  (x)  |\n").append("\\\\");
+            descrption.append("\n" + " \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé ").append(" |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  (x)  |\n").append(" \\\\ ");
         }
 
-        descrption.append(" \\\\ \\\\ *Informations supplémentaires* \\\\ \\\\");
+        descrption.append(" \\\\ *Check list* \\\\ \\\\ \n");
+        descrption.append(" * (x) Le pc est bien nommé\n");
+        descrption.append(" * (x) Le mot de passe admin est bien changé\n");
+        descrption.append(" * (x) Le module 3G fonctionne\n");
+        descrption.append(" * (x) Thunderbird est configuré avec l'adresse mail du commercial\n");
+        descrption.append(" * (x) La signature mail du commercial est bien configurée dans thunderbird\n");
+        descrption.append(" * (x) Le dernier patch page jaune est appliqué\n");
+        descrption.append(" * (x) L'UID du commercial est bien mis dans le fichier commandepj.properties\n");
+        descrption.append(" * (x) L'adresse mail est bien configurée sur le téléphone du commercial\n");
+        descrption.append(" * (x) Les accès LDAP fonctionnent correctement avec connexion au CRM et GLPI\n  \\\\ ");
+
+        descrption.append(" \\\\ \\\\ *Informations supplémentaires* \\\\ ");
         if (StringUtils.isNotBlank(declarationDataBean.getDepartement())) {
-            descrption.append("Départements : *").append(declarationDataBean.getDepartement()).append("*").append("");
+            descrption.append(" \\\\ Départements : *").append(declarationDataBean.getDepartement()).append("*").append("");
         }
         if (StringUtils.isNotBlank(declarationDataBean.getPersonalTel())) {
             descrption.append(" \\\\ \\\\ Téléphone personnel : *").append(declarationDataBean.getPersonalTel()).append("*").append("");
         }
-        if (declarationDataBean.getDateOfarrivalParisTraing() != null) {
-            descrption.append(" \\\\ \\\\ Date d'arrivée formation Paris : *").append(formater.format(declarationDataBean.getDateOfarrivalParisTraing())).append("*").append("");
+        if (StringUtils.isNotBlank(declarationDataBean.getPersonalMail())) {
+            descrption.append(" \\\\ \\\\ Email personnel : *").append(declarationDataBean.getPersonalMail()).append("*").append("");
+        }
+        if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
+            descrption.append(" \\\\ \\\\ Date d'arrivée formation Paris : *").append(formater.format(declarationDataBean.getDateOfarrivalParisTraining())).append("*").append("");
         }
         if (StringUtils.isNotBlank(declarationDataBean.getFirstWeekAccomp())) {
             descrption.append(" \\\\ \\\\ Première semaine d'accompagnement : *").append(declarationDataBean.getFirstWeekAccomp()).append("*").append("");
@@ -238,11 +275,16 @@ public class Utils {
             descrption.append("Date de départ : *").append(formater.format(declarationDataBean.getDateLeavingLinkeo())).append("*");
         }
 
+        descrption.append(" \\\\ \\\\ " + "\n" + "|| Hardware à récupérer  ||____Fourni____||\n");
+        descrption.append("| ").append("Poste de travail (Nom: ___ S/N: ___)").append(" |  (x)  |\n");
+        descrption.append("| ").append("Telephone portable (IMEI: ___ S/N: ___)").append(" |  (x)  |\n");
+        descrption.append("\n").append(" \\\\ ");
+
         List<Action> actions = actionService.findAllActionsOfDeclaration(declaration);
 
         descrption.append(" \\\\ *Accès à résilier* \\\\ ");
 
-        descrption.append("\n" + "\\\\\n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   (x)  |\n").append("| -Boite perso (forward vers email:com rester 1 semaine)- |   (x)  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   (x)  |\n").append("\n").append("\\\\");
+        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   (x)  |\n").append("| Boite perso (forward vers email: ___) |   (x)  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   (x)  |\n");
 
         String done = "(x)";
         for (Action action : actions) {
@@ -255,7 +297,7 @@ public class Utils {
                 break;
             }
         }
-        descrption.append("\n" + "\\\\\n" + "\n" + "|| LDAP  ||_____Fait_____||\n" + "|  Modifier le mot de passe (").append(")  |   " + done + "  |\n").append("| Rajouter l'attribut description, valeur 404 |   " + done + "  |\n");
+        descrption.append(" \\\\ \n" + "\n" + "|| LDAP  ||_____Fait_____||\n" + "|  Modifier le mot de passe ").append("  |   " + done + "  |\n").append("| Rajouter l'attribut description, valeur 404 |   " + done + "  |\n");
 
         done = "(x)";
         for (Action action : actions) {
@@ -268,9 +310,9 @@ public class Utils {
                 break;
             }
         }
-        descrption.append("|  Désassociation du job  |   " + done + "  |\n").append("\n").append("\\\\\n");
+        descrption.append("|  Désassociation du job  |   " + done + "  |\n").append("\n").append(" \\\\ ");
 
-        descrption.append("\\\\\n" + "\n" + "|| ORANGE  ||_____Libéré_____||\n" + "|  Libération abonnement voix ").append("  |  (x)  |\n").append("\n").append("\\\\");
+        descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Libéré_____||\n").append("| Libération abonnement voix (Numéro: ___) \n").append("* Nom: - libre -\n").append("* Prénom: - stock-site - |  (x)  |\n");
 
         done = "(x)";
         for (Action action : actions) {
@@ -283,7 +325,7 @@ public class Utils {
                 break;
             }
         }
-        descrption.append("\n" + "\\\\\n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Changement de mot de passe ").append(" |  " + done + "  |\n").append("| Retirer des groupes  |  (x)  |\n").append("\\\\");
+        descrption.append(" \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Changement de mot de passe ").append(" |  " + done + "  |\n").append("| Retirer des groupes  |  (x)  |\n").append(" \\\\ ");
 
         descrption.append(" \\\\ \\\\ *Pour finir le ticket merci de renseigner en commentaire les information de OCS et GLPI* \n");
         descrption.append("*Pour OCS merci de modifier le TAG et pareil pour le lieu dans GLPI*");
@@ -316,16 +358,30 @@ public class Utils {
         }
     }
 
-    public static String generateMessageArriveeBodyToRH(String firstName, String lastName, String poste) {
+    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean) {
 
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que ");
-        builder.append(firstName);
+        builder.append(declarationDataBean.getFirstName());
         builder.append(" ");
-        builder.append(lastName);
+        builder.append(declarationDataBean.getLastName());
         builder.append(" vient d'être enregistré(e) au poste de ");
-        builder.append(poste);
-        builder.append(".\n\nCordialement,\n\n");
+        builder.append(declarationDataBean.getJob());
+        builder.append(".\n\nVoici quelques informations complémentaires : \n\n");
+        builder.append("Adresse : ");
+        builder.append(declarationDataBean.getAddress());
+        builder.append(" ");
+        builder.append(declarationDataBean.getZip());
+        builder.append(", ");
+        builder.append(declarationDataBean.getCity());
+        builder.append("\nTéléphone personnel : ");
+        builder.append(declarationDataBean.getPersonalTel());
+        builder.append("\nEmail personnel : ");
+        builder.append(declarationDataBean.getPersonalMail());
+        builder.append("\nArrivée prévue : ");
+        SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
+        builder.append(formater.format(declarationDataBean.getDateBeginLinkeo()));
+        builder.append("\n\nCordialement,\n\n");
         builder.append("L'équipe support");
 
         return builder.toString();
@@ -346,7 +402,7 @@ public class Utils {
         return builder.toString();
     }
 
-    public static String generateMessageBodyToManager(String firstName, String lastName, String uid, String password) {
+    public static String generateMessageArriveeBodyToManager(String firstName, String lastName, String uid, String password) {
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que ");
         builder.append(firstName);
@@ -363,6 +419,46 @@ public class Utils {
         return builder.toString();
     }
 
+    public static String generateMessageArriveeBodyToSupport(String firstName, String lastName, String uid) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Nous vous informons que ");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" vient d'être enregistré(e) dans le LDAP, Jira et CRM.\n");
+        builder.append("Cliquez sur le lien suivant pour voir ses informations :\n\n");
+        builder.append("http://si-play1.linkeo.com:9000/people?uid=");
+        builder.append(uid);
+        builder.append("\n\nCordialement.");
+
+        return builder.toString();
+    }
+
+    public static String generateMessageUpdateUserBodyToSupport(String firstName, String lastName) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Nous vous informons que les modifications demandées concernant ");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" sont maintenant effectives dans LDAP, Jira et CRM.");
+        builder.append("\n\nCordialement.");
+
+        return builder.toString();
+    }
+
+    public static String generateMessageDeclarationsValidationBodyToSupport() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Des déclarations d'arrivée sont en attente de validation.\n");
+        builder.append("Cliquer sur le lien suivant pour y accéder :\n\n");
+        if (!CoreUtils.isEnvProd()) {
+            builder.append(GestusrConstants.URl_APP_DEV);
+        } else {
+            builder.append(GestusrConstants.URl_APP_PROD);
+        }
+        builder.append("\n\nCordialement.");
+        return builder.toString();
+    }
+
     public static String generateMessageDepart() {
         /*
          * to do chager la signature et l'implémentation du méthode
@@ -375,7 +471,12 @@ public class Utils {
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
         String summary = "";
         if (zone != null && organisation != null) {
-            summary = "Arrivée : Commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            String orga = organisation.getNomOrganisation().toUpperCase();
+            String nomZone = zone.getNomZone();
+            if (orga.equalsIgnoreCase("home")) {
+                nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
+            }
+            summary = "Arrivée : Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
         } else {
             summary = "Arrivée : Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
         }
@@ -388,7 +489,12 @@ public class Utils {
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
         String summary = "";
         if (zone != null && organisation != null) {
-            summary = "Départ : Commercial " + organisation.getNomOrganisation() + " - " + zone.getNomZone() + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            String orga = organisation.getNomOrganisation().toUpperCase();
+            String nomZone = zone.getNomZone();
+            if (orga.equalsIgnoreCase("home")) {
+                nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
+            }
+            summary = "Départ : Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
         } else {
             summary = "Départ : Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
         }
@@ -401,8 +507,18 @@ public class Utils {
         try {
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
             DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+            Date dueDate;
+            if (declarationDataBean.getDateLeavingLinkeo() != null) {
+                dueDate = declarationDataBean.getDateLeavingLinkeo();
+            }
+            else  if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
+                dueDate = declarationDataBean.getDateOfarrivalParisTraining();
+            }
+            else {
+                dueDate = declarationDataBean.getDateBeginLinkeo();
+            }
             JiraService jiraService = new JiraService();
-            JSONObject resultExecuteService = jiraService.createTicket(description, summary);
+            JSONObject resultExecuteService = jiraService.createTicket(description, summary, dueDate);
             String res = resultExecuteService.get("result").toString();
             ticketKey = resultExecuteService.get("message").toString();
             if (StringUtils.equalsIgnoreCase(res, "true")) {
@@ -482,6 +598,33 @@ public class Utils {
             j.setOu(attrs.get("ou").getAll());
             j.setCn(attrs.get("cn").get().toString());
             return j;
+        }
+    }
+
+    private enum ZoneAbbreviation {
+        AUTRE,
+        NO,
+        SO,
+        NE,
+        SE,
+        IDF;
+
+        public static ZoneAbbreviation getFromName(String zoneName) {
+            switch (zoneName.toLowerCase()) {
+                case "ouest":
+                    return NO;
+                case "sud-ouest":
+                    return SO;
+                case "nord-est":
+                    return NE;
+                case "sud-est":
+                    return SE;
+                case "ile-de-france":
+                    return IDF;
+                case "autre":
+                default:
+                    return AUTRE;
+            }
         }
     }
 }

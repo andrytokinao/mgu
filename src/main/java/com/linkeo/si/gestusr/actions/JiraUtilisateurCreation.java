@@ -29,7 +29,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
     @Autowired
     private DeclarationService declarationService;
 
-    private String[] params = {GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -46,8 +46,8 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         if (declaration != null) {
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString())
-                    && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), "null")
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())
+                    && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")
                     && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())
                     && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
                 try {
@@ -66,7 +66,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
 	                String password = Utils.generatePassword(firstName, lastName, date);
                     JiraService jiraService = new JiraService();
                     JSONObject resultExecuteService = jiraService.createUser(declaration.getUidUser(),
-                            jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), fullName, password);
+                            jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), fullName, password);
                     String res = resultExecuteService.get("result").toString();
                     if (StringUtils.equalsIgnoreCase(res, "true")) {
 	                    message = "add User to jira : success";

@@ -21,7 +21,7 @@ import org.springframework.stereotype.Repository;
 public class SiapcCrmUtilisateurCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
     private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo
-            , GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanPersonalMail
+            , GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanLinkeoMail
             , GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName};
 
     public String[] getParams() {
@@ -87,8 +87,8 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                     if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString())) {
                         crmUtilisateur.setVille(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
                     }
-                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString())) {
-                        crmUtilisateur.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
+                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())) {
+                        crmUtilisateur.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
                     }
                     if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())) {
                         crmUtilisateur.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());

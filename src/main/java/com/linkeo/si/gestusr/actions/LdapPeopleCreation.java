@@ -33,7 +33,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
         return priority;
     }
 
-    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanPersonalMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,  GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,  GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -84,8 +84,8 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         p.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " " + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString(), "null")) {
-                            p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanPersonalMail).toString());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                            p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
                         }
                         String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString();
                         String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString();

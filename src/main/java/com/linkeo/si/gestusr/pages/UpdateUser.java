@@ -7,6 +7,7 @@ package com.linkeo.si.gestusr.pages;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
+import com.linkeo.si.gestusr.actions.MailFinTraitementUpdateEnvoi;
 import com.linkeo.si.gestusr.actions.UpdateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
@@ -140,6 +141,14 @@ public class UpdateUser extends AbstractPage {
                         logger.debug("interface of the action  " + c.getName() + " find");
                         try {
                             Object obj = c.newInstance();
+                            if(obj.getClass().equals(MailFinTraitementUpdateEnvoi.class)) {
+                                //On envoie toujours un mail au support quand l'update est fait
+                                Method methodgetParams = obj.getClass().getMethod("getParams");
+                                Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
+                                Method methodGetPriority = obj.getClass().getMethod("getPriority");
+                                executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
+                            }
+                            else {
                             Method methodgetParams = obj.getClass().getMethod("getParams");
                             Object results = methodgetParams.invoke(obj);
                             if (results instanceof String[]) {
@@ -154,6 +163,7 @@ public class UpdateUser extends AbstractPage {
                                         break;
                                     }
                                 }
+                            }
                             }
                         } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
                             logger.error("Exception occurred", e);

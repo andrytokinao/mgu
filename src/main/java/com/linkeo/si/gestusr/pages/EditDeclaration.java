@@ -2,8 +2,12 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
+import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.commons.lang.StringUtils;
@@ -14,6 +18,7 @@ import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
+import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
@@ -46,12 +51,19 @@ public class EditDeclaration extends AbstractPage {
     @Component
     private FormDeclaration formDeclaration;
 
+    @Inject
+    protected PeopleDao peopleDao;
+
     @SessionState
     private boolean editFlag;
+
+    @Inject
+    protected OrganisationDao organisationDao;
 
     void onActivate(Long idDeclaration, boolean editFlag) {
         logger.info("Initialisation de la page editDeclaration");
         this.idDeclaration = idDeclaration;
+        declarationService.clear();
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             formDeclaration.setDonneesDeclaration(declaration.getDonnees());
@@ -103,8 +115,11 @@ public class EditDeclaration extends AbstractPage {
     String onSuccess() {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
+        declarationService.clear();
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
+        declarationDataBean.setLinkeoMail(Utils.generateMailLinkeo(peopleDao, declarationDataBean.getFirstName(),
+                declarationDataBean.getLastName()));
         String jsonDecDataBean = gson.toJson(declarationDataBean);
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
@@ -147,6 +162,31 @@ public class EditDeclaration extends AbstractPage {
                         }
                     }
                 }
+
+                Zone selectedZone = formDeclaration.getZone();
+                Organisation orga;
+                try {
+                    orga = organisationDao.findById(selectedZone.getOrgznisationId());
+                } catch (Exception e) {
+                    orga = null;
+                }
+                //  Create Jira Ticket
+                Utils.createTicketArrivee(declaration, selectedZone, orga, actionService);
+
+                // send message to RH
+                String sender;
+                String receiver;
+                if (CoreUtils.isEnvProd()) {
+                    sender = GestusrConstants.EMAIL_SUPPORT;
+                    receiver = GestusrConstants.EMAIL_RH;
+                } else {
+                    sender = GestusrConstants.EMAIL_DEV;
+                    receiver = GestusrConstants.EMAIL_DEV;
+                }
+                String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
+                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean);
+                Utils.sendEmail(sender, receiver, subject, message);
+
                 declaration.setState(DeclarationState.EN_COURS.toString());
                 declarationService.updateDeclaration(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());

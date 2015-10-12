@@ -31,9 +31,8 @@ public class DeclarationDataBean implements Cloneable {
     private String singleLaunch;
     private String zone;
     private String departement;
-    private Date dateOfarrivalParisTraing;
+    private Date dateOfarrivalParisTraining;
     private String hardware;
-    private String software;
     private String telLinkeo;
     private String job;
     private String oldJob;
@@ -41,6 +40,7 @@ public class DeclarationDataBean implements Cloneable {
     private Date dateLeavingLinkeo;
     private String password;
     private String description;
+    private String linkeoMail;
 
     public Date getDateLeavingLinkeo() {
         return dateLeavingLinkeo;
@@ -55,7 +55,8 @@ public class DeclarationDataBean implements Cloneable {
     }
 
     public void setFirstName(String firstName) {
-        this.firstName = firstName;
+        //Premiere lettre en Maj
+        this.firstName = firstName.substring(0, 1).toUpperCase() + firstName.substring(1).toLowerCase();
     }
 
     public String getLastName() {
@@ -63,7 +64,7 @@ public class DeclarationDataBean implements Cloneable {
     }
 
     public void setLastName(String lastName) {
-        this.lastName = lastName;
+        this.lastName = lastName.toUpperCase();
     }
 
     public String getAddress() {
@@ -170,12 +171,12 @@ public class DeclarationDataBean implements Cloneable {
         this.departement = departement;
     }
 
-    public Date getDateOfarrivalParisTraing() {
-        return dateOfarrivalParisTraing;
+    public Date getDateOfarrivalParisTraining() {
+        return dateOfarrivalParisTraining;
     }
 
-    public void setDateOfarrivalParisTraing(Date dateOfarrivalParisTraing) {
-        this.dateOfarrivalParisTraing = dateOfarrivalParisTraing;
+    public void setDateOfarrivalParisTraining(Date dateOfarrivalParisTraining) {
+        this.dateOfarrivalParisTraining = dateOfarrivalParisTraining;
     }
 
     public String getHardware() {
@@ -184,14 +185,6 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setHardware(String hardware) {
         this.hardware = hardware;
-    }
-
-    public String getSoftware() {
-        return software;
-    }
-
-    public void setSoftware(String software) {
-        this.software = software;
     }
 
     public String getTelLinkeo() {
@@ -249,6 +242,14 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getLinkeoMail() {
+        return linkeoMail;
+    }
+
+    public void setLinkeoMail(String linkeoMail) {
+        this.linkeoMail = linkeoMail;
     }
 }
 

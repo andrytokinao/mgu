@@ -33,9 +33,6 @@ public class AddDeclaration extends AbstractPage {
     @SessionState
     private boolean editFlag;
 
-    @Inject
-    protected OrganisationDao organisationDao;
-
     void setupRender() {
         editFlag = true;
     }
@@ -61,38 +58,14 @@ public class AddDeclaration extends AbstractPage {
     public String onSuccess() {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
+
         declarationDataBean.setJob("" + formDeclaration.getJob().getLabel());
         Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
-
-        Zone selectedZone = formDeclaration.getZone();
-        Organisation orga;
-        try {
-            orga = organisationDao.findById(selectedZone.getOrgznisationId());
-        }
-        catch (Exception e) {
-            orga = null;
-        }
-        //  Create Jira Ticket
-        Utils.createTicketArrivee(declaration, selectedZone, orga, actionService);
 
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.updateDeclaration(declaration);
         logger.info("update  state of declaration from StandBy to A_valider -----> success ");
 
-        // send message to RH
-        String sender;
-        String receiver;
-        if (CoreUtils.isEnvProd()) {
-            sender = GestusrConstants.EMAIL_SUPPORT;
-            receiver = GestusrConstants.EMAIL_RH;
-        } else {
-            sender = GestusrConstants.EMAIL_DEV;
-            receiver = GestusrConstants.EMAIL_DEV;
-        }
-        String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
-        String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean.getFirstName(),
-                declarationDataBean.getLastName(), declarationDataBean.getJob());
-        Utils.sendEmail(sender, receiver, subject, message);
         return "Index";
     }
 }

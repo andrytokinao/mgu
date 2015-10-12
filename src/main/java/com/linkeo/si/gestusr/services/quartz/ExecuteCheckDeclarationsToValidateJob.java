@@ -1,0 +1,51 @@
+package com.linkeo.si.gestusr.services.quartz;
+
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.*;
+import org.quartz.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.quartz.QuartzJobBean;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.util.List;
+
+/**
+ * Created by tvillard on 16/09/2015.
+ */
+public class ExecuteCheckDeclarationsToValidateJob extends QuartzJobBean implements StatefulJob, InterruptableJob {
+
+    protected Logger log = LoggerFactory.getLogger(this.getClass());
+
+    @Override
+    protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
+        try {
+            DeclarationService declarationService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
+            declarationService.clear();
+
+            if (declarationService != null) {
+                List<Declaration> declarationsToValidate = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER);
+                if (!declarationsToValidate.isEmpty()) {
+                    String emailSupport = GestusrConstants.EMAIL_SUPPORT;
+                    if (!CoreUtils.isEnvProd()) {
+                        emailSupport = GestusrConstants.EMAIL_DEV;
+                    }
+                 String   msgBody = Utils.generateMessageDeclarationsValidationBodyToSupport();
+
+                    Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, GestusrConstants.MESSAGE_DECLARATIONS_VALIDATION_SUBJECT, msgBody);
+                }
+            } else {
+                log.error("Error while extracting Service declarationService");
+            }
+
+        } catch (Exception e) {
+            log.error("Exception occurred", e);
+        }
+    }
+
+    @Override
+    public void interrupt() throws UnableToInterruptJobException {
+
+    }
+}
