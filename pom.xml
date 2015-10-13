@@ -601,7 +601,7 @@
 		<dependency>
 			<groupId>net.sourceforge.htmlunit</groupId>
 			<artifactId>htmlunit</artifactId>
-			<scope>compile</scope>
+			<version>2.18</version>
 		</dependency>
 
     </dependencies>

@@ -15,7 +15,7 @@
             &nbsp;
             <t:security.ifuserinrole role="ROLE_RH">
                 <t:pagelink page="DepartDeclaration"><img src="${context:images/Button-Close-icon.png}" width="20"
-                                                   height="20"/> ${message:declarer_depart}</t:pagelink>
+                                                          height="20"/> ${message:declarer_depart}</t:pagelink>
             </t:security.ifuserinrole>
 
             <div class="eg">
@@ -23,22 +23,16 @@
                 <!--  The row(s) of tabs. -->
 
                 <ul t:id="tabs" t:type="any" class="nav nav-tabs">
-
                     <t:if test="userValidate">
-                        <li class="active">
-                            <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
-                        </li>
-                        <li>
-                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
+                        <li class="${toValidateTabActive}">
+                            <t:actionlink t:id="toValidateTab">${message:declar_for_validation}</t:actionlink>
                         </li>
                     </t:if>
-                    <t:if test="!userValidate">
-                        <li class="active">
-                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
-                        </li>
-                    </t:if>
-                    <li>
-                        <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois}</a>
+                    <li class="${inProgressTabActive}">
+                        <t:actionlink t:id="inProgressTab">${message:declar_encours_traitement}</t:actionlink>
+                    </li>
+                    <li class="${traitedTabActive}">
+                        <t:actionlink t:id="traitedTab">${message:declar_traitees_moins_un_mois}</t:actionlink>
                     </li>
                 </ul>
 
@@ -46,13 +40,15 @@
 
                 <div class="tab-content">
                     <t:security.ifuserinrole role="ROLE_CAN_VALIDATE">
-                        <div id="tab1" class="tab-pane active">
+                        <div id="toValidateTabContent" class="${tabPaneForTab1}">
                             <div class="eg largfixe">
-                                <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
+                                <table t:type="grid" t:id="gridToValidateDeclarations"
+                                       t:source="listDeclarationForValidation" t:row="declaration"
                                        t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top">
                                     <p:actionCell>
                                         <t:pagelink page="EditDeclaration" context="[declaration.id,true]"><img
-                                                src="${context:images/edit.png}" width="20" height="20"/></t:pagelink><br/>
+                                                src="${context:images/edit.png}" width="20" height="20"/></t:pagelink>
+                                        <br/>
                                     </p:actionCell>
 
                                     <p:creatorFisrAndLastNameCell>
@@ -64,7 +60,7 @@
                                     </p:userFisrAndLastNameCell>
                                     <p:jiraTicketCell>
                                         <a href="${getUrlTicket(declaration.jiraTicket)}"
-                                           data-toggle="tab">${declaration.jiraTicket}</a>
+                                           target="_blank">${declaration.jiraTicket}</a>
                                     </p:jiraTicketCell>
 
                                 </table>
@@ -72,13 +68,15 @@
 
                         </div>
                     </t:security.ifuserinrole>
-                    <div id="tab2" class="${tabPaneForTab2}">
+                    <div id="inProgressTabContent" class="${tabPaneForTab2}">
                         <div class="eg largfixe">
-                            <table t:type="grid" t:source="listDeclarationsInProgress" t:row="declaration"
+                            <table t:type="grid" t:id="gridInProgressDeclarations" t:source="listDeclarationsInProgress"
+                                   t:row="declaration"
                                    t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top">
                                 <p:actionCell>
                                     <t:pagelink page="EditDeclaration" context="[declaration.id,false]"><img
-                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:pagelink><br/>
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:pagelink>
+                                    <br/>
                                 </p:actionCell>
                                 <p:creatorFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
@@ -89,7 +87,7 @@
                                 </p:userFisrAndLastNameCell>
                                 <p:jiraTicketCell>
                                     <a href="${getUrlTicket(declaration.jiraTicket)}"
-                                       data-toggle="tab">${declaration.jiraTicket}</a>
+                                       target="_blank">${declaration.jiraTicket}</a>
                                 </p:jiraTicketCell>
 
                             </table>
@@ -98,13 +96,15 @@
                     </div>
 
 
-                    <div id="tab3" class="tab-pane">
+                    <div id="traitedTabContent" class="${tabPaneForTab3}">
                         <div class="eg largfixe">
-                            <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
+                            <table t:type="grid" t:id="gridTraitedDeclarations" t:source="listTraitedDeclarations"
+                                   t:row="declaration"
                                    t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top">
                                 <p:actionCell>
                                     <t:pagelink page="EditDeclaration" context="[declaration.id,false]"><img
-                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:pagelink><br/>
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:pagelink>
+                                    <br/>
                                 </p:actionCell>
                                 <p:creatorFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
@@ -115,7 +115,7 @@
                                 </p:userFisrAndLastNameCell>
                                 <p:jiraTicketCell>
                                     <a href="${getUrlTicket(declaration.jiraTicket)}"
-                                       data-toggle="tab">${declaration.jiraTicket}</a>
+                                       target="_blank">${declaration.jiraTicket}</a>
                                 </p:jiraTicketCell>
                                 <t:if test="userUpdate">
                                     <p:typeDeclarationCell>
@@ -124,9 +124,7 @@
                                 </t:if>
                             </table>
                         </div>
-
                     </div>
-
                 </div>
             </div>
         </div>

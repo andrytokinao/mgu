@@ -59,21 +59,8 @@ public class Utils {
     }
 
     public static String generatePassword(String rawFirstName, String rawLastName, Date arrivalDate) {
-        String firstName = StringUtils.defaultIfEmpty(cleanUp(rawFirstName), "john");
-        String lastName = StringUtils.defaultIfEmpty(cleanUp(rawLastName), "doe");
 
-        StringBuilder builder = new StringBuilder();
-
-        builder.append(StringUtils.left(firstName, 3));
-        builder.append(StringUtils.left(lastName, 3));
-
-        builder.append('@');
-
-        //arrivalDate de la forme yyyy-MM-dd'T'HH:mm:ssz, on veut recuperer le jour et le mois
-        builder.append(String.format("%02d", DateUtils.extractDay(arrivalDate)));
-        builder.append(String.format("%02d", DateUtils.extractMonth(arrivalDate)));
-
-        char[] pswd = RandomPasswordGenerator.generatePswd(8, 8, 0, 4, 1);
+        char[] pswd = RandomPasswordGenerator.generatePswd(10, 10, 0, 3, 1);
         return new String(pswd);
     }
 

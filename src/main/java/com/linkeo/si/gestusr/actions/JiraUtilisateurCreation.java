@@ -29,6 +29,9 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
     @Autowired
     private DeclarationService declarationService;
 
+    @Autowired
+    private PeopleDao peopleDao;
+
     private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
@@ -63,7 +66,8 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
 			                date = declaration.getDateCreation();
 		                }
 	                }
-	                String password = Utils.generatePassword(firstName, lastName, date);
+                    People people = peopleDao.findByUid(declaration.getUidUser());
+                    String password = people.getUserpassword();
                     JiraService jiraService = new JiraService();
                     JSONObject resultExecuteService = jiraService.createUser(declaration.getUidUser(),
                             jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), fullName, password);

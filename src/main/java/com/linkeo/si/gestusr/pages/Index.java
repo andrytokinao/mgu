@@ -5,7 +5,6 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 06/05/2015.
  */
 
-import com.linkeo.si.commons.directory.JobsDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -16,19 +15,18 @@ import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import net.sf.json.JSONObject;
-import org.apache.tapestry5.SymbolConstants;
+import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.InjectPage;
+import org.apache.tapestry5.annotations.Persist;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.beaneditor.BeanModel;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
-import org.apache.tapestry5.ioc.annotations.Symbol;
 import org.apache.tapestry5.services.BeanModelSource;
-import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
-import org.apache.tapestry5.services.javascript.JavaScriptSupport;
+import org.apache.tapestry5.services.Response;
 import org.slf4j.Logger;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -38,6 +36,10 @@ import java.util.List;
 @Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
 public class Index {
 
+    enum DeclarationTab {
+        TO_VALIDATE, IN_PROGRESS, TRAITED;
+    }
+
     @Property
     private String urlTicket;
 
@@ -45,13 +47,7 @@ public class Index {
     private PeopleDao pdao;
 
     @Inject
-    private JobsDao jdao;
-
-    @Inject
     private DeclarationService declarationService;
-
-    @Inject
-    private JavaScriptSupport javaScriptSupport;
 
     @Inject
     private SecurityService securityService;
@@ -59,13 +55,8 @@ public class Index {
     @Inject
     private Logger logger;
 
-    @Inject
-    private AjaxResponseRenderer ajaxResponseRenderer;
-
-    @Property
-    @Inject
-    @Symbol(SymbolConstants.TAPESTRY_VERSION)
-    private String tapestryVersion;
+    @Persist(PersistenceConstants.FLASH)
+    private DeclarationTab selectedTab;
 
     @Property
     private Declaration declaration;
@@ -73,12 +64,10 @@ public class Index {
     @Property
     private boolean editFlag;
 
+    @Inject
+    private Response response;
+
     public Index() {
-    }
-
-
-    void afterRender() {
-        //javaScriptSupport.require("bootstrap/tab");
     }
 
     @Inject
@@ -162,8 +151,7 @@ public class Index {
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
         gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
-                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation,
-                GestusrConstants.declarationJiraTicket, GestusrConstants.action);
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 
@@ -222,15 +210,95 @@ public class Index {
         return securityService.isUserInRole("ROLE_CAN_UPDATE");
     }
 
-    public String getTabPaneforTab2() {
+    public String getTabPaneforTab1() {
 
-        boolean canValidate = securityService.isUserInRole("ROLE_CAN_VALIDATE");
-        if (canValidate) {
-            return "tab-pane";
-        } else {
+        if (selectedTab != null && selectedTab.equals(DeclarationTab.TO_VALIDATE)) {
             return "tab-pane active";
+        } else if (selectedTab == null
+                && securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
+            return "tab-pane active";
+        } else {
+            return "tab-pane";
         }
     }
 
+    public String getTabPaneforTab2() {
 
+        if (selectedTab != null && selectedTab.equals(DeclarationTab.IN_PROGRESS)) {
+            return "tab-pane active";
+        } else if (selectedTab == null
+                && !securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
+            return "tab-pane active";
+        } else {
+            return "tab-pane";
+        }
+    }
+
+    public String getTabPaneforTab3() {
+
+        if (selectedTab != null && selectedTab.equals(DeclarationTab.TRAITED)) {
+            return "tab-pane active";
+        } else {
+            return "tab-pane";
+        }
+    }
+
+    public String getToValidateTabActive() {
+
+        if ((selectedTab != null && selectedTab.equals(DeclarationTab.TO_VALIDATE))
+                || (selectedTab == null && isUserValidate())) {
+            return "active";
+        }
+        return "";
+    }
+
+    public String getInProgressTabActive() {
+        if ((selectedTab != null && selectedTab.equals(DeclarationTab.IN_PROGRESS))
+                || (selectedTab == null && !isUserValidate())) {
+            return "active";
+        }
+        return "";
+    }
+
+    public String getTraitedTabActive() {
+        if (selectedTab != null && selectedTab.equals(DeclarationTab.TRAITED)) {
+            return "active";
+        }
+        return "";
+    }
+
+    public void onActivate(DeclarationTab declarationTab) {
+        this.selectedTab = declarationTab;
+    }
+
+    public DeclarationTab onPassivate() {
+        return this.selectedTab;
+    }
+
+    void onActionFromToValidateTab() {
+        selectedTab = DeclarationTab.TO_VALIDATE;
+        try {
+            response.sendRedirect("#toValidateTabContent");
+        } catch (IOException e) {
+            logger.error(e.getMessage());
+        }
+    }
+
+    void onActionFromInProgressTab() {
+        selectedTab = DeclarationTab.IN_PROGRESS;
+        try {
+            response.sendRedirect("#inProgressTabContent");
+        } catch (IOException e) {
+            logger.error(e.getMessage());
+        }
+    }
+
+    void onActionFromTraitedTab() {
+        selectedTab = DeclarationTab.TRAITED;
+        try {
+            response.sendRedirect("#traitedTabContent");
+        } catch (IOException e) {
+            logger.error(e.getMessage());
+        }
+    }
 }

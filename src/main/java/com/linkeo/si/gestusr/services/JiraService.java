@@ -4,6 +4,8 @@ package com.linkeo.si.gestusr.services;
  * Created by tvillard on 04/09/2015.
  */
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
@@ -64,7 +66,8 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
 
         TicketUserCreationDataBean ticketData = new TicketUserCreationDataBean(key, description, summary, uidCreateur, date);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_TICKET));
-        parameters.add(new NameValuePair(REQUEST_PARAM_MANAGEDBEAN, JSONObject.fromObject(ticketData).toString()));
+        Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+        parameters.add(new NameValuePair(REQUEST_PARAM_MANAGEDBEAN, gson.toJson(ticketData).toString()));
 
         return parameters.toArray(new NameValuePair[parameters.size()]);
     }
