@@ -56,7 +56,9 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setFirstName(String firstName) {
         //Premiere lettre en Maj
-        this.firstName = firstName.substring(0, 1).toUpperCase() + firstName.substring(1).toLowerCase();
+        if (firstName != null && firstName.length() > 1) {
+            this.firstName = firstName.substring(0, 1).toUpperCase() + firstName.substring(1).toLowerCase();
+        }
     }
 
     public String getLastName() {
