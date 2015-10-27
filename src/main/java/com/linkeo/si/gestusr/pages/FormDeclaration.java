@@ -17,14 +17,12 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.gestusr.utils.tapestry.*;
 import org.apache.log4j.Logger;
-import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Persist;
@@ -172,6 +170,10 @@ public class FormDeclaration {
                 if (userJob != null) {
                     List<JobsList> subJobs = userJob.getSubJobs();
                     allJobs.addAll(subJobs);
+                    if (userIdZone != null && userIdZone != 5) {
+                        //Pour la zone autre que Ile de France, on enlève le job Commercial DOM TOM
+                        allJobs.remove(JobsList.DOMTOM);
+                    }
                 }
 
                 List<Zone> zones = zoneDao.findAll();
@@ -214,6 +216,7 @@ public class FormDeclaration {
                 String lastName = user.getLastName();
                 String firstName = user.getFirstName();
                 String linkeoMail = user.getEmail();
+                String linkeoTel = user.getTelephoneNumber();
                 String adress = null;
                 String city = null;
                 String zip = null;
@@ -232,6 +235,12 @@ public class FormDeclaration {
                     }
                     if (linkeoMail == null || linkeoMail.isEmpty()) {
                         linkeoMail = crmUser.getEmail();
+                    }
+                    if (linkeoTel == null || linkeoTel.isEmpty() || linkeoTel.equals("null")) {
+                        linkeoTel = crmUser.getMobile();
+                        if (linkeoTel == null || linkeoTel.isEmpty() || linkeoTel.equals("null")) {
+                            linkeoTel = "";
+                        }
                     }
                     adress = crmUser.getAdresse();
                     city = crmUser.getVille();
@@ -262,11 +271,23 @@ public class FormDeclaration {
                         declarationDataBean.setIdCDS(idCDS.toString());
                     }
                     allCDS = commercialDao.findAllCDS();
+                    Commercial toRemove = null;
+                    for (Commercial commercial : allCDS) {
+                        if (commercial.getUidCommercial().equals(commercialUser.getUidCommercial())) {
+                            toRemove = commercial;
+                            break;
+                        }
+                    }
+                    //Si la personne recherchée est un CDS, on l'enlève de la liste
+                    if (toRemove != null) {
+                        allCDS.remove(toRemove);
+                    }
                 }
 
                 declarationDataBean.setLastName(lastName);
                 declarationDataBean.setFirstName(firstName);
                 declarationDataBean.setLinkeoMail(linkeoMail);
+                declarationDataBean.setTelLinkeo(linkeoTel);
                 declarationDataBean.setAddress(adress);
                 declarationDataBean.setCity(city);
                 declarationDataBean.setZip(zip);
@@ -297,6 +318,10 @@ public class FormDeclaration {
                         }
                     }
                 }
+                if (userIdZone != null && userIdZone != 5) {
+                    //Pour la zone autre que Ile de France, on enlève le job Commercial DOM TOM
+                    allJobs.remove(JobsList.DOMTOM);
+                }
             }
             oldDeclarationDataBean = (DeclarationDataBean) declarationDataBean.clone();
         }
@@ -325,8 +350,7 @@ public class FormDeclaration {
     public Zone getZone() {
         try {
             return zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             return null;
         }
     }
@@ -341,10 +365,9 @@ public class FormDeclaration {
     }
 
     public boolean isZoneEditable() {
-        if (!editFlag) {
+        if (!editFlag || updateFlag) {
             return false;
         }
-
         People currentUser = securityService.getPeopleFromUserID();
         Name name = peopleDao.buildFullDn(currentUser.getUid());
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
@@ -360,6 +383,7 @@ public class FormDeclaration {
 
         // Si la déclaration est non nulle, on est en validation/edition.
         // Les informations sont éditables quelles qu'elles soient
+        //Les CDS et CDZ ne peuvent pas modifier la zone
         return selectedZone == null || donneesDeclaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
                 || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN");
     }
@@ -412,7 +436,7 @@ public class FormDeclaration {
     }
 
     public SelectModel getCommercialModel() {
-        return (new CommercialModel(allCDS, crmDao));
+        return (new CommercialModel(allCDS, crmDao, zoneDao));
     }
 
     public CommercialEncoder getCommercialEncoder() {
@@ -437,15 +461,28 @@ public class FormDeclaration {
     }
 
     public void validateForm(Form form) {
+        if (selectedZone == null) {
+            //Test uniquement pour la selectedZone car c'est le seul champ qui peut etre disabled et donc non setté a un moment donnée
+            String zoneId = declarationDataBean.getZone();
+            if (zoneId != null) {
+                selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
+            }
+        }
         if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
             form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent dépendre d'un CDS.");
         }
         if (selectedJob != null && selectedZone != null) {
             Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
-            if (zoneOrga.getNomOrganisation().equals("Home") && !selectedJob.isHome()) {
+            if (zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && !selectedJob.isHome()) {
                 form.recordError(selectedZoneComponent, "Une zone 'Office' ne peut pas être associée à un job 'Home'.");
-            } else if (!zoneOrga.getNomOrganisation().equals("Home") && selectedJob.isHome()) {
+            } else if (!zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && selectedJob.isHome()) {
                 form.recordError(selectedZoneComponent, "Une zone 'Home' ne peut pas être associée à un job 'Office'.");
+            }
+
+            if (selectedJob.isHome() && selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
+                if (selectedCDS.getZone() != selectedZone.getIdZone()) {
+                    form.recordError(selectedCDSComponent, "La zone sélectionnée doit correspondre à celle du CDS.");
+                }
             }
         }
     }

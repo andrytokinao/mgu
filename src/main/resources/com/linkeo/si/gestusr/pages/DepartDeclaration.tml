@@ -1,4 +1,4 @@
-<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
                title="Déclaration d'un départ">
 
     <style type="text/css">
@@ -19,10 +19,10 @@
                     <table>
                         <tr>
                             <td>
-                                <t:label for="userUID">${message:search_user} &nbsp;</t:label>
+                                <t:label for="searchUser">${message:search_user} &nbsp;</t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="userUID" t:value="userUID" size="50"/>
+                                <t:textfield t:id="searchUser" t:value="searchText" size="50"/>
                             </td>
                             <td>
                                 <input type="submit" value="${message:button_search}" t:id="searchSubmitType"/>
@@ -35,10 +35,39 @@
                                 </td>
                             </tr>
                         </t:if>
+                        <t:if test="multipleUsersFound">
+                            <tr>
+                                <td colspan="3">
+                                    <table align="left" t:type="grid" t:id="foundUsersOnSearch"
+                                           t:source="foundUsers" t:row="people"
+                                           t:model="peopleModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                        <p:uidCell>
+                                            ${people.uid}
+                                        </p:uidCell>
+
+                                        <p:nameCell>
+                                            ${people.displayName}
+                                        </p:nameCell>
+
+                                        <p:emailCell>
+                                            ${people.email}
+                                        </p:emailCell>
+                                        <p:jobCell>
+                                            ${getUserJob(people)}
+                                        </p:jobCell>
+                                        <p:actionCell>
+                                            <a t:type="pagelink" t:page="DepartDeclaration" t:context="people.uid">
+                                                <img src="${context:images/afficher.jpg}" width="20" height="20" title="Voir"/>
+                                            </a>
+                                        </p:actionCell>
+                                    </table>
+                                </td>
+                            </tr>
+                        </t:if>
                         <t:if test="!userFound">
                             <tr>
                                 <td>
-                                    <input type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
+                                    <input align="center" type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
                                 </td>
                             </tr>
                         </t:if>
@@ -53,7 +82,7 @@
                                     <t:FormDeclaration t:id="formDeclaration"/>
                                 </td>
                             </tr>
-                            <tr class ="row1">
+                            <tr class="row1">
                                 <td>
                                     <table>
                                         <tr>

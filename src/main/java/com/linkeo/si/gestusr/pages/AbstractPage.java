@@ -2,28 +2,29 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.Jobs;
+import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.services.SearchService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
-import com.linkeo.si.gestusr.utils.Actionstate;
-import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
 import org.apache.log4j.Logger;
-import org.apache.tapestry5.annotations.InjectPage;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.beaneditor.BeanModel;
+import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
+import org.apache.tapestry5.services.BeanModelSource;
+import org.springframework.ldap.core.LdapTemplate;
 
+import javax.naming.Name;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.Date;
+import java.util.*;
 
 /**
  * Created by tvillard on 11/09/2015.
@@ -40,6 +41,31 @@ public abstract class AbstractPage {
 
     @Inject
     protected DeclarationService declarationService;
+
+    @Inject
+    protected PeopleDao peopleDao;
+
+    @Inject
+    private LdapTemplate ldapTemplate;
+
+    @Inject
+    private BeanModelSource beanModelSource;
+
+    @Inject
+    private Messages messages;
+
+    @Property
+    private People people;
+
+    @Inject
+    private SearchService searchService;
+
+    protected People currentUser;
+
+    protected List<People> foundUsers;
+
+    @Property
+    protected String searchText;
 
     protected void executeAddActions(Object obj, Declaration declaration, Method methodBuildJsonData, Method methodGetPriority, Method methodgetParams, Actionstate actionstate) throws InvocationTargetException, IllegalAccessException, NoSuchFieldException {
         Action action = new Action();
@@ -70,5 +96,51 @@ public abstract class AbstractPage {
         logger.info("adding declaration with StandBy state -----> success ");
 
         return declaration;
+    }
+
+    public BeanModel<People> getPeopleModel() {
+
+        BeanModel<People> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(People.class, messages);
+
+        gridDataBeanForValidationModel.add(GestusrConstants.action, null);
+        gridDataBeanForValidationModel.add("job", null);
+        gridDataBeanForValidationModel.include("UID", "displayName", "job", "email", GestusrConstants.action);
+        return gridDataBeanForValidationModel;
+    }
+
+    public String getUserJob(People people) {
+        Name name = peopleDao.buildFullDn(people.getUid());
+        List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
+        if (!jobsForUser.isEmpty()) {
+            for (Jobs job : jobsForUser) {
+                return job.getCn();
+            }
+        }
+        return null;
+    }
+
+    protected List<People> searchUsers(String searchText) {
+        List<People> foundUsers = new ArrayList<>();
+        if (searchText != null) {
+            foundUsers = searchService.searchPeople(searchText);
+        }
+        return foundUsers;
+    }
+
+    public boolean isUserFound() {
+        return currentUser != null && currentUser.isActive();
+    }
+
+    public boolean isUserNotFound() {
+        return (searchText != null && currentUser == null && foundUsers != null && foundUsers.size() == 0) ||
+                (currentUser != null && !currentUser.isActive());
+    }
+
+    public boolean isMultipleUsersFound() {
+        return foundUsers != null && foundUsers.size() > 0;
+    }
+
+    public List<People> getFoundUsers() {
+        return foundUsers;
     }
 }

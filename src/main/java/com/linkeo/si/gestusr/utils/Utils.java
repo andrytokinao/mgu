@@ -142,24 +142,12 @@ public class Utils {
         descrption.append(" \\\\ \\\\ " + "\n" + "|| Hardware à fournir  ||____Fourni____||\n");
         descrption.append("| ").append("Poste de travail (Nom: ___ S/N: ___)").append(" |  (x)  |\n");
         descrption.append("| ").append("Telephone portable (IMEI: ___ S/N: ___)").append(" |  (x)  |\n");
-        String hardware = declarationDataBean.getHardware();
-        if (hardware != null) {
-            hardware = hardware.replace("\r\n", "\n");
-
-            String[] pieces = hardware.split("\n");
-            for (String piece : pieces) {
-                descrption.append("| ").append(piece).append(" |  (x)  |\n");
-            }
-        }
         descrption.append("\n").append(" \\\\ ");
 
         List<Action> actions = actionService.findAllActionsOfDeclaration(declaration);
 
         descrption.append(" \\\\ *Accès* ");
 
-//        if (declarationDataBean.getPersonalMail() != null) {
-//            descrption.append("\n" + "\\\\\n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso *").append(declarationDataBean.getPersonalMail()).append("* |   (x)  |\n").append("| Liste service-site |   (/)  |\n").append("\n").append("\\\\");
-//        }
         descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso ").append(declarationDataBean.getLinkeoMail()).append(" |   (x)  |\n").append("| Liste service-site |   (x)  |\n").append("\n").append(" \\\\ ");
 
 
@@ -180,12 +168,18 @@ public class Utils {
                 break;
             }
         }
-        descrption.append("|  Associer le bon job  |   " + done + "  |\n").append("\n").append("\\\\\n");
+        descrption.append("|  Associer le bon job  |   " + done + "  |\n").append("\n");
+        if (StringUtils.isNotBlank(declaration.getUidUser())) {
+            descrption.append(" *Informations LDAP* \\\\ \\\\ ");
+            descrption.append("http://si-play1.linkeo.com:9000/people?uid=");
+            descrption.append(declaration.getUidUser());
+            descrption.append(" \\\\ \\\\ ");
+        }
 
         if (declarationDataBean.getTelLinkeo() != null) {
-            descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro: ").append(declarationDataBean.getTelLinkeo()).append(")  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n").append(" \\\\ ");
+            descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro: ").append(declarationDataBean.getTelLinkeo()).append(")  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n");
         } else {
-            descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro: ___)").append("  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n").append(" \\\\ ");
+            descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Fait_____||\n" + "|  Attribution abonnement voix (Numéro: ___)").append("  |  (x)  |\n").append("| Test entrant |  (x)  |\n").append("| Test sortant  |  (x)  |\n").append("\n");
         }
 
         done = "(x)";
@@ -221,28 +215,19 @@ public class Utils {
             descrption.append(" \\\\ Départements : *").append(declarationDataBean.getDepartement()).append("*").append("");
         }
         if (StringUtils.isNotBlank(declarationDataBean.getPersonalTel())) {
-            descrption.append(" \\\\ \\\\ Téléphone personnel : *").append(declarationDataBean.getPersonalTel()).append("*").append("");
+            descrption.append(" \\\\ Téléphone personnel : *").append(declarationDataBean.getPersonalTel()).append("*").append("");
         }
         if (StringUtils.isNotBlank(declarationDataBean.getPersonalMail())) {
-            descrption.append(" \\\\ \\\\ Email personnel : *").append(declarationDataBean.getPersonalMail()).append("*").append("");
+            descrption.append(" \\\\ Email personnel : *").append(declarationDataBean.getPersonalMail()).append("*").append("");
         }
         if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-            descrption.append(" \\\\ \\\\ Date d'arrivée formation Paris : *").append(formater.format(declarationDataBean.getDateOfarrivalParisTraining())).append("*").append("");
+            descrption.append(" \\\\ Date d'arrivée formation Paris : *").append(formater.format(declarationDataBean.getDateOfarrivalParisTraining())).append("*").append("");
         }
-        if (StringUtils.isNotBlank(declarationDataBean.getFirstWeekAccomp())) {
-            descrption.append(" \\\\ \\\\ Première semaine d'accompagnement : *").append(declarationDataBean.getFirstWeekAccomp()).append("*").append("");
+        if (declarationDataBean.getSingleLaunch() != null) {
+            descrption.append(" \\\\ Date de lancement seul sur le terrain : *").append(formater.format(declarationDataBean.getSingleLaunch())).append("*").append("");
         }
-        if (StringUtils.isNotBlank(declarationDataBean.getWeekTraining())) {
-            descrption.append(" \\\\ \\\\ Semaine de formation : *").append(declarationDataBean.getWeekTraining()).append("*").append("");
-        }
-        if (StringUtils.isNotBlank(declarationDataBean.getSecondWeekTraing())) {
-            descrption.append(" \\\\ \\\\ Deuxième semaine d'accompagnement : *").append(declarationDataBean.getSecondWeekTraing()).append("*").append("");
-        }
-        if (StringUtils.isNotBlank(declarationDataBean.getSingleLaunch())) {
-            descrption.append(" \\\\ \\\\ Lancement seul sur le terrain : *").append(declarationDataBean.getSingleLaunch()).append("*").append("");
-        }
-        if (StringUtils.isNotBlank(declarationDataBean.getWeekOfRdv())) {
-            descrption.append(" \\\\ \\\\ Semaine de début prise des RDV par le CDA : *").append(declarationDataBean.getWeekOfRdv()).append("*").append("");
+        if (declarationDataBean.getWeekOfRdv() != null) {
+            descrption.append(" \\\\ Date de début prise des RDV par le CDA : *").append(formater.format(declarationDataBean.getWeekOfRdv())).append("*").append("");
         }
 
         descrption.append(" \\\\ \\\\ *Veuillez mettre en commentaire visible de Developers les accès complets (mdp - uid - login - messagerie)* \n");
@@ -365,6 +350,8 @@ public class Utils {
         builder.append(declarationDataBean.getPersonalTel());
         builder.append("\nEmail personnel : ");
         builder.append(declarationDataBean.getPersonalMail());
+        builder.append("\nEmail Linkeo : ");
+        builder.append(declarationDataBean.getLinkeoMail());
         builder.append("\nArrivée prévue : ");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
         builder.append(formater.format(declarationDataBean.getDateBeginLinkeo()));
@@ -381,7 +368,7 @@ public class Utils {
         builder.append(firstName);
         builder.append(" ");
         builder.append(lastName);
-        builder.append(" à partir du ");
+        builder.append(" à compter du ");
         builder.append(DateFormat.getDateInstance().format(dateDepart));
         builder.append(".\n\nCordialement,\n\n");
         builder.append("L'équipe support");
@@ -402,21 +389,6 @@ public class Utils {
         builder.append(password);
         builder.append("\n\nCordialement,\n\n");
         builder.append("L'équipe support");
-
-        return builder.toString();
-    }
-
-    public static String generateMessageArriveeBodyToSupport(String firstName, String lastName, String uid) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons que ");
-        builder.append(firstName);
-        builder.append(" ");
-        builder.append(lastName);
-        builder.append(" vient d'être enregistré(e) dans le LDAP, Jira et CRM.\n");
-        builder.append("Cliquez sur le lien suivant pour voir ses informations :\n\n");
-        builder.append("http://si-play1.linkeo.com:9000/people?uid=");
-        builder.append(uid);
-        builder.append("\n\nCordialement.");
 
         return builder.toString();
     }
@@ -444,13 +416,6 @@ public class Utils {
         }
         builder.append("\n\nCordialement.");
         return builder.toString();
-    }
-
-    public static String generateMessageDepart() {
-        /*
-         * to do chager la signature et l'implémentation du méthode
-         */
-        return "depart utilisateur";
     }
 
     public static String createTicketArrivee(Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {

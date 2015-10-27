@@ -5,7 +5,6 @@ package com.linkeo.si.gestusr.pages;
  */
 
 import com.linkeo.si.commons.directory.People;
-import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.MailFinTraitementUpdateEnvoi;
 import com.linkeo.si.gestusr.actions.UpdateUserAction;
@@ -14,20 +13,15 @@ import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class UpdateUser extends AbstractPage {
 
@@ -36,9 +30,6 @@ public class UpdateUser extends AbstractPage {
 
     @Component(id = "searchUserForm")
     private Form searchForm;
-
-    @Property
-    private People user;
 
     @Component(id = "searchSubmitType")
     private Submit searchSubmitType;
@@ -52,37 +43,37 @@ public class UpdateUser extends AbstractPage {
     @Component(id = "exitSubmitType2")
     private Submit exitSubmitType2;
 
-    @Property
-    private String userUID;
-
     @Component
     private FormDeclaration formDeclaration;
 
     @SessionState
     private boolean editFlag;
 
-    @Inject
-    protected PeopleDao peopleDao;
-
     void setupRender() {
-        if (userUID != null) {
+        if (currentUser != null) {
             editFlag = true;
             formDeclaration.setUpdateFlag(true);
-            formDeclaration.setUser(user);
+            formDeclaration.setUser(currentUser);
         }
     }
 
     String onPassivate() {
-        return userUID;
+        return searchText;
     }
 
-    void onActivate(String userUID) {
-        this.userUID = userUID;
-        if (userUID != null) {
-            try {
-                user = peopleDao.findByUid(userUID);
-            } catch (Exception e) {
-            }
+    void onActivate(String searchText) {
+        this.searchText = searchText;
+        foundUsers = searchUsers(this.searchText);
+        if (foundUsers.size() == 1) {
+            currentUser = foundUsers.get(0);
+            foundUsers.clear();
+        } else if (foundUsers.size() > 1) {
+            Collections.sort(foundUsers, new Comparator<People>() {
+                @Override
+                public int compare(People o1, People o2) {
+                    return o1.getLastName().compareTo(o2.getLastName());
+                }
+            });
         }
     }
 
@@ -121,12 +112,18 @@ public class UpdateUser extends AbstractPage {
                 (declarationDataBean.getIdCDS() != null && !declarationDataBean.getIdCDS().equals(oldDeclarationDataBean.getIdCDS()))) {
             updatedParameters.add(GestusrConstants.declarationDataBeanIdCDS);
         }
+        if (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().isEmpty() && !declarationDataBean.getTelLinkeo().equals("null")) {
+            if ((declarationDataBean.getTelLinkeo() == null && oldDeclarationDataBean.getTelLinkeo() != null) ||
+                    (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().equals(oldDeclarationDataBean.getTelLinkeo()))) {
+                updatedParameters.add(GestusrConstants.declarationDataBeanTelLinkeo);
+            }
+        }
 
         if (!updatedParameters.isEmpty()) {
             //Si aucun param mis à jour, rien à faire
-            if (user != null) {
+            if (currentUser != null) {
                 Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
-                declaration.setUidUser(user.getUid());
+                declaration.setUidUser(currentUser.getUid());
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.updateDeclaration(declaration);
 
@@ -141,29 +138,28 @@ public class UpdateUser extends AbstractPage {
                         logger.debug("interface of the action  " + c.getName() + " find");
                         try {
                             Object obj = c.newInstance();
-                            if(obj.getClass().equals(MailFinTraitementUpdateEnvoi.class)) {
+                            if (obj.getClass().equals(MailFinTraitementUpdateEnvoi.class)) {
                                 //On envoie toujours un mail au support quand l'update est fait
                                 Method methodgetParams = obj.getClass().getMethod("getParams");
                                 Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
                                 Method methodGetPriority = obj.getClass().getMethod("getPriority");
                                 executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
-                            }
-                            else {
-                            Method methodgetParams = obj.getClass().getMethod("getParams");
-                            Object results = methodgetParams.invoke(obj);
-                            if (results instanceof String[]) {
-                                String[] array = (String[]) results;
-                                List<String> strings = Arrays.asList(array);
-                                for (String param : updatedParameters) {
-                                    //Si la methode getParam de l'action contient au moins un des param modifiées, on ajoute l'action
-                                    if (strings.contains(param)) {
-                                        Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
-                                        Method methodGetPriority = obj.getClass().getMethod("getPriority");
-                                        executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
-                                        break;
+                            } else {
+                                Method methodgetParams = obj.getClass().getMethod("getParams");
+                                Object results = methodgetParams.invoke(obj);
+                                if (results instanceof String[]) {
+                                    String[] array = (String[]) results;
+                                    List<String> strings = Arrays.asList(array);
+                                    for (String param : updatedParameters) {
+                                        //Si la methode getParam de l'action contient au moins un des param modifiées, on ajoute l'action
+                                        if (strings.contains(param)) {
+                                            Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
+                                            Method methodGetPriority = obj.getClass().getMethod("getPriority");
+                                            executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
+                                            break;
+                                        }
                                     }
                                 }
-                            }
                             }
                         } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
                             logger.error("Exception occurred", e);
@@ -196,17 +192,8 @@ public class UpdateUser extends AbstractPage {
         return "Index";
     }
 
-    public boolean isUserFound() {
-        return user != null && user.isActive();
-    }
-
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
-    }
-
-    public boolean isUserNotFound() {
-        return (userUID != null && user == null) ||
-                (user != null && !user.isActive());
     }
 }
 

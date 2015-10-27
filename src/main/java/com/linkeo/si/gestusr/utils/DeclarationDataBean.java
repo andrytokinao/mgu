@@ -24,15 +24,11 @@ public class DeclarationDataBean implements Cloneable {
     private String personalMail;
     private String personalTel;
     private Date dateBeginLinkeo;
-    private String firstWeekAccomp;
-    private String weekTraining;
-    private String secondWeekTraing;
-    private String weekOfRdv;
-    private String singleLaunch;
+    private Date weekOfRdv;
+    private Date singleLaunch;
     private String zone;
     private String departement;
     private Date dateOfarrivalParisTraining;
-    private String hardware;
     private String telLinkeo;
     private String job;
     private String oldJob;
@@ -117,43 +113,19 @@ public class DeclarationDataBean implements Cloneable {
         this.dateBeginLinkeo = dateBeginLinkeo;
     }
 
-    public String getWeekTraining() {
-        return weekTraining;
-    }
-
-    public void setWeekTraining(String weekTraining) {
-        this.weekTraining = weekTraining;
-    }
-
-    public String getSecondWeekTraing() {
-        return secondWeekTraing;
-    }
-
-    public void setSecondWeekTraing(String secondWeekTraing) {
-        this.secondWeekTraing = secondWeekTraing;
-    }
-
-    public String getFirstWeekAccomp() {
-        return firstWeekAccomp;
-    }
-
-    public void setFirstWeekAccomp(String firstWeekAccomp) {
-        this.firstWeekAccomp = firstWeekAccomp;
-    }
-
-    public String getWeekOfRdv() {
+    public Date getWeekOfRdv() {
         return weekOfRdv;
     }
 
-    public void setWeekOfRdv(String weekOfRdv) {
+    public void setWeekOfRdv(Date weekOfRdv) {
         this.weekOfRdv = weekOfRdv;
     }
 
-    public String getSingleLaunch() {
+    public Date getSingleLaunch() {
         return singleLaunch;
     }
 
-    public void setSingleLaunch(String singleLaunch) {
+    public void setSingleLaunch(Date singleLaunch) {
         this.singleLaunch = singleLaunch;
     }
 
@@ -179,14 +151,6 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setDateOfarrivalParisTraining(Date dateOfarrivalParisTraining) {
         this.dateOfarrivalParisTraining = dateOfarrivalParisTraining;
-    }
-
-    public String getHardware() {
-        return hardware;
-    }
-
-    public void setHardware(String hardware) {
-        this.hardware = hardware;
     }
 
     public String getTelLinkeo() {

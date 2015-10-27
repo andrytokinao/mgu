@@ -59,6 +59,14 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                 userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
             }
 
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+            }
+
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
+                userToUpdate.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
+            }
+
             if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString(), "null")) {
                 userToUpdate.setDescription(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString());
             }

@@ -58,14 +58,6 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
 
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
 
-                String emailSupport = GestusrConstants.EMAIL_SUPPORT;
-                if (!CoreUtils.isEnvProd()) {
-                    emailSupport = GestusrConstants.EMAIL_DEV;
-                }
-                 msgBody = Utils.generateMessageArriveeBodyToSupport(user.getFirstName(), user.getLastName(), user.getUid());
-
-                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
-
                 message = "Send Mail fin Traitement : success";
                 log.info(message);
                 result = true;

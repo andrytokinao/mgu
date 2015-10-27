@@ -5,7 +5,6 @@ package com.linkeo.si.gestusr.pages;
  */
 
 import com.linkeo.si.commons.directory.People;
-import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.DepartUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
@@ -14,10 +13,8 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.annotations.Component;
-import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.Property;
-import org.apache.tapestry5.annotations.SessionState;
+import org.apache.tapestry5.PersistenceConstants;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -26,10 +23,7 @@ import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.Set;
+import java.util.*;
 
 public class DepartDeclaration extends AbstractPage {
 
@@ -38,9 +32,6 @@ public class DepartDeclaration extends AbstractPage {
 
     @Component(id = "searchUserForm")
     private Form searchForm;
-
-    @Property
-    private People user;
 
     @Component(id = "searchSubmitType")
     private Submit searchSubmitType;
@@ -54,14 +45,8 @@ public class DepartDeclaration extends AbstractPage {
     @Component(id = "exitSubmitType2")
     private Submit exitSubmitType2;
 
-    @Property
-    private String userUID;
-
     @Component
     private FormDeclaration formDeclaration;
-
-    @Inject
-    protected PeopleDao peopleDao;
 
     @Property
     private Date dateDepartLinkeo;
@@ -73,25 +58,32 @@ public class DepartDeclaration extends AbstractPage {
     private boolean editFlag;
 
     void setupRender() {
-        if (userUID != null) {
+        if (currentUser != null) {
             //Pas d'edition dans une declaration de depart
             editFlag = false;
             formDeclaration.setUpdateFlag(true);
-            formDeclaration.setUser(user);
+            formDeclaration.setUser(currentUser);
         }
     }
 
     String onPassivate() {
-        return userUID;
+        return searchText;
     }
 
-    void onActivate(String userUID) {
-        this.userUID = userUID;
-        if (userUID != null) {
-            try {
-                user = peopleDao.findByUid(userUID);
-            } catch (Exception e) {
-            }
+    void onActivate(String searchText) {
+        this.searchText = searchText;
+        foundUsers = searchUsers(this.searchText);
+        if (foundUsers.size() == 1) {
+            currentUser = foundUsers.get(0);
+            foundUsers.clear();
+        }
+        else if (foundUsers.size() > 1) {
+            Collections.sort(foundUsers, new Comparator<People>() {
+                @Override
+                public int compare(People o1, People o2) {
+                    return o1.getLastName().compareTo(o2.getLastName());
+                }
+            });
         }
     }
 
@@ -99,7 +91,7 @@ public class DepartDeclaration extends AbstractPage {
     @CommitAfter
     public String onSuccess() {
 
-        if (user != null) {
+        if (currentUser != null) {
             DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
             declarationDataBean.setDateLeavingLinkeo(dateDepartLinkeo);
             declarationDataBean.setDescription("404");
@@ -110,15 +102,14 @@ public class DepartDeclaration extends AbstractPage {
             Organisation orga;
             try {
                 orga = organisationDao.findById(selectedZone.getOrgznisationId());
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 orga = null;
             }
 
             //  Create Jira Ticket
             Utils.createTicketDepart(declaration, selectedZone, orga, actionService);
 
-            declaration.setUidUser(user.getUid());
+            declaration.setUidUser(currentUser.getUid());
             declaration.setState(DeclarationState.VALIDEE.toString());
             declarationService.updateDeclaration(declaration);
 
@@ -182,17 +173,8 @@ public class DepartDeclaration extends AbstractPage {
         return "Index";
     }
 
-    public boolean isUserFound() {
-        return user != null && user.isActive();
-    }
-
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
-    }
-
-    public boolean isUserNotFound() {
-        return (userUID != null && user == null) ||
-                (user != null && !user.isActive());
     }
 }
 

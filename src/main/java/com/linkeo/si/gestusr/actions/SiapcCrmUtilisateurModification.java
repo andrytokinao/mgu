@@ -94,6 +94,11 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                         crmUtilisateur.setCodePostal(zip);
                     }
 
+                    String telLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString();
+                    if (StringUtils.isNotBlank(telLinkeo)) {
+                        crmUtilisateur.setMobile(telLinkeo);
+                    }
+
                     String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
                     if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
                         Date dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
