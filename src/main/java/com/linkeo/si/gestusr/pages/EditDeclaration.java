@@ -51,9 +51,6 @@ public class EditDeclaration extends AbstractPage {
     @Component
     private FormDeclaration formDeclaration;
 
-    @Inject
-    protected PeopleDao peopleDao;
-
     @SessionState
     private boolean editFlag;
 
@@ -184,7 +181,7 @@ public class EditDeclaration extends AbstractPage {
                     receiver = GestusrConstants.EMAIL_DEV;
                 }
                 String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
-                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean);
+                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
                 Utils.sendEmail(sender, receiver, subject, message);
 
                 declaration.setState(DeclarationState.EN_COURS.toString());

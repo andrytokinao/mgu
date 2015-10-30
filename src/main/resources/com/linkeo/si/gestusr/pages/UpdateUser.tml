@@ -18,7 +18,7 @@
                                 <t:label for="searchUser">${message:search_user} &nbsp;</t:label>
                             </td>
                             <td>
-                                <t:textfield t:id="searchUser" t:value="searchText" size="50"/>
+                                <t:textfield t:id="searchUser" t:value="searchText" size="50" t:mixins="autocomplete"/>
                             </td>
                             <td>
                                 <input type="submit" value="${message:button_search}" t:id="searchSubmitType"/>
@@ -46,9 +46,6 @@
                                         <p:emailCell>
                                             ${people.email}
                                         </p:emailCell>
-                                        <p:jobCell>
-                                            ${getUserJob(people)}
-                                        </p:jobCell>
                                         <p:actionCell>
                                             <a t:type="pagelink" t:page="UpdateUser" t:context="people.uid">
                                                 <img src="${context:images/afficher.jpg}" width="20" height="20" title="Voir"/>

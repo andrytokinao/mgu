@@ -13,8 +13,10 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.PersistenceConstants;
-import org.apache.tapestry5.annotations.*;
+import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.OnEvent;
+import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -75,9 +77,12 @@ public class DepartDeclaration extends AbstractPage {
         foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
+            if (JobsList.getJobByName(getUserJob(currentUser)) == null) {
+                //Le job n'est pas géré, on ne permet pas la modification
+                currentUser = null;
+            }
             foundUsers.clear();
-        }
-        else if (foundUsers.size() > 1) {
+        } else if (foundUsers.size() > 1) {
             Collections.sort(foundUsers, new Comparator<People>() {
                 @Override
                 public int compare(People o1, People o2) {
@@ -175,6 +180,18 @@ public class DepartDeclaration extends AbstractPage {
 
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
+    }
+
+    List<String> onProvideCompletionsFromSearchUser(String partial) {
+        List<String> names = new ArrayList<>();
+        if (partial.length() > 1) {
+            List<People> people = searchService.searchPeople(partial);
+            for (People p : people) {
+                names.add(p.getUid());
+            }
+            Collections.sort(names);
+        }
+        return names;
     }
 }
 

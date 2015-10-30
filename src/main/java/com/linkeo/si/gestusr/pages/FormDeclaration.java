@@ -28,6 +28,7 @@ import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Persist;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.annotations.SessionState;
+import org.apache.tapestry5.corelib.components.DateField;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Select;
 import org.apache.tapestry5.ioc.annotations.Inject;
@@ -97,6 +98,15 @@ public class FormDeclaration {
     private Select selectedZoneComponent;
 
     private People user;
+
+    @Component(id = "dateOfarrivalParisTraining")
+    private DateField dateOfarrivalParisTraining;
+
+    @Component(id = "singleLaunch")
+    private DateField singleLaunch;
+
+    @Component(id = "weekOfRdv")
+    private DateField weekOfRdv;
 
     void setupRender() {
 
@@ -469,19 +479,49 @@ public class FormDeclaration {
             }
         }
         if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
-            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent dépendre d'un CDS.");
+            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir CDS.");
         }
         if (selectedJob != null && selectedZone != null) {
             Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
             if (zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && !selectedJob.isHome()) {
-                form.recordError(selectedZoneComponent, "Une zone 'Office' ne peut pas être associée à un job 'Home'.");
+                form.recordError(selectedZoneComponent, "Une zone 'Office' ne peut pas etre associee à un job 'Home'.");
             } else if (!zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && selectedJob.isHome()) {
-                form.recordError(selectedZoneComponent, "Une zone 'Home' ne peut pas être associée à un job 'Office'.");
+                form.recordError(selectedZoneComponent, "Une zone 'Home' ne peut pas etre associee à un job 'Office'.");
             }
 
             if (selectedJob.isHome() && selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
                 if (selectedCDS.getZone() != selectedZone.getIdZone()) {
-                    form.recordError(selectedCDSComponent, "La zone sélectionnée doit correspondre à celle du CDS.");
+                    form.recordError(selectedCDSComponent, "La zone selectionnee doit correspondre a celle du CDS.");
+                }
+            }
+        }
+        if(declarationDataBean.getDateOfarrivalParisTraining()!=null) {
+            if (declarationDataBean.getDateOfarrivalParisTraining().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
+                form.recordError(dateOfarrivalParisTraining, "La date d'arrivee doit etre anterieure a la date de debut de formation.");
+            }
+        }
+        if(declarationDataBean.getSingleLaunch() !=null) {
+            if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
+                form.recordError(singleLaunch, "La date d'arrivee doit etre anterieure a la date de lancement sur le terrain");
+            }
+            if(declarationDataBean.getDateOfarrivalParisTraining()!=null) {
+                if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
+                    form.recordError(singleLaunch, "La date de debut de formation doit etre anterieure a la date de lancement sur le terrain.");
+                }
+            }
+        }
+        if(declarationDataBean.getWeekOfRdv()!=null) {
+            if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
+                form.recordError(weekOfRdv, "La date d'arrivee doit etre anterieure a la date de debut de prise de RDV.");
+            }
+            if(declarationDataBean.getDateOfarrivalParisTraining()!=null) {
+                if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
+                    form.recordError(weekOfRdv, "La date de debut de formation doit etre anterieure a la date de debut de prise de RDV.");
+                }
+            }
+            if(declarationDataBean.getSingleLaunch()!=null) {
+                if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getSingleLaunch()) < 0) {
+                    form.recordError(weekOfRdv, "La date de lancement sur le terrain doit etre anterieure a la date de debut de prise de RDV.");
                 }
             }
         }

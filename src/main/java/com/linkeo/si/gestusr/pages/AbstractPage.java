@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
@@ -24,7 +25,10 @@ import org.springframework.ldap.core.LdapTemplate;
 import javax.naming.Name;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
 
 /**
  * Created by tvillard on 11/09/2015.
@@ -58,7 +62,10 @@ public abstract class AbstractPage {
     private People people;
 
     @Inject
-    private SearchService searchService;
+    protected SearchService searchService;
+
+    @Inject
+    protected ZoneDao zoneDao;
 
     protected People currentUser;
 
@@ -103,8 +110,7 @@ public abstract class AbstractPage {
         BeanModel<People> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(People.class, messages);
 
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.add("job", null);
-        gridDataBeanForValidationModel.include("UID", "displayName", "job", "email", GestusrConstants.action);
+        gridDataBeanForValidationModel.include("UID", "displayName", "email", GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 

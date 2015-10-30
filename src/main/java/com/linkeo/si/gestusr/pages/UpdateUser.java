@@ -66,6 +66,10 @@ public class UpdateUser extends AbstractPage {
         foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
+            if (JobsList.getJobByName(getUserJob(currentUser)) == null) {
+                //Le job n'est pas géré, on ne permet pas la modification
+                currentUser = null;
+            }
             foundUsers.clear();
         } else if (foundUsers.size() > 1) {
             Collections.sort(foundUsers, new Comparator<People>() {
@@ -194,6 +198,18 @@ public class UpdateUser extends AbstractPage {
 
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
+    }
+
+    List<String> onProvideCompletionsFromSearchUser(String partial) {
+        List<String> names = new ArrayList<>();
+        if (partial.length() > 1) {
+            List<People> people = searchService.searchPeople(partial);
+            for (People p : people) {
+                names.add(p.getUid());
+            }
+            Collections.sort(names);
+        }
+        return names;
     }
 }
 

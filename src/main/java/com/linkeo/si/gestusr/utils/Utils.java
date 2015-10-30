@@ -7,13 +7,13 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.JiraService;
-import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -60,7 +60,7 @@ public class Utils {
 
     public static String generatePassword(String rawFirstName, String rawLastName, Date arrivalDate) {
 
-        char[] pswd = RandomPasswordGenerator.generatePswd(10, 10, 0, 3, 1);
+        char[] pswd = RandomPasswordGenerator.generatePswd(10, 10, 2, 3, 1);
         return new String(pswd);
     }
 
@@ -210,26 +210,6 @@ public class Utils {
         descrption.append(" * (x) L'adresse mail est bien configurée sur le téléphone du commercial\n");
         descrption.append(" * (x) Les accès LDAP fonctionnent correctement avec connexion au CRM et GLPI\n  \\\\ ");
 
-        descrption.append(" \\\\ \\\\ *Informations supplémentaires* \\\\ ");
-        if (StringUtils.isNotBlank(declarationDataBean.getDepartement())) {
-            descrption.append(" \\\\ Départements : *").append(declarationDataBean.getDepartement()).append("*").append("");
-        }
-        if (StringUtils.isNotBlank(declarationDataBean.getPersonalTel())) {
-            descrption.append(" \\\\ Téléphone personnel : *").append(declarationDataBean.getPersonalTel()).append("*").append("");
-        }
-        if (StringUtils.isNotBlank(declarationDataBean.getPersonalMail())) {
-            descrption.append(" \\\\ Email personnel : *").append(declarationDataBean.getPersonalMail()).append("*").append("");
-        }
-        if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-            descrption.append(" \\\\ Date d'arrivée formation Paris : *").append(formater.format(declarationDataBean.getDateOfarrivalParisTraining())).append("*").append("");
-        }
-        if (declarationDataBean.getSingleLaunch() != null) {
-            descrption.append(" \\\\ Date de lancement seul sur le terrain : *").append(formater.format(declarationDataBean.getSingleLaunch())).append("*").append("");
-        }
-        if (declarationDataBean.getWeekOfRdv() != null) {
-            descrption.append(" \\\\ Date de début prise des RDV par le CDA : *").append(formater.format(declarationDataBean.getWeekOfRdv())).append("*").append("");
-        }
-
         descrption.append(" \\\\ \\\\ *Veuillez mettre en commentaire visible de Developers les accès complets (mdp - uid - login - messagerie)* \n");
         descrption.append("*Pour finir le ticket merci de renseigner en commentaire les information de OCS et GLPI*\n");
         descrption.append("*Pour OCS merci de modifier le TAG et pareil pour le lieu dans GLPI*");
@@ -330,7 +310,7 @@ public class Utils {
         }
     }
 
-    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean) {
+    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, ZoneDao zoneDao) {
 
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que ");
@@ -352,9 +332,28 @@ public class Utils {
         builder.append(declarationDataBean.getPersonalMail());
         builder.append("\nEmail Linkeo : ");
         builder.append(declarationDataBean.getLinkeoMail());
+        builder.append("\nZone : ");
+        Zone zone = zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
+        builder.append(zone.getNomZone());
+        if (StringUtils.isNotBlank(declarationDataBean.getDepartement())) {
+            builder.append("\nDépartements : ");
+            builder.append(declarationDataBean.getDepartement());
+        }
         builder.append("\nArrivée prévue : ");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
         builder.append(formater.format(declarationDataBean.getDateBeginLinkeo()));
+        if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
+            builder.append("\nDate d'arrivée formation Paris : ");
+            builder.append(formater.format(declarationDataBean.getDateOfarrivalParisTraining()));
+        }
+        if (declarationDataBean.getSingleLaunch() != null) {
+            builder.append("\nDate de lancement seul sur le terrain : ");
+            builder.append(declarationDataBean.getSingleLaunch());
+        }
+        if (declarationDataBean.getWeekOfRdv() != null) {
+            builder.append("\nDate de début prise des RDV par le CDA : ");
+            builder.append(declarationDataBean.getWeekOfRdv());
+        }
         builder.append("\n\nCordialement,\n\n");
         builder.append("L'équipe support");
 
@@ -462,11 +461,9 @@ public class Utils {
             Date dueDate;
             if (declarationDataBean.getDateLeavingLinkeo() != null) {
                 dueDate = declarationDataBean.getDateLeavingLinkeo();
-            }
-            else  if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
+            } else if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                 dueDate = declarationDataBean.getDateOfarrivalParisTraining();
-            }
-            else {
+            } else {
                 dueDate = declarationDataBean.getDateBeginLinkeo();
             }
             JiraService jiraService = new JiraService();

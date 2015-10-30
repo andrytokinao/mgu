@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -42,6 +43,11 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
                             // it seems that the date is not formatted properly. Let's try with predefined formats...
                             dateDepartLinkeo = DateUtils.parseDate(leavingDate);
                         }
+                        // On programme les actions à TO DO à J+1 après la date de départ
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTime(dateDepartLinkeo);
+                        cal.add(Calendar.DATE, 1);
+                        dateDepartLinkeo = cal.getTime();
                         Date currentDate = new Date();
                         if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
                             //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
