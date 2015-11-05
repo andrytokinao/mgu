@@ -32,7 +32,7 @@
 		<!-- FIXME : temporary config. -->
 		<security:intercept-url pattern="/service.do*" filters="none"/>
 
-		<security:intercept-url pattern="/**" access="ROLE_GESTUSR"/>
+		<security:intercept-url pattern="/**" access="ROLE_MGU"/>
 	</security:http>
 
 	<bean id="initialDirContextFactory" class="org.springframework.security.ldap.DefaultInitialDirContextFactory">
