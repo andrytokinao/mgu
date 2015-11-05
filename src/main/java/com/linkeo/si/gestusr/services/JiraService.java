@@ -35,7 +35,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String REQUEST_ACTION_CREATE_TICKET = "createTicketUserCreation";
     private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
     private static final String REQUEST_PARAM_USER_DATA = "userData";
-    private static final String JIRA_USER_DEV = "gestusr";
+    private static final String JIRA_USER_DEV = "mgu";
     private static final String JIRA_USER_PROD = "proder";
 
 

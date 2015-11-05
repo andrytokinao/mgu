@@ -12,7 +12,7 @@
 
         <title>
         	<t:if test="title">${title} - </t:if>
-			Gestion des utilisateurs
+			MGU
         </title>
 	</head>
 <body>
@@ -22,7 +22,7 @@
 			<t:pagelink page="index" id="logo" title="Application du SI">&nbsp;</t:pagelink>
 
 			<div id="page-title">
-		       	<t:if test="title">${title}<p:else>Gestion des utilisateurs</p:else></t:if>
+		       	<t:if test="title">${title}<p:else>MGU</p:else></t:if>
 		    </div>
 		    <div id="page-infos">
 		       	<t:if test="subTitle">${subTitle}</t:if>

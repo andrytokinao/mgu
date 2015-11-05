@@ -93,17 +93,17 @@
 		<property name="key" value="an_id_for_this_auth_provider_only"/>
 	</bean>
 
-	<!-- creates a java.util.Map instance with values loaded from the supplied 
+	<!-- creates a java.util.Map instance with values loaded from the supplied
 		'sourceMap' -->
-	<bean id="appSpecificRoleMap" class="org.springframework.beans.factory.config.MapFactoryBean"> 
-		<property name="sourceMap"> 
+	<bean id="appSpecificRoleMap" class="org.springframework.beans.factory.config.MapFactoryBean">
+		<property name="sourceMap">
 			<map>
-				<entry key="GESTUSR_ADMIN" value="ROLE_GESTUSR, ROLE_ADMIN, ROLE_SUPPORT, ROLE_RH, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE, ROLE_CAN_SET_DEPART_DATE"/>
-				<entry key="GESTUSR_SUPPORT" value="ROLE_GESTUSR, ROLE_SUPPORT, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE"/>
-				<entry key="GESTUSR_RH" value="ROLE_GESTUSR, ROLE_RH, ROLE_CAN_SET_DEPART_DATE"/>
-                <entry key="GESTUSR_USER" value="ROLE_GESTUSR, ROLE_CAN_CREATE" />
+				<entry key="MGU_ADMIN" value="ROLE_MGU, ROLE_ADMIN, ROLE_SUPPORT, ROLE_RH, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE, ROLE_CAN_SET_DEPART_DATE"/>
+				<entry key="MGU_SUPPORT" value="ROLE_MGU, ROLE_SUPPORT, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE"/>
+				<entry key="MGU_RH" value="ROLE_MGU, ROLE_RH, ROLE_CAN_SET_DEPART_DATE"/>
+                <entry key="MGU_USER" value="ROLE_MGU, ROLE_CAN_CREATE" />
 			</map>
-		</property> 
+		</property>
 	</bean>
 
 	<bean id="ldapUserSearch" class="org.springframework.security.ldap.search.FilterBasedLdapUserSearch">
@@ -140,4 +140,4 @@
 	</bean>
 
 </beans>
-  
+

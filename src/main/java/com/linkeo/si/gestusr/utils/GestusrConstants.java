@@ -7,9 +7,6 @@ import com.linkeo.si.commons.configuration.Config;
  */
 public interface GestusrConstants {
 
-    String locationDeclarationDao = "com.linkeo.si.gestusr.hibernate.dao.DeclarationDao";
-
-
     /*
      * ces attributs vont correspondent à des clés dans les files .properties
      */
@@ -60,15 +57,15 @@ public interface GestusrConstants {
     String declarationDataBeanLinkeoMail = "linkeoMail";
 
 
-    String ouCommerciaux = Config.getEnv("gestusr.ldap.ou.commerciaux", "Commerciaux terrain");
+    String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 
-    String URl_BASE_TICKET_DEV = Config.getEnv("gestusr.jira.browse.url", "http://jira.linkeo.it:81/browse/");
-    String URl_BASE_TICKET_PROD = Config.getEnv("gestusr.jira.browse.url", "http://jira.linkeo.com:81/browse/");
+    String URl_BASE_TICKET_DEV = Config.getEnv("mgu.jira.browse.url", "http://jira.linkeo.it:81/browse/");
+    String URl_BASE_TICKET_PROD = Config.getEnv("mgu.jira.browse.url", "http://jira.linkeo.com:81/browse/");
 
-    String EMAIL_SUPPORT = Config.getEnv("gestusr.support.email", "support@linkeo.com");
-    String EMAIL_RH = Config.getEnv("gestusr.rh.email", "rh@linkeo.com");
+    String EMAIL_SUPPORT = Config.getEnv("mgu.support.email", "support@linkeo.com");
+    String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
 
-    String EMAIL_DEV = Config.getEnv("gestusr.dev.email", "teddy.villard@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "teddy.villard@linkeo.com");
 
     String MESSAGE_FIN_TRAITEMENT_SUBJECT = "Création d'un nouveau collaborateur";
 
@@ -78,8 +75,8 @@ public interface GestusrConstants {
     String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT = "Déclarations d'arrivée à valider";
     String MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT = "Modification d'un collaborateur";
 
-    String URl_APP_DEV = "http://si.linkeo.it/gestusr/";
-    String URl_APP_PROD = "http://si.linkeo.com/gestusr/";
+    String URl_APP_DEV = "http://si.linkeo.it/mgu/";
+    String URl_APP_PROD = "http://si.linkeo.com/mgu/";
     /*
      * usersModel non des champs
      * used in DeclarationDepart.java

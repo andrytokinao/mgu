@@ -96,7 +96,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
 
     private WebClient initWebClient() {
         WebClient webClient = new WebClient(BrowserVersion.FIREFOX_38);
-        webClient.getBrowserVersion().setUserAgent("Gestusr-QuartzJob");
+        webClient.getBrowserVersion().setUserAgent("MGU-QuartzJob");
         webClient.getBrowserVersion().setBrowserLanguage("fr");
         webClient.getOptions().setJavaScriptEnabled(false);
         webClient.getOptions().setThrowExceptionOnFailingStatusCode(true);

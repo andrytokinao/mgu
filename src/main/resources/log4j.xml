@@ -3,16 +3,16 @@
 <log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
 
 	<appender name="rolling" class="org.apache.log4j.DailyRollingFileAppender">
-		<param name="file" value="${catalina.home}/logs/gestusr.log"/>
+		<param name="file" value="${catalina.home}/logs/mgu.log"/>
 		<param name="encoding" value="UTF-8"/>
-		<layout class="org.apache.log4j.PatternLayout"> 
+		<layout class="org.apache.log4j.PatternLayout">
 		     <param name="ConversionPattern" value="%d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] - %m%n"/>
-	    </layout> 
+	    </layout>
 	</appender>
 
 	<appender name="stdout" class="org.apache.log4j.ConsoleAppender">
-		<layout class="org.apache.log4j.PatternLayout"> 
-		     <param name="ConversionPattern" value="GESTUSR - %d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] - %m%n"/>
+		<layout class="org.apache.log4j.PatternLayout">
+		     <param name="ConversionPattern" value="MGU - %d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] - %m%n"/>
 	    </layout>
 	</appender>
 
