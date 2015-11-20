@@ -125,7 +125,6 @@ public class EditDeclaration extends AbstractPage {
                 declaration.setDonnees(jsonDecDataBean);
                 declarationService.updateDeclaration(declaration);
                 logger.info("update of table delaration with id " + declaration.getId() + "------> Success");
-                Utils.updateDescriptionOfTicket(declaration, actionService);
             } else {
                 logger.info("update of table delaration with id " + idDeclaration + "------> failed");
             }
@@ -139,8 +138,6 @@ public class EditDeclaration extends AbstractPage {
                 declarationService.updateDeclaration(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
                 logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
-
-                Utils.updateDescriptionOfTicket(declaration, actionService);
 
                 Reflections reflections = new Reflections(GestusrConstants.basePackageAction);
                 Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);

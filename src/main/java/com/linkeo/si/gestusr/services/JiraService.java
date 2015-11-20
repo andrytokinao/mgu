@@ -28,7 +28,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     }
 
     private final static String SERVICE_JIRA_URL_DEV = Config.getEnv("jira.ws.url", "http://si.linkeo.it/jiraws");
-    private final static String SERVICE_JIRA_URL_PROD = Config.getEnv("jira.ws.url", "http://jira.linkeo.com/jiraws");
+    private final static String SERVICE_JIRA_URL_PROD = Config.getEnv("jira.ws.url", "http://si.linkeo.com/jiraws");
     private final static String SERVICE = "service.do";
     private static final String SERVICE_ACTION = "action";
     private static final String REQUEST_ACTION_CREATE_USER = "createJiraUser";
