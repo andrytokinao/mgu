@@ -194,7 +194,7 @@ public class Utils {
             }
         }
         if (declaration.getUidUser() != null) {
-            descrption.append("\n" + " \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé (").append(declaration.getUidUser()).append(") |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  (x)  |\n").append(" \\\\ ");
+            descrption.append("\n" + " \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé (").append(declaration.getUidUser()).append(") |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  " + done + "  |\n").append(" \\\\ ");
         } else {
             descrption.append("\n" + " \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Compte créé ").append(" |  " + done + "  |\n").append("| Mettre dans groupes: \n").append("* Linkeo\n").append("* jira-users\n").append("* Groupe Linkeo |  (x)  |\n").append(" \\\\ ");
         }

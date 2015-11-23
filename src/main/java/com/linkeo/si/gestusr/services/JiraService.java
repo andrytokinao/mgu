@@ -37,6 +37,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String REQUEST_PARAM_USER_DATA = "userData";
     private static final String JIRA_USER_DEV = "mgu";
     private static final String JIRA_USER_PROD = "proder";
+    private static final String[] JIRA_GROUPS = new String[]{"Linkeo", "Groupe Linkeo"};
 
 
     @Override
@@ -75,7 +76,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     protected static NameValuePair[] encodeParametersForUserCreation(String uidUser, String personalMail, String fullName, String password) {
         List<NameValuePair> parameters = new ArrayList<NameValuePair>();
 
-        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password);
+        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password, JIRA_GROUPS);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
         parameters.add(new NameValuePair(REQUEST_PARAM_USER_DATA, JSONObject.fromObject(userDataBean).toString()));
 
@@ -85,7 +86,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     protected static NameValuePair[] encodeParametersForUserModification(String uidUser, String personalMail, String fullName, String password) {
         List<NameValuePair> parameters = new ArrayList<NameValuePair>();
 
-        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password);
+        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password, null);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
         parameters.add(new NameValuePair(REQUEST_PARAM_USER_DATA, JSONObject.fromObject(userDataBean).toString()));
 
