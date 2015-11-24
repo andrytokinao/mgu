@@ -13,7 +13,6 @@ import javax.persistence.*;
 @Table(name = "action")
 public class Action extends GenericEntity {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "Id")
@@ -29,10 +28,6 @@ public class Action extends GenericEntity {
     @Column(name = "Priorite")
     private int priorite;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="ID_declaration")
-    private Declaration declaration;
-
     @Column(name = "Donnees")
     private String donnees;
 
@@ -41,6 +36,9 @@ public class Action extends GenericEntity {
 
     @Column(name = "Message")
     private String message;
+
+    @Column(name = "Id_declaration")
+    private Long idDeclaration;
 
 
     @Override
@@ -58,10 +56,6 @@ public class Action extends GenericEntity {
 
     public String getReference() {
         return reference;
-    }
-
-    public Declaration getDeclaration() {
-        return declaration;
     }
 
     public String getDonnees() {
@@ -96,10 +90,6 @@ public class Action extends GenericEntity {
         this.donnees = donnees;
     }
 
-    public void setDeclaration(Declaration declaration) {
-        this.declaration = declaration;
-    }
-
     public void setPriorite(int priorite) {
         this.priorite = priorite;
     }
@@ -110,5 +100,13 @@ public class Action extends GenericEntity {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public Long getIdDeclaration() {
+        return idDeclaration;
+    }
+
+    public void setIdDeclaration(Long idDeclaration) {
+        this.idDeclaration = idDeclaration;
     }
 }

@@ -26,7 +26,6 @@ import javax.naming.Name;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -78,15 +77,14 @@ public abstract class AbstractPage {
         Action action = new Action();
         // String ref=....;
         // String message=....;
-        JSONObject deonnees = (JSONObject) methodBuildJsonData.invoke(obj, methodgetParams.invoke(obj), declaration.getDonnees().toString());
+        JSONObject donnees = (JSONObject) methodBuildJsonData.invoke(obj, methodgetParams.invoke(obj), declaration.getDonnees().toString());
         Integer prioriy = (Integer) methodGetPriority.invoke(obj);
         action.setPriorite(prioriy);
         action.setEtat(actionstate.toString());
         action.setType(obj.getClass().getName());
-        action.setDeclaration(declaration);
-        declaration.addAction(action);
-        action.setDonnees(deonnees.toString());
-        actionService.addAction(action);
+        action.setIdDeclaration(declaration.getId());
+        action.setDonnees(donnees.toString());
+        actionService.save(action);
     }
 
     protected Declaration createDeclaration(DeclarationDataBean declarationDataBean, String type) {
@@ -98,8 +96,7 @@ public abstract class AbstractPage {
 
         declaration.setDonnees(gson.toJson(declarationDataBean).toString());
         declaration.setType(type);
-        declarationService.clear();
-        declarationService.addDeclaration(declaration);
+        declarationService.save(declaration);
         logger.info("adding declaration with StandBy state -----> success ");
 
         return declaration;

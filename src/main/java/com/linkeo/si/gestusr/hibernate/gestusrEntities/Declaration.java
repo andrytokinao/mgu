@@ -39,10 +39,6 @@ public class Declaration extends GenericEntity {
     @Column(name = "Type")
     private String type;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "declaration")
-    private Set<Action> actions;
-
-
     public String getType() {
         return type;
     }
@@ -120,25 +116,4 @@ public class Declaration extends GenericEntity {
         return id;
     }
 
-    public Set<Action> getActions() {
-        return actions;
-    }
-
-    public void setActions(Set<Action> actions) {
-        this.actions = actions;
-    }
-
-    public boolean addAction(Action action) {
-        if (actions == null) {
-            actions = new HashSet<Action>();
-        }
-        return actions.add(action);
-    }
-
-    public boolean removeAction(Action action) {
-        if (actions != null) {
-            return actions.remove(action);
-        }
-        return false;
-    }
 }

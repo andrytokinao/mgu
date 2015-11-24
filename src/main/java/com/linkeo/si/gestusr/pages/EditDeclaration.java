@@ -2,7 +2,6 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
@@ -60,7 +59,6 @@ public class EditDeclaration extends AbstractPage {
     void onActivate(Long idDeclaration, boolean editFlag) {
         logger.info("Initialisation de la page editDeclaration");
         this.idDeclaration = idDeclaration;
-        declarationService.clear();
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             formDeclaration.setDonneesDeclaration(declaration.getDonnees());
@@ -112,7 +110,6 @@ public class EditDeclaration extends AbstractPage {
     String onSuccess() {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
-        declarationService.clear();
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         declarationDataBean.setLinkeoMail(Utils.generateMailLinkeo(peopleDao, declarationDataBean.getFirstName(),
@@ -123,7 +120,7 @@ public class EditDeclaration extends AbstractPage {
 
             if (declaration != null) {
                 declaration.setDonnees(jsonDecDataBean);
-                declarationService.updateDeclaration(declaration);
+                declarationService.update(declaration);
                 logger.info("update of table delaration with id " + declaration.getId() + "------> Success");
             } else {
                 logger.info("update of table delaration with id " + idDeclaration + "------> failed");
@@ -135,7 +132,7 @@ public class EditDeclaration extends AbstractPage {
             if (declaration != null) {
                 declaration.setDonnees(jsonDecDataBean);
                 declaration.setState(DeclarationState.VALIDEE.toString());
-                declarationService.updateDeclaration(declaration);
+                declarationService.update(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
                 logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
 
@@ -168,21 +165,21 @@ public class EditDeclaration extends AbstractPage {
                 Utils.createTicketArrivee(declaration, selectedZone, orga, actionService);
 
                 // send message to RH
-                String sender;
-                String receiver;
-                if (CoreUtils.isEnvProd()) {
-                    sender = GestusrConstants.EMAIL_SUPPORT;
-                    receiver = GestusrConstants.EMAIL_RH;
-                } else {
-                    sender = GestusrConstants.EMAIL_DEV;
-                    receiver = GestusrConstants.EMAIL_DEV;
-                }
-                String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
-                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
-                Utils.sendEmail(sender, receiver, subject, message);
+//                String sender;
+//                String receiver;
+//                if (CoreUtils.isEnvProd()) {
+//                    sender = GestusrConstants.EMAIL_SUPPORT;
+//                    receiver = GestusrConstants.EMAIL_RH;
+//                } else {
+//                    sender = GestusrConstants.EMAIL_DEV;
+//                    receiver = GestusrConstants.EMAIL_DEV;
+//                }
+//                String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
+//                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
+//                Utils.sendEmail(sender, receiver, subject, message);
 
                 declaration.setState(DeclarationState.EN_COURS.toString());
-                declarationService.updateDeclaration(declaration);
+                declarationService.update(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
 
                 logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");

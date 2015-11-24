@@ -10,7 +10,6 @@ import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.JobsList;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +33,6 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
     @Autowired
     private PeopleDao peopleDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 

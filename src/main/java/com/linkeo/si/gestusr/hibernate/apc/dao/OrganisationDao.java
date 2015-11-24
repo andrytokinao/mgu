@@ -1,14 +1,28 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
-        import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
-        import org.springframework.dao.DataAccessException;
-        import org.springframework.stereotype.Repository;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
+import org.hibernate.SessionFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Repository;
 
 /**
  * Created by wfarhat on 08/06/2015.
  */
 @Repository
 public class OrganisationDao extends GenericDAO<Organisation> {
+
+    @Autowired
+    public OrganisationDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+    }
+
+    @Autowired
+    protected final void initDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+        customInitDao();
+    }
 
     @Override
     protected void customInitDao() {

@@ -8,7 +8,6 @@ import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +32,6 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 
@@ -122,9 +120,8 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     result = false;
                 }
             } else {
-                message = "Error getting CrmUtilisateur when executing " + this.getClass().getName() + " with UID " + declaration.getUidUser();
-                log.error(message);
-                result = false;
+                message = "No user to modify in siApc - CrmUtilisateur with uid " + declaration.getUidUser() + " : success";
+                result = true;
             }
         } else {
             log.error("load declaration with id " + idDeclaration + " ---->failed");

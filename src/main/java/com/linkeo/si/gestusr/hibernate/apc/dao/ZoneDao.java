@@ -1,6 +1,9 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
+import org.hibernate.SessionFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 
@@ -11,10 +14,21 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ZoneDao extends GenericDAO<Zone> {
 
-        @Override
-        protected void customInitDao() {
-            setPersistentClass(Zone.class);
-        }
+    @Autowired
+    public ZoneDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+    }
+
+    @Autowired
+    protected final void initDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+        customInitDao();
+    }
+
+    @Override
+    protected void customInitDao() {
+        setPersistentClass(Zone.class);
+    }
 
     public Zone findById(Integer id) {
         if (log.isDebugEnabled()) {

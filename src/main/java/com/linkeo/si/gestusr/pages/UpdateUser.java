@@ -129,7 +129,7 @@ public class UpdateUser extends AbstractPage {
                 Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
                 declaration.setUidUser(currentUser.getUid());
                 declaration.setState(DeclarationState.VALIDEE.toString());
-                declarationService.updateDeclaration(declaration);
+                declarationService.update(declaration);
 
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
                 logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
@@ -171,7 +171,7 @@ public class UpdateUser extends AbstractPage {
                     }
                 }
                 declaration.setState(DeclarationState.EN_COURS.toString());
-                declarationService.updateDeclaration(declaration);
+                declarationService.update(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
 
                 logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");

@@ -16,7 +16,6 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +39,6 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
 
     private final int priority = 40;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 
@@ -88,8 +86,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                 log.error(message);
                 result = false;
             }
-        }
-        else {
+        } else {
             result = true;
         }
     }

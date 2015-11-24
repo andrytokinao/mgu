@@ -12,7 +12,6 @@ import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +32,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
         return priority;
     }
 
-    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,  GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -48,7 +47,6 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     @Autowired
     private ZoneDao zoneDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 
@@ -104,7 +102,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         }
                         peopleDao.addUser(p);
                         declaration.setUidUser(p.getUid());
-                        declarationService.updateDeclaration(declaration);
+                        declarationService.update(declaration);
                         log.debug("execute LdapPeopleCreation : success");
                         message = "Add user to ldap with uid=" + p.getUid();
                         result = true;

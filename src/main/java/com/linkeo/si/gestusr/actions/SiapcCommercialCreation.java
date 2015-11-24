@@ -10,7 +10,6 @@ import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +32,6 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
     @Autowired
     private CommercialDao commercialDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 
@@ -70,7 +68,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
-	                    commercial.setCommercialProfil(jobByName.isHome() ? 2 /*mixte*/ : 3 /*chasseur*/);
+                        commercial.setCommercialProfil(jobByName.isHome() ? 2 /*mixte*/ : 3 /*chasseur*/);
                     }
                     String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
                     if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
@@ -78,11 +76,11 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     } else if (jobByName.isHome()) {
                         commercial.setCds(Integer.parseInt(idCDS));
                     }
-	                commercial.setZone(Integer.parseInt(idZone));
+                    commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);
 
-	                commercial.setNouvelleRem(new java.sql.Date(DateUtils.getDate("20150701").getTime()));
-	                try {
+                    commercial.setNouvelleRem(new java.sql.Date(DateUtils.getDate("20150701").getTime()));
+                    try {
                         commercialDao.save(commercial);
                         result = true;
                         message = "success add commercial to siapc";

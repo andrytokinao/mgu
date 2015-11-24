@@ -4,17 +4,15 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 07/05/2015.
  */
 
-import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
-import org.apache.tapestry5.ioc.annotations.Inject;
 
 public class AddDeclaration extends AbstractPage {
 
@@ -63,7 +61,7 @@ public class AddDeclaration extends AbstractPage {
         Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
 
         declaration.setState(DeclarationState.A_VALIDER.toString());
-        declarationService.updateDeclaration(declaration);
+        declarationService.update(declaration);
         logger.info("update  state of declaration from StandBy to A_valider -----> success ");
 
         return "Index";

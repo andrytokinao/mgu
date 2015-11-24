@@ -11,7 +11,6 @@ import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +39,6 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
     @Autowired
     private JobsDao jobsDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 

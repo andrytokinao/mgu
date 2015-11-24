@@ -1,6 +1,9 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import org.hibernate.SessionFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 
@@ -12,6 +15,21 @@ import java.util.List;
 
 @Repository
 public class CommercialDao extends GenericDAO<Commercial> {
+
+    public CommercialDao() {
+
+    }
+
+    @Autowired
+    public CommercialDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+    }
+
+    @Autowired
+    protected final void initDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+        customInitDao();
+    }
 
     @Override
     protected void customInitDao() {

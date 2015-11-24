@@ -1,13 +1,14 @@
 package com.linkeo.si.gestusr.services.quartz;
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.*;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 
@@ -21,8 +22,8 @@ public class ExecuteCheckDeclarationsToValidateJob extends QuartzJobBean impleme
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
         try {
-            DeclarationService declarationService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
-            declarationService.clear();
+
+            DeclarationService declarationService = GestusrContext.getApplicationContext(context).getBean(DeclarationService.class);
 
             if (declarationService != null) {
                 List<Declaration> declarationsToValidate = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER);
@@ -31,7 +32,7 @@ public class ExecuteCheckDeclarationsToValidateJob extends QuartzJobBean impleme
                     if (!CoreUtils.isEnvProd()) {
                         emailSupport = GestusrConstants.EMAIL_DEV;
                     }
-                 String   msgBody = Utils.generateMessageDeclarationsValidationBodyToSupport();
+                    String msgBody = Utils.generateMessageDeclarationsValidationBodyToSupport();
 
                     Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, GestusrConstants.MESSAGE_DECLARATIONS_VALIDATION_SUBJECT, msgBody);
                 }

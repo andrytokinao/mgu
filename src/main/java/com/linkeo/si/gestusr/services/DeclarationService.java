@@ -1,32 +1,81 @@
 package com.linkeo.si.gestusr.services;
 
+import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import org.hibernate.Criteria;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Restrictions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Repository;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
 /**
  * Created by wfarhat on 11/05/2015.
  */
-public interface DeclarationService {
+@Repository
+public class DeclarationService extends GenericDAO<Declaration> {
 
-    public void clear();
+    @Autowired
+    public DeclarationService(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+    }
 
-    public void addDeclaration(Declaration d);
+    @Autowired
+    protected void initDao(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
+        super.setSessionFactory(sessionFactory);
+        customInitDao();
+    }
 
-    public void updateDeclaration(Declaration d);
+    public Declaration findDeclarationByIdCreate(Long id) {
+        return (Declaration) getHibernateTemplate().get("com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration", id);
+    }
 
-    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state);
+    @Override
+    protected void customInitDao() {
+        setPersistentClass(Declaration.class);
+    }
 
-    List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration type, DeclarationState state);
 
-    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, String userID, Date date);
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state) {
+        return getDeclarations(type, state, null, null);
+    }
 
-    public Declaration findDeclarationByIdCreate(Long id);
+    public List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration type, DeclarationState state) {
+        return getDeclarations(type, state, null, getDateBeforOneMonth());
+    }
 
-    public Declaration findDeclarationByUid(String uid);
+    public List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration type, DeclarationState state, String userID) {
+        return getDeclarations(type, state, userID, getDateBeforOneMonth());
+    }
 
-    public List<Declaration> getDeclarationsOfLastMonth(TypeDeclaration create, DeclarationState traitee, String userID);
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, String userID, Date date) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        criteria.add(Restrictions.eq(GestusrConstants.declarationState, state.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, type.toString()));
+        if (userID != null) {
+            criteria = criteria
+                    .add(Restrictions.eq(GestusrConstants.declarationUidCreateur, userID));
+        }
+        if (date != null) {
+            criteria = criteria
+                    .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, date));
+        }
+        List<Declaration> list = criteria.list();
+        return list;
+    }
+
+    private Date getDateBeforOneMonth() {
+        Calendar d1 = Calendar.getInstance();
+        d1.add(Calendar.MONTH, -1);
+        return d1.getTime();
+    }
 }

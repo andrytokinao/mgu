@@ -4,7 +4,10 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.gestusr.utils.Actionstate;
+import com.linkeo.si.gestusr.utils.DeclarationState;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -12,7 +15,6 @@ import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -28,10 +30,8 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
         try {
-            DeclarationService declarationService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
-            declarationService.clear();
-            ActionService actionService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), ActionService.class);
-            actionService.clear();
+            ActionService actionService = GestusrContext.getApplicationContext(context).getBean(ActionService.class);
+            DeclarationService declarationService = GestusrContext.getApplicationContext(context).getBean(DeclarationService.class);
             if (declarationService != null && actionService != null) {
                 List<Declaration> declarationEncours = declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS);
                 for (Declaration declaration : declarationEncours) {

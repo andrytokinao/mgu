@@ -7,7 +7,6 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +27,6 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
     @Autowired
     private PeopleDao peopleDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 
@@ -73,8 +71,7 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
 
             if (StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString(), "null")) {
                 userToUpdate.setUserpassword(null);
-            }
-            else {
+            } else {
                 userToUpdate.setUserpassword(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
             }
 
@@ -82,8 +79,7 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             log.debug(message = "execute LdapPeopleModification : success");
             message = "Update user in ldap with uid=" + userToUpdate.getUid();
             result = true;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("Error when execute LdapPeopleModification ");
             message = "Error when execute LdapPeopleModification";
             result = false;

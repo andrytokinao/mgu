@@ -8,7 +8,6 @@ import com.linkeo.si.gestusr.services.JiraService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +21,8 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
-
     @Autowired
     private PeopleDao peopleDao;
 

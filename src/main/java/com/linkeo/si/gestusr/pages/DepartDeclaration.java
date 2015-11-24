@@ -116,7 +116,7 @@ public class DepartDeclaration extends AbstractPage {
 
             declaration.setUidUser(currentUser.getUid());
             declaration.setState(DeclarationState.VALIDEE.toString());
-            declarationService.updateDeclaration(declaration);
+            declarationService.update(declaration);
 
             logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
             logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
@@ -139,25 +139,25 @@ public class DepartDeclaration extends AbstractPage {
                 }
             }
             declaration.setState(DeclarationState.EN_COURS.toString());
-            declarationService.updateDeclaration(declaration);
+            declarationService.update(declaration);
             logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
 
             logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
 
             // send message to RH
-            String sender;
-            String receiver;
-            if (CoreUtils.isEnvProd()) {
-                sender = GestusrConstants.EMAIL_SUPPORT;
-                receiver = GestusrConstants.EMAIL_RH;
-            } else {
-                sender = GestusrConstants.EMAIL_DEV;
-                receiver = GestusrConstants.EMAIL_DEV;
-            }
-            String subject = GestusrConstants.MESSAGE_RH_SUBJECT_DEPART;
-            String message = Utils.generateMessageDepartBodyToRH(declarationDataBean.getFirstName(),
-                    declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
-            Utils.sendEmail(sender, receiver, subject, message);
+//            String sender;
+//            String receiver;
+//            if (CoreUtils.isEnvProd()) {
+//                sender = GestusrConstants.EMAIL_SUPPORT;
+//                receiver = GestusrConstants.EMAIL_RH;
+//            } else {
+//                sender = GestusrConstants.EMAIL_DEV;
+//                receiver = GestusrConstants.EMAIL_DEV;
+//            }
+//            String subject = GestusrConstants.MESSAGE_RH_SUBJECT_DEPART;
+//            String message = Utils.generateMessageDepartBodyToRH(declarationDataBean.getFirstName(),
+//                    declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
+//            Utils.sendEmail(sender, receiver, subject, message);
         }
         return "Index";
     }

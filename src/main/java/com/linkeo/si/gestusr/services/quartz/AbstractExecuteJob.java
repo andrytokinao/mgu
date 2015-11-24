@@ -37,11 +37,9 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
         try {
-            DeclarationService declarationService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), DeclarationService.class);
-            declarationService.clear();
-            ActionService actionService = CoreUtils.getTapestryService((WebApplicationContext) GestusrContext.getApplicationContext(context), ActionService.class);
-            actionService.clear();
-            if (declarationService != null && actionService != null) {
+            ActionService actionService = GestusrContext.getApplicationContext(context).getBean(ActionService.class);
+            DeclarationService declarationService = GestusrContext.getApplicationContext(context).getBean(DeclarationService.class);
+            if (actionService != null && declarationService != null) {
                 List<Declaration> declarationEncours = getDeclarationsEnCours(declarationService, context);
                 for (Declaration declaration : declarationEncours) {
                     List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
@@ -66,18 +64,20 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             }
                         }
                     }
+
+                    //Les infos de la declaration ont peut etre ete modifiées, on refresh l'objet
+                    declarationService.getHibernateTemplate().refresh(declaration);
                     /*
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0 && declaration.getJiraTicket() != null) {
-                        actionService.clear();
                         Utils.updateDescriptionOfTicket(declaration, actionService);
                     }
 
                     if (!hasError) {
                         declaration.setState(DeclarationState.TRAITEE.toString());
                         declaration.setDateTraitement(new Date());
-                        declarationService.updateDeclaration(declaration);
+                        declarationService.update(declaration);
                         log.info("State of declaration changed to " + DeclarationState.TRAITEE.toString());
                     }
                 }

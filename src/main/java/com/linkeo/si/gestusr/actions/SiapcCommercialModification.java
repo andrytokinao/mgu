@@ -10,7 +10,6 @@ import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +35,6 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
     @Autowired
     private CommercialDao commercialDao;
 
-    @Inject
     @Autowired
     private DeclarationService declarationService;
 
@@ -108,8 +106,10 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                         log.error(message);
                         result = false;
                     }
+                } else {
+                    result = true;
+                    message = "no commercial to modify to siApc";
                 }
-
             } else {
                 message = "Error gettinguidUser when executing " + this.getClass().getName();
                 log.error(message);
