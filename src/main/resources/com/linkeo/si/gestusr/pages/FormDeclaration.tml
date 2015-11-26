@@ -161,15 +161,6 @@
                                 </td>
                             </tr>
                         </t:if>
-                        <tr>
-                            <td>
-                                <t:label for="linkeoTel">${message:tel_linkeo}</t:label>
-                            </td>
-                            <td>
-                                <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40"
-                                             disabled="${!editFlag}"/>
-                            </td>
-                        </tr>
                         <t:if test="!updateFlag">
                             <tr>
                                 <td>
@@ -198,6 +189,17 @@
                                 </td>
                                 <td>
                                     <t:datefield t:id="weekOfRdv" t:value="declarationDataBean.weekOfRdv" size="60"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="canDisplayTelLinkeo">
+                            <tr>
+                                <td>
+                                    <t:label for="linkeoTel">${message:tel_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40"
                                                  disabled="${!editFlag}"/>
                                 </td>
                             </tr>

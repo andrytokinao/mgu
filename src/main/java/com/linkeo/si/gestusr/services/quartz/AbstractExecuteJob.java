@@ -6,14 +6,12 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.Actionstate;
-import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Date;
 import java.util.List;
@@ -46,6 +44,11 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     int compteur = 0;
                     boolean hasError = false;
                     for (Action action : actions) {
+
+                        if (action.getEtat().equals(Actionstate.DELAYED)) {
+                            hasError = true;
+                            break;
+                        }
 
                         compteur++;
 

@@ -277,7 +277,7 @@ public class Utils {
                 break;
             }
         }
-        descrption.append(" \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Changement de mot de passe ").append(" |  " + done + "  |\n").append("| Retirer des groupes  |  (x)  |\n").append(" \\\\ ");
+        descrption.append(" \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Changement de mot de passe ").append(" |  (x)  |\n").append("| Retirer des groupes  |  " + done + "  |\n").append(" \\\\ ");
 
         descrption.append(" \\\\ \\\\ *Pour finir le ticket merci de renseigner en commentaire les information de OCS et GLPI* \n");
         descrption.append("*Pour OCS merci de modifier le TAG et pareil pour le lieu dans GLPI*");
@@ -360,7 +360,7 @@ public class Utils {
         return builder.toString();
     }
 
-    public static String generateMessageDepartBodyToRH(String firstName, String lastName, Date dateDepart) {
+    public static String generateMessageDepartBodyToSupport(String firstName, String lastName, Date dateDepart) {
 
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons du départ prochain de Linkeo de ");
@@ -369,8 +369,9 @@ public class Utils {
         builder.append(lastName);
         builder.append(" à compter du ");
         builder.append(DateFormat.getDateInstance().format(dateDepart));
-        builder.append(".\n\nCordialement,\n\n");
-        builder.append("L'équipe support");
+        builder.append(".\nLes accès seront coupés au lendemain de la date de départ. ");
+        builder.append("\n\nCordialement,\n\n");
+        builder.append("L'équipe RH");
 
         return builder.toString();
     }

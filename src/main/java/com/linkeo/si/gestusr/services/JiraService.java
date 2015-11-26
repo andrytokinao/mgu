@@ -33,6 +33,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String SERVICE_ACTION = "action";
     private static final String REQUEST_ACTION_CREATE_USER = "createJiraUser";
     private static final String REQUEST_ACTION_CREATE_TICKET = "createTicketUserCreation";
+    private static final String REQUEST_ACTION_REMOVE_USER_FROM_GROUPS = "removeUserFromGroups";
     private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
     private static final String REQUEST_PARAM_USER_DATA = "userData";
     private static final String JIRA_USER_DEV = "mgu";
@@ -57,8 +58,8 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
         return super.serviceRequest(SERVICE, null, params);
     }
 
-    public JSONObject createUser(String uidUser, String personalMail, String fullName, String password) {
-        NameValuePair[] params = encodeParametersForUserCreation(uidUser, personalMail, fullName, password);
+    public JSONObject createUser(String uidUser, String email, String fullName, String password) {
+        NameValuePair[] params = encodeParametersForUserCreation(uidUser, email, fullName, password);
         return super.serviceRequest(SERVICE, null, params);
     }
 
@@ -73,20 +74,20 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
         return parameters.toArray(new NameValuePair[parameters.size()]);
     }
 
-    protected static NameValuePair[] encodeParametersForUserCreation(String uidUser, String personalMail, String fullName, String password) {
+    protected static NameValuePair[] encodeParametersForUserCreation(String uidUser, String email, String fullName, String password) {
         List<NameValuePair> parameters = new ArrayList<NameValuePair>();
 
-        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password, JIRA_GROUPS);
+        UserDataBean userDataBean = new UserDataBean(uidUser, email, fullName, password, JIRA_GROUPS);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
         parameters.add(new NameValuePair(REQUEST_PARAM_USER_DATA, JSONObject.fromObject(userDataBean).toString()));
 
         return parameters.toArray(new NameValuePair[parameters.size()]);
     }
 
-    protected static NameValuePair[] encodeParametersForUserModification(String uidUser, String personalMail, String fullName, String password) {
+    protected static NameValuePair[] encodeParametersForUserModification(String uidUser, String email, String fullName, String password) {
         List<NameValuePair> parameters = new ArrayList<NameValuePair>();
 
-        UserDataBean userDataBean = new UserDataBean(uidUser, personalMail, fullName, password, null);
+        UserDataBean userDataBean = new UserDataBean(uidUser, email, fullName, password, null);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
         parameters.add(new NameValuePair(REQUEST_PARAM_USER_DATA, JSONObject.fromObject(userDataBean).toString()));
 
@@ -96,5 +97,20 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     public JSONObject updateUser(String uidUser, String personalMail, String fullName, String password) {
         NameValuePair[] params = encodeParametersForUserModification(uidUser, personalMail, fullName, password);
         return super.serviceRequest(SERVICE, null, params);
+    }
+
+    public JSONObject removeUserFromGroups(String uidUser, String personalMail, String fullName, String password) {
+        NameValuePair[] params = encodeParametersForUserRemovalFromGroups(uidUser, personalMail, fullName, password);
+        return super.serviceRequest(SERVICE, null, params);
+    }
+
+    protected static NameValuePair[] encodeParametersForUserRemovalFromGroups(String uidUser, String email, String fullName, String password) {
+        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+
+        UserDataBean userDataBean = new UserDataBean(uidUser, email, fullName, password, JIRA_GROUPS);
+        parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_REMOVE_USER_FROM_GROUPS));
+        parameters.add(new NameValuePair(REQUEST_PARAM_USER_DATA, JSONObject.fromObject(userDataBean).toString()));
+
+        return parameters.toArray(new NameValuePair[parameters.size()]);
     }
 }

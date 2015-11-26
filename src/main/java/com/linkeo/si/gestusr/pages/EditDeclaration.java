@@ -63,6 +63,7 @@ public class EditDeclaration extends AbstractPage {
         if (declaration != null) {
             formDeclaration.setDonneesDeclaration(declaration.getDonnees());
         }
+        formDeclaration.setValidateFlag(true);
         this.editFlag = editFlag;
     }
 
@@ -165,18 +166,18 @@ public class EditDeclaration extends AbstractPage {
                 Utils.createTicketArrivee(declaration, selectedZone, orga, actionService);
 
                 // send message to RH
-//                String sender;
-//                String receiver;
-//                if (CoreUtils.isEnvProd()) {
-//                    sender = GestusrConstants.EMAIL_SUPPORT;
-//                    receiver = GestusrConstants.EMAIL_RH;
-//                } else {
-//                    sender = GestusrConstants.EMAIL_DEV;
-//                    receiver = GestusrConstants.EMAIL_DEV;
-//                }
-//                String subject = GestusrConstants.MESSAGE_RH_SUBJECT_ARRIVEE;
-//                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
-//                Utils.sendEmail(sender, receiver, subject, message);
+                String sender;
+                String receiver;
+                if (CoreUtils.isEnvProd()) {
+                    sender = GestusrConstants.EMAIL_SUPPORT;
+                    receiver = GestusrConstants.EMAIL_RH;
+                } else {
+                    sender = GestusrConstants.EMAIL_DEV;
+                    receiver = GestusrConstants.EMAIL_DEV;
+                }
+                String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
+                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
+                Utils.sendEmail(sender, receiver, subject, message);
 
                 declaration.setState(DeclarationState.EN_COURS.toString());
                 declarationService.update(declaration);

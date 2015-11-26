@@ -81,6 +81,8 @@ public class FormDeclaration {
 
     private boolean updateFlag = false;
 
+    private boolean validateFlag = false;
+
     private JobsList selectedJob;
 
     private List<JobsList> allJobs;
@@ -551,6 +553,14 @@ public class FormDeclaration {
     public boolean isZoneFound() {
         //Dans les autres cas que Update, on affiche les champs du job même si pas trouvé
         return !updateFlag || (updateFlag && selectedZone != null);
+    }
+
+    public boolean isCanDisplayTelLinkeo() {
+        return validateFlag || updateFlag;
+    }
+
+    public void setValidateFlag(boolean validateFlag) {
+        this.validateFlag = validateFlag;
     }
 }
 

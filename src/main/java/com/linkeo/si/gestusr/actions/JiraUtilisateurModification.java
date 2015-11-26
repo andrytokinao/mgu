@@ -5,7 +5,6 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -17,7 +16,7 @@ import org.springframework.stereotype.Repository;
  * Created by wfarhat on 15/06/2015.
  */
 @Repository
-public class JiraUtilisateurModification extends AbstractAction { //implements UpdateUserAction, DepartUserAction {
+public class JiraUtilisateurModification extends AbstractAction implements DepartUserAction {
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
@@ -26,7 +25,7 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
     @Autowired
     private PeopleDao peopleDao;
 
-    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName};
+    private String[] params = {};
 
     public String[] getParams() {
         return params;
@@ -45,42 +44,32 @@ public class JiraUtilisateurModification extends AbstractAction { //implements U
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         if (declaration != null) {
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())
-                    && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")
-                    && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())
-                    && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
-                try {
-                    String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString();
-                    String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString();
-                    String fullName = firstName + " " + lastName;
-                    JiraService jiraService = new JiraService();
-                    People people = peopleDao.findByUid(declaration.getUidUser());
-                    JSONObject resultExecuteService = jiraService.updateUser(declaration.getUidUser(),
-                            jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), fullName, people.getUserpassword());
-                    String res = resultExecuteService.get("result").toString();
-                    if (StringUtils.equalsIgnoreCase(res, "true")) {
-                        log.info("update User in jira : success");
-                        message = "update User in jira : success";
-                        result = true;
-                    } else {
-                        message = "Error while executing  JiraUtilisateur Update : result false of webservice";
-                        log.error(message);
-                        result = false;
-                    }
-                    log.info("le resultat d'execution de webservice est " + res);
-                } catch (Exception e) {
-                    message = "Error while executing  JiraUtilisateur Update: exception when calling the webservice : " + e.getMessage();
-                    log.error(message, e);
+            try {
+                People people = peopleDao.findByUid(declaration.getUidUser());
+                String firstName = people.getFirstName();
+                String lastName = people.getLastName();
+                String fullName = firstName + " " + lastName;
+                JiraService jiraService = new JiraService();
+                JSONObject resultExecuteService = jiraService.removeUserFromGroups(declaration.getUidUser(),
+                        people.getEmail(), fullName, people.getUserpassword());
+                String res = resultExecuteService.get("result").toString();
+                if (StringUtils.equalsIgnoreCase(res, "true")) {
+                    message = "update User in jira : success";
+                    log.info(message);
+                    result = true;
+                } else {
+                    message = "Error while executing JiraUtilisateur Update : result false of webservice";
+                    log.error(message);
                     result = false;
                 }
-
-            } else {
-                message = "Error while executing  JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "email, firstname or lastname should be mentioned";
-                log.error(message);
+                log.info("le resultat d'execution de webservice est " + res);
+            } catch (Exception e) {
+                message = "Error while executing JiraUtilisateur Update: exception when calling the webservice : " + e.getMessage();
+                log.error(message, e);
                 result = false;
             }
         } else {
-            message = "Error while executing  JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "not found";
+            message = "Error while executing JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "not found";
             log.error(message);
             result = false;
         }
