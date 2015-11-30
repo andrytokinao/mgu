@@ -14,12 +14,6 @@ import static org.junit.Assert.assertEquals;
  * Created by François on 11/09/2015.
  */
 public class UtilsTest {
-	@Test
-	public void testGeneratePassword() throws Exception {
-		assertEquals("Unexpected password", "darvad@1807", Utils.generatePassword("Dark", "Vador", DateUtils.getDate("20150718")));
-		assertEquals("Unexpected password", "darvaa@1807", Utils.generatePassword("Dark", "V'âàdôré", DateUtils.getDate("20150718")));
-		assertEquals("Unexpected password", "johdoe@2802", Utils.generatePassword("", "", DateUtils.getDate("20150228")));
-	}
 
 	@Test
 	public void testGenerateUid() throws Exception {

@@ -32,7 +32,8 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
         return priority;
     }
 
-    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo, GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
+            GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo};
 
     public String[] getParams() {
         return params;
@@ -85,18 +86,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
                             p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
                         }
-                        String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString();
-                        String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString();
-                        String arrivalDate = jsonObject.get(GestusrConstants.declarationDataBeanDateBeginLinkeo).toString();
-                        Date date = DateUtils.parseDate(arrivalDate, "yyyy-MM-dd'T'HH:mm:ssz");
-                        if (date == null) {
-                            // it seems that arrivalDate is not formatted properly. Let's try with predefined formats...
-                            date = DateUtils.parseDate(arrivalDate);
-                            if (date == null) {
-                                date = declaration.getDateCreation();
-                            }
-                        }
-                        p.setUserpassword(Utils.generatePassword(firstName, lastName, date));
+                        p.setUserpassword(Utils.generatePassword());
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
                             p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                         }

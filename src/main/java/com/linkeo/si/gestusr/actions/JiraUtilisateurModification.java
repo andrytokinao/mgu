@@ -22,6 +22,7 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
 
     @Autowired
     private DeclarationService declarationService;
+
     @Autowired
     private PeopleDao peopleDao;
 
@@ -42,15 +43,14 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
     @Override
     public void execute() {
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-        if (declaration != null) {
+        if (declaration != null && declaration.getUidUser() != null) {
             try {
                 People people = peopleDao.findByUid(declaration.getUidUser());
                 String firstName = people.getFirstName();
                 String lastName = people.getLastName();
                 String fullName = firstName + " " + lastName;
                 JiraService jiraService = new JiraService();
-                JSONObject resultExecuteService = jiraService.removeUserFromGroups(declaration.getUidUser(),
+                JSONObject resultExecuteService = jiraService.removeUserFromGroups(people.getUid(),
                         people.getEmail(), fullName, people.getUserpassword());
                 String res = resultExecuteService.get("result").toString();
                 if (StringUtils.equalsIgnoreCase(res, "true")) {

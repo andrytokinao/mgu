@@ -58,7 +58,7 @@ public class Utils {
     private Utils() {
     }
 
-    public static String generatePassword(String rawFirstName, String rawLastName, Date arrivalDate) {
+    public static String generatePassword() {
 
         char[] pswd = RandomPasswordGenerator.generatePswd(10, 10, 2, 3, 1);
         return new String(pswd);

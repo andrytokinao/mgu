@@ -16,7 +16,7 @@ public abstract class AbstractAction {
 
     protected String message;
     protected boolean result;
-    protected final int   priority = 20;
+    protected final int priority = 20;
     protected String donneesAction;
     protected Long idDeclaration;
 
@@ -24,24 +24,27 @@ public abstract class AbstractAction {
      * todo Il faut spécifier les données partagées
      */
 
-    public abstract void  init(Long idDeclaration, String jsonParameters);
-    public abstract  void execute();
+    public abstract void init(Long idDeclaration, String jsonParameters);
 
-    public boolean getExecutionResult(){
-        return  result;
+    public abstract void execute();
+
+    public boolean getExecutionResult() {
+        return result;
     }
-    public String getExecussionMessage(){
+
+    public String getExecussionMessage() {
         return message;
     }
-    public int  getPriority(){
+
+    public int getPriority() {
         return priority;
     }
 
-    public  JSONObject buildJsonData(String[] params,String jsonParameters){
-        JSONObject jsonObject=JSONObject.fromObject(jsonParameters);
-        Map<String,String> keyValueMap=new HashMap<>();
-        for(String param:params){
-            keyValueMap.put(param,jsonObject.get(param).toString());
+    public JSONObject buildJsonData(String[] params, String jsonParameters) {
+        JSONObject jsonObject = JSONObject.fromObject(jsonParameters);
+        Map<String, String> keyValueMap = new HashMap<>();
+        for (String param : params) {
+            keyValueMap.put(param, jsonObject.get(param).toString());
         }
         return JSONObject.fromObject(keyValueMap);
     }

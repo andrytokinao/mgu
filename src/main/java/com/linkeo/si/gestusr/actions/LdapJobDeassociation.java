@@ -79,7 +79,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                 }
 
             } catch (Exception e) {
-                message = "Errror while executing  LdapJobDeassociation: job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanJob).toString() + " not found \"";
+                message = "Errror while executing  LdapJobDeassociation: job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString() + " not found \"";
                 log.error(message);
                 log.error(e.getMessage());
                 result = false;
