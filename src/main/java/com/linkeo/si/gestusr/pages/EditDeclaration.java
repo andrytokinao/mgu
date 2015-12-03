@@ -9,10 +9,13 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
+import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.OnEvent;
+import org.apache.tapestry5.annotations.Persist;
 import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
@@ -33,6 +36,7 @@ public class EditDeclaration extends AbstractPage {
     private static final String exitSubmitTypeAction = "exitSubmitType";
     private String action;
 
+    @Persist(PersistenceConstants.FLASH)
     private Long idDeclaration;
 
     @Component(id = "saveSubmitType")
@@ -56,15 +60,13 @@ public class EditDeclaration extends AbstractPage {
     @Inject
     protected OrganisationDao organisationDao;
 
-    void onActivate(Long idDeclaration, boolean editFlag) {
+    void onActivate() {
         logger.info("Initialisation de la page editDeclaration");
-        this.idDeclaration = idDeclaration;
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             formDeclaration.setDonneesDeclaration(declaration.getDonnees());
         }
         formDeclaration.setValidateFlag(true);
-        this.editFlag = editFlag;
     }
 
     Long onPassivate() {
@@ -73,44 +75,19 @@ public class EditDeclaration extends AbstractPage {
 
     void onActivate(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
+        onActivate();
     }
 
     void onValidateFromEditDeclarationsform() {
-
-//			 if(StringUtils.equals(action, saveSubmitTypeAction)){
-//	        	 /*
-//	        	  todo
-//	              * validation fields after clicked save
-//	              */
-//
-//				 if (declarationDataBean.getFirstName()==null){
-//
-//			            form.recordError(firstNameFild,"First Name is required.");
-//					}
-//
-//	         } else
-        if (StringUtils.equals(action, validateSubmitTypeAction)) {
-                 /*
-                   * todo
-	              * validation of fields  after clicked validate
-	              */
-
-//            if (formDeclaration.getDeclarationDataBean().getLdapId() == null) {
-//                form.recordError(jobs, "job is required");
-//            } else {
-            // }
-        }
         formDeclaration.validateForm(form);
         if (!form.getHasErrors() || StringUtils.equals(action, exitSubmitTypeAction)) {
             form.clearErrors();
         }
     }
 
-
     @CommitAfter
     String onSuccess() {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         declarationDataBean.setLinkeoMail(Utils.generateMailLinkeo(peopleDao, declarationDataBean.getFirstName(),
@@ -118,7 +95,6 @@ public class EditDeclaration extends AbstractPage {
         String jsonDecDataBean = gson.toJson(declarationDataBean);
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
-
             if (declaration != null) {
                 declaration.setDonnees(jsonDecDataBean);
                 declarationService.update(declaration);
@@ -126,10 +102,7 @@ public class EditDeclaration extends AbstractPage {
             } else {
                 logger.info("update of table delaration with id " + idDeclaration + "------> failed");
             }
-
-
         } else if (StringUtils.equals(action, validateSubmitTypeAction)) {
-
             if (declaration != null) {
                 declaration.setDonnees(jsonDecDataBean);
                 declaration.setState(DeclarationState.VALIDEE.toString());
@@ -154,7 +127,6 @@ public class EditDeclaration extends AbstractPage {
                         }
                     }
                 }
-
                 Zone selectedZone = formDeclaration.getZone();
                 Organisation orga;
                 try {
@@ -163,7 +135,7 @@ public class EditDeclaration extends AbstractPage {
                     orga = null;
                 }
                 //  Create Jira Ticket
-                Utils.createTicketArrivee(declaration, selectedZone, orga, actionService);
+                Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, orga, actionService);
 
                 // send message to RH
                 String sender;
@@ -178,11 +150,9 @@ public class EditDeclaration extends AbstractPage {
                 String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
                 String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
                 Utils.sendEmail(sender, receiver, subject, message);
-
                 declaration.setState(DeclarationState.EN_COURS.toString());
                 declarationService.update(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
-
                 logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
             } else {
                 logger.info("action : validate delaration with id " + declaration.getId() + "------> failed");
@@ -216,12 +186,19 @@ public class EditDeclaration extends AbstractPage {
         return "Index";
     }
 
-
     public FormDeclaration getFormDeclaration() {
         return formDeclaration;
     }
 
     public boolean isEditFlag() {
         return editFlag;
+    }
+
+    public void setEditFlag(boolean editFlag) {
+        this.editFlag = editFlag;
+    }
+
+    public void setIdDeclaration(Long idDeclaration) {
+        this.idDeclaration = idDeclaration;
     }
 }

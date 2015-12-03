@@ -68,13 +68,13 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     result = true;
 
                 } catch (NameNotFoundException e) {
-                    message = "Errror while executing  LdapJobAssociation uid " + declaration.getUidUser() + " not found in Ldap";
+                    message = "Error while executing  LdapJobAssociation uid " + declaration.getUidUser() + " not found in Ldap";
                     log.error(message);
                     result = false;
                 }
 
             } catch (Exception e) {
-                message = "Errror while executing  LdapJobAssociation: job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanJob).toString() + " not found \"";
+                message = "Error while executing  LdapJobAssociation: job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanJob).toString() + " not found \"";
                 log.error(message);
                 log.error(e.getMessage());
                 result = false;

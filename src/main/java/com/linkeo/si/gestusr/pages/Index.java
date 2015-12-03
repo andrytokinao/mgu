@@ -14,10 +14,22 @@ import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import com.linkeo.si.jiraClientConnector.JiraClientConnector;
+import com.linkeo.si.jiraClientConnector.JiraClientConnectorConstants;
+import com.linkeo.si.jiraClientConnector.exception.AuthenticationException;
+import com.linkeo.si.jiraClientConnector.exception.JiraException;
+import com.reserveamerica.commons.ServiceLocatorException;
+import com.reserveamerica.jirarmi.beans.issue.CustomFieldRemote;
+import com.reserveamerica.jirarmi.beans.issue.IssueDetailsRemote;
+import com.reserveamerica.jirarmi.beans.issue.IssueRemote;
+import com.reserveamerica.jirarmi.beans.issue.IssueTypeRemote;
+import com.reserveamerica.jirarmi.beans.issue.link.IssueLinkRemote;
+import com.reserveamerica.jirarmi.beans.project.ProjectRemote;
+import com.reserveamerica.jirarmi.beans.search.FreeTextParameterRemote;
+import com.reserveamerica.jirarmi.beans.search.SearchRequestRemote;
 import net.sf.json.JSONObject;
-import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.Persist;
+import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.beaneditor.BeanModel;
 import org.apache.tapestry5.ioc.Messages;
@@ -26,8 +38,10 @@ import org.apache.tapestry5.services.BeanModelSource;
 import org.apache.tapestry5.services.Response;
 import org.slf4j.Logger;
 
-import java.io.IOException;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Start page of application testTapestry.
@@ -35,13 +49,6 @@ import java.util.List;
 
 @Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
 public class Index {
-
-    enum DeclarationTab {
-        TO_VALIDATE, IN_PROGRESS, TRAITED;
-    }
-
-    @Property
-    private String urlTicket;
 
     @Inject
     private PeopleDao pdao;
@@ -54,9 +61,6 @@ public class Index {
 
     @Inject
     private Logger logger;
-
-    @Persist(PersistenceConstants.FLASH)
-    private DeclarationTab selectedTab;
 
     @Property
     private Declaration declaration;
@@ -76,20 +80,11 @@ public class Index {
     @Inject
     private Messages messages;
 
-	 /*
-      * construire un modèle pour la liste des GridDataBeans traitées
-	  */
-
-    void setupRender() {
-        Declaration d = new Declaration();
-        if (CoreUtils.isEnvProd()) {
-            urlTicket = GestusrConstants.URl_BASE_TICKET_PROD;
-        } else {
-            urlTicket = GestusrConstants.URl_BASE_TICKET_DEV;
-        }
-    }
+    @InjectPage
+    private EditDeclaration editDeclaration;
 
     public BeanModel<Declaration> getDeclarationTraitedModel() {
+
         if (isUserUpdate()) {
             return getDeclarationModelForUpdate();
         } else {
@@ -98,7 +93,6 @@ public class Index {
     }
 
     public List<Declaration> getListTraitedDeclarations() {
-
         List<Declaration> declarations;
         if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
             declarations = declarationService.getDeclarationsOfLastMonth(TypeDeclaration.CREATE, DeclarationState.TRAITEE);
@@ -199,6 +193,12 @@ public class Index {
     }
 
     public String getUrlTicket(String key) {
+        String urlTicket;
+        if (CoreUtils.isEnvProd()) {
+            urlTicket = GestusrConstants.URl_BASE_TICKET_PROD;
+        } else {
+            urlTicket = GestusrConstants.URl_BASE_TICKET_DEV;
+        }
         return urlTicket + key;
     }
 
@@ -210,95 +210,33 @@ public class Index {
         return securityService.isUserInRole("ROLE_CAN_UPDATE");
     }
 
-    public String getTabPaneforTab1() {
-
-        if (selectedTab != null && selectedTab.equals(DeclarationTab.TO_VALIDATE)) {
-            return "tab-pane active";
-        } else if (selectedTab == null
-                && securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
-            return "tab-pane active";
-        } else {
-            return "tab-pane";
-        }
-    }
-
     public String getTabPaneforTab2() {
 
-        if (selectedTab != null && selectedTab.equals(DeclarationTab.IN_PROGRESS)) {
-            return "tab-pane active";
-        } else if (selectedTab == null
-                && !securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
-            return "tab-pane active";
-        } else {
+        boolean canValidate = securityService.isUserInRole("ROLE_CAN_VALIDATE");
+        if (canValidate) {
             return "tab-pane";
-        }
-    }
-
-    public String getTabPaneforTab3() {
-
-        if (selectedTab != null && selectedTab.equals(DeclarationTab.TRAITED)) {
-            return "tab-pane active";
         } else {
-            return "tab-pane";
+            return "tab-pane active";
         }
     }
 
-    public String getToValidateTabActive() {
-
-        if ((selectedTab != null && selectedTab.equals(DeclarationTab.TO_VALIDATE))
-                || (selectedTab == null && isUserValidate())) {
-            return "active";
-        }
-        return "";
+    Object onActionFromViewInProgressDeclaration(long id) {
+        return viewDeclaration(id, false);
     }
 
-    public String getInProgressTabActive() {
-        if ((selectedTab != null && selectedTab.equals(DeclarationTab.IN_PROGRESS))
-                || (selectedTab == null && !isUserValidate())) {
-            return "active";
-        }
-        return "";
+    Object onActionFromViewTraitedDeclaration(long id) {
+        return viewDeclaration(id, false);
     }
 
-    public String getTraitedTabActive() {
-        if (selectedTab != null && selectedTab.equals(DeclarationTab.TRAITED)) {
-            return "active";
-        }
-        return "";
+    Object onActionFromEditToValidateDeclaration(long id) {
+        return viewDeclaration(id, true);
     }
 
-    public void onActivate(DeclarationTab declarationTab) {
-        this.selectedTab = declarationTab;
+    private Object viewDeclaration(long id, boolean canEdit) {
+        editDeclaration.setIdDeclaration(id);
+        editDeclaration.setEditFlag(canEdit);
+        return editDeclaration;
     }
 
-    public DeclarationTab onPassivate() {
-        return this.selectedTab;
-    }
 
-    void onActionFromToValidateTab() {
-        selectedTab = DeclarationTab.TO_VALIDATE;
-        try {
-            response.sendRedirect("#toValidateTabContent");
-        } catch (IOException e) {
-            logger.error(e.getMessage());
-        }
-    }
-
-    void onActionFromInProgressTab() {
-        selectedTab = DeclarationTab.IN_PROGRESS;
-        try {
-            response.sendRedirect("#inProgressTabContent");
-        } catch (IOException e) {
-            logger.error(e.getMessage());
-        }
-    }
-
-    void onActionFromTraitedTab() {
-        selectedTab = DeclarationTab.TRAITED;
-        try {
-            response.sendRedirect("#traitedTabContent");
-        } catch (IOException e) {
-            logger.error(e.getMessage());
-        }
-    }
 }

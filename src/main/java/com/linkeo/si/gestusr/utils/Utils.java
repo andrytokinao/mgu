@@ -14,6 +14,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.JiraService;
+import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -148,8 +149,18 @@ public class Utils {
 
         descrption.append(" \\\\ *Accès* ");
 
-        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso ").append(declarationDataBean.getLinkeoMail()).append(" |   (x)  |\n").append("| Liste service-site |   (x)  |\n").append("\n").append(" \\\\ ");
-
+        String done = "(x)";
+        for (Action action : actions) {
+            if (action.getType().endsWith(MailBoxCreation.class.getName())) {
+                if (action.getEtat().equals(Actionstate.DONE.toString())) {
+                    done = "(/)";
+                } else {
+                    done = "(x)";
+                }
+                break;
+            }
+        }
+        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso ").append(declarationDataBean.getLinkeoMail()).append(" |  " + done + "  |\n").append("| Liste service-site |   (x)  |\n").append("\n").append(" \\\\ ");
 
         if (StringUtils.isNotBlank(declaration.getUidUser())) {
             descrption.append("\n" + " \\\\ \n" + "\n" + "|| LDAP (copier les droits de )  ||_____Fait_____||\n" + "|  uid (").append(declaration.getUidUser()).append(")  |   (/)  |\n");
@@ -157,7 +168,7 @@ public class Utils {
             descrption.append("\n" + " \\\\ \n" + "\n" + "|| LDAP (copier les droits de )  ||_____Fait_____||\n" + "|  uid (___)").append("  |   (x)  |\n");
         }
 
-        String done = "(x)";
+        done = "(x)";
         for (Action action : actions) {
             if (action.getType().endsWith(LdapJobAssociation.class.getName())) {
                 if (action.getEtat().equals(Actionstate.DONE.toString())) {
@@ -236,9 +247,20 @@ public class Utils {
 
         descrption.append(" \\\\ *Accès à résilier* \\\\ ");
 
-        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   (x)  |\n").append("| Boite perso (forward vers email: ___) |   (x)  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   (x)  |\n");
-
         String done = "(x)";
+        for (Action action : actions) {
+            if (action.getType().endsWith(MailBoxModification.class.getName())) {
+                if (action.getEtat().equals(Actionstate.DONE.toString())) {
+                    done = "(/)";
+                } else {
+                    done = "(x)";
+                }
+                break;
+            }
+        }
+        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: ___) |   " + done + "  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   " + done + "  |\n");
+
+        done = "(x)";
         for (Action action : actions) {
             if (action.getType().endsWith(LdapPeopleModification.class.getName())) {
                 if (action.getEtat().equals(Actionstate.DONE.toString())) {
@@ -418,43 +440,49 @@ public class Utils {
         return builder.toString();
     }
 
-    public static String createTicketArrivee(Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
+    public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-        String summary = "";
+        String summaryMasterTicket = "";
+        String summarySubTask = "";
         if (zone != null && organisation != null) {
             String orga = organisation.getNomOrganisation().toUpperCase();
             String nomZone = zone.getNomZone();
             if (orga.equalsIgnoreCase("home")) {
                 nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
             }
-            summary = "Arrivée : Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summarySubTask = "Arrivée : " + summaryMasterTicket;
         } else {
-            summary = "Arrivée : Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summarySubTask = "Arrivée : " + summaryMasterTicket;
         }
         String description = comingDescriptionTicket(declaration, actionService, declarationDataBean);
-        return createTicket(declaration, summary, description);
+        return createTicket(jiraClientConnector, declaration, summaryMasterTicket, summarySubTask, description);
     }
 
-    public static String createTicketDepart(Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
+    public static String createTicketDepart(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-        String summary = "";
+        String summaryMasterTicket = "";
+        String summarySubTask = "";
         if (zone != null && organisation != null) {
             String orga = organisation.getNomOrganisation().toUpperCase();
             String nomZone = zone.getNomZone();
             if (orga.equalsIgnoreCase("home")) {
                 nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
             }
-            summary = "Départ : Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summarySubTask = "Départ : " + summaryMasterTicket;
         } else {
-            summary = "Départ : Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            summarySubTask = "Départ : " + summaryMasterTicket;
         }
         String description = departDescriptionTicket(declaration, actionService, declarationDataBean);
-        return createTicket(declaration, summary, description);
+        return createTicket(jiraClientConnector, declaration, summaryMasterTicket, summarySubTask, description);
     }
 
-    public static String createTicket(Declaration declaration, String summary, String description) {
+    public static String createTicket(JiraClientConnector jiraClientConnector, Declaration declaration, String summaryMasterTicket, String summarySubTask, String description) {
         String ticketKey = null;
         try {
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
@@ -468,17 +496,9 @@ public class Utils {
                 dueDate = declarationDataBean.getDateBeginLinkeo();
             }
             JiraService jiraService = new JiraService();
-            JSONObject resultExecuteService = jiraService.createTicket(description, summary, dueDate);
-            String res = resultExecuteService.get("result").toString();
-            ticketKey = resultExecuteService.get("message").toString();
-            if (StringUtils.equalsIgnoreCase(res, "true")) {
-                logger.info("Ticket created with key " + ticketKey);
-                declaration.setJiraTicket(ticketKey);
-            } else {
-                logger.error("Error while creating Ticket " + ticketKey);
-            }
-            logger.info("le resultat d'execution de webservice est " + res);
-
+            ticketKey = jiraService.createTicket(jiraClientConnector, summaryMasterTicket, summarySubTask, description, dueDate);
+            logger.info("Ticket created with key " + ticketKey);
+            declaration.setJiraTicket(ticketKey);
         } catch (Exception e) {
             logger.error("Error while calling the webservice of ticket creation", e);
         }

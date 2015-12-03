@@ -102,5 +102,22 @@
         <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToValidateJob"/>
     </bean>
 
+    <bean id="executeSendMailsForDepartse" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runSendMailsForDeparts"/>
+        <!-- the last day of every month at 18:00 -->
+        <property name="cronExpression" value="0 0 18 L * ?"/>
+        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
+    </bean>
+
+    <bean name="runSendMailsForDeparts" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.SendMailsForDepartsJob"/>
+    </bean>
+
     <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton"/>
+
+    <bean id="JiraClientConnector" class="com.linkeo.si.jiraClientConnector.JiraClientConnector">
+        <constructor-arg index="0" value="proder" />
+        <constructor-arg index="1" value="proder" />
+        <constructor-arg index="2" value="SUPINT" />
+    </bean>
 </beans>

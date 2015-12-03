@@ -10,22 +10,26 @@ import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.jira.ws.services.beans.TicketUserCreationDataBean;
 import com.linkeo.si.jira.ws.services.beans.UserDataBean;
+import com.linkeo.si.jiraClientConnector.JiraClientConnector;
+import com.linkeo.si.jiraClientConnector.JiraClientConnectorConstants;
+import com.linkeo.si.jiraClientConnector.exception.JiraException;
 import com.linkeo.si.ws.HttpJsonWebService;
+import com.reserveamerica.commons.ServiceLocatorException;
+import com.reserveamerica.jirarmi.beans.issue.IssueDetailsRemote;
+import com.reserveamerica.jirarmi.beans.issue.IssueRemote;
+import com.reserveamerica.jirarmi.beans.issue.IssueTypeRemote;
+import com.reserveamerica.jirarmi.beans.project.ProjectRemote;
+import com.reserveamerica.jirarmi.beans.search.FreeTextParameterRemote;
+import com.reserveamerica.jirarmi.beans.search.SearchRequestRemote;
 import net.sf.json.JSONObject;
 import org.apache.commons.httpclient.NameValuePair;
 
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 public class JiraService extends HttpJsonWebService<JSONObject> {
-
-    public JiraService() {
-        super(new JSONObject());
-        // let's use double value for timeouts.
-        setConnectionManagerTimeout(3000l);
-        setSoTimeout(120000);
-    }
 
     private final static String SERVICE_JIRA_URL_DEV = Config.getEnv("jira.ws.url", "http://si.linkeo.it/jiraws");
     private final static String SERVICE_JIRA_URL_PROD = Config.getEnv("jira.ws.url", "http://si.linkeo.com/jiraws");
@@ -36,9 +40,16 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String REQUEST_ACTION_REMOVE_USER_FROM_GROUPS = "removeUserFromGroups";
     private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
     private static final String REQUEST_PARAM_USER_DATA = "userData";
-    private static final String JIRA_USER_DEV = "mgu";
-    private static final String JIRA_USER_PROD = "proder";
+    private static final String JIRA_USER_PRODER = "proder";
+    private static final String JIRA_USER_ASSIGNEE = "stephane.marcq@linkeo.com";
     private static final String[] JIRA_GROUPS = new String[]{"Linkeo", "Groupe Linkeo"};
+
+    public JiraService() {
+        super(new JSONObject());
+        // let's use double value for timeouts.
+        setConnectionManagerTimeout(3000l);
+        setSoTimeout(120000);
+    }
 
 
     @Override
@@ -47,10 +58,54 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
         return (this.urlBase == null ? urlToUse : super.getUrlBase());
     }
 
-    public JSONObject createTicket(String description, String summary, Date dueDate) {
-        String uidCreateur = (CoreUtils.isEnvProd() ? JIRA_USER_PROD : JIRA_USER_DEV);
-        NameValuePair[] params = encodeParametersForTicketCreation("null", description, summary, uidCreateur, dueDate);
-        return super.serviceRequest(SERVICE, null, params);
+    public String createTicket(JiraClientConnector jiraClientConnector, String summaryMasterTicket, String summarySubTask, String description, Date dueDate) throws ServiceLocatorException, JiraException {
+        String uidCreateur = JIRA_USER_PRODER;
+        jiraClientConnector.resetAndLogin();
+
+        //Ticket maitre
+        IssueDetailsRemote detailsRemote = null;
+        ProjectRemote project = jiraClientConnector.getProject();
+
+        SearchRequestRemote searchRequest = new SearchRequestRemote();
+        searchRequest.addParameter(new FreeTextParameterRemote("\"" + summaryMasterTicket + "\"", FreeTextParameterRemote.SUMMARY_FIELD));
+        List<IssueRemote> issueRemotes = jiraClientConnector.searchIssue(searchRequest);
+        for (IssueRemote issueRemote : issueRemotes) {
+            if (issueRemote instanceof IssueDetailsRemote && issueRemote.getSummary().equals(summaryMasterTicket) && issueRemote.getParentId() == null) {
+                detailsRemote = (IssueDetailsRemote) issueRemote;
+                break;
+            }
+        }
+
+        if (detailsRemote == null) {
+            detailsRemote = new IssueDetailsRemote();
+            detailsRemote.setSubTask(false);
+            detailsRemote.setProjectId(project.getId());
+            detailsRemote.setProjectKey(project.getKey());
+            detailsRemote.setReporterName(uidCreateur);
+            detailsRemote.setAssigneeName(JIRA_USER_ASSIGNEE);
+            detailsRemote.setSummary(summaryMasterTicket);
+            IssueTypeRemote issueType = jiraClientConnector.getIssueType(JiraClientConnectorConstants.ISSUE_TYPE_TASK);
+            detailsRemote.setIssueType(issueType);
+            detailsRemote = jiraClientConnector.createIssue(detailsRemote);
+        }
+        Long parentId = detailsRemote.getId();
+
+        //Sub task
+        detailsRemote = new IssueDetailsRemote();
+        detailsRemote.setProjectId(project.getId());
+        detailsRemote.setProjectKey(project.getKey());
+        detailsRemote.setDescription(description);
+        detailsRemote.setReporterName(uidCreateur);
+        detailsRemote.setAssigneeName(JIRA_USER_ASSIGNEE);
+        detailsRemote.setSummary(summarySubTask);
+        IssueTypeRemote issueType = jiraClientConnector.getIssueType(JiraClientConnectorConstants.ISSUE_TYPE_SUBTASK);
+        detailsRemote.setIssueType(issueType);
+        detailsRemote.setSubTask(true);
+        detailsRemote.setParentId(parentId);
+        detailsRemote.setDueDate(new Timestamp(dueDate.getTime()));
+        detailsRemote = jiraClientConnector.createIssue(detailsRemote);
+
+        return detailsRemote.getKey();
     }
 
     public JSONObject updateTicket(String key, String description) {

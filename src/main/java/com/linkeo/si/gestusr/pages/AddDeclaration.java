@@ -36,34 +36,17 @@ public class AddDeclaration extends AbstractPage {
     }
 
     void onValidateFromAddDeclarationFrom() {
-
-	        	 /*
-                  * validation fields after clicked save
-	              */
-
-
-        if (!formDeclaration.validateFields()) {
-            //  form.recordError(firstNameFild, "First Name is required.");
-        }
-            /*
-             * todo validate other field
-             */
         formDeclaration.validateForm(form);
     }
 
-
     @CommitAfter
     public String onSuccess() {
-
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-
         declarationDataBean.setJob("" + formDeclaration.getJob().getLabel());
         Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
-
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.update(declaration);
         logger.info("update  state of declaration from StandBy to A_valider -----> success ");
-
         return "Index";
     }
 }

@@ -5,7 +5,6 @@
         td {
             text-align: left;
         }
-
         tr.row1 td {
             padding-top: 15px;
         }
@@ -40,15 +39,13 @@
                                 <td colspan="3">
                                     <table align="left" t:type="grid" t:id="foundUsersOnSearch"
                                            t:source="foundUsers" t:row="people"
-                                           t:model="peopleModel" t:rowsPerPage="10" t:pagerPosition="top">
+                                           t:model="peopleModel" t:rowsPerPage="10" t:pagerPosition="top" t:inplace="true">
                                         <p:uidCell>
                                             ${people.uid}
                                         </p:uidCell>
-
                                         <p:nameCell>
                                             ${people.displayName}
                                         </p:nameCell>
-
                                         <p:emailCell>
                                             ${people.email}
                                         </p:emailCell>

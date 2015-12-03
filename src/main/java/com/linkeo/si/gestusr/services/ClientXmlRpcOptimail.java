@@ -197,6 +197,9 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             params.addElement("modify_optimail_user");
 
             mapping.put("password", "exit-" + Utils.generatePassword());
+            mapping.put("onvacation","1");
+            String autoResponse ="";
+            mapping.put("vacation_text",autoResponse);
             params.addElement(idUser);
             params.addElement(mapping);
             result = client.execute(DEFAULT_METHOD_NAME, params);
@@ -206,6 +209,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             }
 
             //TODO
+            //Redirection
             //Retirer des groupes
             //Mettre dans groupe DEPART
         } catch (Exception exc) {

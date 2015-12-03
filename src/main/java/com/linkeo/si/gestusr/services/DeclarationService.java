@@ -73,6 +73,25 @@ public class DeclarationService extends GenericDAO<Declaration> {
         return list;
     }
 
+    public List<Declaration> getDeclarationsDepartOfLastMonth() {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.UPDATE.toString()));
+        //Si ticket Jira, alors c'est une déclaration de départ
+        criteria = criteria
+                .add(Restrictions.isNotNull("jiraTicket"));
+        Date currentDate = new Date();
+        Calendar cal1 = Calendar.getInstance();
+        cal1.setTime(currentDate);
+        cal1.add(Calendar.MONTH, -1);
+        Date dateBefore = cal1.getTime();
+        criteria = criteria
+                .add(Restrictions.between(GestusrConstants.declarationDateTraitement, dateBefore, currentDate));
+        List<Declaration> list = criteria.list();
+        return list;
+    }
+
     private Date getDateBeforOneMonth() {
         Calendar d1 = Calendar.getInstance();
         d1.add(Calendar.MONTH, -1);

@@ -13,6 +13,7 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.SearchService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.annotations.Property;
@@ -65,6 +66,9 @@ public abstract class AbstractPage {
 
     @Inject
     protected ZoneDao zoneDao;
+
+    @Inject
+    protected JiraClientConnector jiraClientConnector;
 
     protected People currentUser;
 
