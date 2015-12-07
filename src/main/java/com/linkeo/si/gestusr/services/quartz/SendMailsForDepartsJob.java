@@ -60,7 +60,7 @@ public class SendMailsForDepartsJob extends QuartzJobBean implements StatefulJob
                 java.util.Calendar cal1 = java.util.Calendar.getInstance();
                 cal1.setTime(currentDate);
                 String currentMonth = new DateFormatSymbols().getMonths()[cal1.get(Calendar.MONTH)];
-                Utils.sendEmail(GestusrConstants.EMAIL_RH, "", "Départs du mois de " + currentMonth, builder.toString());
+                //Utils.sendEmail(GestusrConstants.EMAIL_RH, "", "Départs du mois de " + currentMonth, builder.toString());
             }
 
         } catch (Exception e) {

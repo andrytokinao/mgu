@@ -228,7 +228,7 @@ public class Utils {
         return descrption.toString();
     }
 
-    public static String departDescriptionTicket(Declaration declaration, ActionService actionService, DeclarationDataBean declarationDataBean) {
+    public static String departDescriptionTicket(Declaration declaration, ActionService actionService, DeclarationDataBean declarationDataBean, PeopleDao peopleDao) {
 
 
         StringBuilder descrption = new StringBuilder("");
@@ -258,7 +258,20 @@ public class Utils {
                 break;
             }
         }
-        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: ___) |   " + done + "  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   " + done + "  |\n");
+
+        String forward = "___";
+        if (peopleDao != null && declarationDataBean.getUidResponsableOrRemplacant() != null) {
+            try {
+                People people = peopleDao.findByUid(declarationDataBean.getUidResponsableOrRemplacant());
+                if (people != null && people.getEmail() != null && !people.getEmail().isEmpty()) {
+                    forward = people.getEmail();
+                }
+            } catch (Exception e) {
+                //responsable/remplacant pas trouvé
+            }
+        }
+
+        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: " + forward + ") |   " + done + "  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   " + done + "  |\n");
 
         done = "(x)";
         for (Action action : actions) {
@@ -478,7 +491,7 @@ public class Utils {
             summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
             summarySubTask = "Départ : " + summaryMasterTicket;
         }
-        String description = departDescriptionTicket(declaration, actionService, declarationDataBean);
+        String description = departDescriptionTicket(declaration, actionService, declarationDataBean, null);
         return createTicket(jiraClientConnector, declaration, summaryMasterTicket, summarySubTask, description);
     }
 
@@ -505,13 +518,13 @@ public class Utils {
         return ticketKey;
     }
 
-    public static void updateDescriptionOfTicket(Declaration declaration, ActionService actionService) {
+    public static void updateDescriptionOfTicket(Declaration declaration, ActionService actionService, PeopleDao peopleDao) {
         try {
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
             DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
             String description;
             if (declarationDataBean.getDateLeavingLinkeo() != null) {
-                description = departDescriptionTicket(declaration, actionService, declarationDataBean);
+                description = departDescriptionTicket(declaration, actionService, declarationDataBean, peopleDao);
             } else {
                 description = comingDescriptionTicket(declaration, actionService, declarationDataBean);
             }

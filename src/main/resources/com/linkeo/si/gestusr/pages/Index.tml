@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Gestion des utilisateurs">
+               title="Gestion des utilisateurs" subTitle="Gérer les arrivées, départs et modifications d'informations des utilisateurs">
     <div class="main">
         <div class="section">
             <br/>
@@ -45,10 +45,13 @@
                         <div id="tab1" class="tab-pane active">
                             <div class="eg largfixe">
                                 <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
-                                       t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top" t:inplace="true">
+                                       t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                       t:inplace="true">
                                     <p:actionCell>
                                         <t:actionlink t:id="editToValidateDeclaration" context="declaration.id"><img
-                                                src="${context:images/edit.png}" width="20" height="20"/></t:actionlink><br/>
+                                                src="${context:images/edit-validate.png}" width="20" height="20"
+                                                title="${message:proceed_to_validation}"/></t:actionlink>
+                                        <br/>
                                     </p:actionCell>
 
                                     <p:creatorFisrAndLastNameCell>
@@ -71,15 +74,16 @@
                     <div id="tab2" class="${tabPaneForTab2}">
                         <div class="eg largfixe">
                             <table t:type="grid" t:source="listDeclarationsInProgress" t:row="declaration"
-                                   t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top" t:inplace="true">
+                                   t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                   t:inplace="true">
                                 <p:actionCell>
                                     <t:actionlink t:id="viewInProgressDeclaration" context="declaration.id"><img
-                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink><br/>
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    <br/>
                                 </p:actionCell>
                                 <p:creatorFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
                                 </p:creatorFisrAndLastNameCell>
-
                                 <p:userFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfUser(declaration.donnees)}
                                 </p:userFisrAndLastNameCell>
@@ -87,6 +91,19 @@
                                     <a href="${getUrlTicket(declaration.jiraTicket)}"
                                        target="_blank">${declaration.jiraTicket}</a>
                                 </p:jiraTicketCell>
+                                <p:typeCell>
+                                    <t:if test="isAddDeclaration(declaration)">
+                                        ${message:arrival}
+                                        <p:else>
+                                            <t:if test="isDepartDeclaration(declaration)">
+                                                ${message:departure}
+                                                <p:else>
+                                                    ${message:modification}
+                                                </p:else>
+                                            </t:if>
+                                        </p:else>
+                                    </t:if>
+                                </p:typeCell>
                             </table>
                         </div>
                     </div>
@@ -94,10 +111,13 @@
                     <div id="tab3" class="tab-pane">
                         <div class="eg largfixe">
                             <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
-                                   t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top" t:inplace="true">
+                                   t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                   t:inplace="true">
                                 <p:actionCell>
                                     <t:actionlink t:id="viewTraitedDeclaration" context="declaration.id"><img
-                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink><br/>
+                                            src="${context:images/afficher.jpg}" width="20" height="20"
+                                            title="${message:see_declaration}"/></t:actionlink>
+                                    <br/>
                                 </p:actionCell>
                                 <p:creatorFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
@@ -110,11 +130,19 @@
                                     <a href="${getUrlTicket(declaration.jiraTicket)}"
                                        target="_blank">${declaration.jiraTicket}</a>
                                 </p:jiraTicketCell>
-                                <t:if test="userUpdate">
-                                    <p:typeDeclarationCell>
-                                        ${getTypeDeclaration(declaration)}
-                                    </p:typeDeclarationCell>
-                                </t:if>
+                                <p:typeCell>
+                                    <t:if test="isAddDeclaration(declaration)">
+                                        ${message:arrival}
+                                        <p:else>
+                                            <t:if test="isDepartDeclaration(declaration)">
+                                                ${message:departure}
+                                                <p:else>
+                                                    ${message:modification}
+                                                </p:else>
+                                            </t:if>
+                                        </p:else>
+                                    </t:if>
+                                </p:typeCell>
                             </table>
                         </div>
                     </div>

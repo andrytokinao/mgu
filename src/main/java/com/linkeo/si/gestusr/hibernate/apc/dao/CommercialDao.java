@@ -1,11 +1,14 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import org.hibernate.Query;
 import org.hibernate.SessionFactory;
+import org.hibernate.classic.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -67,5 +70,31 @@ public class CommercialDao extends GenericDAO<Commercial> {
     public List<Commercial> findAllCDS() {
         String query = queryForFindByProperty("commercialRole", 3);
         return getHibernateTemplate().find(query);
+    }
+
+    @Transactional
+    public List<Commercial> findByRoleAndZone(Integer idRole, Integer idZone) {
+
+        Query query1;
+        Session session = getHibernateTemplate().getSessionFactory().getCurrentSession();
+        if (idRole == null) {
+            //Cas DIRCOM, pas de role
+            String query = "SELECT t " +
+                    "FROM Commercial t  " +
+                    "WHERE t.commercialRole = NULL AND t.zone = :idZone";
+            query1 = session.createQuery(query);
+            query1.setParameter("idZone", idZone);
+        } else {
+            String query = "SELECT t " +
+                    "FROM Commercial t  " +
+                    "WHERE t.commercialRole = :idRole AND t.zone = :idZone";
+            query1 = session.createQuery(query);
+            query1.setParameter("idRole", idRole);
+            query1.setParameter("idZone", idZone);
+        }
+
+        List<Commercial> list = query1.list();
+
+        return list;
     }
 }

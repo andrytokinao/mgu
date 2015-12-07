@@ -89,4 +89,26 @@ public enum JobsList {  // dans le fichier Civilite.java
     public boolean isHome() {
         return home;
     }
+
+    public JobsList getJobAbove() {
+        switch (this) {
+            case TPE:
+            case DOMTOM:
+                return CDS;
+            case CDS:
+                return CDZ;
+            case CDZ:
+                return DIRCOM_HOME;
+            case COM_AGENCE:
+                return CDV_OFFICE;
+            case CDV_OFFICE:
+                return RB;
+            case RB:
+                return DA;
+            case DA:
+                return DIRCOM_OFFICE;
+            default:
+                return null;
+        }
+    }
 }

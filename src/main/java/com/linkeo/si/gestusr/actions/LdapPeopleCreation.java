@@ -9,15 +9,12 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
-import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-
-import java.util.Date;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -63,10 +60,6 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     public void execute() {
         People p = new People();
         Zone zone;
-        /*
-         * fixme
-         * ou doit être entré en paramètre : now it's taken from GestusrConstants
-         */
 
         p.setOu(GestusrConstants.ouCommerciaux);
         try {
@@ -83,14 +76,20 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         p.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " " + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
                         p.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
-                            p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
-                        }
+
                         p.setUserpassword(Utils.generatePassword());
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
                             p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                         }
                         peopleDao.addUser(p);
+
+                        //Ajout du mail apres creation car bug dans API LDAP, le mail n'est pas persisté en création
+                        p = peopleDao.findByUid(uid.toLowerCase());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                            p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                        }
+                        peopleDao.updateUser(p);
+
                         declaration.setUidUser(p.getUid());
                         declarationService.update(declaration);
                         log.debug("execute LdapPeopleCreation : success");

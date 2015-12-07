@@ -41,7 +41,8 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
     private static final String REQUEST_PARAM_USER_DATA = "userData";
     private static final String JIRA_USER_PRODER = "proder";
-    private static final String JIRA_USER_ASSIGNEE = "stephane.marcq@linkeo.com";
+    private static final String JIRA_USER_ASSIGNEE_PROD = "stephane.marcq@linkeo.com";
+    private static final String JIRA_USER_ASSIGNEE_DEV = "teddy.villard";
     private static final String[] JIRA_GROUPS = new String[]{"Linkeo", "Groupe Linkeo"};
 
     public JiraService() {
@@ -82,7 +83,8 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
             detailsRemote.setProjectId(project.getId());
             detailsRemote.setProjectKey(project.getKey());
             detailsRemote.setReporterName(uidCreateur);
-            detailsRemote.setAssigneeName(JIRA_USER_ASSIGNEE);
+            String assignee = (CoreUtils.isEnvProd() ? JIRA_USER_ASSIGNEE_PROD : JIRA_USER_ASSIGNEE_DEV);
+            detailsRemote.setAssigneeName(assignee);
             detailsRemote.setSummary(summaryMasterTicket);
             IssueTypeRemote issueType = jiraClientConnector.getIssueType(JiraClientConnectorConstants.ISSUE_TYPE_TASK);
             detailsRemote.setIssueType(issueType);
@@ -96,7 +98,8 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
         detailsRemote.setProjectKey(project.getKey());
         detailsRemote.setDescription(description);
         detailsRemote.setReporterName(uidCreateur);
-        detailsRemote.setAssigneeName(JIRA_USER_ASSIGNEE);
+        String assignee = (CoreUtils.isEnvProd() ? JIRA_USER_ASSIGNEE_PROD : JIRA_USER_ASSIGNEE_DEV);
+        detailsRemote.setAssigneeName(assignee);
         detailsRemote.setSummary(summarySubTask);
         IssueTypeRemote issueType = jiraClientConnector.getIssueType(JiraClientConnectorConstants.ISSUE_TYPE_SUBTASK);
         detailsRemote.setIssueType(issueType);

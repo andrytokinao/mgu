@@ -12,7 +12,7 @@ body {
 a           { color: black; }
 a:focus,
 a:visited   { color: black; }
-a:hover     { color: green; }
+a:hover     { color: #0254a7; }
 
 /***********************************************************************/
 /* Header */
@@ -32,8 +32,7 @@ a:hover     { color: green; }
 	width:100%;
 	margin-left:auto;
 	margin-right:auto;
-	/*background: url(images/header-background.png) no-repeat right top;*/
-	background: #99CB34;
+	background: url(images/header-background.png) no-repeat right top;
 }
 #header.nonav #header-top {
 	height: 84px;
@@ -295,17 +294,16 @@ a#deconnexion:hover {
 #page-title {
 	position:absolute;
 	top:18px;
-	left:140px;
+	left:160px;
 	z-index:11;
 	font-size:2em;
 }
 #page-infos {
 	position:absolute;
 	top:53px;
-	left:140px;
+	left:160px;
 	z-index:12;
 	font-size:1.2em;
-	color:#b1b1b1;
 	font-style:italic;
 }
 
@@ -365,7 +363,7 @@ a#deconnexion:hover {
 
 hr {
 	width: 33%;
-	color: green;
+	color: #0254a7;
 	height: 1px;
 	margin: 1.5em auto 1.5em auto;
 }
@@ -396,7 +394,7 @@ DIV.t-autocomplete-menu li span.informal {
     font-style: italic;
 }
 DIV.t-autocomplete-menu li span.score {
-    color: blue;
+    color: #0254a7;
     font-style: italic;
 }
 DIV.t-autocomplete-menu li span.info {
@@ -437,7 +435,7 @@ table.t-data-grid tbody tr {
 	padding:2px;
 	background-color:#d3d3d3;
 	color:black;
-	text-align:left;
+	text-align:center;
 }
 
 table.t-data-grid,
@@ -513,7 +511,7 @@ table.t-data-grid thead tr th a:active,
 table.t-data-grid tfoot tr th a:hover,
 table.t-data-grid tfoot tr th a:focus,
 table.t-data-grid tfoot tr th a:active {
-	color: green;
+	color: #0254a7;
 }
 
 table.t-data-grid thead td.betterHover,
@@ -543,7 +541,7 @@ table.t-data-grid tbody tr:hover th a {
 table.t-data-grid tbody tr:hover th a:hover,
 table.t-data-grid tbody tr:hover th a:focus,
 table.t-data-grid tbody tr:hover th a:active {
-	color: green;
+	color: #0254a7;
 }
 
 table.t-data-grid table.t-data-grid tr:hover {

@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.services.quartz;
 
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -11,6 +12,7 @@ import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
 import java.util.Date;
@@ -26,6 +28,9 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
     private int minPriority = 0;
 
     protected abstract List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context);
+
+    @Autowired
+    private PeopleDao peopleDao;
 
     @Override
     public void interrupt() throws UnableToInterruptJobException {
@@ -74,7 +79,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0 && declaration.getJiraTicket() != null) {
-                        Utils.updateDescriptionOfTicket(declaration, actionService);
+                        Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao);
                     }
 
                     if (!hasError) {

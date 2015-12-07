@@ -5,28 +5,14 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 06/05/2015.
  */
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
-import com.linkeo.si.gestusr.utils.CoreUtils;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.TypeDeclaration;
-import com.linkeo.si.jiraClientConnector.JiraClientConnector;
-import com.linkeo.si.jiraClientConnector.JiraClientConnectorConstants;
-import com.linkeo.si.jiraClientConnector.exception.AuthenticationException;
-import com.linkeo.si.jiraClientConnector.exception.JiraException;
-import com.reserveamerica.commons.ServiceLocatorException;
-import com.reserveamerica.jirarmi.beans.issue.CustomFieldRemote;
-import com.reserveamerica.jirarmi.beans.issue.IssueDetailsRemote;
-import com.reserveamerica.jirarmi.beans.issue.IssueRemote;
-import com.reserveamerica.jirarmi.beans.issue.IssueTypeRemote;
-import com.reserveamerica.jirarmi.beans.issue.link.IssueLinkRemote;
-import com.reserveamerica.jirarmi.beans.project.ProjectRemote;
-import com.reserveamerica.jirarmi.beans.search.FreeTextParameterRemote;
-import com.reserveamerica.jirarmi.beans.search.SearchRequestRemote;
+import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
 import org.apache.tapestry5.annotations.Import;
 import org.apache.tapestry5.annotations.InjectPage;
@@ -38,10 +24,7 @@ import org.apache.tapestry5.services.BeanModelSource;
 import org.apache.tapestry5.services.Response;
 import org.slf4j.Logger;
 
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Start page of application testTapestry.
@@ -161,8 +144,27 @@ public class Index {
         return gridDataBeanForValidationModel;
     }
 
-    public String getTypeDeclaration(Declaration declaration) {
-        return declaration.getType();
+
+    public boolean isAddDeclaration(Declaration declaration) {
+        switch (TypeDeclaration.valueOf(declaration.getType())) {
+            case CREATE:
+                return true;
+            case UPDATE:
+            default:
+                return false;
+        }
+    }
+
+    public boolean isDepartDeclaration(Declaration declaration) {
+        switch (TypeDeclaration.valueOf(declaration.getType())) {
+            case UPDATE:
+                Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+                DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                return (declarationDataBean.getDateLeavingLinkeo() != null);
+            case CREATE:
+            default:
+                return false;
+        }
     }
 
     public String getFirstAndLastNameOfCrator(String uid) {

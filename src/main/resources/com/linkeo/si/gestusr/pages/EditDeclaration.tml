@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
-               title="Visualisation d'une déclaration">
+               title="Visualisation d'une déclaration" subTitle="Visualiser les informations d'une déclaration">
     <div class="main">
         <div class="section">
             <form t:id="editDeclarationsform">
@@ -10,6 +10,38 @@
                             <t:FormDeclaration t:id="formDeclaration"/>
                         </td>
                     </tr>
+                    <t:if test="depart">
+                        <tr class="row1">
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <t:label for="dateDepartLinkeo">${message:date_depart_linkeo}* &nbsp;
+                                            </t:label>
+                                        </td>
+                                        <td>
+                                            <t:datefield t:id="dateDepartLinkeo" t:value="dateDepartLinkeo"
+                                                         size="60"
+                                                         data-provide="datepicker" validate="required"
+                                                         disabled="${!editFlag}"/>
+                                        </td>
+
+                                        <t:if test="showRemplacant">
+                                            <td>
+                                                <t:label for="uidResponsableOrRemplacant">${message:substitute}
+                                                    &nbsp;</t:label>
+                                            </td>
+                                            <td>
+                                                <t:textfield t:id="uidResponsableOrRemplacant"
+                                                             t:value="uidResponsableOrRemplacant" size="50"
+                                                             disabled="${!editFlag}"/>
+                                            </td>
+                                        </t:if>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </t:if>
                     <tr>
                         <td>
                             <t:if test="editFlag">

@@ -12,6 +12,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.Component;
+import org.apache.tapestry5.annotations.Import;
 import org.apache.tapestry5.annotations.OnEvent;
 import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.Form;
@@ -23,6 +24,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
 
+@Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
 public class UpdateUser extends AbstractPage {
 
     @Component(id = "updateUserForm")
@@ -205,7 +207,11 @@ public class UpdateUser extends AbstractPage {
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
-                names.add(p.getUid());
+                JobsList job = JobsList.getJobByName(getUserJob(p));
+                if (job != null) {
+                    //On ne propose que les uid dont le job est géré
+                    names.add(p.getUid());
+                }
             }
             Collections.sort(names);
         }

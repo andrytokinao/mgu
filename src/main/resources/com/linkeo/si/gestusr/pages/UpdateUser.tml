@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Modification d'un utilisateur">
+               title="Modification d'un utilisateur" subTitle="Rechercher un utilisateur et modifier ses informations">
 
     <style type="text/css">
         td {

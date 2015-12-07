@@ -1,10 +1,11 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Déclaration d'un départ">
+               title="Déclaration d'un départ" subTitle="Rechercher un utilisateur et saisir une date de départ">
 
     <style type="text/css">
         td {
             text-align: left;
         }
+
         tr.row1 td {
             padding-top: 15px;
         }
@@ -39,7 +40,8 @@
                                 <td colspan="3">
                                     <table align="left" t:type="grid" t:id="foundUsersOnSearch"
                                            t:source="foundUsers" t:row="people"
-                                           t:model="peopleModel" t:rowsPerPage="10" t:pagerPosition="top" t:inplace="true">
+                                           t:model="peopleModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                           t:inplace="true">
                                         <p:uidCell>
                                             ${people.uid}
                                         </p:uidCell>
@@ -51,7 +53,8 @@
                                         </p:emailCell>
                                         <p:actionCell>
                                             <a t:type="pagelink" t:page="DepartDeclaration" t:context="people.uid">
-                                                <img src="${context:images/afficher.jpg}" width="20" height="20" title="Voir"/>
+                                                <img src="${context:images/afficher.jpg}" width="20" height="20"
+                                                     title="Voir"/>
                                             </a>
                                         </p:actionCell>
                                     </table>
@@ -61,7 +64,8 @@
                         <t:if test="!userFound">
                             <tr>
                                 <td>
-                                    <input align="center" type="submit" value="${message:button_exit}" t:id="exitSubmitType"/>
+                                    <input align="center" type="submit" value="${message:button_exit}"
+                                           t:id="exitSubmitType"/>
                                 </td>
                             </tr>
                         </t:if>
@@ -89,6 +93,19 @@
                                                              size="60"
                                                              data-provide="datepicker" validate="required"/>
                                             </td>
+
+                                            <t:if test="dirCom">
+                                                <td>
+                                                    <t:label for="uidResponsableOrRemplacant">${message:substitute}
+                                                        &nbsp;</t:label>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="uidResponsableOrRemplacant"
+                                                                 t:value="uidResponsableOrRemplacant" size="50"
+                                                                 t:mixins="autocomplete"/>
+                                                </td>
+
+                                            </t:if>
                                         </tr>
                                     </table>
                                 </td>

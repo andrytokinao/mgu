@@ -7,6 +7,8 @@ import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +21,7 @@ import org.springframework.stereotype.Repository;
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant};
 
     public String[] getParams() {
         return params;
@@ -52,13 +54,23 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                     String msgReturn;
-                    if(people.isActive()) {
+                    if (people.isActive()) {
                         //Modification de données
-                         msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
-                    }
-                    else {
+                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
+                    } else {
+                        String emailRedirect = null;
+                        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
+                            String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
+                            try {
+                                People peopleResp = peopleDao.findByUid(uidResp);
+                                emailRedirect = peopleResp.getEmail();
+                            } catch (Exception e) {
+                                //pas de correspondance
+                            }
+                        }
                         //Déclaration de départ
-                         msgReturn = rpcOptimail.optimailUpdateUserForDepart(email);
+                        msgReturn = rpcOptimail.optimailUpdateUserForDepart(email, emailRedirect);
                     }
                     if (msgReturn == null) {
                         result = true;

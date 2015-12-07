@@ -37,6 +37,7 @@ public class DeclarationDataBean implements Cloneable {
     private String password;
     private String description;
     private String linkeoMail;
+    private String uidResponsableOrRemplacant;
 
     public Date getDateLeavingLinkeo() {
         return dateLeavingLinkeo;
@@ -216,6 +217,14 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setLinkeoMail(String linkeoMail) {
         this.linkeoMail = linkeoMail;
+    }
+
+    public String getUidResponsableOrRemplacant() {
+        return uidResponsableOrRemplacant;
+    }
+
+    public void setUidResponsableOrRemplacant(String uidResponsableOrRemplacant) {
+        this.uidResponsableOrRemplacant = uidResponsableOrRemplacant;
     }
 }
 

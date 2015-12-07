@@ -9,14 +9,10 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
-import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.PersistenceConstants;
-import org.apache.tapestry5.annotations.Component;
-import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.Persist;
-import org.apache.tapestry5.annotations.SessionState;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -27,8 +23,10 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.Set;
 
+@Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
 public class EditDeclaration extends AbstractPage {
 
     private static final String saveSubmitTypeAction = "saveSubmitType";
@@ -60,11 +58,32 @@ public class EditDeclaration extends AbstractPage {
     @Inject
     protected OrganisationDao organisationDao;
 
+    @Property
+    private Date dateDepartLinkeo;
+
+    @Property
+    private String uidResponsableOrRemplacant;
+
+    void setupRender() {
+        if (currentUser != null) {
+            formDeclaration.setUpdateFlag(true);
+            formDeclaration.setUser(currentUser);
+        }
+    }
+
     void onActivate() {
         logger.info("Initialisation de la page editDeclaration");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             formDeclaration.setDonneesDeclaration(declaration.getDonnees());
+            if (declaration.getType().equals(TypeDeclaration.UPDATE.toString())) {
+                //Update ou départ
+                currentUser = peopleDao.findByUid(declaration.getUidUser());
+            }
+            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+            DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+            dateDepartLinkeo = declarationDataBean.getDateLeavingLinkeo();
+            uidResponsableOrRemplacant = declarationDataBean.getUidResponsableOrRemplacant();
         }
         formDeclaration.setValidateFlag(true);
     }
@@ -200,5 +219,14 @@ public class EditDeclaration extends AbstractPage {
 
     public void setIdDeclaration(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
+    }
+
+    public boolean isDepart() {
+        return dateDepartLinkeo != null;
+    }
+
+    public boolean isShowRemplacant() {
+        return uidResponsableOrRemplacant != null &&
+                (formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE);
     }
 }

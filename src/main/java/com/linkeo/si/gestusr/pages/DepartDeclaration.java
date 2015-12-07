@@ -7,16 +7,15 @@ package com.linkeo.si.gestusr.pages;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.DepartUserAction;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.annotations.Component;
-import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.Property;
-import org.apache.tapestry5.annotations.SessionState;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -27,6 +26,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
 
+@Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
 public class DepartDeclaration extends AbstractPage {
 
     @Component(id = "updateUserForm")
@@ -53,8 +53,14 @@ public class DepartDeclaration extends AbstractPage {
     @Property
     private Date dateDepartLinkeo;
 
+    @Property
+    private String uidResponsableOrRemplacant;
+
     @Inject
     protected OrganisationDao organisationDao;
+
+    @Inject
+    private CommercialDao commercialDao;
 
     @SessionState
     private boolean editFlag;
@@ -101,6 +107,10 @@ public class DepartDeclaration extends AbstractPage {
             declarationDataBean.setDateLeavingLinkeo(dateDepartLinkeo);
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
+            if (uidResponsableOrRemplacant == null) {
+                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), JobsList.getJobByName(declarationDataBean.getJob()));
+            }
+            declarationDataBean.setUidResponsableOrRemplacant(uidResponsableOrRemplacant);
             Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
 
             Zone selectedZone = formDeclaration.getZone();
@@ -187,7 +197,55 @@ public class DepartDeclaration extends AbstractPage {
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
-                names.add(p.getUid());
+                JobsList job = JobsList.getJobByName(getUserJob(p));
+                if (job != null) {
+                    //On ne propose que les uid dont le job est géré
+                    names.add(p.getUid());
+                }
+            }
+            Collections.sort(names);
+        }
+        return names;
+    }
+
+    private String findResponsableUid(String uid, JobsList userJob) {
+
+        List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
+        if (commercials.size() == 1) {
+            Commercial commercial = commercials.get(0);
+            if (commercial.getCds() != null) {
+                Commercial cds = commercialDao.findById(commercial.getCds());
+                return cds.getUidCommercial();
+            }
+            Integer idRole = null;
+            JobsList jobAbove = userJob.getJobAbove();
+            if (jobAbove != null) {
+                idRole = jobAbove.getIdRole();
+            }
+            List<Commercial> responsables = commercialDao.findByRoleAndZone(idRole, commercial.getZone());
+            if (!responsables.isEmpty()) {
+                return responsables.get(0).getUidCommercial();
+            }
+        }
+
+        return null;
+    }
+
+    public boolean isDirCom() {
+        return formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE;
+    }
+
+    List<String> onProvideCompletionsFromUidResponsableOrRemplacant(String partial) {
+        List<String> names = new ArrayList<>();
+        if (partial.length() > 1) {
+            List<People> people = searchService.searchPeople(partial);
+            JobsList selectedJob = JobsList.getJobByName(getUserJob(currentUser));
+            for (People p : people) {
+                JobsList job = JobsList.getJobByName(getUserJob(p));
+                if (job == selectedJob) {
+                    //On autorise en remplaçant que quelqu'un qui a le même job
+                    names.add(p.getUid());
+                }
             }
             Collections.sort(names);
         }
