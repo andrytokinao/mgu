@@ -14,6 +14,8 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -45,7 +47,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
     @Autowired
     private PeopleDao peopleDao;
 
-    private String[] params = {};
+    private String[] params = {GestusrConstants.declarationDataBeanPassword};
 
     public String[] getParams() {
         return params;
@@ -72,7 +74,8 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                         throw new IOException();
                     }
                     if (StringUtils.equals(CAS_TITLE, page.getTitleText()) || StringUtils.equals(ALT_CAS_TITLE, page.getTitleText()) || StringUtils.equals(OLD_CAS_TITLE, page.getTitleText())) {
-                        loginCAS(page, user.getUid(), user.getUserpassword());
+                        String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+                        loginCAS(page, user.getUid(), password);
                         result = true;
                     }
                 } catch (IOException e) {
@@ -131,7 +134,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                     log.debug("Rendered page title: " + page.getTitleText());
                     if (StringUtils.equals(CAS_TITLE, page.getTitleText()) || StringUtils.equals(ALT_CAS_TITLE, page.getTitleText()) || StringUtils.equals(OLD_CAS_TITLE, page.getTitleText())) {
                         log.error("Unable to login !");
-                        throw new IOException("La connexion à MGA a échoué.");
+                        throw new IOException("La connexion à GLPI a échoué.");
                     }
                     log.debug("Logged in as " + username + ".");
                 } else {

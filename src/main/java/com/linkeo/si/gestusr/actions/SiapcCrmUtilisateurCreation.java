@@ -21,8 +21,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class SiapcCrmUtilisateurCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo
-            , GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,
+            GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity,
+            GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -38,7 +39,6 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
     private DeclarationService declarationService;
 
     @Override
-
     public void init(Long idDeclaration, String jsonParameters) {
         this.idDeclaration = idDeclaration;
         this.donneesAction = jsonParameters;
@@ -63,7 +63,6 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                 crmUtilisateur.setLastName(lastName);
                 crmUtilisateur.setFirstName(firsName);
                 crmUtilisateur.setPseudoUtilisateur(firsName + " " + lastName);
-                crmUtilisateur.setEmail(people.getEmail());
 
                 if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
                     crmUtilisateur.setIdZone(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
@@ -80,7 +79,9 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                 if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString())) {
                     crmUtilisateur.setVille(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
                 }
-
+                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())) {
+                    crmUtilisateur.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                }
                 crmUtilisateur.setActif((byte) 1);
                 try {
                     crmUtilisateurDao.save(crmUtilisateur);

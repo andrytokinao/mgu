@@ -102,7 +102,7 @@
         <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToValidateJob"/>
     </bean>
 
-    <bean id="executeSendMailsForDepartse" class="org.springframework.scheduling.quartz.CronTriggerBean">
+    <bean id="executeSendMailsForDeparts" class="org.springframework.scheduling.quartz.CronTriggerBean">
         <property name="jobDetail" ref="runSendMailsForDeparts"/>
         <!-- the last day of every month at 18:00 -->
         <property name="cronExpression" value="0 0 18 L * ?"/>

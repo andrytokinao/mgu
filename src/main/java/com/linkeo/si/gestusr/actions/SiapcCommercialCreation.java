@@ -20,6 +20,7 @@ import org.springframework.stereotype.Repository;
  */
 
 @Repository
+//TODO Classe Specifique Commercial : voir comment gérer les autres jobs
 public class SiapcCommercialCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
@@ -78,7 +79,6 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     }
                     commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);
-
                     commercial.setNouvelleRem(new java.sql.Date(DateUtils.getDate("20150701").getTime()));
                     try {
                         commercialDao.save(commercial);

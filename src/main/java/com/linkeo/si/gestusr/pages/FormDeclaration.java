@@ -38,7 +38,8 @@ import javax.naming.Name;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
+//TODO Code Specifique Commercial : formulaire à revoir pour gérer d'autres jobs (champs inutiles)
+//Prévoir d'autres formulaires spécifiques, remonter les parties communes
 public class FormDeclaration {
     private Logger logger = Logger.getLogger(getClass());
 
@@ -303,7 +304,6 @@ public class FormDeclaration {
                 declarationDataBean.setAddress(adress);
                 declarationDataBean.setCity(city);
                 declarationDataBean.setZip(zip);
-                declarationDataBean.setPassword(user.getUserpassword());
 
                 Name name = peopleDao.buildFullDn(userUID);
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());

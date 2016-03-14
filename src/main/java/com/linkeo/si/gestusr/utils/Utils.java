@@ -6,7 +6,6 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
@@ -65,7 +64,25 @@ public class Utils {
         return new String(pswd);
     }
 
-    public static String generateUid(CommercialDao commercialDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
+    public static String encrypt(String password) {
+        String crypte = "";
+        for (int i = 0; i < password.length(); i++) {
+            int c = password.charAt(i) ^ 48;
+            crypte = crypte + (char) c;
+        }
+        return crypte;
+    }
+
+    public static String decrypt(String password) {
+        String aCrypter = "";
+        for (int i = 0; i < password.length(); i++) {
+            int c = password.charAt(i) ^ 48;
+            aCrypter = aCrypter + (char) c;
+        }
+        return aCrypter;
+    }
+
+    public static String generateUid(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
         String firstName = cleanUp(rawFirstName);
         String lastName = cleanUp(rawLastName);
 
@@ -76,12 +93,12 @@ public class Utils {
         String uid = String.format("%s%s", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName);
 
         // let's try with more letters of firstname
-        boolean found = commercialDao.existsByProperty("uidCommercial", uid);
+        boolean found = existsInLDAP(peopleDao, uid);
         int index = 2;
         while (found && index <= firstName.length()) {
             uid = String.format("%s%s", firstName.substring(0, index), lastName);
             index++;
-            found = commercialDao.existsByProperty("uidCommercial", uid);
+            found = existsInLDAP(peopleDao, uid);
         }
 
         // let's try with initial uid and a counter
@@ -89,10 +106,20 @@ public class Utils {
         while (found && cmp < 100) {
             uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
             cmp++;
-            found = commercialDao.existsByProperty("uidCommercial", uid);
+            found = existsInLDAP(peopleDao, uid);
         }
 
         return uid;
+    }
+
+    private static boolean existsInLDAP(PeopleDao peopleDao, String uid) {
+        try {
+            People people = peopleDao.findByUid(uid);
+            return people != null;
+        } catch (Exception e) {
+
+        }
+        return false;
     }
 
     public static String generateMailLinkeo(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
@@ -132,7 +159,7 @@ public class Utils {
     }
 
     public static String comingDescriptionTicket(Declaration declaration, ActionService actionService, DeclarationDataBean declarationDataBean) {
-
+//TODO Code Specifique Commercial : à modifier pour prendre en compte les autres jobs
         StringBuilder descrption = new StringBuilder("");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
 
@@ -219,6 +246,7 @@ public class Utils {
         descrption.append(" * (x) Le dernier patch page jaune est appliqué\n");
         descrption.append(" * (x) L'UID du commercial est bien mis dans le fichier commandepj.properties\n");
         descrption.append(" * (x) L'adresse mail est bien configurée sur le téléphone du commercial\n");
+        descrption.append(" * (x) L'adresse mail placée dans les bons groupes dans Optimail\n");
         descrption.append(" * (x) Les accès LDAP fonctionnent correctement avec connexion au CRM et GLPI\n  \\\\ ");
 
         descrption.append(" \\\\ \\\\ *Veuillez mettre en commentaire visible de Developers les accès complets (mdp - uid - login - messagerie)* \n");
@@ -229,8 +257,7 @@ public class Utils {
     }
 
     public static String departDescriptionTicket(Declaration declaration, ActionService actionService, DeclarationDataBean declarationDataBean, PeopleDao peopleDao) {
-
-
+        //TODO Code Specifique Commercial : à modifier pour prendre en compte les autres jobs
         StringBuilder descrption = new StringBuilder("");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
 
@@ -271,8 +298,9 @@ public class Utils {
             }
         }
 
-        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: " + forward + ") |   " + done + "  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   " + done + "  |\n");
-
+        //descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: " + forward + ") |   " + done + "  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   " + done + "  |\n");
+        //TODO decommenter la ligne précédente et supprimer la ligne suite quand les services de suppression de groupes et de redirection dans Optimail seront en place
+        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: " + forward + ") |   (x)  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   (x)  |\n");
         done = "(x)";
         for (Action action : actions) {
             if (action.getType().endsWith(LdapPeopleModification.class.getName())) {
@@ -428,6 +456,34 @@ public class Utils {
         return builder.toString();
     }
 
+    public static String generateMessageArriveeBodyToSupportForGroups(String firstName, String lastName, String email) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Nous vous informons que le compte mail de");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" (");
+        builder.append(email);
+        builder.append(")");
+        builder.append(" a bien été créé. Le compte doit maintenant être associé aux groupes dans Optimail.");
+        builder.append("\n\nCordialement.");
+        return builder.toString();
+    }
+
+    public static String generateMessageDepartBodyToSupportForGroups(String firstName, String lastName, String email) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Suite au départ de");
+        builder.append(firstName);
+        builder.append(" ");
+        builder.append(lastName);
+        builder.append(" (");
+        builder.append(email);
+        builder.append(")");
+        builder.append(", le compte mail doit être retiré des groupes et être placé dans le groupe DEPART.");
+        builder.append("\n\nCordialement.");
+        return builder.toString();
+    }
+
     public static String generateMessageUpdateUserBodyToSupport(String firstName, String lastName) {
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que les modifications demandées concernant ");
@@ -436,7 +492,6 @@ public class Utils {
         builder.append(lastName);
         builder.append(" sont maintenant effectives dans LDAP, Jira et CRM.");
         builder.append("\n\nCordialement.");
-
         return builder.toString();
     }
 
@@ -518,15 +573,17 @@ public class Utils {
         return ticketKey;
     }
 
-    public static void updateDescriptionOfTicket(Declaration declaration, ActionService actionService, PeopleDao peopleDao) {
+    public static void updateDescriptionOfTicket(Declaration declaration, ActionService actionService, PeopleDao peopleDao, JiraClientConnector clientConnector) {
         try {
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
             DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
             String description;
+            String pwd = null;
             if (declarationDataBean.getDateLeavingLinkeo() != null) {
                 description = departDescriptionTicket(declaration, actionService, declarationDataBean, peopleDao);
             } else {
                 description = comingDescriptionTicket(declaration, actionService, declarationDataBean);
+                pwd = decrypt(declarationDataBean.getPassword());
             }
             JiraService jiraService = new JiraService();
             JSONObject resultExecuteService = jiraService.updateTicket(declaration.getJiraTicket(), description);
@@ -535,6 +592,10 @@ public class Utils {
             if (StringUtils.equalsIgnoreCase(res, "true")) {
                 logger.info("Ticket updated with key " + ticketKey);
                 declaration.setJiraTicket(ticketKey);
+
+                if (clientConnector.getIssueCommentsList(ticketKey).isEmpty() && pwd != null) {
+                    clientConnector.createIssueComment(ticketKey, "Mot de passe LDAP : " + pwd, "Team Support");
+                }
             } else {
                 logger.error("Error while updated Ticket " + ticketKey);
             }

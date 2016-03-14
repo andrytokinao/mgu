@@ -15,6 +15,7 @@ import org.springframework.ldap.filter.OrFilter;
 import org.springframework.stereotype.Service;
 
 import javax.naming.Name;
+import javax.naming.NamingException;
 import javax.naming.directory.Attributes;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -114,9 +115,10 @@ public class SearchService {
         }
         return null;
     }
+
     private static class PersonAttributMapper implements AttributesMapper {
         public People mapFromAttributes(Attributes attrs)
-                throws javax.naming.NamingException {
+                throws NamingException {
             People p = new People();
 
             if (attrs.get("uid") != null)
@@ -153,21 +155,35 @@ public class SearchService {
                 p.setEmployeetype(attrs.get(People.ZONE_SCHEMA_ATTRIBUTE).get().toString());
 
             if (attrs.get(People.USERPASSWORD) != null) {
-                try{
-                    String pass = new String(( byte[]) attrs.get(People.USERPASSWORD).get());
+                try {
+                    String pass = new String((byte[]) attrs.get(People.USERPASSWORD).get());
                     p.setUserpassword(pass);
-                }catch (Exception e) {
+                } catch (Exception e) {
                     p.setUserpassword("?userpassword?");
                 }
             }
 
             //telephoneNumber
-            if (attrs.get(People.TELEPHONE_NUMBER) != null){
+            if (attrs.get(People.TELEPHONE_NUMBER) != null) {
                 p.setTelephoneNumber(attrs.get(People.TELEPHONE_NUMBER).get().toString().replace("+33", "0"));
+            } else if (attrs.get(People.MOBILE) != null) {
+                p.setTelephoneNumber(attrs.get(People.MOBILE).get().toString().replace("+33", "0"));
             }
+
+            //Adresse
+            if (attrs.get(People.CITY) != null)
+                p.setCity(attrs.get(People.CITY).get().toString());
+
+            if (attrs.get(People.STREET) != null)
+                p.setStreet(attrs.get(People.STREET).get().toString());
+
+            if (attrs.get(People.POSTAL_CODE) != null)
+                p.setPostalCode(attrs.get(People.POSTAL_CODE).get().toString());
+
+            if (attrs.get(People.IS_INACTIVE) != null)
+                p.setIsInactive(Boolean.valueOf(attrs.get(People.IS_INACTIVE).get().toString()));
 
             return p;
         }
     }
-
 }

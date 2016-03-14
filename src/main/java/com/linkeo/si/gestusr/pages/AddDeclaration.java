@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Import;
 import org.apache.tapestry5.annotations.Property;
@@ -35,6 +36,7 @@ public class AddDeclaration extends AbstractPage {
 
     void setupRender() {
         editFlag = true;
+        //TODO Code Specifique Commercial : prévoir d'afficher un formulaire spécifique au job du futur user. Pré étape de sélection du job à prévoir
     }
 
     void onValidateFromAddDeclarationFrom() {
@@ -45,10 +47,11 @@ public class AddDeclaration extends AbstractPage {
     public String onSuccess() {
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         declarationDataBean.setJob("" + formDeclaration.getJob().getLabel());
+        declarationDataBean.setPassword(Utils.encrypt(Utils.generatePassword()));
         Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
         declaration.setState(DeclarationState.A_VALIDER.toString());
         declarationService.update(declaration);
-        logger.info("update  state of declaration from StandBy to A_valider -----> success ");
+        logger.info("update state of declaration from StandBy to A_valider -----> success ");
         return "Index";
     }
 }

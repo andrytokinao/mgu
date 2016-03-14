@@ -5,6 +5,8 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -25,7 +27,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
     @Autowired
     private PeopleDao peopleDao;
 
-    private String[] params = {};
+    private String[] params = {GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -46,10 +48,11 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                 String firstName = people.getFirstName();
                 String lastName = people.getLastName();
                 String fullName = firstName + " " + lastName;
-                String password = people.getUserpassword();
+                JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                 JiraService jiraService = new JiraService();
                 JSONObject resultExecuteService = jiraService.createUser(people.getUid(),
-                        people.getEmail(), fullName, password);
+                        jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), fullName, password);
                 String res = resultExecuteService.get("result").toString();
                 if (StringUtils.equalsIgnoreCase(res, "true")) {
                     message = "add User to jira : success";

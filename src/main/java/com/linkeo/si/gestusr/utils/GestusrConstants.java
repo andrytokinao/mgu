@@ -65,6 +65,7 @@ public interface GestusrConstants {
 
     String EMAIL_SUPPORT = Config.getEnv("mgu.support.email", "support@linkeo.com");
     String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
+    String EMAIL_ANTOINE_SIRAC = "antoine.sirac@linkeo.com";
 
     String EMAIL_DEV = Config.getEnv("mgu.dev.email", "teddy.villard@linkeo.com");
 
@@ -73,8 +74,8 @@ public interface GestusrConstants {
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
     String MESSAGE_SUBJECT_DEPART = "Départ d'un collaborateur";
 
-    String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT = "Déclarations d'arrivée à valider";
-    String MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT = "Modification d'un collaborateur";
+    String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT = "[MGU] Déclarations d'arrivée à valider";
+    String MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT = "[MGU] Modification d'un collaborateur";
 
     String URl_APP_DEV = "http://si.linkeo.it/mgu/";
     String URl_APP_PROD = "http://si.linkeo.com/mgu/";

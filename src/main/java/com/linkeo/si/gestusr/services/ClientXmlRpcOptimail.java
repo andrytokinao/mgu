@@ -180,7 +180,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
         return null;
     }
 
-    public String optimailUpdateUserForDepart(String email, String emailRedirect) {
+    public String optimailUpdateUserForDepart(String email, String emailRedirect, String autoResponse) {
 
         String idUser = getIdUserByEmail(email);
         if (idUser == null) {
@@ -198,7 +198,6 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
 
             mapping.put("password", "exit-" + Utils.generatePassword());
             mapping.put("onvacation", "1");
-            String autoResponse = "";
             mapping.put("vacation_text", autoResponse);
             params.addElement(idUser);
             params.addElement(mapping);
@@ -210,6 +209,9 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
 
             //TODO
             //Redirection, emailRedirect peut etre null
+            if (emailRedirect != null) {
+
+            }
             //Retirer des groupes
             //Mettre dans groupe DEPART
         } catch (Exception exc) {
@@ -252,7 +254,6 @@ class MyXmlRpcLiteTransport extends XmlRpcLiteHttpTransport {
 
     protected Object readResponse(XmlRpcStreamRequestConfig pConfig,
                                   java.io.InputStream pStream) {
-
         try {
             String str = "";
             int c = -1;
@@ -266,9 +267,7 @@ class MyXmlRpcLiteTransport extends XmlRpcLiteHttpTransport {
             exc.printStackTrace();
             return exc.getMessage();
         }
-
     }
-
 }
 
 class MyXmlRpcCommonsTransportFactory extends XmlRpcCommonsTransportFactory {
@@ -282,5 +281,4 @@ class MyXmlRpcCommonsTransportFactory extends XmlRpcCommonsTransportFactory {
     public XmlRpcTransport getTransport() {
         return transport;
     }
-
 }

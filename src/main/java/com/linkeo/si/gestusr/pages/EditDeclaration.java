@@ -169,6 +169,9 @@ public class EditDeclaration extends AbstractPage {
                 String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
                 String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
                 Utils.sendEmail(sender, receiver, subject, message);
+                if (CoreUtils.isEnvProd()) {
+                    Utils.sendEmail(sender, GestusrConstants.EMAIL_ANTOINE_SIRAC, subject, message);
+                }
                 declaration.setState(DeclarationState.EN_COURS.toString());
                 declarationService.update(declaration);
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());

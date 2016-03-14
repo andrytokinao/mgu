@@ -58,19 +58,50 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         //Modification de données
                         msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
                     } else {
+                        People peopleResp = null;
                         String emailRedirect = null;
                         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
                             String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
                             try {
-                                People peopleResp = peopleDao.findByUid(uidResp);
+                                peopleResp = peopleDao.findByUid(uidResp);
                                 emailRedirect = peopleResp.getEmail();
                             } catch (Exception e) {
                                 //pas de correspondance
                             }
                         }
+                        else {
+                            emailRedirect = "service@linkeo.com";
+                        }
                         //Déclaration de départ
-                        msgReturn = rpcOptimail.optimailUpdateUserForDepart(email, emailRedirect);
+                        StringBuilder builder = new StringBuilder();
+                        builder.append("Bonjour !\n\n");
+                        builder.append(".. et merci pour votre email.\n");
+                        builder.append("Nous vous informons que ");
+                        builder.append(firstName);
+                        builder.append(" ");
+                        builder.append(lastName);
+                        builder.append(" ne fait plus partie de la société Linkeo. ");
+                        builder.append("Afin que votre requête soit traitée dans les meilleurs délais, ");
+                        if (peopleResp != null && peopleResp.isActive()) {
+                            builder.append("nous transférons votre email à son responsable, ");
+                            builder.append(peopleResp.getFirstName());
+                            builder.append(" ");
+                            builder.append(peopleResp.getLastName());
+                            builder.append(". ");
+                            builder.append("Vous pouvez également le contacter quand vous le souhaitez au ");
+                            builder.append(peopleResp.getTelephoneNumber());
+                            builder.append(" ou ");
+                            builder.append(peopleResp.getEmail());
+                            builder.append("\n\n");
+                        }
+                        else {
+                            builder.append("nous transférons votre email au Service Client Linkeo. ");
+                            builder.append("Vous pouvez également les contacter quand vous le souhaitez au 09.72.67.01.67 ou service@linkeo.com\n\n");
+                        }
+                        builder.append("Très bonne journée à vous,\n");
+                        builder.append("L'équipe Linkeo");
+                        msgReturn = rpcOptimail.optimailUpdateUserForDepart(email, emailRedirect, builder.toString());
                     }
                     if (msgReturn == null) {
                         result = true;

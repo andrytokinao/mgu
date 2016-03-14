@@ -92,6 +92,12 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                         crmUtilisateur.setCodePostal(zip);
                     }
 
+                    if (StringUtils.isNotBlank(adress) ||StringUtils.isNotBlank(city) || StringUtils.isNotBlank(zip) ) {
+                        //Si l'adresse change, les données de géoloc doivent être réinitialisées. Un job CRM se charge de les remettre à jour
+                        crmUtilisateur.setLatitude(null);
+                        crmUtilisateur.setLongitude(null);
+                    }
+
                     String telLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString();
                     if (StringUtils.isNotBlank(telLinkeo)) {
                         crmUtilisateur.setMobile(telLinkeo);

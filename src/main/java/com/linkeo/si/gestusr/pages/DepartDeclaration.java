@@ -168,6 +168,9 @@ public class DepartDeclaration extends AbstractPage {
             String message = Utils.generateMessageDepartBodyToSupport(declarationDataBean.getFirstName(),
                     declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
             Utils.sendEmail(sender, receiver, subject, message);
+            if (CoreUtils.isEnvProd()) {
+                Utils.sendEmail(sender, GestusrConstants.EMAIL_ANTOINE_SIRAC, subject, message);
+            }
         }
         return "Index";
     }
@@ -209,7 +212,7 @@ public class DepartDeclaration extends AbstractPage {
     }
 
     private String findResponsableUid(String uid, JobsList userJob) {
-
+//TODO Code Specifique Commercial : à modifier pour rechercher un responsable de qqun qui n'est pas un commercial
         List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
         if (commercials.size() == 1) {
             Commercial commercial = commercials.get(0);

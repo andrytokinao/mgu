@@ -2,6 +2,8 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -22,13 +24,18 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanTelLinkeo,
-            GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanDescription};
+            GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanDescription,
+            GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity,
+            GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
     @Autowired
     private PeopleDao peopleDao;
 
     @Autowired
     private DeclarationService declarationService;
+
+    @Autowired
+    private ZoneDao zoneDao;
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
@@ -69,10 +76,24 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                 userToUpdate.setDescription(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString());
             }
 
-            if (StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString(), "null")) {
-                userToUpdate.setUserpassword(null);
-            } else {
-                userToUpdate.setUserpassword(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
+                userToUpdate.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString());
+            }
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
+                userToUpdate.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString());
+            }
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
+                userToUpdate.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
+            }
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString(), "null")) {
+                userToUpdate.setIsInactive(true);
+            }
+
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
+                Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+                if (zone != null) {
+                    userToUpdate.setEmployeetype(zone.getIntituleZoneCommercial());
+                }
             }
 
             peopleDao.updateUser(userToUpdate);
@@ -80,8 +101,8 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             message = "Update user in ldap with uid=" + userToUpdate.getUid();
             result = true;
         } catch (Exception e) {
-            log.error("Error when execute LdapPeopleModification ");
             message = "Error when execute LdapPeopleModification";
+            log.error("message");
             result = false;
         }
     }

@@ -51,7 +51,7 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
                 String fullName = firstName + " " + lastName;
                 JiraService jiraService = new JiraService();
                 JSONObject resultExecuteService = jiraService.removeUserFromGroups(people.getUid(),
-                        people.getEmail(), fullName, people.getUserpassword());
+                        people.getEmail(), fullName, "");
                 String res = resultExecuteService.get("result").toString();
                 if (StringUtils.equalsIgnoreCase(res, "true")) {
                     message = "update User in jira : success";

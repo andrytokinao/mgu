@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.Actionstate;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,7 +80,8 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0 && declaration.getJiraTicket() != null) {
-                        Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao);
+                        JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
+                        Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
                     }
 
                     if (!hasError) {

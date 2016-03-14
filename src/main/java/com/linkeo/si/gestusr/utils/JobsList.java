@@ -7,8 +7,8 @@ import java.util.List;
 /**
  * Created by wfarhat on 22/05/2015.
  */
-
-public enum JobsList {  // dans le fichier Civilite.java
+//TODO Code Specifique Commercial
+public enum JobsList {
     //HOME
     TPE("Commercial TPE", "Commercial TPE", 1, true),
     DOMTOM("Commercial TPE DOM/TOM", "Commercial TPE DOM/TOM", 1, true),

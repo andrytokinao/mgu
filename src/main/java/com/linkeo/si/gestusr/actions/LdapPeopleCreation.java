@@ -30,7 +30,9 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     }
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
-            GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo};
+            GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,
+            GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity
+            , GestusrConstants.declarationDataBeanPassword};
 
     public String[] getParams() {
         return params;
@@ -40,21 +42,16 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     private PeopleDao peopleDao;
 
     @Autowired
-    private CommercialDao commercialDao;
-
-    @Autowired
     private ZoneDao zoneDao;
 
     @Autowired
     private DeclarationService declarationService;
-
 
     @Override
     public void init(Long idDeclaration, String jsonParameters) {
         this.idDeclaration = idDeclaration;
         this.donneesAction = jsonParameters;
     }
-
 
     @Override
     public void execute() {
@@ -68,20 +65,36 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                 zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
                 if (zone != null) {
                     p.setEmployeetype(zone.getIntituleZoneCommercial());
-                    if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString()) || StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString())) {
+                    String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString();
+                    String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString();
+                    if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
 
-                        String uid = Utils.generateUid(commercialDao, jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
+                        String uid = Utils.generateUid(peopleDao, firstName, lastName);
                         p.setUid(uid.toLowerCase());
-                        p.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " " + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
-                        p.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
-                        p.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
+                        p.setDisplayName(firstName + " " + lastName);
+                        p.setLastName(lastName);
+                        p.setFirstName(firstName);
 
-                        p.setUserpassword(Utils.generatePassword());
+                        String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+                        p.setUserpassword(password);
+
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
                             p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
                         }
+
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
+                            p.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString());
+                        }
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
+                            p.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString());
+                        }
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
+                            p.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
+                        }
                         peopleDao.addUser(p);
+                        //Pause pour laisse le temps de la persistance côté LDAP
+                        Thread.sleep(5000);
 
                         //Ajout du mail apres creation car bug dans API LDAP, le mail n'est pas persisté en création
                         p = peopleDao.findByUid(uid.toLowerCase());
@@ -101,8 +114,6 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         log.error(message);
                         result = false;
                     }
-
-
                 } else {
                     message = "Error when execute LdapPeopleCreation : zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + "not found";
                     log.error(message);

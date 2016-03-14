@@ -22,6 +22,7 @@ import java.util.List;
  * Created by wfarhat on 15/06/2015.
  */
 @Repository
+//TODO Classe Specifique Commercial : voir comment gérer les autres jobs
 public class SiapcCommercialModification extends AbstractAction implements DepartUserAction, UpdateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 

@@ -7,6 +7,7 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
+import net.sf.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     private final int priority = 90;
-    private String[] params = {};
+    private String[] params = {GestusrConstants.declarationDataBeanPassword};
 
     public String[] getParams() {
         return params;
@@ -52,7 +53,10 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                     emailManager = GestusrConstants.EMAIL_DEV;
                 }
                 People user = peopleDao.findByUid(declaration.getUidUser());
-                String msgBody = Utils.generateMessageArriveeBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), user.getUserpassword());
+
+                JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+                String msgBody = Utils.generateMessageArriveeBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), password);
 
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
 
@@ -70,8 +74,6 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
             log.error(message);
             result = false;
         }
-
-
     }
 
     @Override
