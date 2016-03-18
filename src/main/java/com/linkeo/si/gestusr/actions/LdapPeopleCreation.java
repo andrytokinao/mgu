@@ -65,8 +65,8 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                 zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
                 if (zone != null) {
                     p.setEmployeetype(zone.getIntituleZoneCommercial());
-                    String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString();
-                    String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString();
+                    String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString().trim();
+                    String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim();
                     if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
 
@@ -79,18 +79,18 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                         p.setUserpassword(password);
 
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
-                            p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
+                            p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString().trim());
                         }
 
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
-                            p.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
+                            p.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString().trim());
                         }
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
-                            p.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
+                            p.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString().trim());
                         }
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
-                            p.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
+                            p.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString().trim());
                         }
                         peopleDao.addUser(p);
                         //Pause pour laisse le temps de la persistance côté LDAP
@@ -98,8 +98,8 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
 
                         //Ajout du mail apres creation car bug dans API LDAP, le mail n'est pas persisté en création
                         p = peopleDao.findByUid(uid.toLowerCase());
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
-                            p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                            p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim());
                         }
                         peopleDao.updateUser(p);
 

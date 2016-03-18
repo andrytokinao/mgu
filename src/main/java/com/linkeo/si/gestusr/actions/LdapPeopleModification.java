@@ -49,48 +49,48 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             People userToUpdate = peopleDao.findByPrimaryKey(declaration.getUidUser());
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString()) &&
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString().trim()) &&
                     !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString(), "null")
-                    && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString())
+                    && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim())
                     && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString(), "null")) {
 
-                userToUpdate.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
-                userToUpdate.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString());
-                userToUpdate.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString() + " "
-                        + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString());
+                userToUpdate.setLastName(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString().trim());
+                userToUpdate.setFirstName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim());
+                userToUpdate.setDisplayName(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim() + " "
+                        + jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString().trim());
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
-                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim());
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
-                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
+                userToUpdate.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim());
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
-                userToUpdate.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
+                userToUpdate.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString().trim());
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString(), "null")) {
-                userToUpdate.setDescription(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString(), "null")) {
+                userToUpdate.setDescription(jsonObject.get(GestusrConstants.declarationDataBeanDescription).toString().trim());
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
-                userToUpdate.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
+                userToUpdate.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString().trim());
             }
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
-                userToUpdate.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
+                userToUpdate.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString().trim());
             }
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
-                userToUpdate.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
+                userToUpdate.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString().trim());
             }
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString(), "null")) {
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString(), "null")) {
                 userToUpdate.setIsInactive(true);
             }
 
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
-                Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString().trim()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
+                Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString().trim()));
                 if (zone != null) {
                     userToUpdate.setEmployeetype(zone.getIntituleZoneCommercial());
                 }
