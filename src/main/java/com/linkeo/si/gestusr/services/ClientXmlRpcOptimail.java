@@ -121,7 +121,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             // Param obligatoire : email, quota_bytes, nom and prenom
 
             mapping.put("email", email);
-            mapping.put("login", prenom + "." + nom);
+            mapping.put("login", Utils.cleanUp(prenom) + "." + Utils.cleanUp(nom));
             mapping.put("quota_bytes", sQuotaBytes);
             mapping.put("nom", nom);
             mapping.put("prenom", prenom);
