@@ -220,15 +220,24 @@ public class DepartDeclaration extends AbstractPage {
                 Commercial cds = commercialDao.findById(commercial.getCds());
                 return cds.getUidCommercial();
             }
-            Integer idRole = null;
-            JobsList jobAbove = userJob.getJobAbove();
-            if (jobAbove != null) {
-                idRole = jobAbove.getIdRole();
-            }
-            List<Commercial> responsables = commercialDao.findByRoleAndZone(idRole, commercial.getZone());
-            if (!responsables.isEmpty()) {
-                return responsables.get(0).getUidCommercial();
-            }
+            return findResponsable(userJob, commercial.getZone());
+        }
+
+        return null;
+    }
+
+    private String findResponsable(JobsList userJob, Integer zone) {
+        JobsList jobAbove = userJob.getJobAbove();
+        Integer idRole = null;
+        if (jobAbove != null) {
+            idRole = jobAbove.getIdRole();
+        }
+        List<Commercial> responsables = commercialDao.findByRoleAndZone(idRole, zone);
+        if (!responsables.isEmpty()) {
+            return responsables.get(0).getUidCommercial();
+        } else if (jobAbove != null) {
+            //Pas de responsable sur le job courant, on recherche au dessus dans la hierarchie
+            findResponsable(jobAbove, zone);
         }
 
         return null;

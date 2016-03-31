@@ -203,7 +203,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             params.addElement(mapping);
             result = client.execute(DEFAULT_METHOD_NAME, params);
 
-            if (result == null || !(result instanceof HashMap)) {
+            if (result == null || result instanceof String) {
                 return (result == null ? "Erreur lors de la modification du compte Optimail" : result.toString());
             }
 

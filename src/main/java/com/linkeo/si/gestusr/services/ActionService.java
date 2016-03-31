@@ -51,6 +51,7 @@ public class ActionService extends GenericDAO<Action> {
     public List<Action> findUnfinishedActionsOfDeclaration(Declaration declaration) {
         final List<String> states = new ArrayList<>();
         states.add(Actionstate.TODO.toString());
+        states.add(Actionstate.DELAYED.toString());
         states.add(Actionstate.ERROR.toString());
 	    return getSession().createCriteria(Action.class)
 	            .add(Restrictions.in("etat", states))
