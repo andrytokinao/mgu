@@ -114,7 +114,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 }
 
             } else {
-                message = "Error while executing MailBox Creation: declaration with id = " + declaration.getId() + "not found";
+                message = "Error while executing MailBox Creation: declaration with id = " + declaration.getId() + " not found";
                 log.error(message);
                 result = false;
             }

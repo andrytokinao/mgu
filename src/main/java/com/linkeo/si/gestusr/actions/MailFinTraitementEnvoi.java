@@ -70,7 +70,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
             }
 
         } else {
-            message = "Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + "not found";
+            message = "Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + " not found";
             log.error(message);
             result = false;
         }

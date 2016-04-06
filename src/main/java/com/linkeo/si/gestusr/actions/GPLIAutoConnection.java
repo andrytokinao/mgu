@@ -81,7 +81,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                 } catch (IOException e) {
                     message = "Error while executing GPLIAutoConnection : URL " + GLPI_LOGIN_URL + " not found";
                     result = false;
-                    log.error(message);
+                    log.error(message, e);
                 }
 
             } else {
