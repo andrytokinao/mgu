@@ -117,7 +117,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                 }
 
             } else {
-                message = "Error while executing MailBox Modification:  declaration with id = " + declaration.getId() + "not found";
+                message = "Error while executing MailBox Modification:  declaration with id = " + declaration.getId() + " not found";
                 log.error(message);
                 result = false;
             }

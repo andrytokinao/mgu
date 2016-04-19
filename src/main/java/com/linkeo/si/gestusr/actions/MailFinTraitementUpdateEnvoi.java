@@ -66,7 +66,7 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
             }
 
         } else {
-            message = "Error while executing  MailFinTraitementUpdate :  declaration with id = " + idDeclaration + "not found";
+            message = "Error while executing  MailFinTraitementUpdate :  declaration with id = " + idDeclaration + " not found";
             log.error(message);
             result = false;
         }

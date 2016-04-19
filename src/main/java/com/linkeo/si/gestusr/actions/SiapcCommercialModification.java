@@ -97,8 +97,8 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                             result = true;
                             message = "success modify commercial to siApc";
                         } catch (Exception e) {
-                            message = "Error when executing modify commercial";
-                            log.error(message);
+                            message = "Error when executing modify commercial: " + e.getMessage();
+                            log.error(message, e);
                             result = false;
                         }
                     } else {

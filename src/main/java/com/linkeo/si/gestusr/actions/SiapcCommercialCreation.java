@@ -85,8 +85,8 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         result = true;
                         message = "success add commercial to siapc";
                     } catch (Exception e) {
-                        message = "Error when executing add commercial";
-                        log.error(message);
+                        message = "Error when executing add commercial: " + e.getMessage();
+                        log.error(message, e);
                         result = false;
                     }
                 } else {

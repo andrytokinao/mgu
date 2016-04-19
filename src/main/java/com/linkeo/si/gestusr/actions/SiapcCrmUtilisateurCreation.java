@@ -88,14 +88,14 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                     result = true;
                     message = "Execute add user to siApc - CrmUtilisateur : success";
                 } catch (Exception e) {
-                    log.error("Error when execute addCrmUtilisateur");
-                    message = "Error  when execute addCrmUtilisateur";
+	                message = "Error  when execute addCrmUtilisateur: " + e.getMessage();
+	                log.error(message, e);
                     result = false;
                 }
 
             } catch (Exception e) {
-                log.error("Error when extracting data from Json");
-                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                log.error("Error when extracting data from Json", e);
+                message = "Error gettinguidUser when executing " + this.getClass().getName() + ": " + e.getMessage();
                 result = false;
             }
 
