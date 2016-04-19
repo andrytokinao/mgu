@@ -397,7 +397,8 @@ public class FormDeclaration {
         // Les informations sont éditables quelles qu'elles soient
         //Les CDS et CDZ ne peuvent pas modifier la zone
         return selectedZone == null || donneesDeclaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
-                || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN");
+                || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN")
+                || securityService.isUserInRole("ROLE_SUPPORT");
     }
 
     public Zone getSelectedZone() {

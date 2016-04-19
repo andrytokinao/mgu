@@ -632,6 +632,28 @@ public class Utils {
         return dn;
     }
 
+    public static boolean isDepartDeclaration(Declaration declaration) {
+        switch (TypeDeclaration.valueOf(declaration.getType())) {
+            case UPDATE:
+                Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+                DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                return (declarationDataBean.getDateLeavingLinkeo() != null);
+            case CREATE:
+            default:
+                return false;
+        }
+    }
+
+    public static boolean isAddDeclaration(Declaration declaration) {
+        switch (TypeDeclaration.valueOf(declaration.getType())) {
+            case CREATE:
+                return true;
+            case UPDATE:
+            default:
+                return false;
+        }
+    }
+
     private static class JobsAttributMapper implements AttributesMapper {
         private JobsAttributMapper() {
         }

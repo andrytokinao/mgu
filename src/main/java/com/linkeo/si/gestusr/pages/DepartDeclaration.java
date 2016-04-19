@@ -193,6 +193,16 @@ public class DepartDeclaration extends AbstractPage {
 
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
+
+        if (currentUser != null) {
+            List<Declaration> declarations = declarationService.findByProperty("uidUser", currentUser.getUid());
+            for (Declaration declaration : declarations) {
+                if (Utils.isDepartDeclaration(declaration)) {
+                    updateForm.recordError("Le départ de cet utilisateur a déjà été déclaré par " + declaration.getUidCreateur());
+                    break;
+                }
+            }
+        }
     }
 
     List<String> onProvideCompletionsFromSearchUser(String partial) {

@@ -5,8 +5,6 @@ package com.linkeo.si.gestusr.pages;
  * Created by wfarhat on 06/05/2015.
  */
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -146,25 +144,11 @@ public class Index {
 
 
     public boolean isAddDeclaration(Declaration declaration) {
-        switch (TypeDeclaration.valueOf(declaration.getType())) {
-            case CREATE:
-                return true;
-            case UPDATE:
-            default:
-                return false;
-        }
+        return Utils.isAddDeclaration(declaration);
     }
 
     public boolean isDepartDeclaration(Declaration declaration) {
-        switch (TypeDeclaration.valueOf(declaration.getType())) {
-            case UPDATE:
-                Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-                DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-                return (declarationDataBean.getDateLeavingLinkeo() != null);
-            case CREATE:
-            default:
-                return false;
-        }
+        return Utils.isDepartDeclaration(declaration);
     }
 
     public String getFirstAndLastNameOfCrator(String uid) {
