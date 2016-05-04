@@ -50,6 +50,7 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
                         dateDepartLinkeo = cal.getTime();
                         Date currentDate = new Date();
                         if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
+	                        log.debug("[ExecuteCheckDelayedActionsJob Declaration#" + declaration.getId() + "] dateDepartLinkeo:" + DateUtils.formatDate(dateDepartLinkeo) + " <= currentDate:" + DateUtils.formatDate(currentDate) + " ==> actions:DELAYED->TODO");
                             //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
                             List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
                             for (Action action : actions) {
