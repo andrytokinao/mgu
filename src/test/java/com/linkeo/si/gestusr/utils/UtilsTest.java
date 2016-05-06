@@ -2,7 +2,6 @@ package com.linkeo.si.gestusr.utils;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.utils.date.DateUtils;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Test;
@@ -11,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Created by François on 11/09/2015.
@@ -36,6 +36,11 @@ public class UtilsTest {
 		assertEquals("Unexpected uid", "dvador", Utils.generateUid(peopleDao, "Dark", "V'ador"));
 		assertEquals("Unexpected uid", "dvaadore", Utils.generateUid(peopleDao, "Dark", "Vâàdôré"));
 		assertEquals("Unexpected uid", "dv294", Utils.generateUid(peopleDao, "Dark", "V2*9+4=$"));
+	}
+
+	@Test
+	public void dateTest() {
+		assertTrue("Bad date", DateUtils.getDate("20160509").equals(DateUtils.parseDate("2016-05-09T00:00:00CEST", "yyyy-MM-dd'T'HH:mm:ssz")));
 	}
 
 	@Test

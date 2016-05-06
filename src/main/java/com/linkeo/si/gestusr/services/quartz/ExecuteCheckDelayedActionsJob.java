@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -38,19 +37,29 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
                     JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
                     String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
                     if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
-                        Date dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
-                        if (dateDepartLinkeo == null) {
-                            // it seems that the date is not formatted properly. Let's try with predefined formats...
-                            dateDepartLinkeo = DateUtils.parseDate(leavingDate);
-                        }
+	                    Date dateDepartLinkeo = null;
+	                    // try to parse only date part
+	                    if (StringUtils.equals(StringUtils.mid(StringUtils.left(leavingDate, 10), 4, 1), "-")) {
+		                    dateDepartLinkeo = DateUtils.parseDate(StringUtils.left(leavingDate, 10), "yyyy-MM-dd");
+		                    if (dateDepartLinkeo != null) {
+			                    log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo:" + DateUtils.formatDate(dateDepartLinkeo) + " (parsed from '" + StringUtils.left(leavingDate, 10) + "')");
+		                    }
+	                    }
+	                    if (dateDepartLinkeo == null) {
+		                    dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
+		                    if (dateDepartLinkeo == null) {
+			                    // it seems that the date is not formatted properly. Let's try with predefined formats...
+			                    dateDepartLinkeo = DateUtils.parseDate(leavingDate);
+		                    }
+		                    if (dateDepartLinkeo != null) {
+			                    log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo:" + DateUtils.formatDate(dateDepartLinkeo) + " (parsed from '" + leavingDate + "')");
+		                    }
+	                    }
                         // On programme les actions à TO DO à J+1 après la date de départ
-                        Calendar cal = Calendar.getInstance();
-                        cal.setTime(dateDepartLinkeo);
-                        cal.add(Calendar.DATE, 1);
-                        dateDepartLinkeo = cal.getTime();
+                        dateDepartLinkeo = DateUtils.addDays(dateDepartLinkeo, 1);
                         Date currentDate = new Date();
                         if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
-	                        log.debug("[ExecuteCheckDelayedActionsJob Declaration#" + declaration.getId() + "] dateDepartLinkeo:" + DateUtils.formatDate(dateDepartLinkeo) + " <= currentDate:" + DateUtils.formatDate(currentDate) + " ==> actions:DELAYED->TODO");
+	                        log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo <= currentDate ==> actions:DELAYED->TODO");
                             //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
                             List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
                             for (Action action : actions) {
