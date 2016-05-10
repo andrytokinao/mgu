@@ -14,6 +14,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.utils.date.DateUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
@@ -105,6 +106,7 @@ public class DepartDeclaration extends AbstractPage {
         if (currentUser != null) {
             DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
             declarationDataBean.setDateLeavingLinkeo(dateDepartLinkeo);
+	        logger.debug("DateLeavingLinkeo set to " + dateDepartLinkeo + " => " + DateUtils.formatDate(dateDepartLinkeo));
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
             if (uidResponsableOrRemplacant == null) {

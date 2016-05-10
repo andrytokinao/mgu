@@ -90,7 +90,7 @@
                                             </td>
                                             <td>
                                                 <t:datefield t:id="dateDepartLinkeo" t:value="dateDepartLinkeo"
-                                                             size="60"
+                                                             size="60" format="dd/MM/yyyy"
                                                              data-provide="datepicker" validate="required"/>
                                             </td>
 
