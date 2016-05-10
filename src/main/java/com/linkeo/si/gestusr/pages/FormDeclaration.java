@@ -38,6 +38,7 @@ import javax.naming.Name;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
 //TODO Code Specifique Commercial : formulaire à revoir pour gérer d'autres jobs (champs inutiles)
 //Prévoir d'autres formulaires spécifiques, remonter les parties communes
 public class FormDeclaration {
@@ -195,7 +196,8 @@ public class FormDeclaration {
                     Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
                     for (Zone zone : zones) {
                         Organisation zoneOrga = organisationDao.findById(zone.getOrgznisationId());
-                        if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation())) {
+                        if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation()) || securityService.isUserInRole("ROLE_ADMIN")
+                                || securityService.isUserInRole("ROLE_SUPPORT")) {
                             this.zones.add(zone);
                         }
                     }
@@ -273,7 +275,8 @@ public class FormDeclaration {
                     Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
                     for (Zone zone : zones) {
                         Organisation zoneOrga = organisationDao.findById(zone.getOrgznisationId());
-                        if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation())) {
+                        if (zoneOrga.getNomOrganisation().equals(userOrga.getNomOrganisation()) || securityService.isUserInRole("ROLE_ADMIN")
+                                || securityService.isUserInRole("ROLE_SUPPORT")) {
                             this.zones.add(zone);
                         }
                     }
@@ -498,31 +501,31 @@ public class FormDeclaration {
                 }
             }
         }
-        if(declarationDataBean.getDateOfarrivalParisTraining()!=null) {
+        if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
             if (declarationDataBean.getDateOfarrivalParisTraining().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
                 form.recordError(dateOfarrivalParisTraining, "La date d'arrivee doit etre anterieure a la date de debut de formation.");
             }
         }
-        if(declarationDataBean.getSingleLaunch() !=null) {
+        if (declarationDataBean.getSingleLaunch() != null) {
             if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
                 form.recordError(singleLaunch, "La date d'arrivee doit etre anterieure a la date de lancement sur le terrain");
             }
-            if(declarationDataBean.getDateOfarrivalParisTraining()!=null) {
+            if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                 if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
                     form.recordError(singleLaunch, "La date de debut de formation doit etre anterieure a la date de lancement sur le terrain.");
                 }
             }
         }
-        if(declarationDataBean.getWeekOfRdv()!=null) {
+        if (declarationDataBean.getWeekOfRdv() != null) {
             if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
                 form.recordError(weekOfRdv, "La date d'arrivee doit etre anterieure a la date de debut de prise de RDV.");
             }
-            if(declarationDataBean.getDateOfarrivalParisTraining()!=null) {
+            if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                 if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
                     form.recordError(weekOfRdv, "La date de debut de formation doit etre anterieure a la date de debut de prise de RDV.");
                 }
             }
-            if(declarationDataBean.getSingleLaunch()!=null) {
+            if (declarationDataBean.getSingleLaunch() != null) {
                 if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getSingleLaunch()) < 0) {
                     form.recordError(weekOfRdv, "La date de lancement sur le terrain doit etre anterieure a la date de debut de prise de RDV.");
                 }
