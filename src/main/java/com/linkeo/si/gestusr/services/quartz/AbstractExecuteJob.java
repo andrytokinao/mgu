@@ -51,7 +51,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     boolean hasError = false;
                     for (Action action : actions) {
 
-                        if (action.getEtat().equals(Actionstate.DELAYED)) {
+                        if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
                             hasError = true;
                             break;
                         }
