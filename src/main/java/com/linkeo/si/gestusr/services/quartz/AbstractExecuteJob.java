@@ -54,6 +54,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     for (Action action : actions) {
 
                         if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
+                            log.info("Declaration#" + declaration.getId() + " is delayed. Ignoring.");
                             delayed = true;
                             break;
                         }
@@ -63,6 +64,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                         if (!delayed && (!hasError || (hasError && action.getPriorite() == minPriority))) {
                             Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
                             AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
+                            log.info("Begin action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId());
                             actionManager.init(declaration.getId(), action.getDonnees());
                             actionManager.execute();
                             action.setMessage(actionManager.getExecussionMessage());
