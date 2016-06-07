@@ -44,21 +44,23 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
             ActionService actionService = GestusrContext.getApplicationContext(context).getBean(ActionService.class);
             DeclarationService declarationService = GestusrContext.getApplicationContext(context).getBean(DeclarationService.class);
             if (actionService != null && declarationService != null) {
+                minPriority = 0;
                 List<Declaration> declarationEncours = getDeclarationsEnCours(declarationService, context);
                 for (Declaration declaration : declarationEncours) {
                     List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
                     int compteur = 0;
                     boolean hasError = false;
+                    boolean delayed = false;
                     for (Action action : actions) {
 
                         if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
-                            hasError = true;
+                            delayed = true;
                             break;
                         }
 
                         compteur++;
 
-                        if (!hasError || (hasError && action.getPriorite() == minPriority)) {
+                        if (!delayed && (!hasError || (hasError && action.getPriorite() == minPriority))) {
                             Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
                             AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
                             actionManager.init(declaration.getId(), action.getDonnees());
@@ -79,16 +81,16 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     /*
                      * update Ticket if we enter  to the loop
                      */
-                    if (compteur > 0 && declaration.getJiraTicket() != null) {
+                    if (!delayed && compteur > 0 && declaration.getJiraTicket() != null) {
                         JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
                         Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
                     }
 
-                    if (!hasError) {
+                    if (!delayed && !hasError) {
                         declaration.setState(DeclarationState.TRAITEE.toString());
                         declaration.setDateTraitement(new Date());
                         declarationService.update(declaration);
-                        log.info("State of declaration changed to " + DeclarationState.TRAITEE.toString());
+                        log.info("State of declaration#" + declaration.getId() + " changed to " + DeclarationState.TRAITEE.toString());
                     }
                 }
             } else {

@@ -41,7 +41,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     private static final String REQUEST_PARAM_MANAGEDBEAN = "ticketdata";
     private static final String REQUEST_PARAM_USER_DATA = "userData";
     private static final String JIRA_USER_PRODER = "proder";
-    private static final String JIRA_USER_ASSIGNEE_PROD = "stephane.marcq@linkeo.com";
+    private static final String JIRA_USER_ASSIGNEE_PROD = "support@linkeo.com";
     private static final String JIRA_USER_ASSIGNEE_DEV = "teddy.villard";
     private static final String[] JIRA_GROUPS = new String[]{"Linkeo", "Groupe Linkeo"};
 
