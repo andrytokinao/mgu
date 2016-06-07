@@ -54,7 +54,6 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     for (Action action : actions) {
 
                         if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
-                            log.info("Declaration#" + declaration.getId() + " is delayed. Ignoring.");
                             delayed = true;
                             break;
                         }
@@ -78,17 +77,22 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                         }
                     }
 
+                    if (delayed) {
+                        log.info("Declaration#" + declaration.getId() + " is delayed. Ignoring.");
+                        continue;
+                    }
+
                     //Les infos de la declaration ont peut etre ete modifiées, on refresh l'objet
                     declarationService.getHibernateTemplate().refresh(declaration);
                     /*
                      * update Ticket if we enter  to the loop
                      */
-                    if (!delayed && compteur > 0 && declaration.getJiraTicket() != null) {
+                    if (compteur > 0 && declaration.getJiraTicket() != null) {
                         JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
                         Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
                     }
 
-                    if (!delayed && !hasError) {
+                    if (!hasError) {
                         declaration.setState(DeclarationState.TRAITEE.toString());
                         declaration.setDateTraitement(new Date());
                         declarationService.update(declaration);
