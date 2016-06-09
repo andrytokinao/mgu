@@ -458,7 +458,7 @@ public class Utils {
 
     public static String generateMessageArriveeBodyToSupportForGroups(String firstName, String lastName, String email) {
         StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons que le compte mail de");
+        builder.append("Nous vous informons que le compte mail de ");
         builder.append(firstName);
         builder.append(" ");
         builder.append(lastName);
@@ -472,7 +472,7 @@ public class Utils {
 
     public static String generateMessageDepartBodyToSupportForGroups(String firstName, String lastName, String email) {
         StringBuilder builder = new StringBuilder();
-        builder.append("Suite au départ de");
+        builder.append("Suite au départ de ");
         builder.append(firstName);
         builder.append(" ");
         builder.append(lastName);
