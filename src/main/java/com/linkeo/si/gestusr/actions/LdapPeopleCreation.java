@@ -31,7 +31,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity
-            , GestusrConstants.declarationDataBeanPassword};
+            , GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;

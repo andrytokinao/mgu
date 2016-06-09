@@ -21,9 +21,13 @@ public enum JobsList {
     CDV_OFFICE("Chef des ventes Office", "Chef des ventes Office", 6, false, COM_AGENCE),
     RB("Responsable de Bureau", "Directeur Agence", 5, false, CDV_OFFICE, COM_AGENCE),
     DA("Directeur Agence", "Directeur Agence", 4, false, COM_AGENCE, RB, CDV_OFFICE),
-    DIRCOM_OFFICE("Directeur Commercial Office", "Directeur Commercial Office", null, false, CDV_OFFICE, RB, DA, COM_AGENCE);
+    DIRCOM_OFFICE("Directeur Commercial Office", "Directeur Commercial Office", null, false, CDV_OFFICE, RB, DA, COM_AGENCE),
 
-    private String label;
+	// TELEVENTE
+	TELEVENDEUR("Televendeur", "Televendeur", 1, true),
+	MANAGER_TELEVENDEUR("Manager Televente", "Televendeur", 2, true, TELEVENDEUR);
+
+	private String label;
 
     private String ldapId;
 
@@ -33,13 +37,13 @@ public enum JobsList {
 
     private boolean home;
 
-    private JobsList(String label, String ldapId, boolean home) {
+    JobsList(String label, String ldapId, boolean home) {
         this.label = label;
         this.ldapId = ldapId;
         this.home = home;
     }
 
-    private JobsList(String label, String ldapId, Integer idRole, boolean home, JobsList... subJobs) {
+    JobsList(String label, String ldapId, Integer idRole, boolean home, JobsList... subJobs) {
         this(label, ldapId, home);
         this.idRole = idRole;
         this.subJobs = Arrays.asList(subJobs);

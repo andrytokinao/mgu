@@ -491,6 +491,8 @@ public class FormDeclaration {
             Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
             if (zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && !selectedJob.isHome()) {
                 form.recordError(selectedZoneComponent, "Une zone 'Office' ne peut pas etre associee à un job 'Home'.");
+            } else if (zoneOrga.getNomOrganisation().equalsIgnoreCase("televente") && !selectedJob.isHome()) {
+	            form.recordError(selectedZoneComponent, "Une zone 'Televente' ne peut pas etre associee à un job 'Office'.");
             } else if (!zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && selectedJob.isHome()) {
                 form.recordError(selectedZoneComponent, "Une zone 'Home' ne peut pas etre associee à un job 'Office'.");
             }

@@ -14,7 +14,8 @@ import java.sql.Date;
 public class Commercial extends GenericEntity implements Serializable {
     private Integer idCommercial;
     private String uidCommercial;
-    private Date dateDepart;
+	private Date dateArrivee;
+	private Date dateDepart;
     private Date nouvelleRem;
     private Integer priorite;
     private Integer zone;
@@ -43,7 +44,17 @@ public class Commercial extends GenericEntity implements Serializable {
         this.uidCommercial = uidCommercial;
     }
 
-    @Basic
+	@Basic
+	@Column(name = "date_arrivee")
+	public Date getDateArrivee() {
+		return dateArrivee;
+	}
+
+	public void setDateArrivee(Date dateArrivee) {
+		this.dateArrivee = dateArrivee;
+	}
+
+	@Basic
     @Column(name = "date_depart")
     public Date getDateDepart() {
         return dateDepart;

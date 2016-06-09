@@ -1,6 +1,5 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.google.gson.Gson;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -15,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Repository;
 public class SiapcCommercialCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -56,7 +57,6 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
         String uid;
         log.info("begin execution  action SiapcCommercialCreation");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        Gson gson = new Gson();
         if (declaration != null) {
             uid = declaration.getUidUser();
             if (StringUtils.isNotBlank(uid)) {
@@ -79,7 +79,17 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     }
                     commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);
-                    commercial.setNouvelleRem(new java.sql.Date(DateUtils.getDate("20150701").getTime()));
+
+	                Date dateEntree = null;
+	                String dateEntreeAsStr = jsonObject.getString(GestusrConstants.declarationDataBeanDateBeginLinkeo);
+					if (StringUtils.isNotBlank(dateEntreeAsStr)) {
+						dateEntree = DateUtils.parseDate(dateEntreeAsStr);
+					}
+	                if (dateEntree == null) {
+		                dateEntree = declaration.getDateCreation();
+	                }
+	                commercial.setDateArrivee(new java.sql.Date(dateEntree.getTime()));
+                    commercial.setNouvelleRem(new java.sql.Date(DateUtils.getQuarterStart(DateUtils.extractQuarter(dateEntree), DateUtils.extractYear(dateEntree)).getTime()));
                     try {
                         commercialDao.save(commercial);
                         result = true;
