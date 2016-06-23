@@ -2,14 +2,18 @@ package com.linkeo.si.gestusr.services.quartz;
 
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
+import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.Actionstate;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
+import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,9 +33,6 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
     private int minPriority = 0;
 
     protected abstract List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context);
-
-    @Autowired
-    private PeopleDao peopleDao;
 
     @Override
     public void interrupt() throws UnableToInterruptJobException {
@@ -84,11 +85,35 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
 
                     //Les infos de la declaration ont peut etre ete modifiées, on refresh l'objet
                     declarationService.getHibernateTemplate().refresh(declaration);
-                    /*
+
+                    JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
+                    boolean isDepart = Utils.isDepartDeclaration(declaration);
+                    PeopleDao peopleDao = GestusrContext.getApplicationContext(context).getBean(PeopleDao.class);
+                    ZoneDao zoneDao = GestusrContext.getApplicationContext(context).getBean(ZoneDao.class);
+                    OrganisationDao organisationDao = GestusrContext.getApplicationContext(context).getBean(OrganisationDao.class);
+                    if (StringUtils.isBlank(declaration.getJiraTicket()) && (declaration.getType().equals(TypeDeclaration.CREATE.toString()) || isDepart)) {
+                        //Possible problème lors de la création de la déclaration. On créé le ticket à la volée
+                        JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
+                        Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+                        if (zone != null) {
+                            Organisation orga;
+                            try {
+                                orga = organisationDao.findById(zone.getOrgznisationId());
+                            } catch (Exception e) {
+                                orga = null;
+                            }
+                            if (declaration.getType().equals(TypeDeclaration.CREATE.toString())) {
+                                Utils.createTicketArrivee(jiraClientConnector, declaration, zone, orga, actionService);
+                            } else if (isDepart) {
+                                Utils.createTicketDepart(jiraClientConnector, declaration, zone, orga, actionService);
+                            }
+                        }
+                    }
+
+                                        /*
                      * update Ticket if we enter  to the loop
                      */
                     if (compteur > 0 && declaration.getJiraTicket() != null) {
-                        JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
                         Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
                     }
 
