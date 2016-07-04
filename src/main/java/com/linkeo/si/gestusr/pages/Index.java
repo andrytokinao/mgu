@@ -98,8 +98,7 @@ public class Index {
         List<Declaration> declarations;
         if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
             declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
-            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS,
-                    securityService.getUserID(), null));
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS));
         } else {
             declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS,
                     securityService.getUserID(), null);
