@@ -106,7 +106,7 @@ public class DepartDeclaration extends AbstractPage {
         if (currentUser != null) {
             DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
             declarationDataBean.setDateLeavingLinkeo(dateDepartLinkeo);
-	        logger.debug("DateLeavingLinkeo set to " + dateDepartLinkeo + " => " + DateUtils.formatDate(dateDepartLinkeo));
+            logger.debug("DateLeavingLinkeo set to " + dateDepartLinkeo + " => " + DateUtils.formatDate(dateDepartLinkeo));
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
             if (uidResponsableOrRemplacant == null) {
@@ -195,6 +195,13 @@ public class DepartDeclaration extends AbstractPage {
 
     public void onValidateFromUpdateUserForm() {
         formDeclaration.validateForm(updateForm);
+
+        if (dateDepartLinkeo != null) {
+            Date limit = DateUtils.addYears(new Date(), -1);
+            if (dateDepartLinkeo.before(limit)) {
+                updateForm.recordError("La date de départ ne peut pas être datée de plus d'un an");
+            }
+        }
 
         if (currentUser != null) {
             List<Declaration> declarations = declarationService.findByProperty("uidUser", currentUser.getUid());

@@ -65,7 +65,7 @@ public class ActionService extends GenericDAO<Action> {
         states.add(Actionstate.DELAYED.toString());
         return getSession().createCriteria(Action.class)
                 .add(Restrictions.in("etat", states))
-                .add(Restrictions.ge("idDeclaration", declaration.getId()))
+                .add(Restrictions.eq("idDeclaration", declaration.getId()))
                 .addOrder(Order.asc("priorite"))
                 .list();
     }
