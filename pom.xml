@@ -65,8 +65,7 @@
         <maven.application.scm.branch>${scmBranch}</maven.application.scm.branch>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <deploiementManagement.sitedeploy.root>scp://archiva.linkeo.com/var/www/projects/mgu/
-        </deploiementManagement.sitedeploy.root>
+        <deploiementManagement.sitedeploy.root>scp://archiva.linkeo.com/var/www/projects/mgu/</deploiementManagement.sitedeploy.root>
     </properties>
 
     <build>

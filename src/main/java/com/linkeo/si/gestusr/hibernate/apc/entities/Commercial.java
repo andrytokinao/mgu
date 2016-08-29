@@ -3,8 +3,10 @@ package com.linkeo.si.gestusr.hibernate.apc.entities;
 import com.linkeo.si.gestusr.hibernate.GenericEntity;
 
 import javax.persistence.*;
+import javax.persistence.criteria.CriteriaBuilder;
 import java.io.Serializable;
 import java.sql.Date;
+import java.util.Objects;
 
 /**
  * Created by wfarhat on 18/05/2015.
@@ -19,11 +21,17 @@ public class Commercial extends GenericEntity implements Serializable {
     private Date nouvelleRem;
     private Integer priorite;
     private Integer zone;
-    private Integer commercialProfil;
+	private Integer zonePrecedente;
+	private Integer commercialProfil;
     private Integer commercialRole;
+	private Integer rolePrecedent;
     private Integer cds;
+	private Integer cdsPrecedent;
+	private Date dateChangementCds;
+	private Date dateChangementRole;
+	private Date dateChangementZone;
 
-    @Id
+	@Id
     @GeneratedValue
     @Column(name = "id_commercial")
     public Integer getIdCommercial() {
@@ -90,147 +98,121 @@ public class Commercial extends GenericEntity implements Serializable {
         return commercialProfil;
     }
 
+	public void setCommercialProfil(Integer commercialProfil) {
+		this.commercialProfil = commercialProfil;
+	}
+
     @Basic
     @Column(name = "id_role_commercial")
     public Integer getCommercialRole() {
         return commercialRole;
     }
 
-    public void setCommercialProfil(Integer commercialProfil) {
-        this.commercialProfil = commercialProfil;
-    }
-
     public void setCommercialRole(Integer commercialRole) {
         this.commercialRole = commercialRole;
     }
 
-    public void setCds(Integer cds) {
-        this.cds = cds;
+	@Basic
+	@Column(name = "id_role_precedent")
+	public Integer getRolePrecedent() {
+		return rolePrecedent;
+	}
+	public void setRolePrecedent(Integer role) {
+		this.rolePrecedent = role;
+	}
 
-    }
+	@Basic
+	@Column(name = "date_changement_role")
+	public Date getDateChangementRole() {
+		return dateChangementRole;
+	}
+	public void setDateChangementRole(Date dateChangementRole) {
+		this.dateChangementRole = dateChangementRole;
+	}
 
-    @Basic
+	@Basic
     @Column(name = "id_cds")
     public Integer getCds() {
         return cds;
     }
+	public void setCds(Integer cds) {
+		this.cds = cds;
 
-    @Basic
+	}
+
+	@Basic
+	@Column(name = "id_cds_precedent")
+	public Integer getCdsPrecedent() {
+		return cdsPrecedent;
+	}
+	public void setCdsPrecedent(Integer cdsPrecedent) {
+		this.cdsPrecedent = cdsPrecedent;
+	}
+
+	@Basic
+	@Column(name = "date_changement_cds")
+	public Date getDateChangementCds() {
+		return dateChangementCds;
+	}
+	public void setDateChangementCds(Date dateChangementCds) {
+		this.dateChangementCds = dateChangementCds;
+	}
+
+	@Basic
     @Column(name = "id_zone")
     public Integer getZone() {
         return zone;
     }
-
     public void setZone(Integer zone) {
         this.zone = zone;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Commercial)) return false;
 
-        Commercial that = (Commercial) o;
+	@Basic
+	@Column(name = "id_zone_precedente")
+	public Integer getZonePrecedente() {
+		return zonePrecedente;
+	}
+	public void setZonePrecedente(Integer zonePrecedente) {
+		this.zonePrecedente = zonePrecedente;
+	}
 
-        if (!idCommercial.equals(that.idCommercial)) return false;
+	@Basic
+	@Column(name = "date_changement_zone")
+	public Date getDateChangementZone() {
+		return dateChangementZone;
+	}
+	public void setDateChangementZone(Date dateChangementZone) {
+		this.dateChangementZone = dateChangementZone;
+	}
+	
+	
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
+		Commercial that = (Commercial) o;
+		return Objects.equals(idCommercial, that.idCommercial) &&
+				Objects.equals(uidCommercial, that.uidCommercial) &&
+				Objects.equals(dateArrivee, that.dateArrivee) &&
+				Objects.equals(dateDepart, that.dateDepart) &&
+				Objects.equals(nouvelleRem, that.nouvelleRem) &&
+				Objects.equals(priorite, that.priorite) &&
+				Objects.equals(zone, that.zone) &&
+				Objects.equals(zonePrecedente, that.zonePrecedente) &&
+				Objects.equals(commercialProfil, that.commercialProfil) &&
+				Objects.equals(commercialRole, that.commercialRole) &&
+				Objects.equals(rolePrecedent, that.rolePrecedent) &&
+				Objects.equals(cds, that.cds) &&
+				Objects.equals(cdsPrecedent, that.cdsPrecedent);
+	}
 
-        if (!uidCommercial.equals(that.uidCommercial)) return false;
+	@Override
+	public int hashCode() {
+		return Objects.hash(idCommercial, uidCommercial, dateArrivee, dateDepart, nouvelleRem, priorite, zone, zonePrecedente, commercialProfil, commercialRole, rolePrecedent, cds, cdsPrecedent);
+	}
 
-        if ((cds == null && that.cds != null)
-                || (cds != null && that.cds == null)) {
-            return false;
-        } else if (cds != null && that.cds != null && !cds.equals(that.cds)) {
-            return false;
-        }
-
-        if ((commercialProfil == null && that.commercialProfil != null)
-                || (commercialProfil != null && that.commercialProfil == null)) {
-            return false;
-        } else if (commercialProfil != null && that.commercialProfil != null
-                && !commercialProfil.equals(that.commercialProfil)) {
-            return false;
-        }
-
-        if ((commercialRole == null && that.commercialRole != null)
-                || (commercialRole != null && that.commercialRole == null)) {
-            return false;
-        } else if (commercialRole != null && that.commercialRole != null
-                && !commercialRole.equals(that.commercialRole)) {
-            return false;
-        }
-
-        if ((dateDepart == null && that.dateDepart != null)
-                || (dateDepart != null && that.dateDepart == null)) {
-            return false;
-        } else if (dateDepart != null && that.dateDepart != null
-                && !dateDepart.equals(that.dateDepart)) {
-            return false;
-        }
-
-        if ((dateDepart == null && that.dateDepart != null)
-                || (dateDepart != null && that.dateDepart == null)) {
-            return false;
-        } else if (dateDepart != null && that.dateDepart != null
-                && !dateDepart.equals(that.dateDepart)) {
-            return false;
-        }
-
-        if ((nouvelleRem == null && that.nouvelleRem != null)
-                || (nouvelleRem != null && that.nouvelleRem == null)) {
-            return false;
-        } else if (nouvelleRem != null && that.nouvelleRem != null
-                && !nouvelleRem.equals(that.nouvelleRem)) {
-            return false;
-        }
-
-        if ((priorite == null && that.priorite != null)
-                || (priorite != null && that.priorite == null)) {
-            return false;
-        } else if (priorite != null && that.priorite != null
-                && !priorite.equals(that.priorite)) {
-            return false;
-        }
-
-        if ((zone == null && that.zone != null)
-                || (zone != null && that.zone == null)) {
-            return false;
-        } else if (zone != null && that.zone != null
-                && !zone.equals(that.priorite)) {
-            return false;
-        }
-
-        return true;
-    }
-
-    @Override
-    public int hashCode() {
-        int result = idCommercial.hashCode();
-        result = 31 * result + uidCommercial.hashCode();
-        if (dateDepart != null) {
-            result = 31 * result + dateDepart.hashCode();
-        }
-        if (nouvelleRem != null) {
-            result = 31 * result + nouvelleRem.hashCode();
-        }
-        if (priorite != null) {
-            result = 31 * result + priorite.hashCode();
-        }
-        if (zone != null) {
-            result = 31 * result + zone.hashCode();
-        }
-        if (commercialProfil != null) {
-            result = 31 * result + commercialProfil.hashCode();
-        }
-        if (commercialRole != null) {
-            result = 31 * result + commercialRole.hashCode();
-        }
-        if (cds != null) {
-            result = 31 * result + cds.hashCode();
-        }
-        return result;
-    }
-
-    @Override
+	@Override
     @Transient
     public Object getEntityId() {
         return idCommercial;

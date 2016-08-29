@@ -1,6 +1,5 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.google.gson.Gson;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -56,12 +55,10 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 
     @Override
     public void execute() {
-        String uid;
         log.info("begin execution  action SiapcCommercialModification");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        Gson gson = new Gson();
         if (declaration != null) {
-            uid = declaration.getUidUser();
+            String uid = declaration.getUidUser();
             if (!StringUtils.equals(uid, null)) {
                 List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
                 if (!commercials.isEmpty()) {
@@ -69,15 +66,38 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
                     if (!(StringUtils.equals(idZone, null)) && StringUtils.isNumeric(idZone)) {
+	                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
+
                         JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
-                        String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
-                        if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
+
+	                    // cds
+	                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
+                        final Integer prevIdCds = commercial.getCds();
+	                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
                             commercial.setCds(null);
                         } else if (jobByName.isHome()) {
                             commercial.setCds(Integer.parseInt(idCDS));
                         }
+                        if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
+	                        commercial.setCdsPrecedent(prevIdCds);
+	                        commercial.setDateChangementCds(dateChangement);
+                        }
+
+                        // role
+                        final Integer prevIdRole = commercial.getCommercialRole();
                         commercial.setCommercialRole(jobByName.getIdRole());
+	                    if (prevIdRole != null && !prevIdRole.equals(commercial.getCommercialRole())) {
+		                    commercial.setRolePrecedent(prevIdRole);
+		                    commercial.setDateChangementRole(dateChangement);
+	                    }
+
+	                    // zone
+	                    final Integer prevIdZone = commercial.getZone();
                         commercial.setZone(Integer.parseInt(idZone));
+	                    if (prevIdZone != null && !prevIdZone.equals(commercial.getZone())) {
+		                    commercial.setZonePrecedente(prevIdZone);
+		                    commercial.setDateChangementZone(dateChangement);
+	                    }
 
                         String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
                         if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
