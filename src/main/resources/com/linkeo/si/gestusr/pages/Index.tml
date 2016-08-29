@@ -45,7 +45,7 @@
                         <div id="tab1" class="tab-pane active">
                             <div class="eg largfixe">
                                 <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
-                                       t:model="declarationForValidationModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                       t:model="declarationForValidationModel" t:rowsPerPage="20" t:pagerPosition="top"
                                        t:inplace="true">
                                     <p:actionCell>
                                         <t:actionlink t:id="editToValidateDeclaration" context="declaration.id"><img
@@ -74,7 +74,7 @@
                     <div id="tab2" class="${tabPaneForTab2}">
                         <div class="eg largfixe">
                             <table t:type="grid" t:source="listDeclarationsInProgress" t:row="declaration"
-                                   t:model="declarationInProgressdModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                   t:model="declarationInProgressdModel" t:rowsPerPage="20" t:pagerPosition="top"
                                    t:inplace="true">
                                 <p:actionCell>
                                     <t:actionlink t:id="viewInProgressDeclaration" context="declaration.id"><img
@@ -111,7 +111,7 @@
                     <div id="tab3" class="tab-pane">
                         <div class="eg largfixe">
                             <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
-                                   t:model="declarationTraitedModel" t:rowsPerPage="10" t:pagerPosition="top"
+                                   t:model="declarationTraitedModel" t:rowsPerPage="20" t:pagerPosition="top"
                                    t:inplace="true">
                                 <p:actionCell>
                                     <t:actionlink t:id="viewTraitedDeclaration" context="declaration.id"><img
