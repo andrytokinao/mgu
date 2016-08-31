@@ -152,7 +152,7 @@ public class FormDeclaration {
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
-                    selectedJob = JobsList.getJobByName(job);
+                    selectedJob = JobsList.getJobByLdapId(job);
                 }
                 zones = zoneDao.findAll();
                 String idCDS = declarationDataBean.getIdCDS();
@@ -173,7 +173,7 @@ public class FormDeclaration {
                     List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
                     if (!jobsForUser.isEmpty()) {
                         for (Jobs job : jobsForUser) {
-                            userJob = JobsList.getJobByName(job.getCn());
+                            userJob = JobsList.getJobByLdapId(job.getCn());
                             if (userJob != null) {
                                 break;
                             }
@@ -312,7 +312,7 @@ public class FormDeclaration {
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
                 if (!jobsForUser.isEmpty()) {
                     for (Jobs job : jobsForUser) {
-                        JobsList current = JobsList.getJobByName(job.getCn());
+                        JobsList current = JobsList.getJobByLdapId(job.getCn());
                         if (current != null) {
                             selectedJob = current;
                             break;
@@ -325,8 +325,8 @@ public class FormDeclaration {
                 if (selectedJob == null) {
                     Collections.addAll(allJobs, values);
                 } else {
-                    declarationDataBean.setJob(selectedJob.getLabel());
-                    declarationDataBean.setOldJob(selectedJob.getLabel());
+                    declarationDataBean.setJob(selectedJob.name());
+                    declarationDataBean.setOldJob(selectedJob.name());
                     for (JobsList job : values) {
                         if (job.isHome() == selectedJob.isHome()) {
                             allJobs.add(job);
@@ -389,7 +389,7 @@ public class FormDeclaration {
         JobsList userJob = null;
         if (!jobsForUser.isEmpty()) {
             for (Jobs job : jobsForUser) {
-                userJob = JobsList.getJobByName(job.getCn());
+                userJob = JobsList.getJobByLdapId(job.getCn());
                 if (userJob != null) {
                     break;
                 }
@@ -499,7 +499,7 @@ public class FormDeclaration {
 
             if (selectedJob.isHome() && selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
                 if (selectedCDS.getZone() != selectedZone.getIdZone()) {
-                    form.recordError(selectedCDSComponent, "La zone selectionnee doit correspondre a celle du CDS.");
+                    form.recordError(selectedCDSComponent, "La zone selectionnee doit correspondre a celle du RD.");
                 }
             }
         }

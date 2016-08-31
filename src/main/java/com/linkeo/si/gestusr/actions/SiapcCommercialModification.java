@@ -68,7 +68,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                     if (!(StringUtils.equals(idZone, null)) && StringUtils.isNumeric(idZone)) {
 	                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
 
-                        JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                        JobsList jobByName = JobsList.valueOf(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
 
 	                    // cds
 	                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);

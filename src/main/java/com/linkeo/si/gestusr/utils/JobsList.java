@@ -12,9 +12,9 @@ public enum JobsList {
     //HOME
     TPE("Commercial TPE", "Commercial TPE", 1, true),
     DOMTOM("Commercial TPE DOM/TOM", "Commercial TPE DOM/TOM", 1, true),
-    CDS("Commercial TPE Chef de Secteur", "Commercial TPE Chef de Secteur", 3, true, TPE, DOMTOM),
-    CDZ("Chef de zone", "Chef de zone", 2, true, TPE, CDS, DOMTOM),
-    DIRCOM_HOME("Directeur Commercial Home", "Directeur Commercial Home", null, true, CDZ, TPE, CDS, DOMTOM),
+    RD("Responsable departemental", "Commercial TPE Chef de Secteur", 3, true, TPE, DOMTOM),
+    DR("Directeur de region", "Chef de zone", 2, true, TPE, RD, DOMTOM),
+    DIRCOM_HOME("Directeur Commercial Home", "Directeur Commercial Home", null, true, DR, TPE, RD, DOMTOM),
 
     //OFFICE
     COM_AGENCE("Commercial Agence", "Commercial Agence", 1, false),
@@ -69,6 +69,18 @@ public enum JobsList {
         return null;
     }
 
+    public static JobsList getJobByLdapId(String ldapId) {
+
+        JobsList[] values = JobsList.values();
+        for (JobsList job : values) {
+            if (job.getLdapId().equals(ldapId)) {
+                return job;
+            }
+        }
+
+        return null;
+    }
+
     public static JobsList getJobByIdRole(Integer idRole) {
 
         JobsList[] values = JobsList.values();
@@ -98,10 +110,10 @@ public enum JobsList {
         switch (this) {
             case TPE:
             case DOMTOM:
-                return CDS;
-            case CDS:
-                return CDZ;
-            case CDZ:
+                return RD;
+            case RD:
+                return DR;
+            case DR:
                 return DIRCOM_HOME;
             case COM_AGENCE:
                 return CDV_OFFICE;
@@ -111,6 +123,8 @@ public enum JobsList {
                 return DA;
             case DA:
                 return DIRCOM_OFFICE;
+            case TELEVENDEUR:
+                return MANAGER_TELEVENDEUR;
             default:
                 return null;
         }

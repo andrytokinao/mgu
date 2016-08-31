@@ -65,7 +65,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
 
                     p = peopleDao.findByUid(declaration.getUidUser());
                     Name fullDn = peopleDao.buildFullDn(p.getUid());
-                    jobs = jobsDao.findByPrimaryKey(JobsList.getJobByName(jobName).getLdapId());
+                    jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
                     Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
 
                     log.debug("execute LdapJobDeassociation : success");

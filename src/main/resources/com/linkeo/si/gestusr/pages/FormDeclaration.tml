@@ -144,7 +144,7 @@
                                         <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
                                                 t:value="selectedCDS" t:encoder="commercialEncoder"
                                                 t:blankOption="always"
-                                                t:blankLabel="literal:Sélectionnez un CDS"
+                                                t:blankLabel="literal:Sélectionnez un RD"
                                                 t:disabled="${!editFlag}"/>
                                     </td>
                                 </tr>

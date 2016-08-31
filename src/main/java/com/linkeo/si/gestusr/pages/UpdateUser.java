@@ -68,7 +68,7 @@ public class UpdateUser extends AbstractPage {
         foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
-            if (JobsList.getJobByName(getUserJob(currentUser)) == null) {
+            if (JobsList.getJobByLdapId(getUserJob(currentUser)) == null) {
                 //Le job n'est pas géré, on ne permet pas la modification
                 currentUser = null;
             }
@@ -207,7 +207,7 @@ public class UpdateUser extends AbstractPage {
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
-                JobsList job = JobsList.getJobByName(getUserJob(p));
+                JobsList job = JobsList.getJobByLdapId(getUserJob(p));
                 if (job != null) {
                     //On ne propose que les uid dont le job est géré
                     names.add(p.getUid());

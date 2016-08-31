@@ -84,7 +84,7 @@ public class DepartDeclaration extends AbstractPage {
         foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
-            if (JobsList.getJobByName(getUserJob(currentUser)) == null) {
+            if (JobsList.getJobByLdapId(getUserJob(currentUser)) == null) {
                 //Le job n'est pas géré, on ne permet pas la modification
                 currentUser = null;
             }
@@ -110,7 +110,7 @@ public class DepartDeclaration extends AbstractPage {
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
             if (uidResponsableOrRemplacant == null) {
-                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), JobsList.getJobByName(declarationDataBean.getJob()));
+                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), JobsList.valueOf(declarationDataBean.getJob()));
             }
             declarationDataBean.setUidResponsableOrRemplacant(uidResponsableOrRemplacant);
             Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
@@ -219,7 +219,7 @@ public class DepartDeclaration extends AbstractPage {
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
-                JobsList job = JobsList.getJobByName(getUserJob(p));
+                JobsList job = JobsList.getJobByLdapId(getUserJob(p));
                 if (job != null) {
                     //On ne propose que les uid dont le job est géré
                     names.add(p.getUid());
@@ -270,9 +270,9 @@ public class DepartDeclaration extends AbstractPage {
         List<String> names = new ArrayList<>();
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
-            JobsList selectedJob = JobsList.getJobByName(getUserJob(currentUser));
+            JobsList selectedJob = JobsList.getJobByLdapId(getUserJob(currentUser));
             for (People p : people) {
-                JobsList job = JobsList.getJobByName(getUserJob(p));
+                JobsList job = JobsList.getJobByLdapId(getUserJob(p));
                 if (job == selectedJob) {
                     //On autorise en remplaçant que quelqu'un qui a le même job
                     names.add(p.getUid());

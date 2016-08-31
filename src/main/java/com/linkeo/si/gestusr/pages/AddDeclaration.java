@@ -46,7 +46,7 @@ public class AddDeclaration extends AbstractPage {
     @CommitAfter
     public String onSuccess() {
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-        declarationDataBean.setJob("" + formDeclaration.getJob().getLabel());
+        declarationDataBean.setJob("" + formDeclaration.getJob().name());
         declarationDataBean.setPassword(Utils.encrypt(Utils.generatePassword()));
         Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.CREATE.toString());
         declaration.setState(DeclarationState.A_VALIDER.toString());

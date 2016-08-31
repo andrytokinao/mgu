@@ -66,7 +66,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                 String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
                 if (StringUtils.isNotBlank(idZone) && StringUtils.isNumeric(idZone)) {
 
-                    JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                    JobsList jobByName = JobsList.valueOf(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
                         commercial.setCommercialProfil(jobByName.isHome() ? 2 /*mixte*/ : 3 /*chasseur*/);

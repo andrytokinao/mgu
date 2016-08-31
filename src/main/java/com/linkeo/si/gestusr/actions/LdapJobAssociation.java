@@ -60,7 +60,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
 
                 try {
                     String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
-                    jobs = jobsDao.findByPrimaryKey(JobsList.getJobByName(jobName).getLdapId());
+                    jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
                     jobsDao.addMember(jobs, fullDn);
 
                     log.debug("execute LdapJobAssociation : success");
