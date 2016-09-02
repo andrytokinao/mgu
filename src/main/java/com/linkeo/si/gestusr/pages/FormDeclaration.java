@@ -152,7 +152,7 @@ public class FormDeclaration {
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
-                    selectedJob = JobsList.getJobByLdapId(job);
+                    selectedJob = JobsList.valueOf(job);
                 }
                 zones = zoneDao.findAll();
                 String idCDS = declarationDataBean.getIdCDS();
@@ -423,7 +423,7 @@ public class FormDeclaration {
 
     public void setSelectedJob(JobsList selectedJob) {
         this.selectedJob = selectedJob;
-        declarationDataBean.setJob(selectedJob.getLabel());
+        declarationDataBean.setJob(selectedJob.name());
     }
 
     public JobsList getSelectedJob() {
@@ -485,7 +485,7 @@ public class FormDeclaration {
             }
         }
         if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
-            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir CDS.");
+            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir reponsable départemental.");
         }
         if (selectedJob != null && selectedZone != null) {
             Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
