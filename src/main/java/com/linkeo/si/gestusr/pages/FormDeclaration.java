@@ -9,6 +9,7 @@ import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.commons.directory.Zones;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
@@ -35,9 +36,7 @@ import org.apache.tapestry5.ioc.annotations.Inject;
 import org.springframework.ldap.core.LdapTemplate;
 
 import javax.naming.Name;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 //TODO Code Specifique Commercial : formulaire à revoir pour gérer d'autres jobs (champs inutiles)
 //Prévoir d'autres formulaires spécifiques, remonter les parties communes
@@ -111,6 +110,9 @@ public class FormDeclaration {
 
     @Component(id = "weekOfRdv")
     private DateField weekOfRdv;
+
+	private static final List<String> OBSOLETE_ZONES = Arrays.asList(Zones.LinkeoCommerceZone2.toString(), Zones.LinkeoCommerceZoneTT.toString(),
+			Zones.IdepAgenceLyon.toString(), Zones.IdepAgenceParis1.toString(), Zones.IdepAgenceParis2.toString());
 
     void setupRender() {
 
@@ -191,7 +193,20 @@ public class FormDeclaration {
                 }
 
                 List<Zone> zones = zoneDao.findAll();
-                this.zones = new ArrayList<Zone>();
+
+	            // Remove obsolete zones, except if it is current user's zone
+	            Iterator<Zone> it = zones.iterator();
+	            while (it.hasNext()) {
+	            	Zone z = it.next();
+		            if (userIdZone != null && userIdZone.equals(z.getIdZone())) {
+			            continue;
+		            }
+		            if (OBSOLETE_ZONES.contains(z.getIntituleZoneCommercial())) {
+		            	it.remove();
+		            }
+	            }
+
+	            this.zones = new ArrayList<>();
                 if (selectedZone != null) {
                     Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
                     for (Zone zone : zones) {
