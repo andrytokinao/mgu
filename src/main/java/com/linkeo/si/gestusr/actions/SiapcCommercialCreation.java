@@ -25,7 +25,7 @@ import java.util.Date;
 public class SiapcCommercialCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanIdCDZ, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -76,6 +76,14 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         commercial.setCds(null);
                     } else if (jobByName.isHome()) {
                         commercial.setCds(Integer.parseInt(idCDS));
+                    }
+                    if(jsonObject.containsKey(GestusrConstants.declarationDataBeanIdCDZ)) {
+                        String idCDZ = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDZ);
+                        if (idCDZ == null || !StringUtils.isNumeric(idCDZ)) {
+                            commercial.setCdz(null);
+                        } else if (jobByName.isHome()) {
+                            commercial.setCdz(Integer.parseInt(idCDZ));
+                        }
                     }
                     commercial.setZone(Integer.parseInt(idZone));
                     commercial.setPriorite(4);

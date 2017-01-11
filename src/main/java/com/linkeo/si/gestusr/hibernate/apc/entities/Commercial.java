@@ -143,7 +143,7 @@ public class Commercial extends GenericEntity implements Serializable {
 	@Basic
 	@Column(name = "id_cdz")
 	public Integer getCdz() {
-		return cds;
+		return cdz;
 	}
 	public void setCdz(Integer cdz) {
 		this.cdz = cdz;
