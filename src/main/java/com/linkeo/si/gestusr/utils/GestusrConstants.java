@@ -51,6 +51,7 @@ public interface GestusrConstants {
     String declarationDataBeanJob = "job";
     String declarationDataBeanOldJob = "oldJob";
     String declarationDataBeanIdCDS = "idCDS";
+    String declarationDataBeanIdCDZ = "idCDZ";
     String declarationDataBeanDateLeavingLinkeo = "dateLeavingLinkeo";
     String declarationDataBeanPassword = "password";
     String declarationDataBeanDescription = "description";
@@ -67,7 +68,7 @@ public interface GestusrConstants {
     String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
     String EMAIL_ANTOINE_SIRAC = "antoine.sirac@linkeo.com";
 
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "teddy.villard@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "pierre-yves.roignant@linkeo.com");
 
     String MESSAGE_FIN_TRAITEMENT_SUBJECT = "Création d'un nouveau collaborateur";
 

@@ -6,8 +6,12 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Pays;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -39,9 +43,7 @@ import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 
 /**
  * Created by wfarhat on 04/06/2015.
@@ -256,23 +258,23 @@ public class Utils {
         return descrption.toString();
     }
 
-    public static String departDescriptionTicket(Declaration declaration, ActionService actionService, DeclarationDataBean declarationDataBean, PeopleDao peopleDao) {
+    public static String departDescriptionTicket(Declaration declaration, ActionService actionService, DeclarationDataBean declarationDataBean, PeopleDao peopleDao, ResourceBundle rb) {
         //TODO Code Specifique Commercial : à modifier pour prendre en compte les autres jobs
         StringBuilder descrption = new StringBuilder("");
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
 
         if (declarationDataBean.getDateLeavingLinkeo() != null) {
-            descrption.append("Date de départ : *").append(formater.format(declarationDataBean.getDateLeavingLinkeo())).append("*");
+            descrption.append(rb.getString("leaving_date")).append(formater.format(declarationDataBean.getDateLeavingLinkeo())).append("*");
         }
 
-        descrption.append(" \\\\ \\\\ " + "\n" + "|| Hardware à récupérer  ||____Fourni____||\n");
-        descrption.append("| ").append("Poste de travail (Nom: ___ S/N: ___)").append(" |  (x)  |\n");
-        descrption.append("| ").append("Telephone portable (IMEI: ___ S/N: ___)").append(" |  (x)  |\n");
+        descrption.append(" \\\\ \\\\ " + "\n" + rb.getString("title.hardware_get_back"));
+        descrption.append("| ").append(rb.getString("workstation")).append(" |  (x)  |\n");
+        descrption.append("| ").append(rb.getString("cellular")).append(" |  (x)  |\n");
         descrption.append("\n").append(" \\\\ ");
 
         List<Action> actions = actionService.findAllActionsOfDeclaration(declaration);
 
-        descrption.append(" \\\\ *Accès à résilier* \\\\ ");
+        descrption.append(rb.getString("title.cancel_access"));
 
         String done = "(x)";
         for (Action action : actions) {
@@ -300,7 +302,7 @@ public class Utils {
 
         //descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: " + forward + ") |   " + done + "  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   " + done + "  |\n");
         //TODO decommenter la ligne précédente et supprimer la ligne suite quand les services de suppression de groupes et de redirection dans Optimail seront en place
-        descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Modifier le mot de passe ").append(" |   " + done + "  |\n").append("| Boite perso (forward vers email: " + forward + ") |   (x)  |\n").append("| Retirer de tous les groupes, mettre dans le groupe DEPART |   (x)  |\n");
+        descrption.append("\n" + " \\\\ \n" + "\n" + rb.getString("title.optimail") + rb.getString("modify_password")).append(" |   " + done + "  |\n").append(rb.getString("personal_mail") + forward + ") |   (x)  |\n").append(rb.getString("departure_group"));
         done = "(x)";
         for (Action action : actions) {
             if (action.getType().endsWith(LdapPeopleModification.class.getName())) {
@@ -312,7 +314,7 @@ public class Utils {
                 break;
             }
         }
-        descrption.append(" \\\\ \n" + "\n" + "|| LDAP  ||_____Fait_____||\n" + "|  Modifier le mot de passe ").append("  |   " + done + "  |\n").append("| Rajouter l'attribut description, valeur 404 |   " + done + "  |\n");
+        descrption.append(" \\\\ \n" + "\n" + rb.getString("title.ldap") + rb.getString("modify_password")).append("  |   " + done + "  |\n").append(rb.getString("404") + done + "  |\n");
 
         done = "(x)";
         for (Action action : actions) {
@@ -325,9 +327,9 @@ public class Utils {
                 break;
             }
         }
-        descrption.append("|  Désassociation du job  |   " + done + "  |\n").append("\n").append(" \\\\ ");
+        descrption.append(rb.getString("disassociation") + done + "  |\n").append("\n").append(" \\\\ ");
 
-        descrption.append(" \\\\ \n" + "\n" + "|| ORANGE  ||_____Libéré_____||\n").append("| Libération abonnement voix (Numéro: ___) \n").append("* Nom: - libre -\n").append("* Prénom: - stock-site - |  (x)  |\n");
+        descrption.append(" \\\\ \n" + "\n" + rb.getString("title.orange")).append(rb.getString("liberate_subscription")).append(rb.getString("lastname")).append(rb.getString("firstname"));
 
         done = "(x)";
         for (Action action : actions) {
@@ -340,10 +342,9 @@ public class Utils {
                 break;
             }
         }
-        descrption.append(" \\\\ \n" + "\n" + "|| JIRA ||_____Fait_____||\n" + "| Changement de mot de passe ").append(" |  (x)  |\n").append("| Retirer des groupes  |  " + done + "  |\n").append(" \\\\ ");
+        descrption.append(" \\\\ \n" + "\n" + rb.getString("title.jira") + rb.getString("changing_password")).append(" |  (x)  |\n").append(rb.getString("withdraw_group") + done + "  |\n").append(" \\\\ ");
 
-        descrption.append(" \\\\ \\\\ *Pour finir le ticket merci de renseigner en commentaire les information de OCS et GLPI* \n");
-        descrption.append("*Pour OCS merci de modifier le TAG et pareil pour le lieu dans GLPI*");
+        descrption.append(rb.getString("final_commentary"));
 
         return descrption.toString();
     }
@@ -508,7 +509,28 @@ public class Utils {
         return builder.toString();
     }
 
-    public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
+    /**
+     * Renvoi le resourceBundle associé à la Locale de la personne qui créé l'entrée dans mgu
+     * @param declaration
+     * @param crmUtilisateurDao
+     * @return
+     */
+    private static ResourceBundle findCreatorLocaleBundle(Declaration declaration, CrmUtilisateurDao crmUtilisateurDao) {
+        //TODO changer pknight par declaration.getuidcreateur()
+        List<CrmUtilisateur> crmUtilisateur = crmUtilisateurDao.findByProperty("uid_utilisateur", declaration.getUidCreateur());
+        ResourceBundle rb = null;
+        if(!crmUtilisateur.isEmpty()) {
+            Locale locale = new Locale(crmUtilisateur.get(0).getPays());
+            rb = ResourceBundle.getBundle("com.linkeo.si.gestusr.utils.ticket", locale);
+        }
+        return rb;
+    }
+
+    public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService,
+                                             CrmUtilisateurDao crmUtilisateurDao) {
+
+
+        ResourceBundle rb = findCreatorLocaleBundle(declaration, crmUtilisateurDao);
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
         String summaryMasterTicket = "";
@@ -520,16 +542,18 @@ public class Utils {
                 nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
             }
             summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
-            summarySubTask = "Arrivée : " + summaryMasterTicket;
+          //  summarySubTask = rb.getString("arrival") + summaryMasterTicket;
         } else {
             summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
-            summarySubTask = "Arrivée : " + summaryMasterTicket;
+          //  summarySubTask = rb.getString("arrival") + summaryMasterTicket;
         }
         String description = comingDescriptionTicket(declaration, actionService, declarationDataBean);
         return createTicket(jiraClientConnector, declaration, summaryMasterTicket, summarySubTask, description);
     }
 
-    public static String createTicketDepart(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
+    public static String createTicketDepart(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService,
+                                            CrmUtilisateurDao crmUtilisateurDao) {
+        ResourceBundle rb = findCreatorLocaleBundle(declaration, crmUtilisateurDao);
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
         String summaryMasterTicket = "";
@@ -541,12 +565,12 @@ public class Utils {
                 nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
             }
             summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
-            summarySubTask = "Départ : " + summaryMasterTicket;
+            summarySubTask = rb.getString("departure") + summaryMasterTicket;
         } else {
             summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
-            summarySubTask = "Départ : " + summaryMasterTicket;
+            summarySubTask = rb.getString("departure") + summaryMasterTicket;
         }
-        String description = departDescriptionTicket(declaration, actionService, declarationDataBean, null);
+        String description = departDescriptionTicket(declaration, actionService, declarationDataBean, null, rb);
         return createTicket(jiraClientConnector, declaration, summaryMasterTicket, summarySubTask, description);
     }
 
@@ -573,14 +597,16 @@ public class Utils {
         return ticketKey;
     }
 
-    public static void updateDescriptionOfTicket(Declaration declaration, ActionService actionService, PeopleDao peopleDao, JiraClientConnector clientConnector) {
+    public static void updateDescriptionOfTicket(Declaration declaration, ActionService actionService, PeopleDao peopleDao,
+                                                 JiraClientConnector clientConnector, CrmUtilisateurDao crmUtilisateurDao) {
         try {
+            ResourceBundle  rb = findCreatorLocaleBundle(declaration, crmUtilisateurDao);
             Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
             DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
             String description;
             String pwd = null;
             if (declarationDataBean.getDateLeavingLinkeo() != null) {
-                description = departDescriptionTicket(declaration, actionService, declarationDataBean, peopleDao);
+                description = departDescriptionTicket(declaration, actionService, declarationDataBean, peopleDao, rb);
             } else {
                 description = comingDescriptionTicket(declaration, actionService, declarationDataBean);
                 pwd = decrypt(declarationDataBean.getPassword());
