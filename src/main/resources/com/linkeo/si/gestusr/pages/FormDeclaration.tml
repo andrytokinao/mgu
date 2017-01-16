@@ -123,6 +123,7 @@
                                                 <select t:type="select" t:id="selectedZone" t:model="zoneModel"
                                                         t:value="selectedZone" t:encoder="zoneEncoder"
                                                         t:blankOption="always"
+                                                        t:zone="zoneCDS"
                                                         t:blankLabel="literal:Sélectionnez une zone"
                                                         t:validate="required"/>
 
@@ -135,49 +136,56 @@
                                     </td>
                                 </tr>
                             </t:if>
-                            <t:if test="home">
-                                <tr>
-                                    <td>
-                                        <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
-                                    </td>
-                                    <td>
-                                        <select t:type="select" t:id="selectedCDZ" t:model="cDZModel"
-                                                t:value="selectedCDZ" t:encoder="commercialEncoder"
-                                                t:blankOption="always"
-                                                t:zone="zoneCDS"
-                                                t:blankLabel="literal:Sélectionnez un DR"
-                                                t:disabled="${!editFlag}"/>
-                                    </td>
-                                </tr>
-                            </t:if>
 
-                            <t:if test="home">
-                                <tr>
+                                <t:if test="home">
+                                    <tr>
 
-                                    <td>
-                                        <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>
-                                    </td>
-                                    <td>
-                                        <t:zone t:id="zoneCDS" t:update="show">
-                                            <t:if test="isAllCDSNonEmpty">
-                                        <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
-                                                t:value="selectedCDS" t:encoder="commercialEncoder"
-                                                t:blankOption="always"
-                                                t:blankLabel="literal:Sélectionnez un RD"
-                                                t:disabled="${!editFlag}"/>
+                                        <td>
+                                            <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
+                                        </td>
+                                        <td>
+                                            <t:zone t:id="zoneCDZ" t:update="show">
+                                            <t:if test="selectedCDZCrm">
+
+                                                <t:textfield t:id="selectedCDZ" t:value="selectedCDZCrm.pseudoUtilisateur"
+                                                             disabled="true"/>
                                                 <p:else>
-                                                    <select t:type="select" t:id="allCDSEmpty" t:model="commercialModel"
+                                                    <t:textfield t:id="selectedCDZ2" t:value="${message:aucun_chef_de_zone}"
+                                                                 disabled="true"/>
+                                                </p:else>
+
+                                            </t:if>
+                                            </t:zone>
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+                                        <t:if test="isAllCDSNonEmpty">
+                                            <td>
+                                                <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>
+                                            </td>
+                                            <td>
+                                                <t:if test="RDeditable">
+                                                    <t:zone t:id="zoneCDS" t:update="show">
+
+                                                    <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
                                                             t:value="selectedCDS" t:encoder="commercialEncoder"
                                                             t:blankOption="always"
-                                                            t:blankLabel="literal:Aucun RD pour ce DR"
+                                                            t:blankLabel="literal:Sélectionnez un RD"
                                                             t:disabled="${!editFlag}"/>
-                                                </p:else>
-                                            </t:if>
-                                        </t:zone>
-                                    </td>
+                                                    </t:zone>
+                                                    <p:else>
+                                                        <t:textfield t:id="selectedCDS2" t:value="selectedCDSCrm.pseudoUtilisateur"
+                                                                     disabled="true"/>
+                                                    </p:else>
+                                                </t:if>
+                                            </td>
+                                        </t:if>
+                                    </tr>
 
-                                </tr>
-                            </t:if>
+                                </t:if>
+
                         </t:if>
                         <t:if test="!updateFlag">
                             <tr>

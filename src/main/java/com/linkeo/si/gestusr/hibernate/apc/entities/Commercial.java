@@ -26,7 +26,6 @@ public class Commercial extends GenericEntity implements Serializable {
     private Integer commercialRole;
 	private Integer rolePrecedent;
     private Integer cds;
-	private Integer cdz;
 	private Integer cdsPrecedent;
 	private Date dateChangementCds;
 	private Date dateChangementRole;
@@ -141,15 +140,6 @@ public class Commercial extends GenericEntity implements Serializable {
 	}
 
 	@Basic
-	@Column(name = "id_cdz")
-	public Integer getCdz() {
-		return cdz;
-	}
-	public void setCdz(Integer cdz) {
-		this.cdz = cdz;
-	}
-
-	@Basic
 	@Column(name = "id_cds_precedent")
 	public Integer getCdsPrecedent() {
 		return cdsPrecedent;
@@ -213,7 +203,6 @@ public class Commercial extends GenericEntity implements Serializable {
 				Objects.equals(commercialRole, that.commercialRole) &&
 				Objects.equals(rolePrecedent, that.rolePrecedent) &&
 				Objects.equals(cds, that.cds) &&
-				Objects.equals(cdz, that.cdz) &&
 				Objects.equals(cdsPrecedent, that.cdsPrecedent);
 	}
 

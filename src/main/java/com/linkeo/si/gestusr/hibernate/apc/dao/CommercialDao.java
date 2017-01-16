@@ -62,24 +62,26 @@ public class CommercialDao extends GenericDAO<Commercial> {
     }
 
     public List<Commercial> findCDSForZone(Integer zoneID) {
-        String additionalCond = "id_role_commercial = 3";
+        String additionalCond = "id_role_commercial = 3 and  date_depart IS NULL";
         String query = queryForFindByProperty("zone", zoneID, additionalCond);
         return getHibernateTemplate().find(query);
     }
 
     public List<Commercial> findCDZForZone(Integer zoneID) {
-        String additionalCond = "id_role_commercial = 2";
+        String additionalCond = "id_role_commercial = 2 and  date_depart IS NULL";
         String query = queryForFindByProperty("zone", zoneID, additionalCond);
         return getHibernateTemplate().find(query);
     }
 
     public List<Commercial> findAllCDS() {
-        String query = queryForFindByProperty("commercialRole", 3);
+        String additionalCond = "date_depart IS NULL";
+        String query = queryForFindByProperty("commercialRole", 3, additionalCond);
         return getHibernateTemplate().find(query);
     }
 
     public List<Commercial> findAllCDZ() {
-        String query = queryForFindByProperty("commercialRole", 2);
+        String additionalCond = "date_depart IS NULL";
+        String query = queryForFindByProperty("commercialRole", 2, additionalCond);
         return getHibernateTemplate().find(query);
     }
 

@@ -51,7 +51,6 @@ public interface GestusrConstants {
     String declarationDataBeanJob = "job";
     String declarationDataBeanOldJob = "oldJob";
     String declarationDataBeanIdCDS = "idCDS";
-    String declarationDataBeanIdCDZ = "idCDZ";
     String declarationDataBeanDateLeavingLinkeo = "dateLeavingLinkeo";
     String declarationDataBeanPassword = "password";
     String declarationDataBeanDescription = "description";

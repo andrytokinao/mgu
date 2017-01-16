@@ -30,6 +30,7 @@ import org.apache.tapestry5.corelib.components.DateField;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Select;
 import org.apache.tapestry5.ioc.annotations.Inject;
+import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
 import org.springframework.ldap.core.LdapTemplate;
 
 import javax.naming.Name;
@@ -73,6 +74,9 @@ public class FormDeclaration {
     @Inject
     private LdapTemplate ldapTemplate;
 
+    @Inject
+    private AjaxResponseRenderer ajaxResponseRenderer;
+
     @SessionState
     @Property
     private boolean editFlag;
@@ -89,6 +93,18 @@ public class FormDeclaration {
 
     private Commercial selectedCDZ;
 
+    public CrmUtilisateur getSelectedCDSCrm() {
+        return selectedCDSCrm;
+    }
+
+    public void setSelectedCDSCrm(CrmUtilisateur selectedCDSCrm) {
+        this.selectedCDSCrm = selectedCDSCrm;
+    }
+
+    private CrmUtilisateur selectedCDSCrm;
+
+    private CrmUtilisateur selectedCDZCrm;
+
     private List<Commercial> allCDS;
 
     private List<Commercial> allCDZ;
@@ -98,11 +114,14 @@ public class FormDeclaration {
     @Component(id = "selectedCDS")
     private Select selectedCDSComponent;
 
-    @Component(id = "selectedCDZ")
-    private Select selectedCDZComponent;
-
     @Component(id = "selectedZone")
     private Select selectedZoneComponent;
+
+    @Component(id = "zoneCDZ")
+    private org.apache.tapestry5.corelib.components.Zone zoneCDZ;
+
+    @Component(id = "zoneCDS")
+    private org.apache.tapestry5.corelib.components.Zone zoneCDS;
 
     private People user;
 
@@ -160,15 +179,14 @@ public class FormDeclaration {
                 if (job != null && !job.isEmpty()) {
                     selectedJob = JobsList.valueOf(job);
                 }
-                zones = zoneDao.findAll();
+                zones = zoneDao.findByProperty("id_organisation", 1);
                 String idCDS = declarationDataBean.getIdCDS();
                 if (idCDS != null && !idCDS.isEmpty()) {
                     selectedCDS = commercialDao.findById(Integer.parseInt(idCDS));
                 }
                 allCDS = commercialDao.findAllCDS();
-                String idCDZ = declarationDataBean.getIdCDZ();
-                if (idCDZ != null && !idCDZ.isEmpty()) {
-                    selectedCDZ = commercialDao.findById(Integer.parseInt(idCDZ));
+                if (selectedZone != null) {
+                    selectedCDZ = commercialDao.findCDZForZone(selectedZone.getIdZone()).get(0);
                 }
                 allCDZ = commercialDao.findAllCDZ();
             } else {
@@ -201,7 +219,7 @@ public class FormDeclaration {
                     }
                 }
 
-                List<Zone> zones = zoneDao.findAll();
+                List<Zone> zones = zoneDao.findByProperty("id_organisation", 1);
 
 	            // Remove obsolete zones, except if it is current user's zone
 	            Iterator<Zone> it = zones.iterator();
@@ -226,11 +244,11 @@ public class FormDeclaration {
                         }
                     }
 
-                    allCDZ = commercialDao.findCDZForZone(userIdZone);
+                    allCDZ = getCDZForCurrentZone();
                     for (Commercial currentCommercial : allCDZ) {
                         if (currentCommercial.getUidCommercial().equals(currentUser.getUid())) {
                             //Initialisation de la liste avec l'utilisateur courant dans le cas d'un CDZ
-                            selectedCDZ = currentCommercial;
+                            setSelectedCDZ(currentCommercial);
                             break;
                         }
                     }
@@ -242,7 +260,9 @@ public class FormDeclaration {
                     for (Commercial currentCommercial : allCDS) {
                         if (currentCommercial.getUidCommercial().equals(currentUser.getUid())) {
                             //Initialisation de la liste avec l'utilisateur courant dans le cas d'un CDS
+                            setSelectedCDZ(commercialDao.findCDZForZone(currentCommercial.getZone()).get(0));
                             selectedCDS = currentCommercial;
+                            selectedCDSCrm = crmDao.findByProperty("uidUtilisateur", selectedCDS.getUidCommercial()).get(0);
                             break;
                         }
                     }
@@ -308,7 +328,7 @@ public class FormDeclaration {
                 if (commercialUser != null) {
                     selectedZone = zoneDao.findById(commercialUser.getZone());
                     declarationDataBean.setZone(selectedZone.getIdZone().toString());
-                    List<Zone> zones = zoneDao.findAll();
+                    List<Zone> zones = zoneDao.findByProperty("id_organisation", 1);
                     this.zones = new ArrayList<Zone>();
                     Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
                     for (Zone zone : zones) {
@@ -318,11 +338,13 @@ public class FormDeclaration {
                             this.zones.add(zone);
                         }
                     }
-
+                    setSelectedCDZ(commercialDao.findCDZForZone(commercialUser.getZone()).get(0));
                     Integer idCDS = commercialUser.getCds();
                     if (idCDS != null) {
                         selectedCDS = commercialDao.findById(idCDS);
                         declarationDataBean.setIdCDS(idCDS.toString());
+                        selectedCDS = commercialDao.findById(commercialUser.getCds());
+                        selectedCDSCrm = crmDao.findByProperty("uidUtilisateur", selectedCDS.getUidCommercial()).get(0);
                     }
                     allCDZ = commercialDao.findAllCDZ();
                     allCDS = commercialDao.findAllCDS();
@@ -425,15 +447,34 @@ public class FormDeclaration {
         return selectedJob;
     }
 
-    @InjectComponent
-    private org.apache.tapestry5.corelib.components.Zone zoneCDS;
-
-    public org.apache.tapestry5.corelib.components.Zone onValueChangedFromSelectedCDZ(Commercial selectedCDZ){
-        if(selectedCDZ != null){
-            allCDS = commercialDao.findCDSForZone(selectedCDZ.getZone());
-        }
-        return this.zoneCDS;
+    public CrmUtilisateur getSelectedCDZCrm() {
+        return selectedCDZCrm;
     }
+
+    public void setSelectedCDZCrm(CrmUtilisateur selectedCDZCrm) {
+        this.selectedCDZCrm = selectedCDZCrm;
+    }
+
+
+
+    public void onValueChangedFromSelectedZone(Zone selectedZone){
+        if(selectedZone != null) {
+            this.selectedZone = selectedZone;
+            allCDS = commercialDao.findCDSForZone(selectedZone.getIdZone());
+            if(!commercialDao.findCDZForZone(selectedZone.getIdZone()).isEmpty()) {
+                setSelectedCDZ(commercialDao.findCDZForZone(selectedZone.getIdZone()).get(0));
+            } else {
+                setSelectedCDZ(null);
+            }
+        } else {
+            this.selectedZone = null;
+            setSelectedCDZ(null);
+            allCDS = commercialDao.findAllCDS();
+        }
+        ajaxResponseRenderer.addRender("zoneCDZ",zoneCDZ).addRender("zoneCDS", zoneCDS);
+    }
+
+
 
     public void setDonneesDeclaration(String donneesDeclaration) {
         this.donneesDeclaration = donneesDeclaration;
@@ -443,6 +484,17 @@ public class FormDeclaration {
         if (!editFlag || updateFlag) {
             return false;
         }
+        JobsList userJob = getJobsList();
+
+        // Si la déclaration est non nulle, on est en validation/edition.
+        // Les informations sont éditables quelles qu'elles soient
+        //Les CDS et CDZ ne peuvent pas modifier la zone
+        return selectedZone == null || donneesDeclaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
+                || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN")
+                || securityService.isUserInRole("ROLE_SUPPORT");
+    }
+
+    private JobsList getJobsList() {
         People currentUser = securityService.getPeopleFromUserID();
         Name name = peopleDao.buildFullDn(currentUser.getUid());
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
@@ -455,13 +507,28 @@ public class FormDeclaration {
                 }
             }
         }
+        return userJob;
+    }
 
-        // Si la déclaration est non nulle, on est en validation/edition.
-        // Les informations sont éditables quelles qu'elles soient
-        //Les CDS et CDZ ne peuvent pas modifier la zone
-        return selectedZone == null || donneesDeclaration != null || (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
-                || userJob.equals(JobsList.DIRCOM_OFFICE) || userJob.equals(JobsList.DA))) || securityService.isUserInRole("ROLE_ADMIN")
+    public boolean isDReditable(){
+        if (!editFlag || updateFlag) {
+            return false;
+        }
+        JobsList userJob = getJobsList();
+        return (userJob != null && (userJob.equals(JobsList.DIRCOM_HOME)
+        )) || securityService.isUserInRole("ROLE_ADMIN")
                 || securityService.isUserInRole("ROLE_SUPPORT");
+    }
+
+    public boolean isRDeditable(){
+        if (!editFlag || updateFlag) {
+            return false;
+        }
+        JobsList userJob = getJobsList();
+        boolean test = (userJob != null && (userJob.equals(JobsList.DR)
+        )) || securityService.isUserInRole("ROLE_ADMIN")
+                || securityService.isUserInRole("ROLE_SUPPORT");
+        return test;
     }
 
     public Zone getSelectedZone() {
@@ -470,6 +537,13 @@ public class FormDeclaration {
 
     public void setSelectedZone(Zone selectedZone) {
         this.selectedZone = selectedZone;
+        if(!commercialDao.findCDZForZone(selectedZone.getIdZone()).isEmpty()) {
+            this.selectedCDZ = commercialDao.findCDZForZone(selectedZone.getIdZone()).get(0);
+            this.selectedCDZCrm = crmDao.findByProperty("uidUtilisateur", selectedCDZ.getUidCommercial()).get(0);
+        } else {
+            this.selectedCDZ = null;
+            this.selectedCDZCrm = null;
+        }
         declarationDataBean.setZone(selectedZone.getIdZone().toString());
     }
 
@@ -524,7 +598,11 @@ public class FormDeclaration {
     private boolean isAllCDSNonEmpty;
 
     public boolean getIsAllCDSNonEmpty(){
-        return  !allCDS.isEmpty();
+        if(selectedZone != null) {
+            allCDS = commercialDao.findCDSForZone(selectedZone.getIdZone());
+            return !allCDS.isEmpty();
+        }
+        return true;
     }
 
     public SelectModel getCDZModel() {
@@ -539,6 +617,18 @@ public class FormDeclaration {
         return selectedCDS;
     }
 
+    public List<Commercial> getCDZForCurrentZone(){
+        if(selectedZone != null){
+            return commercialDao.findCDZForZone(selectedZone.getIdZone());
+        }
+        return commercialDao.findAllCDZ();
+    }
+
+    public CrmUtilisateur getCrmCDZForCurrentZone(){
+        return crmDao.findByProperty("uid_utilisateur", commercialDao.findCDZForZone(selectedZone.getIdZone())).get(0);
+    }
+
+
     public void setSelectedCDS(Commercial selectedCDS) {
         this.selectedCDS = selectedCDS;
         if (selectedCDS != null) {
@@ -552,21 +642,18 @@ public class FormDeclaration {
         }
     }
 
-    public Commercial getSelectedCDZ() {
-        return selectedCDZ;
+    public void setSelectedCDZ(Commercial selectedCDZ) {
+        if(selectedCDZ != null) {
+            this.selectedCDZ = selectedCDZ;
+            selectedCDZCrm = crmDao.findByProperty("uidUtilisateur", this.selectedCDZ.getUidCommercial()).get(0);
+        }else {
+            this.selectedCDZ = null;
+            selectedCDZCrm = null;
+        }
     }
 
-    public void setSelectedCDZ(Commercial selectedCDZ) {
-        this.selectedCDZ = selectedCDZ;
-        if (selectedCDZ != null) {
-            if (isHome() && selectedJob != null && selectedJob.equals(JobsList.TPE)) {
-                declarationDataBean.setIdCDZ(Integer.toString(selectedCDZ.getIdCommercial()));
-            } else {
-                declarationDataBean.setIdCDZ(null);
-            }
-        } else {
-            declarationDataBean.setIdCDZ(null);
-        }
+    public Commercial getSelectedCDZ() {
+        return selectedCDZ;
     }
 
     public void validateForm(Form form) {
@@ -579,9 +666,6 @@ public class FormDeclaration {
         }
         if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
             form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir reponsable départemental.");
-        }
-        if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDZ != null) {
-            form.recordError(selectedCDZComponent, "Seuls les commerciaux peuvent avoir un directeur de région.");
         }
         if (selectedJob != null && selectedZone != null) {
             Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
@@ -596,12 +680,6 @@ public class FormDeclaration {
             if (selectedJob.isHome() && selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
                 if (selectedCDS.getZone() != selectedZone.getIdZone()) {
                     form.recordError(selectedCDSComponent, "La zone selectionnee doit correspondre a celle du RD.");
-                }
-            }
-
-            if (selectedJob.isHome() && selectedJob.equals(JobsList.TPE) && selectedCDZ != null) {
-                if (selectedCDZ.getZone() != selectedZone.getIdZone()) {
-                    form.recordError(selectedCDZComponent, "La zone selectionnee doit correspondre a celle du DR.");
                 }
             }
         }

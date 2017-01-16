@@ -33,7 +33,6 @@ public class DeclarationDataBean implements Cloneable {
     private String job;
     private String oldJob;
     private String idCDS;
-    private String idCDZ;
     private Date dateLeavingLinkeo;
     private String password;
     private String description;
@@ -185,14 +184,6 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setIdCDS(String idCDS) {
         this.idCDS = idCDS;
-    }
-
-    public String getIdCDZ() {
-        return idCDZ;
-    }
-
-    public void setIdCDZ(String idCDZ) {
-        this.idCDZ = idCDZ;
     }
 
     public Object clone() {
