@@ -123,7 +123,7 @@
                                                 <select t:type="select" t:id="selectedZone" t:model="zoneModel"
                                                         t:value="selectedZone" t:encoder="zoneEncoder"
                                                         t:blankOption="always"
-                                                        t:zone="zoneCDS"
+                                                        t:zone="zoneCDZ"
                                                         t:blankLabel="literal:Sélectionnez une zone"
                                                         t:validate="required"/>
 
@@ -160,21 +160,20 @@
 
                                     </tr>
 
-                                    <tr>
-                                        <t:if test="isAllCDSNonEmpty">
+                                    <tr t:type="zone" t:id="zoneCDS" t:update="show">
+                                        <t:if test="selectedCDSCRMFound">
                                             <td>
                                                 <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>
                                             </td>
                                             <td>
                                                 <t:if test="RDeditable">
-                                                    <t:zone t:id="zoneCDS" t:update="show">
 
                                                     <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
                                                             t:value="selectedCDS" t:encoder="commercialEncoder"
                                                             t:blankOption="always"
                                                             t:blankLabel="literal:Sélectionnez un RD"
                                                             t:disabled="${!editFlag}"/>
-                                                    </t:zone>
+
                                                     <p:else>
                                                         <t:textfield t:id="selectedCDS2" t:value="selectedCDSCrm.pseudoUtilisateur"
                                                                      disabled="true"/>
