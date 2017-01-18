@@ -108,6 +108,7 @@
                                     <select t:type="select" t:id="selectedJob" t:model="jobsModel"
                                             t:value="selectedJob" t:encoder="jobsEncoder"
                                             t:blankOption="always"
+                                            t:zone="zoneCDZ"
                                             t:blankLabel="literal:Sélectionnez un poste" t:validate="required"
                                             t:disabled="${!editFlag}"/>
                                 </td>
@@ -160,14 +161,16 @@
 
                                     </tr>
 
-                                    <tr t:type="zone" t:id="zoneCDS" t:update="show">
-                                        <t:if test="selectedCDSCRMFound">
+                                    <tr >
+
+
                                             <td>
                                                 <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>
                                             </td>
                                             <td>
+                                                <t:zone t:id="zoneCDS" t:update="show">
+                                                    <t:if test="selectedCDSCRMFound">
                                                 <t:if test="RDeditable">
-
                                                     <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
                                                             t:value="selectedCDS" t:encoder="commercialEncoder"
                                                             t:blankOption="always"
@@ -179,8 +182,16 @@
                                                                      disabled="true"/>
                                                     </p:else>
                                                 </t:if>
+                                                        <p:else>
+                                                            <t:textfield t:id="selectedCDS3" t:value="${message:aucun_chef_de_secteur}"
+                                                                         disabled="true"/>
+                                                        </p:else>
+                                                    </t:if>
+                                                </t:zone>
                                             </td>
-                                        </t:if>
+
+
+
                                     </tr>
 
                                 </t:if>
