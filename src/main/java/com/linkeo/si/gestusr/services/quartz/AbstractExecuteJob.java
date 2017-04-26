@@ -87,6 +87,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     declarationService.getHibernateTemplate().refresh(declaration);
 
                     JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
+                    jiraClientConnector.login(JiraClientConnector.DEFAULT_SOAP_JIRA_USER, JiraClientConnector.DEFAULT_SOAP_JIRA_PWD);
                     boolean isDepart = Utils.isDepartDeclaration(declaration);
                     PeopleDao peopleDao = GestusrContext.getApplicationContext(context).getBean(PeopleDao.class);
                     ZoneDao zoneDao = GestusrContext.getApplicationContext(context).getBean(ZoneDao.class);
