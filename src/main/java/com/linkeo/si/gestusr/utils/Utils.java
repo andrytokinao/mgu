@@ -673,7 +673,8 @@ public class Utils {
         SO,
         NE,
         SE,
-        IDF;
+        IDF,
+        ARC;
 
         public static ZoneAbbreviation getFromName(String zoneName) {
             switch (zoneName.toLowerCase()) {
@@ -687,6 +688,8 @@ public class Utils {
                     return SE;
                 case "ile-de-france":
                     return IDF;
+                case "arc-méditerrannée":
+                    return ARC;
                 case "autre":
                 default:
                     return AUTRE;
