@@ -6,13 +6,13 @@
 		<param name="file" value="${catalina.home}/logs/mgu.log"/>
 		<param name="encoding" value="UTF-8"/>
 		<layout class="org.apache.log4j.PatternLayout">
-		     <param name="ConversionPattern" value="%d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] - %m%n"/>
+		     <param name="ConversionPattern" value="%d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] [%X{declaration}] - %m%n"/>
 	    </layout>
 	</appender>
 
 	<appender name="stdout" class="org.apache.log4j.ConsoleAppender">
 		<layout class="org.apache.log4j.PatternLayout">
-		     <param name="ConversionPattern" value="MGU - %d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] - %m%n"/>
+		     <param name="ConversionPattern" value="MGU - %d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] [%X{declaration}] - %m%n"/>
 	    </layout>
 	</appender>
 

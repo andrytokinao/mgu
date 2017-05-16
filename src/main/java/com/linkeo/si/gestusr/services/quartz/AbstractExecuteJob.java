@@ -17,7 +17,7 @@ import org.apache.commons.lang.StringUtils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.MDC;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
 import java.util.Date;
@@ -29,8 +29,6 @@ import java.util.List;
 public abstract class AbstractExecuteJob extends QuartzJobBean implements StatefulJob, InterruptableJob {
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-
-    private int minPriority = 0;
 
     protected abstract List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context);
 
@@ -45,84 +43,96 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
             ActionService actionService = GestusrContext.getApplicationContext(context).getBean(ActionService.class);
             DeclarationService declarationService = GestusrContext.getApplicationContext(context).getBean(DeclarationService.class);
             if (actionService != null && declarationService != null) {
-                minPriority = 0;
+                int minPriority = 0;
                 List<Declaration> declarationEncours = getDeclarationsEnCours(declarationService, context);
                 for (Declaration declaration : declarationEncours) {
-                    List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
-                    int compteur = 0;
-                    boolean hasError = false;
-                    boolean delayed = false;
-                    for (Action action : actions) {
+                    try {
+                        MDC.put("declaration", declaration.getId().toString());
+                        log.debug("Begin processing Declaration#" + declaration.getId());
 
-                        if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
-                            delayed = true;
-                            break;
-                        }
+                        List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
+                        int compteur = 0;
+                        boolean hasError = false;
+                        boolean delayed = false;
+                        for (Action action : actions) {
 
-                        compteur++;
+                            if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
+                                delayed = true;
+                                break;
+                            }
 
-                        if (!delayed && (!hasError || (hasError && action.getPriorite() == minPriority))) {
-                            Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
-                            AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
-                            log.info("Begin action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId());
-                            actionManager.init(declaration.getId(), action.getDonnees());
-                            actionManager.execute();
-                            action.setMessage(actionManager.getExecussionMessage());
-                            if (actionManager.getExecutionResult()) {
-                                actionService.updateActionState(action.getId(), Actionstate.DONE.toString());
+                            compteur++;
+
+                            if (!delayed && (!hasError || (hasError && action.getPriorite() == minPriority))) {
+                                Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
+                                AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
+                                log.info("Begin action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId());
+                                actionManager.init(declaration.getId(), action.getDonnees());
+                                actionManager.execute();
+                                action.setMessage(actionManager.getExecussionMessage());
+                                if (actionManager.getExecutionResult()) {
+                                    actionService.updateActionState(action.getId(), Actionstate.DONE.toString());
+                                } else {
+                                    actionService.updateActionState(action.getId(), Actionstate.ERROR.toString());
+                                    hasError = true;
+                                    minPriority = action.getPriorite();
+                                }
                             } else {
-                                actionService.updateActionState(action.getId(), Actionstate.ERROR.toString());
-                                hasError = true;
-                                minPriority = action.getPriorite();
+                                log.debug("Doing nothing for Action#" + action.getId() + " / " + action.getType() + ": hasError=" + hasError + " priorite=" + action.getPriorite() + " vs minPriority=" + minPriority);
                             }
                         }
-                    }
 
-                    if (delayed) {
-                        log.info("Declaration#" + declaration.getId() + " is delayed. Ignoring.");
-                        continue;
-                    }
+                        if (delayed) {
+                            log.info("Declaration#" + declaration.getId() + " is delayed. Ignoring.");
+                            continue;
+                        }
 
-                    //Les infos de la declaration ont peut etre ete modifiées, on refresh l'objet
-                    declarationService.getHibernateTemplate().refresh(declaration);
+                        //Les infos de la declaration ont peut etre ete modifiées, on refresh l'objet
+                        declarationService.getHibernateTemplate().refresh(declaration);
 
-                    JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
-                    jiraClientConnector.login(JiraClientConnector.DEFAULT_SOAP_JIRA_USER, JiraClientConnector.DEFAULT_SOAP_JIRA_PWD);
-                    boolean isDepart = Utils.isDepartDeclaration(declaration);
-                    PeopleDao peopleDao = GestusrContext.getApplicationContext(context).getBean(PeopleDao.class);
-                    ZoneDao zoneDao = GestusrContext.getApplicationContext(context).getBean(ZoneDao.class);
-                    OrganisationDao organisationDao = GestusrContext.getApplicationContext(context).getBean(OrganisationDao.class);
-                    if (StringUtils.isBlank(declaration.getJiraTicket()) && (declaration.getType().equals(TypeDeclaration.CREATE.toString()) || isDepart)) {
-                        //Possible problème lors de la création de la déclaration. On créé le ticket à la volée
-                        JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
-                        Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
-                        if (zone != null) {
-                            Organisation orga;
-                            try {
-                                orga = organisationDao.findById(zone.getOrgznisationId());
-                            } catch (Exception e) {
-                                orga = null;
-                            }
-                            if (declaration.getType().equals(TypeDeclaration.CREATE.toString())) {
-                                Utils.createTicketArrivee(jiraClientConnector, declaration, zone, orga, actionService);
-                            } else if (isDepart) {
-                                Utils.createTicketDepart(jiraClientConnector, declaration, zone, orga, actionService);
+                        JiraClientConnector jiraClientConnector = GestusrContext.getApplicationContext(context).getBean(JiraClientConnector.class);
+                        jiraClientConnector.login(JiraClientConnector.DEFAULT_SOAP_JIRA_USER, JiraClientConnector.DEFAULT_SOAP_JIRA_PWD);
+                        boolean isDepart = Utils.isDepartDeclaration(declaration);
+                        PeopleDao peopleDao = GestusrContext.getApplicationContext(context).getBean(PeopleDao.class);
+                        ZoneDao zoneDao = GestusrContext.getApplicationContext(context).getBean(ZoneDao.class);
+                        OrganisationDao organisationDao = GestusrContext.getApplicationContext(context).getBean(OrganisationDao.class);
+                        if (StringUtils.isBlank(declaration.getJiraTicket()) && (declaration.getType().equals(TypeDeclaration.CREATE.toString()) || isDepart)) {
+                            //Possible problème lors de la création de la déclaration. On créé le ticket à la volée
+                            JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
+                            Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+                            if (zone != null) {
+                                Organisation orga;
+                                try {
+                                    orga = organisationDao.findById(zone.getOrgznisationId());
+                                } catch (Exception e) {
+                                    orga = null;
+                                }
+                                if (declaration.getType().equals(TypeDeclaration.CREATE.toString())) {
+                                    Utils.createTicketArrivee(jiraClientConnector, declaration, zone, orga, actionService);
+                                } else if (isDepart) {
+                                    Utils.createTicketDepart(jiraClientConnector, declaration, zone, orga, actionService);
+                                }
                             }
                         }
-                    }
 
                                         /*
                      * update Ticket if we enter  to the loop
                      */
-                    if (compteur > 0 && declaration.getJiraTicket() != null) {
-                        Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
-                    }
+                        if (compteur > 0 && declaration.getJiraTicket() != null) {
+                            Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
+                        }
 
-                    if (!hasError) {
-                        declaration.setState(DeclarationState.TRAITEE.toString());
-                        declaration.setDateTraitement(new Date());
-                        declarationService.update(declaration);
-                        log.info("State of declaration#" + declaration.getId() + " changed to " + DeclarationState.TRAITEE.toString());
+                        if (!hasError) {
+                            declaration.setState(DeclarationState.TRAITEE.toString());
+                            declaration.setDateTraitement(new Date());
+                            declarationService.update(declaration);
+                            log.info("State of declaration#" + declaration.getId() + " changed to " + DeclarationState.TRAITEE.toString());
+                        }
+                    } catch (Exception e) {
+                        log.error("Exception occurred", e);
+                    } finally {
+                        log.debug("End processing Declaration#" + declaration.getId());
+                        MDC.remove("declaration");
                     }
                 }
             } else {
