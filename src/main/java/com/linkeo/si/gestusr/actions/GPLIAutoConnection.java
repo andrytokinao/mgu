@@ -33,6 +33,7 @@ import java.net.MalformedURLException;
 public class GPLIAutoConnection extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
+    private static final String NEW_CAS_TITLE = "Portail SI";
     private static final String CAS_TITLE = "Groupe Linkeo";
     private static final String ALT_CAS_TITLE = "IT - Groupe Linkeo";
     private static final String OLD_CAS_TITLE = "CAS – Central Authentication Service";
@@ -61,6 +62,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
 
     @Override
     public void execute() {
+        result = false;
         if (CoreUtils.isEnvProd()) {
             //Ne fonctionne que si on est en Prod
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
@@ -69,25 +71,27 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                 People user = peopleDao.findByUid(declaration.getUidUser());
                 WebClient webClient = initWebClient();
                 try {
+                    if (webClient.getCookieManager() != null) {
+                        webClient.getCookieManager().clearCookies();
+                    }
                     HtmlPage page = webClient.getPage(GLPI_LOGIN_URL);
                     if (page == null) {
                         throw new IOException();
                     }
-                    if (StringUtils.equals(CAS_TITLE, page.getTitleText()) || StringUtils.equals(ALT_CAS_TITLE, page.getTitleText()) || StringUtils.equals(OLD_CAS_TITLE, page.getTitleText())) {
+                    if (StringUtils.equals(NEW_CAS_TITLE, page.getTitleText()) || StringUtils.equals(CAS_TITLE, page.getTitleText()) || StringUtils.equals(ALT_CAS_TITLE, page.getTitleText()) || StringUtils.equals(OLD_CAS_TITLE, page.getTitleText())) {
                         String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                         loginCAS(page, user.getUid(), password);
                         result = true;
+                    } else {
+                        log.debug("Unexpected page title : '" + page.getTitleText() + "'");
                     }
                 } catch (IOException e) {
                     message = "Error while executing GPLIAutoConnection : URL " + GLPI_LOGIN_URL + " not found";
-                    result = false;
                     log.error(message, e);
                 }
-
             } else {
                 message = "Error while executing  GPLIAutoConnection :  declaration with id = " + declaration.getId() + "not found";
                 log.error(message);
-                result = false;
             }
         } else {
             result = true;
