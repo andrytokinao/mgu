@@ -120,7 +120,7 @@ public abstract class AbstractPage {
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
         if (!jobsForUser.isEmpty()) {
             for (Jobs job : jobsForUser) {
-                if (JobsList.getJobByLdapId(getUserJob(currentUser)) != null) {
+                if (JobsList.getJobByLdapId(job.getCn()) != null) {
                     logger.debug("Returning the first managed job for " + people.getUid() + ": " + job.getCn());
                     return job.getCn();
                 }
