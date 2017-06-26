@@ -125,9 +125,7 @@ public abstract class AbstractPage {
                     return job.getCn();
                 }
             }
-            for (Jobs job : jobsForUser) {
-                return job.getCn();
-            }
+            return jobsForUser.get(0).getCn();
         }
         return null;
     }

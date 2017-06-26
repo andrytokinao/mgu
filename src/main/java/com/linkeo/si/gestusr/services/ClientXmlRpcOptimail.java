@@ -3,6 +3,7 @@ package com.linkeo.si.gestusr.services;
 import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.ws.LinkeoServiceClient;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.xmlrpc.client.*;
@@ -20,19 +21,18 @@ import java.util.Vector;
  * Cette classe peut être partagée (singleton)
  */
 public class ClientXmlRpcOptimail implements LinkeoServiceClient {
-
     private static final Log log = LogFactory.getLog(ClientXmlRpcOptimail.class);
-    final static int DEFAULT_CONNECTION_TIME_OUT = 60 * 1000;
-    final static int DEFAULT_REPLY_TIME_OUT = 60 * 1000;
+    private final static int DEFAULT_CONNECTION_TIME_OUT = 60 * 1000;
+    private final static int DEFAULT_REPLY_TIME_OUT = 60 * 1000;
     private String DEV_TARGET_URL = Config.getEnv("ClientXmlRpcOptimail.url", "http://optimail-lnk.linkeo.com/xmlrpc/");
     private String PROD_TARGET_URL = Config.getEnv("ClientXmlRpcOptimail.url", "http://optimail-lnk.linkeo.com/xmlrpc/");
     private String SERVER_LOGIN = Config.getEnv("ClientXmlRpcOptimail.urlLogin", "vida");
     private String SERVER_PASSWORD = Config.getEnv("ClientXmlRpcOptimail.urlPassword", "vida");
     private XmlRpcClient client = null;
 
-    final static String DEFAULT_METHOD_NAME = "system.authenticate";
-    final static String DEFAULT_MAIL_QUOTA = "1073741824";
-
+    private final static String DEFAULT_METHOD_NAME = "system.authenticate";
+    /* SI-5763: modification quota des boites mails : passer le quota a 0 */
+    private final static String DEFAULT_MAIL_QUOTA = "0";
 
     public ClientXmlRpcOptimail() {
         this(true);
@@ -71,12 +71,12 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
 
     public String optimailInscription(String email, String nom, String prenom, String password) {
         try {
-            if (email == null || email.isEmpty() || (email.indexOf("@") == -1)) {
+            if (StringUtils.isBlank(email) || !StringUtils.contains(email, '@')) {
                 return "Email null ou invalide";
             }
             String sIdEts;
-            Vector params = new Vector();
 
+            Vector params = new Vector();
             params.removeAllElements();
             params.addElement(SERVER_LOGIN);
             params.addElement(SERVER_PASSWORD);
@@ -90,8 +90,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             }
             params.removeAllElements();
 
-            String sQuotaBytes = DEFAULT_MAIL_QUOTA;
-            return optimailAddUser(email, nom, prenom, password, sIdEts, sQuotaBytes);
+            return optimailAddUser(email, nom, prenom, password, sIdEts, DEFAULT_MAIL_QUOTA);
             //TODO
             //Ajouter dans les groupes
         } catch (Exception exc) {
@@ -210,7 +209,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             //TODO
             //Redirection, emailRedirect peut etre null
             if (emailRedirect != null) {
-
+                log.debug("successfully doing nothing for emailRedirect=" + emailRedirect);
             }
             //Retirer des groupes
             //Mettre dans groupe DEPART
