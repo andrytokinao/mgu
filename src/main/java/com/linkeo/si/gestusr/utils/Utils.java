@@ -6,7 +6,9 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
+import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
@@ -373,7 +375,7 @@ public class Utils {
         }
     }
 
-    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, ZoneDao zoneDao) {
+    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, ZoneDao zoneDao, BureauDao bureauDao) {
 
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que ");
@@ -395,9 +397,16 @@ public class Utils {
         builder.append(declarationDataBean.getPersonalMail());
         builder.append("\nEmail Linkeo : ");
         builder.append(declarationDataBean.getLinkeoMail());
-        builder.append("\nZone : ");
+        builder.append("\nRégion : ");
         Zone zone = zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
         builder.append(zone.getNomZone());
+
+        if (StringUtils.isNotBlank(declarationDataBean.getBureau())) {
+            builder.append("\nBureau : ");
+            Bureau bureau = bureauDao.findById(Integer.valueOf(declarationDataBean.getBureau()));
+            builder.append(bureau.getNomBureau());
+        }
+
         if (StringUtils.isNotBlank(declarationDataBean.getDepartement())) {
             builder.append("\nDépartements : ");
             builder.append(declarationDataBean.getDepartement());
@@ -508,7 +517,7 @@ public class Utils {
         return builder.toString();
     }
 
-    public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
+    public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Bureau bureau, Organisation organisation, ActionService actionService) {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
         String summaryMasterTicket = "";
@@ -519,7 +528,11 @@ public class Utils {
             if (orga.equalsIgnoreCase("home")) {
                 nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
             }
-            summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            String nomBureau = "";
+            if (orga.equalsIgnoreCase("france") && bureau != null) {
+                nomBureau = " - " + bureau.getNomBureau() + " ";
+            }
+            summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " " + nomBureau + ": " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
             summarySubTask = "Arrivée : " + summaryMasterTicket;
         } else {
             summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
@@ -529,7 +542,7 @@ public class Utils {
         return createTicket(jiraClientConnector, declaration, summaryMasterTicket, summarySubTask, description);
     }
 
-    public static String createTicketDepart(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Organisation organisation, ActionService actionService) {
+    public static String createTicketDepart(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Bureau bureau, Organisation organisation, ActionService actionService) {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
         String summaryMasterTicket = "";
@@ -540,7 +553,11 @@ public class Utils {
             if (orga.equalsIgnoreCase("home")) {
                 nomZone = ZoneAbbreviation.getFromName(nomZone).toString();
             }
-            summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
+            String nomBureau = "";
+            if (orga.equalsIgnoreCase("france") && bureau != null) {
+                nomBureau = " - " + bureau.getNomBureau() + " ";
+            }
+            summaryMasterTicket = "Commercial " + orga + " - " + nomZone + " " + nomBureau + ": " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();
             summarySubTask = "Départ : " + summaryMasterTicket;
         } else {
             summaryMasterTicket = "Commercial " + " : " + declarationDataBean.getFirstName() + " " + declarationDataBean.getLastName();

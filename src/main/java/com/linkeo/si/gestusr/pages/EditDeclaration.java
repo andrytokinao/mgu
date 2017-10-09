@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -21,7 +22,6 @@ import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Set;
@@ -133,7 +133,7 @@ public class EditDeclaration extends AbstractPage {
                 Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
                 for (Class<? extends AbstractAction> c : allClasses) {
                     Class[] theInterfaces = c.getInterfaces();
-                    if (new ArrayList(Arrays.asList(theInterfaces)).contains(CreateUserAction.class)) {
+                    if (Arrays.asList(theInterfaces).contains(CreateUserAction.class)) {
                         logger.debug("interface of the action  " + c.getName() + "  find");
                         try {
                             Object obj = c.newInstance();
@@ -153,8 +153,10 @@ public class EditDeclaration extends AbstractPage {
                 } catch (Exception e) {
                     orga = null;
                 }
+                Bureau selectedBureau = formDeclaration.getBureau();
+
                 //  Create Jira Ticket
-                Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, orga, actionService);
+                Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
 
                 // send message to RH
                 String sender;
@@ -167,7 +169,7 @@ public class EditDeclaration extends AbstractPage {
                     receiver = GestusrConstants.EMAIL_DEV;
                 }
                 String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
-                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao);
+                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao, bureauDao);
                 Utils.sendEmail(sender, receiver, subject, message);
                 if (CoreUtils.isEnvProd()) {
                     Utils.sendEmail(sender, GestusrConstants.EMAIL_ANTOINE_SIRAC, subject, message);
@@ -230,6 +232,6 @@ public class EditDeclaration extends AbstractPage {
 
     public boolean isShowRemplacant() {
         return uidResponsableOrRemplacant != null &&
-                (formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE);
+                (formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE || formDeclaration.getSelectedJob() == JobsList.DIRCOM_FRANCE);
     }
 }
