@@ -12,7 +12,7 @@
     <div class="tableEspaceCellule">
         <table>
             <tr>
-                <td valign="top">
+                <td valign="top" style="width:48%;">
                     <table>
                         <tr>
                             <td>
@@ -95,7 +95,9 @@
                     </table>
                 </td>
 
-                <td valign="top">
+                <td>&nbsp;</td>
+
+                <td valign="top" style="width:48%;">
                     <table>
                         <t:if test="jobFound">
                             <tr>

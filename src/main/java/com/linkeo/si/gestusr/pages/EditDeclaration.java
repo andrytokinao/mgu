@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.commons.lang.StringUtils;
@@ -24,6 +25,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Set;
 
 @Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
@@ -226,6 +228,10 @@ public class EditDeclaration extends AbstractPage {
         this.idDeclaration = idDeclaration;
     }
 
+    public Long getIdDeclaration() {
+        return idDeclaration;
+    }
+
     public boolean isDepart() {
         return dateDepartLinkeo != null;
     }
@@ -233,5 +239,20 @@ public class EditDeclaration extends AbstractPage {
     public boolean isShowRemplacant() {
         return uidResponsableOrRemplacant != null &&
                 (formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE || formDeclaration.getSelectedJob() == JobsList.DIRCOM_FRANCE);
+    }
+
+    private Declaration declaration;
+    public Declaration getDeclaration() {
+        if (declaration == null) {
+            declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+        }
+        return declaration;
+    }
+
+    @Property
+    private Action actionOfDeclaration;
+
+    public List<Action> getActions(Declaration declaration) {
+        return actionService.findAllActionsOfDeclaration(declaration);
     }
 }

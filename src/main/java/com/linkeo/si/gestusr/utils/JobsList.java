@@ -38,8 +38,9 @@ public enum JobsList {
     TECHNICOCOM_FRANCE("Commercial France", "Commercial France", 1, false, true, true),
     DOMTOM_FRANCE("Commercial TPE DOM/TOM", "Commercial TPE DOM/TOM", 1, false, true),
     RB_FRANCE("Responsable de Bureau", "Responsable de bureau France", 3, false, true, COM_FRANCE, DOMTOM_FRANCE),
-    DR_FRANCE("Directeur Regional France", "Directeur Regional France", 2, false, true, COM_FRANCE, DOMTOM_FRANCE, RB_FRANCE),
-    DIRCOM_FRANCE("Directeur Commercial France", "Directeur Commercial France", null, false, true, DR_FRANCE, COM_FRANCE, RB_FRANCE, DOMTOM_FRANCE),
+    RB_ADJOINT_FRANCE("Responsable de Bureau", "Responsable de bureau France", 7, false, true, COM_FRANCE, DOMTOM_FRANCE),
+    DR_FRANCE("Directeur Regional France", "Directeur Regional France", 2, false, true, COM_FRANCE, DOMTOM_FRANCE, RB_FRANCE, RB_ADJOINT_FRANCE),
+    DIRCOM_FRANCE("Directeur Commercial France", "Directeur Commercial France", null, false, true, DR_FRANCE, COM_FRANCE, RB_FRANCE, RB_ADJOINT_FRANCE, DOMTOM_FRANCE),
 
 	// TELEVENTE
 	TELEVENDEUR("Televendeur", "Televendeur", 1, false, false),
@@ -192,6 +193,7 @@ public enum JobsList {
             case TECHNICOCOM_FRANCE:
                 return RB_FRANCE;
             case RB_FRANCE:
+            case RB_ADJOINT_FRANCE:
                 return DR_FRANCE;
             case DR_FRANCE:
                 return DIRCOM_FRANCE;

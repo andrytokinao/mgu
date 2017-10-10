@@ -1,5 +1,6 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
                title="Visualisation d'une déclaration" subTitle="Visualiser les informations d'une déclaration">
+
     <div class="main">
         <div class="section">
             <form t:id="editDeclarationsform">
@@ -55,5 +56,41 @@
                 </table>
             </form>
         </div>
+
+        <t:security.ifuserinrole any="ROLE_SUPPORT, ROLE_ADMIN">
+        <t:if test="!editFlag">
+            <t:if test="declaration">
+                <div class="section">
+                    <dl>
+                        <dt>Declaration ID:</dt> <dd>${declaration.id}</dd>
+                        <dt>Etat:</dt> <dd class="${declaration.state}">${declaration.state}</dd>
+                        <dt>Date création:</dt> <dd>${declaration.dateCreation}</dd>
+                        <dt>Date traitement:</dt> <dd>${declaration.dateTraitement}</dd>
+
+                        <dt>Actions:</dt>
+                        <dd>
+                            <table class="listeInfos">
+                                <thead>
+                                    <tr  class="info">
+                                        <th>type</th>
+                                        <th>état</th>
+                                        <th>priorité</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t:type="loop" t:source="getActions(declaration)" t:value="actionOfDeclaration"  class="info ${actionOfDeclaration.etat}">
+                                        <td>${actionOfDeclaration.type}</td>
+                                        <td>${actionOfDeclaration.etat}</td>
+                                        <td>${actionOfDeclaration.priorite}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </dd>
+                    </dl>
+                </div>
+            </t:if>
+        </t:if>
+        </t:security.ifuserinrole>
+
     </div>
 </t:layoutBasic>
