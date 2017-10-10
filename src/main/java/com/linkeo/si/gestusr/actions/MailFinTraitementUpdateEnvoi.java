@@ -60,7 +60,7 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                 log.info(message);
                 result = true;
             } catch (NameNotFoundException e) {
-                message = "Error while executing  MailFinTraitementUpdate :  Poeple with uid " + declaration.getUidCreateur() + " not found";
+                message = "Error while executing  MailFinTraitementUpdate :  People with uid " + declaration.getUidCreateur() + " not found";
                 log.error(message);
                 result = false;
             }

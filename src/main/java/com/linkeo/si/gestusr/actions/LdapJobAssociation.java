@@ -79,7 +79,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                 result = false;
             }
         } else {
-            message = "Errror while executing  LdapJobAssociation: job should be mentioned";
+            message = "Error while executing  LdapJobAssociation: job should be mentioned";
             log.error(message);
             result = false;
         }

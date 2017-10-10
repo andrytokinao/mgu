@@ -69,7 +69,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             String uid = declaration.getUidUser();
-            if (!StringUtils.equals(uid, null)) {
+            if (StringUtils.isNotBlank(uid)) {
                 List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
                 if (!commercials.isEmpty()) {
                     Commercial commercial = commercials.get(0);
@@ -185,7 +185,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                     message = "no commercial to modify to siApc";
                 }
             } else {
-                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                message = "Error getting uidUser when executing " + this.getClass().getName();
                 log.error(message);
                 result = false;
             }
