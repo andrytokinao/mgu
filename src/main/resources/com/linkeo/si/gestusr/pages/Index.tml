@@ -54,9 +54,9 @@
                                         <br/>
                                     </p:actionCell>
 
-                                    <p:creatorFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                    </p:creatorFisrAndLastNameCell>
+                                    <p:uidCreateurCell>
+                                        <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                    </p:uidCreateurCell>
 
                                     <p:userFisrAndLastNameCell>
                                         ${getFirstAndLastNameOfUser(declaration.donnees)}
@@ -81,9 +81,9 @@
                                             src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
                                     <br/>
                                 </p:actionCell>
-                                <p:creatorFisrAndLastNameCell>
-                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                </p:creatorFisrAndLastNameCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
                                 <p:userFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfUser(declaration.donnees)}
                                 </p:userFisrAndLastNameCell>
@@ -110,6 +110,7 @@
 
                     <div id="tab3" class="tab-pane">
                         <div class="eg largfixe">
+                            <div>Déclarations traitées depuis un mois</div>
                             <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
                                    t:model="declarationTraitedModel" t:rowsPerPage="20" t:pagerPosition="top"
                                    t:inplace="true">
@@ -119,9 +120,9 @@
                                             title="${message:see_declaration}"/></t:actionlink>
                                     <br/>
                                 </p:actionCell>
-                                <p:creatorFisrAndLastNameCell>
-                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                </p:creatorFisrAndLastNameCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
 
                                 <p:userFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfUser(declaration.donnees)}

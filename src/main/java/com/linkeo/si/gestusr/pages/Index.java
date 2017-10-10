@@ -121,22 +121,20 @@ public class Index {
     private BeanModel<Declaration> getDeclarationModel() {
 
         BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
-        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
-                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.action);
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement, GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 
     private BeanModel<Declaration> getDeclarationModelForUpdate() {
 
         BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
-        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
-                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation,
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement,
                 GestusrConstants.declarationJiraTicket, GestusrConstants.declarationType, GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
