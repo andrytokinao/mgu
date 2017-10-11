@@ -663,3 +663,43 @@ table.listeInfos tr.info > td > table.listeInfos {
 table.listeInfos tr.info > td.longText {
 	border-left: 1px solid #666;
 }
+
+
+tr.ERROR {
+	background-color: palevioletred;
+}
+tr.DONE {
+	background-color: palegreen;
+}
+tr.TODO {
+	background-color: paleturquoise;
+}
+
+dd.TRAITEE {
+	background-color: palegreen;
+}
+dd.EN_COURS {
+	background-color: paleturquoise;
+}
+
+dt {
+	font-weight: bold !important;
+	width: 150px;
+	float: left;
+	text-align: right;
+	clear: left;
+	padding-right: 0.5em;
+	vertical-align: middle;
+	display: inline;
+}
+dt:after {
+	content: ":";
+}
+
+dd {
+	display: block;
+	text-align: left;
+	float: left;
+	margin-left: 0;
+	margin-bottom: 0.2em;
+}

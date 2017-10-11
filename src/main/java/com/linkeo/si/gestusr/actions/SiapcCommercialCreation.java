@@ -1,7 +1,11 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -25,7 +29,7 @@ import java.util.Date;
 public class SiapcCommercialCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -35,13 +39,17 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
     private CommercialDao commercialDao;
 
     @Autowired
-    private DeclarationService declarationService;
+    private ZoneDao zoneDao;
 
+    @Autowired
+    private BureauDao bureauDao;
+
+    @Autowired
+    private DeclarationService declarationService;
 
     public CommercialDao getCommercialDao() {
         return commercialDao;
     }
-
     public void setCommercialDao(CommercialDao commercialDao) {
         this.commercialDao = commercialDao;
     }
@@ -58,6 +66,9 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
         log.info("begin execution  action SiapcCommercialCreation");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
+            Zone zoneToUpdate = null;
+            Bureau bureauToUpdate = null;
+
             uid = declaration.getUidUser();
             if (StringUtils.isNotBlank(uid)) {
                 Commercial commercial = new Commercial();
@@ -65,19 +76,43 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
                 if (StringUtils.isNotBlank(idZone) && StringUtils.isNumeric(idZone)) {
+                    commercial.setZone(Integer.parseInt(idZone));
+
+                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
+                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
+                        commercial.setCds(null);
+                    } else {
+                        commercial.setCds(Integer.parseInt(idCDS));
+                    }
+                    String idBureau = jsonObject.getString(GestusrConstants.declarationDataBeanIdBureau);
+                    if (idBureau == null || !StringUtils.isNumeric(idBureau)) {
+                        commercial.setBureau(null);
+                        commercial.setCds(null);
+                    } else {
+                        commercial.setBureau(Integer.parseInt(idBureau));
+                    }
 
                     JobsList jobByName = JobsList.valueOf(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
-                        commercial.setCommercialProfil(jobByName.isHome() ? 2 /*mixte*/ : 3 /*chasseur*/);
+                        commercial.setCommercialProfil(jobByName.isTechnicoCommercial() ? 5 /*technicocommercial*/ : 4 /*commercial*/);
+
+                        if (commercial.getZone() > 0 && jobByName.equals(JobsList.DR_FRANCE)) {
+                            zoneToUpdate = zoneDao.findById(commercial.getZone());
+                        }
+
+                        if (commercial.getBureau() != null) {
+                            Bureau b = bureauDao.findById(commercial.getBureau());
+                            if (b != null) {
+                                if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
+                                    bureauToUpdate = b;
+                                } else {
+                                    commercial.setCds(b.getIdResponsable());
+                                }
+                            }
+                        }
                     }
-                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
-                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
-                        commercial.setCds(null);
-                    } else if (jobByName.isHome()) {
-                        commercial.setCds(Integer.parseInt(idCDS));
-                    }
-                    commercial.setZone(Integer.parseInt(idZone));
+
                     commercial.setPriorite(4);
 
 	                Date dateEntree = null;
@@ -92,6 +127,17 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     commercial.setNouvelleRem(new java.sql.Date(DateUtils.getQuarterStart(DateUtils.extractQuarter(dateEntree), DateUtils.extractYear(dateEntree)).getTime()));
                     try {
                         commercialDao.save(commercial);
+                        log.debug("Saved into database " + commercial);
+                        if (bureauToUpdate != null) {
+                            bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
+                            bureauDao.save(bureauToUpdate);
+                            log.debug("Updated " + bureauToUpdate);
+                        }
+                        if (zoneToUpdate != null) {
+                            zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
+                            zoneDao.save(zoneToUpdate);
+                            log.debug("Updated " + zoneToUpdate);
+                        }
                         result = true;
                         message = "success add commercial to siapc";
                     } catch (Exception e) {

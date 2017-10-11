@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.DepartUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
@@ -123,8 +124,10 @@ public class DepartDeclaration extends AbstractPage {
                 orga = null;
             }
 
+            Bureau selectedBureau = formDeclaration.getSelectedBureau();
+
             //  Create Jira Ticket
-            Utils.createTicketDepart(jiraClientConnector, declaration, selectedZone, orga, actionService);
+            Utils.createTicketDepart(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
 
             declaration.setUidUser(currentUser.getUid());
             declaration.setState(DeclarationState.VALIDEE.toString());
@@ -137,7 +140,7 @@ public class DepartDeclaration extends AbstractPage {
             Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
             for (Class<? extends AbstractAction> c : allClasses) {
                 Class[] theInterfaces = c.getInterfaces();
-                if (new ArrayList(Arrays.asList(theInterfaces)).contains(DepartUserAction.class)) {
+                if (Arrays.asList(theInterfaces).contains(DepartUserAction.class)) {
                     logger.debug("interface of the action  " + c.getName() + " find");
                     try {
                         Object obj = c.newInstance();
@@ -263,7 +266,7 @@ public class DepartDeclaration extends AbstractPage {
     }
 
     public boolean isDirCom() {
-        return formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE;
+        return formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE || formDeclaration.getSelectedJob() == JobsList.DIRCOM_FRANCE;
     }
 
     List<String> onProvideCompletionsFromUidResponsableOrRemplacant(String partial) {

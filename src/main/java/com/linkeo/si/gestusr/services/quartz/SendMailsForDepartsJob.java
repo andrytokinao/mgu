@@ -7,8 +7,6 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +15,7 @@ import org.springframework.scheduling.quartz.QuartzJobBean;
 
 import java.text.DateFormat;
 import java.text.DateFormatSymbols;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -59,7 +58,8 @@ public class SendMailsForDepartsJob extends QuartzJobBean implements StatefulJob
                 Date currentDate = new Date();
                 java.util.Calendar cal1 = java.util.Calendar.getInstance();
                 cal1.setTime(currentDate);
-                String currentMonth = new DateFormatSymbols().getMonths()[cal1.get(Calendar.MONTH)];
+                String currentMonth = new DateFormatSymbols().getMonths()[cal1.get(Calendar.ERA)];
+                // XXX why is this disabled ???
               //  Utils.sendEmail(GestusrConstants.EMAIL_RH, "", "Départs du mois de " + currentMonth, builder.toString());
             }
 

@@ -19,7 +19,7 @@
 	<div id="header" class="nonav">
 		<!-- start header -->
 		<div id="header-top">
-			<t:pagelink page="index" id="logo" title="Application du SI">&nbsp;</t:pagelink>
+			<t:pagelink page="index" id="logo" title="MGU">&nbsp;</t:pagelink>
 
 			<div id="page-title">
 		       	<t:if test="title">${title}<p:else>MGU</p:else></t:if>

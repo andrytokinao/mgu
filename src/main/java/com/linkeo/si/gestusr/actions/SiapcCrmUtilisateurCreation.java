@@ -95,7 +95,7 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
 
             } catch (Exception e) {
                 log.error("Error when extracting data from Json", e);
-                message = "Error gettinguidUser when executing " + this.getClass().getName() + ": " + e.getMessage();
+                message = "Error getting uidUser when executing " + this.getClass().getName() + ": " + e.getMessage();
                 result = false;
             }
 

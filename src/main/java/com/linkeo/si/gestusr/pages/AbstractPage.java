@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -68,6 +69,9 @@ public abstract class AbstractPage {
     protected ZoneDao zoneDao;
 
     @Inject
+    protected BureauDao bureauDao;
+
+    @Inject
     protected JiraClientConnector jiraClientConnector;
 
     protected People currentUser;
@@ -81,7 +85,7 @@ public abstract class AbstractPage {
         Action action = new Action();
         // String ref=....;
         // String message=....;
-        JSONObject donnees = (JSONObject) methodBuildJsonData.invoke(obj, methodgetParams.invoke(obj), declaration.getDonnees().toString());
+        JSONObject donnees = (JSONObject) methodBuildJsonData.invoke(obj, methodgetParams.invoke(obj), declaration.getDonnees());
         Integer prioriy = (Integer) methodGetPriority.invoke(obj);
         action.setPriorite(prioriy);
         action.setEtat(actionstate.toString());
@@ -98,7 +102,7 @@ public abstract class AbstractPage {
         declaration.setUidCreateur(securityService.getUserID());
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
-        declaration.setDonnees(gson.toJson(declarationDataBean).toString());
+        declaration.setDonnees(gson.toJson(declarationDataBean));
         declaration.setType(type);
         declarationService.save(declaration);
         logger.info("adding declaration with StandBy state -----> success ");

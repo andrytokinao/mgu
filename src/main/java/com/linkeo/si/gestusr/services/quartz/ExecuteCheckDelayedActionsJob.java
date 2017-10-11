@@ -56,15 +56,17 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
 		                    }
 	                    }
                         // On programme les actions à TO DO à J+1 après la date de départ
-                        dateDepartLinkeo = DateUtils.addDays(dateDepartLinkeo, 1);
-                        Date currentDate = new Date();
-                        if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
-	                        log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo <= currentDate ==> actions:DELAYED->TODO");
-                            //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
-                            List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
-                            for (Action action : actions) {
-                                actionService.updateActionState(action.getId(), Actionstate.TODO.toString());
-                            }
+                        if (dateDepartLinkeo != null) {
+	                        dateDepartLinkeo = DateUtils.addDays(dateDepartLinkeo, 1);
+	                        Date currentDate = new Date();
+	                        if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
+		                        log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo <= currentDate ==> actions:DELAYED->TODO");
+		                        //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
+		                        List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
+		                        for (Action action : actions) {
+			                        actionService.updateActionState(action.getId(), Actionstate.TODO.toString());
+		                        }
+	                        }
                         }
                     }
                 }

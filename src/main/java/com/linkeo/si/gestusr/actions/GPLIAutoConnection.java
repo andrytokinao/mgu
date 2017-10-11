@@ -155,8 +155,6 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                     Thread.sleep(250L);
                 } catch (InterruptedException ignored) {
                 }
-            } catch (MalformedURLException e) {
-                throw e;
             } catch (IOException e) {
                 throw e;
             }

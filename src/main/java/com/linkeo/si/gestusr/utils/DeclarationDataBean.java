@@ -27,6 +27,7 @@ public class DeclarationDataBean implements Cloneable {
     private Date weekOfRdv;
     private Date singleLaunch;
     private String zone;
+    private String bureau;
     private String departement;
     private Date dateOfarrivalParisTraining;
     private String telLinkeo;
@@ -225,6 +226,14 @@ public class DeclarationDataBean implements Cloneable {
 
     public void setUidResponsableOrRemplacant(String uidResponsableOrRemplacant) {
         this.uidResponsableOrRemplacant = uidResponsableOrRemplacant;
+    }
+
+    public String getBureau() {
+        return bureau;
+    }
+
+    public void setBureau(final String bureau) {
+        this.bureau = bureau;
     }
 }
 

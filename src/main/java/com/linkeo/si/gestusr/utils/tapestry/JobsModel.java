@@ -27,7 +27,7 @@ public class JobsModel extends AbstractSelectModel {
 
     @Override
     public List<OptionModel> getOptions() {
-        List<OptionModel> options = new ArrayList<OptionModel>();
+        List<OptionModel> options = new ArrayList<>();
         for (JobsList job : jobs) {
             options.add(new OptionModelImpl(job.getLabel(), job));
         }

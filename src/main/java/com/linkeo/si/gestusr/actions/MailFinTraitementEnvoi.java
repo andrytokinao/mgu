@@ -64,13 +64,13 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 log.info(message);
                 result = true;
             } catch (NameNotFoundException e) {
-                message = "Error while executing  MailFainTraitement :  Poeple with uid " + declaration.getUidCreateur() + " not found";
+                message = "Error while executing  MailFinTraitement :  People with uid " + declaration.getUidCreateur() + " not found";
                 log.error(message);
                 result = false;
             }
 
         } else {
-            message = "Error while executing  MailFainTraitement :  declaration with id = " + idDeclaration + " not found";
+            message = "Error while executing  MailFinTraitement :  declaration with id = " + idDeclaration + " not found";
             log.error(message);
             result = false;
         }

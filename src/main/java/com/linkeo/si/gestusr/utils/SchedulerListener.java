@@ -17,44 +17,32 @@ public class SchedulerListener extends SchedulerListenerSupport {
 	@Override
 	public void jobUnscheduled(String triggerName, String triggerGroup) {
 		super.jobUnscheduled(triggerName, triggerGroup);
-		if (log.isDebugEnabled()){
 		log.debug("Unscheduled trigger " + triggerName);
-		}
 	}
 
 	@Override
 	public void jobScheduled(Trigger trigger) {
 		super.jobScheduled(trigger);
-		if (log.isDebugEnabled()){
-			log.debug("Scheduled trigger " + trigger.getName());
-		}
+		log.debug("Scheduled trigger " + trigger.getName());
 	}
 
 	@Override
 	public void schedulerShutdown() {
-		if (log.isDebugEnabled()){
-			log.debug("Shutting scheduler down...");
-		}
+		log.debug("Shutting scheduler down...");
 		super.schedulerShutdown();
-		if (log.isDebugEnabled()){
-			log.debug("Scheduler shut down");
-		}
+		log.debug("Scheduler shut down");
 	}
 
 	@Override
 	public void triggersPaused(String triggerName, String triggerGroup) {
 		super.triggersPaused(triggerName, triggerGroup);
-		if (log.isDebugEnabled()){
-			log.debug("Paused trigger " + triggerName);
-		}
+		log.debug("Paused trigger " + triggerName);
 	}
 
 	@Override
 	public void triggersResumed(String triggerName, String triggerGroup) {
 		super.triggersResumed(triggerName, triggerGroup);
-		if (log.isDebugEnabled()){
-			log.debug("Resumed trigger " + triggerName);
-		}
+		log.debug("Resumed trigger " + triggerName);
 	}
 
 	@Override
@@ -64,9 +52,7 @@ public class SchedulerListener extends SchedulerListenerSupport {
 		synchronized(pausedJobsList) {
 			pausedJobsList.add(jobGroup + "." + jobName);
 		}
-		if (log.isDebugEnabled()){
-			log.debug("Paused job " + jobName);
-		}
+		log.debug("Paused job " + jobName);
 	}
 
 	@Override
@@ -76,9 +62,7 @@ public class SchedulerListener extends SchedulerListenerSupport {
 		synchronized(pausedJobsList) {
 			pausedJobsList.remove(jobGroup + "." + jobName);
 		}
-		if (log.isDebugEnabled()){
-			log.debug("Resumed job " + jobName);
-		}
+		log.debug("Resumed job " + jobName);
 	}
 
 	public static boolean isPausedJob(String jobName, String jobGroup) {

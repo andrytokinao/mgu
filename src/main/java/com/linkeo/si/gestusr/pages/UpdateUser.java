@@ -88,7 +88,7 @@ public class UpdateUser extends AbstractPage {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         DeclarationDataBean oldDeclarationDataBean = formDeclaration.getOldDeclarationDataBean();
-        List<String> updatedParameters = new ArrayList<String>();
+        List<String> updatedParameters = new ArrayList<>();
         if (declarationDataBean.getLastName() != null && !declarationDataBean.getLastName().equals(oldDeclarationDataBean.getLastName())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanLastName);
         }
@@ -118,6 +118,10 @@ public class UpdateUser extends AbstractPage {
                 (declarationDataBean.getIdCDS() != null && !declarationDataBean.getIdCDS().equals(oldDeclarationDataBean.getIdCDS()))) {
             updatedParameters.add(GestusrConstants.declarationDataBeanIdCDS);
         }
+        if ((declarationDataBean.getBureau() == null && oldDeclarationDataBean.getBureau()!= null) ||
+                (declarationDataBean.getBureau() != null && !declarationDataBean.getBureau().equals(oldDeclarationDataBean.getBureau()))) {
+            updatedParameters.add(GestusrConstants.declarationDataBeanIdBureau);
+        }
         if (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().isEmpty() && !declarationDataBean.getTelLinkeo().equals("null")) {
             if ((declarationDataBean.getTelLinkeo() == null && oldDeclarationDataBean.getTelLinkeo() != null) ||
                     (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().equals(oldDeclarationDataBean.getTelLinkeo()))) {
@@ -140,7 +144,7 @@ public class UpdateUser extends AbstractPage {
                 Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
                 for (Class<? extends AbstractAction> c : allClasses) {
                     Class[] theInterfaces = c.getInterfaces();
-                    if (new ArrayList(Arrays.asList(theInterfaces)).contains(UpdateUserAction.class)) {
+                    if (Arrays.asList(theInterfaces).contains(UpdateUserAction.class)) {
                         logger.debug("interface of the action  " + c.getName() + " find");
                         try {
                             Object obj = c.newInstance();

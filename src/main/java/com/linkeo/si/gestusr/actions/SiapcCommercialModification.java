@@ -1,7 +1,11 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -26,7 +30,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob,
-            GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
+            GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
     public String[] getParams() {
         return params;
@@ -34,7 +38,13 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 
     @Autowired
     private CommercialDao commercialDao;
+    
+    @Autowired
+    private ZoneDao zoneDao;
 
+    @Autowired
+    private BureauDao bureauDao;
+    
     @Autowired
     private DeclarationService declarationService;
 
@@ -59,7 +69,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             String uid = declaration.getUidUser();
-            if (!StringUtils.equals(uid, null)) {
+            if (StringUtils.isNotBlank(uid)) {
                 List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
                 if (!commercials.isEmpty()) {
                     Commercial commercial = commercials.get(0);
@@ -75,7 +85,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                         final Integer prevIdCds = commercial.getCds();
 	                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
                             commercial.setCds(null);
-                        } else if (jobByName.isHome()) {
+                        } else {
                             commercial.setCds(Integer.parseInt(idCDS));
                         }
                         if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
@@ -83,21 +93,64 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 	                        commercial.setDateChangementCds(dateChangement);
                         }
 
-                        // role
-                        final Integer prevIdRole = commercial.getCommercialRole();
-                        commercial.setCommercialRole(jobByName.getIdRole());
-	                    if (prevIdRole != null && !prevIdRole.equals(commercial.getCommercialRole())) {
-		                    commercial.setRolePrecedent(prevIdRole);
-		                    commercial.setDateChangementRole(dateChangement);
-	                    }
+                        String idBureau = jsonObject.getString(GestusrConstants.declarationDataBeanIdBureau);
+                        final Integer prevIdBureau = commercial.getBureau();
+	                    if (idBureau == null || !StringUtils.isNumeric(idBureau)) {
+                            commercial.setBureau(null);
+                            commercial.setCds(null);
+                        } else {
+                            commercial.setBureau(Integer.parseInt(idBureau));
+                        }
+                        if (prevIdBureau != null && !prevIdBureau.equals(commercial.getBureau())) {
+                            commercial.setBureauPrecedent(prevIdBureau);
+                            commercial.setDateChangementBureau(dateChangement);
+                        }
 
-	                    // zone
-	                    final Integer prevIdZone = commercial.getZone();
+                        // zone
+                        final Integer prevIdZone = commercial.getZone();
                         commercial.setZone(Integer.parseInt(idZone));
-	                    if (prevIdZone != null && !prevIdZone.equals(commercial.getZone())) {
-		                    commercial.setZonePrecedente(prevIdZone);
-		                    commercial.setDateChangementZone(dateChangement);
-	                    }
+                        if (prevIdZone != null && !prevIdZone.equals(commercial.getZone())) {
+                            commercial.setZonePrecedente(prevIdZone);
+                            commercial.setDateChangementZone(dateChangement);
+                        }
+
+                        if (jobByName != null && jobByName.getIdRole() != null) {
+                            // role
+                            final Integer prevIdRole = commercial.getCommercialRole();
+                            commercial.setCommercialRole(jobByName.getIdRole());
+                            if (prevIdRole != null && !prevIdRole.equals(commercial.getCommercialRole())) {
+                                commercial.setRolePrecedent(prevIdRole);
+                                commercial.setDateChangementRole(dateChangement);
+                            }
+
+                            commercial.setCommercialProfil(jobByName.isTechnicoCommercial() ? 5 /*technicocommercial*/ : 4 /*commercial*/);
+
+                            if (commercial.getZone() > 0 && jobByName.equals(JobsList.DR_FRANCE)) {
+                                Zone zoneToUpdate = zoneDao.findById(commercial.getZone());
+                                if (zoneToUpdate != null) {
+                                    zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
+                                    zoneDao.save(zoneToUpdate);
+                                    log.debug("Updated " + zoneToUpdate);
+                                }
+                            }
+
+                            if (commercial.getBureau() != null) {
+                                Bureau b = bureauDao.findById(commercial.getBureau());
+                                if (b != null) {
+                                    if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
+                                        b.setIdResponsable(commercial.getIdCommercial());
+                                        bureauDao.save(b);
+                                        log.debug("Updated " + b);
+                                    } else {
+                                        commercial.setCds(b.getIdResponsable());
+                                        if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
+                                            commercial.setCdsPrecedent(prevIdCds);
+                                            commercial.setDateChangementCds(dateChangement);
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
                         String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
                         if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
@@ -132,7 +185,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                     message = "no commercial to modify to siApc";
                 }
             } else {
-                message = "Error gettinguidUser when executing " + this.getClass().getName();
+                message = "Error getting uidUser when executing " + this.getClass().getName();
                 log.error(message);
                 result = false;
             }
