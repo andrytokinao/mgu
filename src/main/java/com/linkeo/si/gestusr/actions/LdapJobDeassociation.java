@@ -73,18 +73,18 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                     result = true;
 
                 } catch (NameNotFoundException e) {
-                    message = "Errror while executing  LdapJobDeassociation: uid " + declaration.getUidUser() + " or job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString() + " not found in Ldap";
+                    message = "Error while executing  LdapJobDeassociation: uid " + declaration.getUidUser() + " or job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString() + " not found in Ldap";
                     log.error(message, e);
                     result = false;
                 }
 
             } catch (Exception e) {
-                message = "Errror while executing  LdapJobDeassociation: " + e.getMessage();
+                message = "Error while executing  LdapJobDeassociation: " + e.getMessage();
                 log.error(message, e);
                 result = false;
             }
         } else {
-            message = "Errror while executing LdapJobDeassociation: job should be mentioned";
+            message = "Error while executing LdapJobDeassociation: job should be mentioned";
             log.error(message);
             result = false;
         }

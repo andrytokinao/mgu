@@ -2,40 +2,47 @@
                title="Gestion des utilisateurs" subTitle="Gérer les arrivées, départs et modifications d'informations des utilisateurs">
     <div class="main">
         <div class="section">
-            <br/>
-            <t:security.ifuserinrole role="ROLE_CAN_CREATE">
-                <t:pagelink page="AddDeclaration"><img src="${context:images/Button-Add-icon.png}" width="20"
-                                                       height="20"/> ${message:declarer_arrivant}</t:pagelink>
-            </t:security.ifuserinrole>
-            &nbsp;
-            <t:security.ifuserinrole role="ROLE_CAN_UPDATE">
-                <t:pagelink page="UpdateUser"><img src="${context:images/edit.png}" width="20"
-                                                   height="20"/> ${message:modifier_utilisateur}</t:pagelink>
-            </t:security.ifuserinrole>
-            &nbsp;
-            <t:security.ifuserinrole role="ROLE_RH">
-                <t:pagelink page="DepartDeclaration"><img src="${context:images/Button-Close-icon.png}" width="20"
-                                                          height="20"/> ${message:declarer_depart}</t:pagelink>
-            </t:security.ifuserinrole>
+            <div style="margin-top: 1em; margin-bottom: 1em; font-size: 110%;">
+                <t:security.ifuserinrole role="ROLE_CAN_CREATE">
+                    <t:pagelink page="AddDeclaration" style="margin-left:1em; margin-right:1em;"><img src="${context:images/Button-Add-icon.png}" width="20"
+                                                           height="20"/> ${message:declarer_arrivant}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole role="ROLE_CAN_UPDATE">
+                    <t:pagelink page="UpdateUser" style="margin-left:1em; margin-right:1em;"><img src="${context:images/edit.png}" width="20"
+                                                       height="20"/> ${message:modifier_utilisateur}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole role="ROLE_RH">
+                    <t:pagelink page="DepartDeclaration" style="margin-left:1em; margin-right:1em;"><img src="${context:images/Button-Close-icon.png}" width="20"
+                                                              height="20"/> ${message:declarer_depart}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <br/>
+
+                <t:security.ifuserinrole role="ROLE_ADMIN">
+                    <t:eventLink t:event="fireJobsNow">Lancer les jobs quartz immédiatement</t:eventLink>
+                </t:security.ifuserinrole>
+            </div>
 
             <div class="eg">
                 <!--  The row(s) of tabs. -->
                 <ul t:id="tabs" t:type="any" class="nav nav-tabs">
                     <t:if test="userValidate">
                         <li class="active">
-                            <a href="#tab1" data-toggle="tab">${message:declar_for_validation}</a>
+                            <a href="#tab1" data-toggle="tab">${message:declar_for_validation} <span class="badge badge-warning small">${listDeclarationForValidation?.size()}</span></a>
                         </li>
                         <li>
-                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
+                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement} <span class="badge badge-info small">${listDeclarationsInProgress?.size()}</span></a>
                         </li>
-                    </t:if>
-                    <t:if test="!userValidate">
+                    <p:else>
                         <li class="active">
-                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement}</a>
+                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement} <span class="badge badge-info small">${listDeclarationsInProgress?.size()}</span></a>
                         </li>
+                    </p:else>
                     </t:if>
                     <li>
-                        <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois}</a>
+                        <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois} <span class="badge badge-success small">${listTraitedDeclarations?.size()}</span></a>
                     </li>
                 </ul>
 
@@ -54,9 +61,9 @@
                                         <br/>
                                     </p:actionCell>
 
-                                    <p:creatorFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                    </p:creatorFisrAndLastNameCell>
+                                    <p:uidCreateurCell>
+                                        <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                    </p:uidCreateurCell>
 
                                     <p:userFisrAndLastNameCell>
                                         ${getFirstAndLastNameOfUser(declaration.donnees)}
@@ -81,9 +88,9 @@
                                             src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
                                     <br/>
                                 </p:actionCell>
-                                <p:creatorFisrAndLastNameCell>
-                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                </p:creatorFisrAndLastNameCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
                                 <p:userFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfUser(declaration.donnees)}
                                 </p:userFisrAndLastNameCell>
@@ -110,6 +117,7 @@
 
                     <div id="tab3" class="tab-pane">
                         <div class="eg largfixe">
+                            <div>Déclarations traitées depuis un mois</div>
                             <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
                                    t:model="declarationTraitedModel" t:rowsPerPage="20" t:pagerPosition="top"
                                    t:inplace="true">
@@ -119,9 +127,9 @@
                                             title="${message:see_declaration}"/></t:actionlink>
                                     <br/>
                                 </p:actionCell>
-                                <p:creatorFisrAndLastNameCell>
-                                    ${getFirstAndLastNameOfCrator(declaration.uidCreateur)}
-                                </p:creatorFisrAndLastNameCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
 
                                 <p:userFisrAndLastNameCell>
                                     ${getFirstAndLastNameOfUser(declaration.donnees)}

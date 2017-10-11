@@ -3,7 +3,6 @@ package com.linkeo.si.gestusr.hibernate.apc.entities;
 import com.linkeo.si.gestusr.hibernate.GenericEntity;
 
 import javax.persistence.*;
-import javax.persistence.criteria.CriteriaBuilder;
 import java.io.Serializable;
 import java.sql.Date;
 import java.util.Objects;
@@ -21,7 +20,9 @@ public class Commercial extends GenericEntity implements Serializable {
     private Date nouvelleRem;
     private Integer priorite;
     private Integer zone;
+    private Integer bureau;
 	private Integer zonePrecedente;
+	private Integer bureauPrecedent;
 	private Integer commercialProfil;
     private Integer commercialRole;
 	private Integer rolePrecedent;
@@ -30,6 +31,7 @@ public class Commercial extends GenericEntity implements Serializable {
 	private Date dateChangementCds;
 	private Date dateChangementRole;
 	private Date dateChangementZone;
+	private Date dateChangementBureau;
 
 	@Id
     @GeneratedValue
@@ -184,10 +186,9 @@ public class Commercial extends GenericEntity implements Serializable {
 	public void setDateChangementZone(Date dateChangementZone) {
 		this.dateChangementZone = dateChangementZone;
 	}
-	
-	
+
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		Commercial that = (Commercial) o;
@@ -198,17 +199,34 @@ public class Commercial extends GenericEntity implements Serializable {
 				Objects.equals(nouvelleRem, that.nouvelleRem) &&
 				Objects.equals(priorite, that.priorite) &&
 				Objects.equals(zone, that.zone) &&
+				Objects.equals(bureau, that.bureau) &&
 				Objects.equals(zonePrecedente, that.zonePrecedente) &&
+				Objects.equals(bureauPrecedent, that.bureauPrecedent) &&
 				Objects.equals(commercialProfil, that.commercialProfil) &&
 				Objects.equals(commercialRole, that.commercialRole) &&
 				Objects.equals(rolePrecedent, that.rolePrecedent) &&
 				Objects.equals(cds, that.cds) &&
-				Objects.equals(cdsPrecedent, that.cdsPrecedent);
+				Objects.equals(cdsPrecedent, that.cdsPrecedent) &&
+				Objects.equals(dateChangementCds, that.dateChangementCds) &&
+				Objects.equals(dateChangementRole, that.dateChangementRole) &&
+				Objects.equals(dateChangementZone, that.dateChangementZone) &&
+				Objects.equals(dateChangementBureau, that.dateChangementBureau);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idCommercial, uidCommercial, dateArrivee, dateDepart, nouvelleRem, priorite, zone, zonePrecedente, commercialProfil, commercialRole, rolePrecedent, cds, cdsPrecedent);
+		return Objects.hash(idCommercial, uidCommercial, dateArrivee, dateDepart, nouvelleRem, priorite, zone, bureau, zonePrecedente, bureauPrecedent, commercialProfil, commercialRole, rolePrecedent, cds, cdsPrecedent, dateChangementCds, dateChangementRole, dateChangementZone, dateChangementBureau);
+	}
+
+	@Override
+	public String toString() {
+		final StringBuffer sb = new StringBuffer("Commercial{");
+		sb.append("idCommercial=").append(idCommercial);
+		sb.append(", uidCommercial='").append(uidCommercial).append('\'');
+		sb.append(", zone=").append(zone);
+		sb.append(", bureau=").append(bureau);
+		sb.append('}');
+		return sb.toString();
 	}
 
 	@Override
@@ -216,4 +234,31 @@ public class Commercial extends GenericEntity implements Serializable {
     public Object getEntityId() {
         return idCommercial;
     }
+
+	@Basic
+	@Column(name = "id_bureau")
+	public Integer getBureau() {
+		return bureau;
+	}
+	public void setBureau(final Integer bureau) {
+		this.bureau = bureau;
+	}
+
+	@Basic
+	@Column(name = "id_bureau_precedent")
+	public Integer getBureauPrecedent() {
+		return bureauPrecedent;
+	}
+	public void setBureauPrecedent(final Integer bureauPrecedent) {
+		this.bureauPrecedent = bureauPrecedent;
+	}
+
+	@Basic
+	@Column(name = "date_changement_bureau")
+	public Date getDateChangementBureau() {
+		return dateChangementBureau;
+	}
+	public void setDateChangementBureau(final Date dateChangementBureau) {
+		this.dateChangementBureau = dateChangementBureau;
+	}
 }

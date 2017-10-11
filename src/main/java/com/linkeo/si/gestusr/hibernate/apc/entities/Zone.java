@@ -217,6 +217,15 @@ public class Zone extends GenericEntity implements Serializable{
         this.codeGed = codeGed;
     }
 
+    private Integer idResponsable;
+
+    @Column(name = "id_responsable")
+    public Integer getIdResponsable() {
+        return idResponsable;
+    }
+    public void setIdResponsable(final Integer idResponsable) {
+        this.idResponsable = idResponsable;
+    }
 
 
     private List<Commercial> commercials;

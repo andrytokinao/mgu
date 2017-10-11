@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.utils.TypeDeclaration;
 import org.hibernate.Criteria;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -69,6 +70,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
             criteria = criteria
                     .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, date));
         }
+        criteria.addOrder(Order.desc(GestusrConstants.declarationDateCreation));
         List<Declaration> list = criteria.list();
         return list;
     }
@@ -88,6 +90,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
         Date dateBefore = cal1.getTime();
         criteria = criteria
                 .add(Restrictions.between(GestusrConstants.declarationDateTraitement, dateBefore, currentDate));
+        criteria.addOrder(Order.desc(GestusrConstants.declarationDateTraitement));
         List<Declaration> list = criteria.list();
         return list;
     }

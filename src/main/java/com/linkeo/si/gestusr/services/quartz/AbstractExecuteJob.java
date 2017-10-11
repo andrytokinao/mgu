@@ -2,8 +2,10 @@ package com.linkeo.si.gestusr.services.quartz;
 
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
+import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
@@ -95,11 +97,13 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                         boolean isDepart = Utils.isDepartDeclaration(declaration);
                         PeopleDao peopleDao = GestusrContext.getApplicationContext(context).getBean(PeopleDao.class);
                         ZoneDao zoneDao = GestusrContext.getApplicationContext(context).getBean(ZoneDao.class);
+                        BureauDao bureauDao = GestusrContext.getApplicationContext(context).getBean(BureauDao.class);
                         OrganisationDao organisationDao = GestusrContext.getApplicationContext(context).getBean(OrganisationDao.class);
                         if (StringUtils.isBlank(declaration.getJiraTicket()) && (declaration.getType().equals(TypeDeclaration.CREATE.toString()) || isDepart)) {
                             //Possible problème lors de la création de la déclaration. On créé le ticket à la volée
                             JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
                             Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+                            Bureau bureau = bureauDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString()));
                             if (zone != null) {
                                 Organisation orga;
                                 try {
@@ -108,9 +112,9 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                                     orga = null;
                                 }
                                 if (declaration.getType().equals(TypeDeclaration.CREATE.toString())) {
-                                    Utils.createTicketArrivee(jiraClientConnector, declaration, zone, orga, actionService);
+                                    Utils.createTicketArrivee(jiraClientConnector, declaration, zone, bureau, orga, actionService);
                                 } else if (isDepart) {
-                                    Utils.createTicketDepart(jiraClientConnector, declaration, zone, orga, actionService);
+                                    Utils.createTicketDepart(jiraClientConnector, declaration, zone, bureau, orga, actionService);
                                 }
                             }
                         }

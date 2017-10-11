@@ -12,14 +12,14 @@
             <div class="section">
                 <form t:id="addDeclarationFrom">
                     <t:errors/>
-                    <table>
+                    <table style="min-width: 75%;">
                         <tr>
-                            <td>
+                            <td style="padding: 2em;">
                                 <t:FormDeclaration t:id="formDeclaration"/>
                             </td>
                         </tr>
                         <tr>
-                            <td><input type="submit" value="${message:button_save}"/></td>
+                            <td style="padding: 2em;"><input type="submit" value="${message:button_save}"  class="btn-success" style="margin-right: 1em;"/></td>
                         </tr>
                     </table>
                 </form>

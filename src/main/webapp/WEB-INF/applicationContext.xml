@@ -62,7 +62,6 @@
         <property name="jobDetail" ref="runExecuteAction"/>
         <!-- every hour, between 7 and 20, at HH:00, from monday to friday -->
         <property name="cronExpression" value="0 0 7-20 ? * MON-FRI"/>
-        <!--<property name="cronExpression" value="0 0/2 * * * ?" />-->
     </bean>
 
     <bean name="runExecuteAction" class="org.springframework.scheduling.quartz.JobDetailBean">
@@ -73,7 +72,6 @@
         <property name="jobDetail" ref="runModifyState"/>
         <!-- every hour, between 6 and 19, at HH:50, from monday to friday -->
         <property name="cronExpression" value="0 50 6-19 ? * MON-FRI"/>
-        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
     </bean>
 
     <bean name="runModifyState" class="org.springframework.scheduling.quartz.JobDetailBean">
@@ -84,7 +82,6 @@
         <property name="jobDetail" ref="runCheckDelayedActions"/>
         <!-- every hour, between 6 and 19, at HH:30, from monday to friday -->
         <property name="cronExpression" value="0 30 6-19 ? * MON-FRI"/>
-        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
     </bean>
 
     <bean name="runCheckDelayedActions" class="org.springframework.scheduling.quartz.JobDetailBean">
@@ -95,7 +92,6 @@
         <property name="jobDetail" ref="runCheckDeclarationsToValidate"/>
         <!-- every day, at 5:00, from monday to friday -->
         <property name="cronExpression" value="0 0 5 ? * MON-FRI"/>
-        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
     </bean>
 
     <bean name="runCheckDeclarationsToValidate" class="org.springframework.scheduling.quartz.JobDetailBean">
@@ -106,7 +102,6 @@
         <property name="jobDetail" ref="runSendMailsForDeparts"/>
         <!-- the last day of every month at 18:00 -->
         <property name="cronExpression" value="0 0 18 L * ?"/>
-        <!--<property name="cronExpression" value="0 0/2 * * * ?"/>-->
     </bean>
 
     <bean name="runSendMailsForDeparts" class="org.springframework.scheduling.quartz.JobDetailBean">

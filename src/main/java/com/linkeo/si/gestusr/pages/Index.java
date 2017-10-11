@@ -12,6 +12,8 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
+import org.apache.commons.beanutils.BeanComparator;
+import org.apache.commons.collections.ComparatorUtils;
 import org.apache.tapestry5.annotations.Import;
 import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.annotations.Property;
@@ -20,8 +22,12 @@ import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.BeanModelSource;
 import org.apache.tapestry5.services.Response;
+import org.quartz.Scheduler;
+import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -82,6 +88,7 @@ public class Index {
             declarations = declarationService.getDeclarationsOfLastMonth(TypeDeclaration.CREATE, DeclarationState.TRAITEE,
                     securityService.getUserID());
         }
+        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateTraitement")));
         return declarations;
     }
 
@@ -105,6 +112,7 @@ public class Index {
             declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
                     securityService.getUserID(), null));
         }
+        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateCreation")));
         return declarations;
     }
 
@@ -121,22 +129,21 @@ public class Index {
     private BeanModel<Declaration> getDeclarationModel() {
 
         BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
-        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
-                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.action);
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement, GestusrConstants.action);
+
         return gridDataBeanForValidationModel;
     }
 
     private BeanModel<Declaration> getDeclarationModelForUpdate() {
 
         BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
-        gridDataBeanForValidationModel.add(GestusrConstants.creatorFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur, GestusrConstants.creatorFisrAndLastName,
-                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation,
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement,
                 GestusrConstants.declarationJiraTicket, GestusrConstants.declarationType, GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
@@ -224,4 +231,17 @@ public class Index {
     }
 
 
+    @Inject
+    private Scheduler quartzScheduler;
+
+    public void onFireJobsNow() {
+        for (String name : Arrays.asList("runCheckDelayedActions", "runModifyState", "runExecuteAction")) {
+            try {
+                quartzScheduler.triggerJobWithVolatileTrigger(name, null);
+                logger.debug("Fire job " + name);
+            } catch (SchedulerException e) {
+                logger.error("Error with job " + name, e);
+            }
+        }
+    }
 }

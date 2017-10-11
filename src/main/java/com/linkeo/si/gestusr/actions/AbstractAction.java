@@ -1,6 +1,8 @@
 package com.linkeo.si.gestusr.actions;
 
 import net.sf.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
@@ -13,7 +15,7 @@ import java.util.Map;
 
 @Repository
 public abstract class AbstractAction {
-
+    protected Logger log = LoggerFactory.getLogger(this.getClass());
     protected String message;
     protected boolean result;
     protected final int priority = 20;
@@ -44,7 +46,11 @@ public abstract class AbstractAction {
         JSONObject jsonObject = JSONObject.fromObject(jsonParameters);
         Map<String, String> keyValueMap = new HashMap<>();
         for (String param : params) {
-            keyValueMap.put(param, jsonObject.get(param).toString());
+            if (jsonObject.containsKey(param)) {
+                keyValueMap.put(param, jsonObject.get(param).toString());
+            } else {
+                log.warn("No key '" + param + "' in json data");
+            }
         }
         return JSONObject.fromObject(keyValueMap);
     }
