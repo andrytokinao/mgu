@@ -3,7 +3,6 @@ package com.linkeo.si.gestusr.services;
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.core.AttributesMapper;
@@ -108,12 +107,7 @@ public class SearchService {
     private String getUserJob(People people) {
         Name name = peopleDao.buildFullDn(people.getUid());
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
-        if (!jobsForUser.isEmpty()) {
-            for (Jobs job : jobsForUser) {
-                return job.getCn();
-            }
-        }
-        return null;
+        return (!jobsForUser.isEmpty() ? jobsForUser.get(0).getCn() : null);
     }
 
     private static class PersonAttributMapper implements AttributesMapper {

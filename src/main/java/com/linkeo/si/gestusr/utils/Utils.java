@@ -30,7 +30,6 @@ import javax.mail.Message;
 import javax.mail.MessagingException;
 import javax.mail.Session;
 import javax.mail.Transport;
-import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
 import javax.naming.Name;
@@ -67,21 +66,21 @@ public class Utils {
     }
 
     public static String encrypt(String password) {
-        String crypte = "";
+        StringBuilder crypte = new StringBuilder();
         for (int i = 0; i < password.length(); i++) {
             int c = password.charAt(i) ^ 48;
-            crypte = crypte + (char) c;
+            crypte.append((char) c);
         }
-        return crypte;
+        return crypte.toString();
     }
 
     public static String decrypt(String password) {
-        String aCrypter = "";
+        StringBuilder aCrypter = new StringBuilder();
         for (int i = 0; i < password.length(); i++) {
             int c = password.charAt(i) ^ 48;
-            aCrypter = aCrypter + (char) c;
+            aCrypter.append((char) c);
         }
-        return aCrypter;
+        return aCrypter.toString();
     }
 
     public static String generateUid(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
@@ -118,8 +117,8 @@ public class Utils {
         try {
             People people = peopleDao.findByUid(uid);
             return people != null;
-        } catch (Exception e) {
-
+        } catch (Exception ignored) {
+            // we don't care
         }
         return false;
     }
@@ -366,9 +365,6 @@ public class Utils {
             Transport.send(msg);
             logger.info("Send Mail: success to " + to + " : Success");
             return true;
-        } catch (AddressException e) {
-            logger.error("Error while sending email to " + to + ": " + e.getMessage());
-            return false;
         } catch (MessagingException e) {
             logger.error("Error while sending email to " + to + ": " + e.getMessage());
             return false;
@@ -434,74 +430,69 @@ public class Utils {
 
     public static String generateMessageDepartBodyToSupport(String firstName, String lastName, Date dateDepart) {
 
-        StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons du départ prochain de Linkeo de ");
-        builder.append(firstName);
-        builder.append(" ");
-        builder.append(lastName);
-        builder.append(" à compter du ");
-        builder.append(DateFormat.getDateInstance().format(dateDepart));
-        builder.append(".\nLes accès seront coupés au lendemain de la date de départ. ");
-        builder.append("\n\nCordialement,\n\n");
-        builder.append("L'équipe RH");
+        String builder = "Nous vous informons du départ prochain de Linkeo de " +
+                firstName +
+                " " +
+                lastName +
+                " à compter du " +
+                DateFormat.getDateInstance().format(dateDepart) +
+                ".\nLes accès seront coupés au lendemain de la date de départ. " +
+                "\n\nCordialement,\n\n" +
+                "L'équipe RH";
 
-        return builder.toString();
+        return builder;
     }
 
     public static String generateMessageArriveeBodyToManager(String firstName, String lastName, String uid, String password) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons que ");
-        builder.append(firstName);
-        builder.append(" ");
-        builder.append(lastName);
-        builder.append(" vient d'être enregistré(e) dans le LDAP, Jira et CRM avec les identifiants suivants :\n");
-        builder.append("Login : ");
-        builder.append(uid);
-        builder.append("\nMot de passe : ");
-        builder.append(password);
-        builder.append("\n\nCordialement,\n\n");
-        builder.append("L'équipe support");
+        String builder = "Nous vous informons que " +
+                firstName +
+                " " +
+                lastName +
+                " vient d'être enregistré(e) dans le LDAP, Jira et CRM avec les identifiants suivants :\n" +
+                "Login : " +
+                uid +
+                "\nMot de passe : " +
+                password +
+                "\n\nCordialement,\n\n" +
+                "L'équipe support";
 
-        return builder.toString();
+        return builder;
     }
 
     public static String generateMessageArriveeBodyToSupportForGroups(String firstName, String lastName, String email) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons que le compte mail de ");
-        builder.append(firstName);
-        builder.append(" ");
-        builder.append(lastName);
-        builder.append(" (");
-        builder.append(email);
-        builder.append(")");
-        builder.append(" a bien été créé. Le compte doit maintenant être associé aux groupes dans Optimail.");
-        builder.append("\n\nCordialement.");
-        return builder.toString();
+        String builder = "Nous vous informons que le compte mail de " +
+                firstName +
+                " " +
+                lastName +
+                " (" +
+                email +
+                ")" +
+                " a bien été créé. Le compte doit maintenant être associé aux groupes dans Optimail." +
+                "\n\nCordialement.";
+        return builder;
     }
 
     public static String generateMessageDepartBodyToSupportForGroups(String firstName, String lastName, String email) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Suite au départ de ");
-        builder.append(firstName);
-        builder.append(" ");
-        builder.append(lastName);
-        builder.append(" (");
-        builder.append(email);
-        builder.append(")");
-        builder.append(", le compte mail doit être retiré des groupes et être placé dans le groupe DEPART.");
-        builder.append("\n\nCordialement.");
-        return builder.toString();
+        String builder = "Suite au départ de " +
+                firstName +
+                " " +
+                lastName +
+                " (" +
+                email +
+                ")" +
+                ", le compte mail doit être retiré des groupes et être placé dans le groupe DEPART." +
+                "\n\nCordialement.";
+        return builder;
     }
 
     public static String generateMessageUpdateUserBodyToSupport(String firstName, String lastName) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons que les modifications demandées concernant ");
-        builder.append(firstName);
-        builder.append(" ");
-        builder.append(lastName);
-        builder.append(" sont maintenant effectives dans LDAP, Jira et CRM.");
-        builder.append("\n\nCordialement.");
-        return builder.toString();
+        String builder = "Nous vous informons que les modifications demandées concernant " +
+                firstName +
+                " " +
+                lastName +
+                " sont maintenant effectives dans LDAP, Jira et CRM." +
+                "\n\nCordialement.";
+        return builder;
     }
 
     public static String generateMessageDeclarationsValidationBodyToSupport() {
@@ -634,7 +625,7 @@ public class Utils {
         assert jobs != null;
         Name dn = buildDn(jobs.getCn());
 
-        if (jobs.getMembers().contains(buildFullDn.toString())) {
+        if (jobs.getMembers().contains(buildFullDn)) {
             ModificationItem member[] = new ModificationItem[1];
             member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
             ldapTemplate.modifyAttributes(dn, member);

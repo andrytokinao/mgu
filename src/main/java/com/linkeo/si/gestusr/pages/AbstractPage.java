@@ -102,7 +102,7 @@ public abstract class AbstractPage {
         declaration.setUidCreateur(securityService.getUserID());
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
 
-        declaration.setDonnees(gson.toJson(declarationDataBean).toString());
+        declaration.setDonnees(gson.toJson(declarationDataBean));
         declaration.setType(type);
         declarationService.save(declaration);
         logger.info("adding declaration with StandBy state -----> success ");

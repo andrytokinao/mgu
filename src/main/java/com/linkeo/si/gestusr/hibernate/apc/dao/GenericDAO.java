@@ -232,7 +232,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
         if (detachedInstance != null) {
             log.debug("merging " + detachedInstance.getEntityName() + " instance");
             try {
-                T result = (T) getHibernateTemplate().merge(detachedInstance);
+                T result = getHibernateTemplate().merge(detachedInstance);
                 log.debug("merge " + detachedInstance.getEntityName() + " instance successful");
                 return result;
             } catch (RuntimeException re) {
@@ -308,7 +308,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
                     // if query will always return 0, don't executy it.
                     if (StringUtils.endsWithIgnoreCase(effectiveQuery, " where 0")) {
                         log.debug("Query will return nothing. Skipping execution.");
-                        List<Long> res = new ArrayList<Long>(1);
+                        List<Long> res = new ArrayList<>(1);
                         res.add(0L);
                         return res;
                     }

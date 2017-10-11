@@ -131,8 +131,6 @@ public class CommercialDao extends GenericDAO<Commercial> {
             query1.setParameter("idZone", idZone);
         }
 
-        List<Commercial> list = query1.list();
-
-        return list;
+        return (List<Commercial>) query1.list();
     }
 }

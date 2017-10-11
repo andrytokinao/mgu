@@ -220,13 +220,12 @@ public class Commercial extends GenericEntity implements Serializable {
 
 	@Override
 	public String toString() {
-		final StringBuffer sb = new StringBuffer("Commercial{");
-		sb.append("idCommercial=").append(idCommercial);
-		sb.append(", uidCommercial='").append(uidCommercial).append('\'');
-		sb.append(", zone=").append(zone);
-		sb.append(", bureau=").append(bureau);
-		sb.append('}');
-		return sb.toString();
+		String sb = "Commercial{" + "idCommercial=" + idCommercial +
+				", uidCommercial='" + uidCommercial + '\'' +
+				", zone=" + zone +
+				", bureau=" + bureau +
+				'}';
+		return sb;
 	}
 
 	@Override

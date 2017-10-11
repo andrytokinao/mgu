@@ -181,7 +181,7 @@ public class EditDeclaration extends AbstractPage {
                 logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
                 logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
             } else {
-                logger.info("action : validate delaration with id " + declaration.getId() + "------> failed");
+                logger.info("action : validate delaration with id " + idDeclaration + "------> failed");
             }
         }
         return "Index";
