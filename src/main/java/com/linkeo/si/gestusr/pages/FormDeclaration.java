@@ -121,6 +121,9 @@ public class FormDeclaration {
     @Component(id = "selectedCDS")
     private Select selectedCDSComponent;
 
+    @Component(id = "selectedBureau")
+    private Select selectedBureauComponent;
+
     @Component(id = "selectedZone")
     private Select selectedZoneComponent;
 
@@ -535,14 +538,13 @@ public class FormDeclaration {
         this.selectedCDZCrm = selectedCDZCrm;
     }
 
-
-
     public void onValueChangedFromSelectedZone(Zone selectedZone){
         if(selectedZone != null){
             setSelectedZone(selectedZone);
             findCDSandCDZforZone(selectedZone);
             String selectedJobId = declarationDataBean.getJob();
-            if(allCDS != null && !allCDS.isEmpty() && (((selectedJobId != null && selectedJobId != "RD" && selectedJobId != "DR") || selectedJobId == null))) {
+            if (allCDS != null && !allCDS.isEmpty() &&
+                    (selectedJobId == null || Arrays.asList(JobsList.RD.toString(), JobsList.DR.toString(), JobsList.RB_FRANCE.toString(), JobsList.RB_ADJOINT_FRANCE.toString(), JobsList.DR_FRANCE.toString()).contains(selectedJobId))) {
                 selectedCDSCrm = crmDao.findByProperty("uidUtilisateur", allCDS.get(0).getUidCommercial()).get(0);
             }
         }
@@ -631,7 +633,7 @@ public class FormDeclaration {
             return false;
         }
         JobsList userJob = getJobsList();
-        return (userJob != null && (userJob.equals(JobsList.DR) || userJob.equals(JobsList.DR_FRANCE))) ||
+        return (userJob != null && Arrays.asList(JobsList.RD, JobsList.DR, JobsList.RB_FRANCE, JobsList.RB_ADJOINT_FRANCE, JobsList.DR_FRANCE).contains(userJob)) ||
                 securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
     }
 
@@ -779,22 +781,31 @@ public class FormDeclaration {
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
             }
         }
-        if (selectedJob != null && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
-            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir reponsable départemental.");
+        if (selectedJob != null && selectedJob.isHome() && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
+            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir un reponsable de bureau.");
         }
+        if (selectedJob != null && selectedJob.isFrance() && selectedBureau == null && Arrays.asList(JobsList.COM_FRANCE, JobsList.DOMTOM_FRANCE, JobsList.RB_ADJOINT_FRANCE, JobsList.RB_FRANCE).contains(selectedJob)) {
+            form.recordError(selectedBureauComponent, "Les commerciaux, technicocommerciaux et responsables de bureau France doivent être associés à un bureau.");
+        }
+
         if (selectedJob != null && selectedZone != null) {
             Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
             if (zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && !selectedJob.isHome()) {
-                form.recordError(selectedZoneComponent, "Une zone 'Office' ne peut pas etre associee à un job 'Home'.");
-            } else if (zoneOrga.getNomOrganisation().equalsIgnoreCase("televente") && !selectedJob.isHome()) {
-	            form.recordError(selectedZoneComponent, "Une zone 'Televente' ne peut pas etre associee à un job 'Office'.");
+                form.recordError(selectedZoneComponent, "Une région 'Office' ne peut pas etre associee à un job 'Home'.");
+            } else if (zoneOrga.getNomOrganisation().equalsIgnoreCase("televente") && (!selectedJob.isHome() && !selectedJob.isFrance())) {
+	            form.recordError(selectedZoneComponent, "Une région 'Televente' ne peut pas etre associee à un job 'Office'.");
             } else if (!zoneOrga.getNomOrganisation().equalsIgnoreCase("home") && selectedJob.isHome()) {
-                form.recordError(selectedZoneComponent, "Une zone 'Home' ne peut pas etre associee à un job 'Office'.");
+                form.recordError(selectedZoneComponent, "Une région 'Home' ne peut pas etre associee à un job 'Office'.");
             }
 
             if (selectedJob.isHome() && selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
-                if (selectedCDS.getZone() != selectedZone.getIdZone()) {
-                    form.recordError(selectedCDSComponent, "La zone selectionnee doit correspondre a celle du RD.");
+                if (!Objects.equals(selectedCDS.getZone(), selectedZone.getIdZone())) {
+                    form.recordError(selectedCDSComponent, "La région selectionnee doit correspondre a celle du RB.");
+                }
+            }
+            if (selectedBureau != null && selectedJob.isFrance() && Arrays.asList(JobsList.COM_FRANCE, JobsList.DOMTOM_FRANCE, JobsList.TECHNICOCOM_FRANCE, JobsList.RB_ADJOINT_FRANCE, JobsList.RB_FRANCE).contains(selectedJob)) {
+                if (!selectedBureau.getZone().equals(selectedZone.getIdZone())) {
+                    form.recordError(selectedCDSComponent, "La région selectionnee doit correspondre a celle du bureau.");
                 }
             }
         }

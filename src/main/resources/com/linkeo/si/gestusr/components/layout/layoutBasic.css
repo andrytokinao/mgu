@@ -674,8 +674,12 @@ tr.DONE {
 tr.TODO {
 	background-color: paleturquoise;
 }
+
 dd.TRAITEE {
-	color: darkgreen;
+	background-color: palegreen;
+}
+dd.EN_COURS {
+	background-color: paleturquoise;
 }
 
 dt {
