@@ -22,8 +22,11 @@ import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.BeanModelSource;
 import org.apache.tapestry5.services.Response;
+import org.quartz.Scheduler;
+import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -228,4 +231,17 @@ public class Index {
     }
 
 
+    @Inject
+    private Scheduler quartzScheduler;
+
+    public void onFireJobsNow() {
+        for (String name : Arrays.asList("runCheckDelayedActions", "runModifyState", "runExecuteAction")) {
+            try {
+                quartzScheduler.triggerJobWithVolatileTrigger(name, null);
+                logger.debug("Fire job " + name);
+            } catch (SchedulerException e) {
+                logger.error("Error with job " + name, e);
+            }
+        }
+    }
 }

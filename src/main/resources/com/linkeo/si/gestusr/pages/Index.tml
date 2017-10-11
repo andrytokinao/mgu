@@ -17,6 +17,12 @@
                     <t:pagelink page="DepartDeclaration" style="margin-left:1em; margin-right:1em;"><img src="${context:images/Button-Close-icon.png}" width="20"
                                                               height="20"/> ${message:declarer_depart}</t:pagelink>
                 </t:security.ifuserinrole>
+
+                <br/>
+
+                <t:security.ifuserinrole role="ROLE_ADMIN">
+                    <t:eventLink t:event="fireJobsNow">Lancer les jobs quartz immédiatement</t:eventLink>
+                </t:security.ifuserinrole>
             </div>
 
             <div class="eg">
