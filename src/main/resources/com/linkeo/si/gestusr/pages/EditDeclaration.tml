@@ -5,7 +5,7 @@
         <div class="section">
             <form t:id="editDeclarationsform">
                 <t:errors/>
-                <table>
+                <table style="min-width: 75%;">
                     <tr>
                         <td>
                             <t:FormDeclaration t:id="formDeclaration"/>
@@ -44,13 +44,13 @@
                         </tr>
                     </t:if>
                     <tr>
-                        <td>
+                        <td style="padding: 2em;">
                             <t:if test="editFlag">
-                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType"/>
-                                <input type="submit" value="${message:button_validate}" t:id="validateSubmitType"
+                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType" class="btn-info" style="margin-right: 1em;" />
+                                <input type="submit" value="${message:button_validate}" t:id="validateSubmitType" class="btn-success" style="margin-right: 1em;"
                                        t:mixins="Confirm" t:message="Confirmer la validation ?"/>
                             </t:if>
-                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL"/>
+                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL" class="btn-warning" style="margin-right: 1em;"/>
                         </td>
                     </tr>
                 </table>

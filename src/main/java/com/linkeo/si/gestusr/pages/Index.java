@@ -12,6 +12,8 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
+import org.apache.commons.beanutils.BeanComparator;
+import org.apache.commons.collections.ComparatorUtils;
 import org.apache.tapestry5.annotations.Import;
 import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.annotations.Property;
@@ -22,6 +24,7 @@ import org.apache.tapestry5.services.BeanModelSource;
 import org.apache.tapestry5.services.Response;
 import org.slf4j.Logger;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -82,6 +85,7 @@ public class Index {
             declarations = declarationService.getDeclarationsOfLastMonth(TypeDeclaration.CREATE, DeclarationState.TRAITEE,
                     securityService.getUserID());
         }
+        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateTraitement")));
         return declarations;
     }
 
@@ -105,6 +109,7 @@ public class Index {
             declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
                     securityService.getUserID(), null));
         }
+        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateCreation")));
         return declarations;
     }
 
@@ -125,6 +130,7 @@ public class Index {
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
         gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
                 GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement, GestusrConstants.action);
+
         return gridDataBeanForValidationModel;
     }
 

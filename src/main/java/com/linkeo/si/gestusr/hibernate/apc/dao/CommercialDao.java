@@ -67,7 +67,7 @@ public class CommercialDao extends GenericDAO<Commercial> {
                 .setParameter("zone", zoneID)
                 .list();
         if (res == null || res.isEmpty()) {
-            String additionalCond = "id_role_commercial = 3 and  date_depart IS NULL";
+            String additionalCond = "id_role_commercial in (3, 7) and  date_depart IS NULL";
             String query = queryForFindByProperty("zone", zoneID, additionalCond);
             res = getHibernateTemplate().find(query);
         }
@@ -88,15 +88,27 @@ public class CommercialDao extends GenericDAO<Commercial> {
     }
 
     public List<Commercial> findAllCDS() {
-        String additionalCond = "date_depart IS NULL";
-        String query = queryForFindByProperty("commercialRole", 3, additionalCond);
-        return getHibernateTemplate().find(query);
+        List<Commercial> res = getHibernateTemplate().getSessionFactory().getCurrentSession()
+                .createQuery("select distinct c from Bureau b , Commercial c where b.idResponsable = c.idCommercial or c.commercialRole in (3,7) ")
+                .list();
+        if (res == null || res.isEmpty()) {
+            String additionalCond = "date_depart IS NULL";
+            String query = queryForFindByProperty("commercialRole", 3, additionalCond);
+            res = getHibernateTemplate().find(query);
+        }
+        return res;
     }
 
     public List<Commercial> findAllCDZ() {
-        String additionalCond = "date_depart IS NULL";
-        String query = queryForFindByProperty("commercialRole", 2, additionalCond);
-        return getHibernateTemplate().find(query);
+        List<Commercial> res = getHibernateTemplate().getSessionFactory().getCurrentSession()
+                .createQuery("select distinct c from Zone z, Commercial c where z.idResponsable = c.idCommercial or c.commercialRole = 2 ")
+                .list();
+        if (res == null || res.isEmpty()) {
+            String additionalCond = "date_depart IS NULL";
+            String query = queryForFindByProperty("commercialRole", 2, additionalCond);
+            res = getHibernateTemplate().find(query);
+        }
+        return res;
     }
 
     @Transactional

@@ -24,8 +24,8 @@
                             <td>
                                 <t:textfield t:id="searchUser" t:value="searchText" size="50" t:mixins="autocomplete"/>
                             </td>
-                            <td>
-                                <input type="submit" value="${message:button_search}" t:id="searchSubmitType"/>
+                            <td style="padding: 2em;">
+                                <input type="submit" value="${message:button_search}" t:id="searchSubmitType" class="btn-success" style="margin-right: 1em;"/>
                             </td>
                         </tr>
                         <t:if test="userNotFound">
@@ -63,8 +63,8 @@
                         </t:if>
                         <t:if test="!userFound">
                             <tr>
-                                <td>
-                                    <input align="center" type="submit" value="${message:button_exit}"
+                                <td style="padding: 2em;">
+                                    <input align="center" type="submit" value="${message:button_exit}" class="btn-warning" style="margin-right: 1em;"
                                            t:id="exitSubmitType"/>
                                 </td>
                             </tr>
@@ -74,9 +74,9 @@
                 <t:if test="userFound">
                     <form t:id="updateUserForm">
                         <t:errors/>
-                        <table>
+                        <table style="min-width: 75%;">
                             <tr>
-                                <td>
+                                <td style="padding: 2em;">
                                     <t:FormDeclaration t:id="formDeclaration"/>
                                 </td>
                             </tr>
@@ -116,13 +116,13 @@
                                         <tr>
                                             <td>
                                                 <input type="submit" value="${message:button_save}"
-                                                       t:id="updateSubmitType"
+                                                       t:id="updateSubmitType"  class="btn-success" style="margin-right: 1em;"
                                                        t:mixins="Confirm" t:message="Confirmer le départ ?"/>
                                             </td>
                                             <t:if test="userFound">
                                                 <td>
                                                     <input type="submit" value="${message:button_exit}"
-                                                           t:id="exitSubmitType2"
+                                                           t:id="exitSubmitType2" class="btn-warning" style="margin-right: 1em;"
                                                            mode="CANCEL"/>
                                                 </td>
                                             </t:if>
