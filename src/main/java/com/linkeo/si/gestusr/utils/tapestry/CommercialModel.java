@@ -37,7 +37,7 @@ public class CommercialModel extends AbstractSelectModel {
 
     @Override
     public List<OptionModel> getOptions() {
-        List<OptionModel> options = new ArrayList<OptionModel>();
+        List<OptionModel> options = new ArrayList<>();
         if(commerciaux !=null) {
             for (Commercial commercial : commerciaux) {
                 List<CrmUtilisateur> users = crmUtilisateurDao.findByProperty("uidUtilisateur", commercial.getUidCommercial());

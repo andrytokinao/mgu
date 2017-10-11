@@ -159,7 +159,7 @@ public class FormDeclaration {
 
     void setupRender() {
 
-        allJobs = new ArrayList<JobsList>();
+        allJobs = new ArrayList<>();
 
         if (!updateFlag) {
             People currentUser = securityService.getPeopleFromUserID();
@@ -202,14 +202,18 @@ public class FormDeclaration {
                 }
                 List<Zone> zones;
                 Name name = peopleDao.buildFullDn(currentUser.getUid());
+                boolean jobListContainsDirComFrance = false;
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
-                if(jobsForUser.contains("DIRCOM_FRANCE")){
+                for (Jobs j : jobsForUser) {
+                    if (j.getCn().equalsIgnoreCase(JobsList.DIRCOM_FRANCE.getLdapId())) {
+                        jobListContainsDirComFrance = true;
+                        break;
+                    }
+                }
+                if (jobListContainsDirComFrance){
                     String query = zoneDao.queryForFindAll("id_zone > 0 and id_organisation=14");
                     zones = zoneDao.getHibernateTemplate().find(query);
-                } /*else if(jobsForUser.contains("DIRCOM_HOME")){
-                    String query = zoneDao.queryForFindAll("id_zone > 0 and id_organisation=1");
-                    zones = zoneDao.getHibernateTemplate().find(query);
-                }*/ else {
+                } else {
                     String query = zoneDao.queryForFindAll("id_zone > 0 and id_pays=1");
                     zones = zoneDao.getHibernateTemplate().find(query);
                 }
@@ -297,13 +301,17 @@ public class FormDeclaration {
                 Name name = peopleDao.buildFullDn(currentUser.getUid());
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
                 List<Zone> zones;
-                if(jobsForUser.contains("DIRCOM_FRANCE")){
+                boolean jobListContainsDirComFrance = false;
+                for (Jobs j : jobsForUser) {
+                    if (j.getCn().equalsIgnoreCase(JobsList.DIRCOM_FRANCE.getLdapId())) {
+                        jobListContainsDirComFrance = true;
+                        break;
+                    }
+                }
+                if(jobListContainsDirComFrance){
                     String query = zoneDao.queryForFindAll("id_zone > 0 and id_organisation=14");
                     zones = zoneDao.getHibernateTemplate().find(query);
-                } /*else if(jobsForUser.contains("DIRCOM_HOME")){
-                    String query = zoneDao.queryForFindAll("id_zone > 0 and id_organisation=1");
-                    zones = zoneDao.getHibernateTemplate().find(query);
-                }*/ else {
+                } else {
                     String query = zoneDao.queryForFindAll("id_zone > 0 and id_pays=1");
                     zones = zoneDao.getHibernateTemplate().find(query);
                 }
@@ -432,17 +440,21 @@ public class FormDeclaration {
                     Name name = peopleDao.buildFullDn(commercialUser.getUidCommercial());
                     List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
                     List<Zone> zones;
-                    if(jobsForUser.contains("DIRCOM_FRANCE")){
+                    boolean jobListContainsDirComFrance = false;
+                    for (Jobs j : jobsForUser) {
+                        if (j.getCn().equalsIgnoreCase(JobsList.DIRCOM_FRANCE.getLdapId())) {
+                            jobListContainsDirComFrance = true;
+                            break;
+                        }
+                    }
+                    if (jobListContainsDirComFrance){
                         String query = zoneDao.queryForFindAll("id_zone > 0 and id_organisation=14");
                         zones = zoneDao.getHibernateTemplate().find(query);
-                    } /*else if(jobsForUser.contains("DIRCOM_HOME")){
-                        String query = zoneDao.queryForFindAll("id_zone > 0 and id_organisation=1");
-                        zones = zoneDao.getHibernateTemplate().find(query);
-                    } */else {
+                    } else {
                         String query = zoneDao.queryForFindAll("id_zone > 0 and id_pays=1");
                         zones = zoneDao.getHibernateTemplate().find(query);
                     }
-                    this.zones = new ArrayList<Zone>();
+                    this.zones = new ArrayList<>();
                     Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
                     for (Zone zone : zones) {
                         if (zone.getOrgznisationId().equals(userOrga.getIdOrganisation()) ||
@@ -507,7 +519,7 @@ public class FormDeclaration {
                     }
                 }
 
-                allJobs = new ArrayList<JobsList>();
+                allJobs = new ArrayList<>();
                 JobsList[] values = JobsList.values();
                 if (selectedJob == null) {
                     for (JobsList value : values) {

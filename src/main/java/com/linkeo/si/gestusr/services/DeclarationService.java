@@ -71,8 +71,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
                     .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, date));
         }
         criteria.addOrder(Order.desc(GestusrConstants.declarationDateCreation));
-        List<Declaration> list = criteria.list();
-        return list;
+        return (List<Declaration>) criteria.list();
     }
 
     public List<Declaration> getDeclarationsDepartOfLastMonth() {
@@ -91,8 +90,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
         criteria = criteria
                 .add(Restrictions.between(GestusrConstants.declarationDateTraitement, dateBefore, currentDate));
         criteria.addOrder(Order.desc(GestusrConstants.declarationDateTraitement));
-        List<Declaration> list = criteria.list();
-        return list;
+        return (List<Declaration>) criteria.list();
     }
 
     private Date getDateBeforOneMonth() {

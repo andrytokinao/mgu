@@ -88,7 +88,7 @@ public class UpdateUser extends AbstractPage {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         DeclarationDataBean oldDeclarationDataBean = formDeclaration.getOldDeclarationDataBean();
-        List<String> updatedParameters = new ArrayList<String>();
+        List<String> updatedParameters = new ArrayList<>();
         if (declarationDataBean.getLastName() != null && !declarationDataBean.getLastName().equals(oldDeclarationDataBean.getLastName())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanLastName);
         }

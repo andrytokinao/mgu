@@ -48,7 +48,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     public JiraService() {
         super(new JSONObject());
         // let's use double value for timeouts.
-        setConnectionManagerTimeout(3000l);
+        setConnectionManagerTimeout(3000L);
         setSoTimeout(120000);
     }
 
@@ -122,18 +122,18 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     }
 
     protected static NameValuePair[] encodeParametersForTicketCreation(String key, String description, String summary, String uidCreateur, Date date) {
-        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+        List<NameValuePair> parameters = new ArrayList<>();
 
         TicketUserCreationDataBean ticketData = new TicketUserCreationDataBean(key, description, summary, uidCreateur, date);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_TICKET));
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-        parameters.add(new NameValuePair(REQUEST_PARAM_MANAGEDBEAN, gson.toJson(ticketData).toString()));
+        parameters.add(new NameValuePair(REQUEST_PARAM_MANAGEDBEAN, gson.toJson(ticketData)));
 
         return parameters.toArray(new NameValuePair[parameters.size()]);
     }
 
     protected static NameValuePair[] encodeParametersForUserCreation(String uidUser, String email, String fullName, String password) {
-        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+        List<NameValuePair> parameters = new ArrayList<>();
 
         UserDataBean userDataBean = new UserDataBean(uidUser, email, fullName, password, JIRA_GROUPS);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
@@ -143,7 +143,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     }
 
     protected static NameValuePair[] encodeParametersForUserModification(String uidUser, String email, String fullName, String password) {
-        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+        List<NameValuePair> parameters = new ArrayList<>();
 
         UserDataBean userDataBean = new UserDataBean(uidUser, email, fullName, password, null);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_CREATE_USER));
@@ -163,7 +163,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
     }
 
     protected static NameValuePair[] encodeParametersForUserRemovalFromGroups(String uidUser, String email, String fullName, String password) {
-        List<NameValuePair> parameters = new ArrayList<NameValuePair>();
+        List<NameValuePair> parameters = new ArrayList<>();
 
         UserDataBean userDataBean = new UserDataBean(uidUser, email, fullName, password, JIRA_GROUPS);
         parameters.add(new NameValuePair(SERVICE_ACTION, REQUEST_ACTION_REMOVE_USER_FROM_GROUPS));
