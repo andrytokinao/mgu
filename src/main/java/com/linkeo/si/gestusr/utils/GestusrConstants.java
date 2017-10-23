@@ -58,15 +58,15 @@ public interface GestusrConstants {
     String declarationDataBeanLinkeoMail = "linkeoMail";
     String declarationUidResponsableOrRemplacant = "uidResponsableOrRemplacant";
 
-
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 
+    // confusing
     String URl_BASE_TICKET_DEV = Config.getEnv("mgu.jira.browse.url", "http://jira.linkeo.it:81/browse/");
     String URl_BASE_TICKET_PROD = Config.getEnv("mgu.jira.browse.url", "http://jira.linkeo.com/browse/");
 
     String EMAIL_SUPPORT = Config.getEnv("mgu.support.email", "support@linkeo.com");
     String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
-    String EMAIL_ANTOINE_SIRAC = "antoine.sirac@linkeo.com";
+    String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
 
     String EMAIL_DEV = Config.getEnv("mgu.dev.email", "francois@linkeo.com");
 

@@ -33,6 +33,8 @@
         <datasource-map>
           <unit-entry name="hibernate-siapc.cfg.xml" />
           <unit-entry name="hibernate.cfg.xml" />
+          <unit-entry name="sessionFactory" />
+          <unit-entry name="sessionFactoryApc" />
         </datasource-map>
         <naming-strategy-map />
         <deploymentDescriptor name="hibernate.cfg.xml" url="file://$MODULE_DIR$/src/main/resources/hibernate-siapc.cfg.xml" />

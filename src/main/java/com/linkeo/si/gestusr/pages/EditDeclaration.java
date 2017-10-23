@@ -174,7 +174,7 @@ public class EditDeclaration extends AbstractPage {
                 String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao, bureauDao);
                 Utils.sendEmail(sender, receiver, subject, message);
                 if (CoreUtils.isEnvProd()) {
-                    Utils.sendEmail(sender, GestusrConstants.EMAIL_ANTOINE_SIRAC, subject, message);
+                    Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
                 }
                 declaration.setState(DeclarationState.EN_COURS.toString());
                 declarationService.update(declaration);

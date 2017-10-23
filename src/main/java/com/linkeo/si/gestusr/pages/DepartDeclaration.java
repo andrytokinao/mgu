@@ -174,7 +174,7 @@ public class DepartDeclaration extends AbstractPage {
                     declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
             Utils.sendEmail(sender, receiver, subject, message);
             if (CoreUtils.isEnvProd()) {
-                Utils.sendEmail(sender, GestusrConstants.EMAIL_ANTOINE_SIRAC, subject, message);
+                Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
             }
         }
         return "Index";
