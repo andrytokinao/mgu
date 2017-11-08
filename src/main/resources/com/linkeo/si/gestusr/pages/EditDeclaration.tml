@@ -63,25 +63,28 @@
                 <div class="section">
                     <dl>
                         <dt>Création</dt> <dd>le ${declaration.dateCreation} par ${declaration.uidCreateur}</dd>
-                        <dt>Etat</dt> <dd class="${declaration.state}">${declaration.state}</dd>
-                        <t:if test="declaration.state.equals('TRAITEE')">
-                            <dt>Date traitement</dt> <dd>${declaration.dateTraitement}</dd>
-                        </t:if>
+                        <dt>Type</dt> <dd>${declaration.type}</dd>
+                        <dt>uid</dt> <dd>${declaration.uidUser}</dd>
+                        <dt>Etat</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(le ${declaration.dateTraitement})</t:if></dd>
                         <dt>Actions</dt>
                         <dd>
-                            <table class="listeInfos" style="width:45em!important;">
+                            <table class="listeInfos" style="width:auto!important;">
                                 <thead>
                                     <tr  class="info">
-                                        <th style="width:75% !important;">type</th>
-                                        <th>état</th>
-                                        <th>priorité</th>
+                                        <th style="width: auto !important;">type</th>
+                                        <th style="width: 4em !important;">priorité</th>
+                                        <th style="width: 5em !important;">état</th>
+                                        <th style="width: 10em !important;">date traitement</th>
+                                        <th style="width: auto !important;">message</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr t:type="loop" t:source="getActions(declaration)" t:value="actionOfDeclaration"  class="info ${actionOfDeclaration.etat}">
                                         <td>${actionOfDeclaration.type}</td>
-                                        <td>${actionOfDeclaration.etat}</td>
                                         <td style="text-align: right !important;">${actionOfDeclaration.priorite}</td>
+                                        <td style="text-align: center !important;">${actionOfDeclaration.etat}</td>
+                                        <td style="text-align: center !important;">${actionOfDeclaration.dateTraitement}</td>
+                                        <td>${actionOfDeclaration.message}</td>
                                     </tr>
                                 </tbody>
                             </table>

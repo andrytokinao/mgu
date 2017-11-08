@@ -4,6 +4,7 @@ import com.linkeo.si.gestusr.hibernate.GenericEntity;
 import org.apache.tapestry5.beaneditor.NonVisual;
 
 import javax.persistence.*;
+import java.util.Date;
 
 /**
  * Created by wfarhat on 06/05/2015.
@@ -36,6 +37,9 @@ public class Action extends GenericEntity {
 
     @Column(name = "Message")
     private String message;
+
+    @Column(name = "Date_traitement")
+    private Date dateTraitement;
 
     @Column(name = "Id_declaration")
     private Long idDeclaration;
@@ -108,5 +112,13 @@ public class Action extends GenericEntity {
 
     public void setIdDeclaration(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
+    }
+
+    public Date getDateTraitement() {
+        return dateTraitement;
+    }
+
+    public void setDateTraitement(Date dateTraitement) {
+        this.dateTraitement = dateTraitement;
     }
 }

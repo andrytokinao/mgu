@@ -4,6 +4,8 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.Actionstate;
+import org.apache.commons.lang.StringUtils;
+import org.hibernate.Query;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
@@ -12,6 +14,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -31,13 +35,21 @@ public class ActionService extends GenericDAO<Action> {
         customInitDao();
     }
 
-    public void updateActionState(Long idAction, String newState) {
+    public void updateActionState(Action action, String newState) {
         String hqlUpdate;
-        hqlUpdate = "update Action a set a.etat = :newState where a.id = :idAction ";
-        int updatedEntities = getSession().createQuery(hqlUpdate)
+        boolean updateDateTraitement = StringUtils.equalsIgnoreCase(newState, Actionstate.DONE.toString());
+        hqlUpdate = "update Action a " +
+                "set a.etat = :newState, a.message = :message " +
+                (updateDateTraitement ? ", a.dateTraitement = :date " : "") +
+                "where a.id = :idAction ";
+        Query query = getSession().createQuery(hqlUpdate)
                 .setString("newState", newState)
-                .setString("idAction", String.valueOf(idAction))
-                .executeUpdate();
+                .setString("message", action.getMessage())
+                .setString("idAction", String.valueOf(action.getId()));
+        if (updateDateTraitement) {
+            query.setCalendar("date", Calendar.getInstance());
+        }
+        int updatedEntities = query.executeUpdate();
     }
 
     public List<Action> findAllActionsOfDeclaration(Declaration declaration) {

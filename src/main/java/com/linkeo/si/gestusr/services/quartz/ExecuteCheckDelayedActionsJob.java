@@ -64,7 +64,7 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
 		                        //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
 		                        List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
 		                        for (Action action : actions) {
-			                        actionService.updateActionState(action.getId(), Actionstate.TODO.toString());
+			                        actionService.updateActionState(action, Actionstate.TODO.toString());
 		                        }
 	                        }
                         }

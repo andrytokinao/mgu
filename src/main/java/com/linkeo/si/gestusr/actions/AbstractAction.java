@@ -34,7 +34,7 @@ public abstract class AbstractAction {
         return result;
     }
 
-    public String getExecussionMessage() {
+    public String getExecutionMessage() {
         return message;
     }
 

@@ -50,14 +50,13 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                 for (Declaration declaration : declarationEncours) {
                     try {
                         MDC.put("declaration", declaration.getId().toString());
-                        log.debug("Begin processing Declaration#" + declaration.getId());
+                        log.info("Begin processing Declaration#" + declaration.getId());
 
                         List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
                         int compteur = 0;
                         boolean hasError = false;
                         boolean delayed = false;
                         for (Action action : actions) {
-
                             if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
                                 delayed = true;
                                 break;
@@ -69,18 +68,24 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                                 Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
                                 AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
                                 log.info("Begin action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId());
-                                actionManager.init(declaration.getId(), action.getDonnees());
-                                actionManager.execute();
-                                action.setMessage(actionManager.getExecussionMessage());
-                                if (actionManager.getExecutionResult()) {
-                                    actionService.updateActionState(action.getId(), Actionstate.DONE.toString());
-                                } else {
-                                    actionService.updateActionState(action.getId(), Actionstate.ERROR.toString());
-                                    hasError = true;
-                                    minPriority = action.getPriorite();
+                                try {
+                                    actionManager.init(declaration.getId(), action.getDonnees());
+                                    actionManager.execute();
+                                    action.setMessage(actionManager.getExecutionMessage());
+                                    if (actionManager.getExecutionResult()) {
+                                        actionService.updateActionState(action, Actionstate.DONE.toString());
+                                    } else {
+                                        actionService.updateActionState(action, Actionstate.ERROR.toString());
+                                        hasError = true;
+                                        minPriority = action.getPriorite();
+                                    }
+                                } finally {
+                                    log.info("End action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId() + ": " +
+                                            (actionManager.getExecutionResult() ? "success" : "failure") +
+                                            (StringUtils.isNotBlank(actionManager.getExecutionMessage()) ? ". Message: " + actionManager.getExecutionMessage() : ""));
                                 }
                             } else {
-                                log.debug("Doing nothing for Action#" + action.getId() + " / " + action.getType() + ": hasError=" + hasError + " priorite=" + action.getPriorite() + " vs minPriority=" + minPriority);
+                                log.debug("Skipping Action#" + action.getId() + " / " + action.getType() + ": hasError=" + hasError + " priorite=" + action.getPriorite() + " vs minPriority=" + minPriority);
                             }
                         }
 
@@ -119,9 +124,9 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             }
                         }
 
-                                        /*
-                     * update Ticket if we enter  to the loop
-                     */
+                         /*
+                         * update Ticket if we enter  to the loop
+                         */
                         if (compteur > 0 && declaration.getJiraTicket() != null) {
                             Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
                         }
@@ -135,12 +140,12 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     } catch (Exception e) {
                         log.error("Exception occurred", e);
                     } finally {
-                        log.debug("End processing Declaration#" + declaration.getId());
+                        log.info("End processing Declaration#" + declaration.getId());
                         MDC.remove("declaration");
                     }
                 }
             } else {
-                log.error("Error while extracting Service declarationService or actionService  ");
+                log.error("Error while extracting Service declarationService or actionService");
             }
 
         } catch (Exception e) {
