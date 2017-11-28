@@ -17,6 +17,7 @@ import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.JiraService;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
+import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.ldap.core.AttributesMapper;
@@ -350,7 +351,10 @@ public class Utils {
     }
 
     public static boolean sendEmail(String from, String to, String subject, String msgBody) {
+        return sendEmail(from, to, ListUtils.EMPTY_LIST, subject, msgBody);
+    }
 
+    public static boolean sendEmail(String from, String to, List<String> ccList, String subject, String msgBody) {
         Properties props = new Properties();
         props.setProperty("mail.smtp.host", "smtp.linkeo.com");
         Session session = Session.getDefaultInstance(props, null);
@@ -358,8 +362,12 @@ public class Utils {
         try {
             msg = new MimeMessage(session);
             msg.setFrom(new InternetAddress(from));
-            msg.addRecipient(Message.RecipientType.TO,
-                    new InternetAddress(to));
+            msg.addRecipient(Message.RecipientType.TO, new InternetAddress(to));
+            if (ccList != null && !ccList.isEmpty()) {
+                for (String cc : ccList) {
+                    msg.addRecipient(Message.RecipientType.CC, new InternetAddress(cc));
+                }
+            }
             msg.setSubject(subject, "UTF-8");
             msg.setText(msgBody, "UTF-8");
             Transport.send(msg);
