@@ -68,7 +68,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                     if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
                         String uid = Utils.generateUid(peopleDao, firstName, lastName);
-                        declaration.setUidUser(getUid());
+                        declaration.setUidUser(uid);
                         declarationService.update(declaration);
                         declarationService.getHibernateTemplate().flush();
 
