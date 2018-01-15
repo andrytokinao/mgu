@@ -34,7 +34,8 @@ public class ExecuteCheckDeclarationsToValidateJob extends QuartzJobBean impleme
                     }
                     String msgBody = Utils.generateMessageDeclarationsValidationBodyToSupport();
 
-                    Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, GestusrConstants.MESSAGE_DECLARATIONS_VALIDATION_SUBJECT, msgBody);
+                    String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
+                    Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(GestusrConstants.MESSAGE_DECLARATIONS_VALIDATION_SUBJECT_PATTERN, env), msgBody);
                 }
             } else {
                 log.error("Error while extracting Service declarationService");

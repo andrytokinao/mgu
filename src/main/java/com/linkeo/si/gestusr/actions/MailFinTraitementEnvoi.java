@@ -58,7 +58,8 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                 String msgBody = Utils.generateMessageArriveeBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), password);
 
-                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT, msgBody);
+                String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
+                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT_PATTERN, env), msgBody);
 
                 message = "Send Mail fin Traitement : success";
                 log.info(message);

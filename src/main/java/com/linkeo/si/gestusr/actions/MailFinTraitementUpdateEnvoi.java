@@ -54,7 +54,8 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                 People user = peopleDao.findByUid(declaration.getUidUser());
                 String msgBody = Utils.generateMessageUpdateUserBodyToSupport(user.getFirstName(), user.getLastName());
 
-                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, GestusrConstants.MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT, msgBody);
+                String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
+                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT_PATTERN, env), msgBody);
 
                 message = "Send Mail fin Traitement update : success";
                 log.info(message);
