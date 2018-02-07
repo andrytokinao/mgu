@@ -42,6 +42,9 @@
                     </p:else>
                     </t:if>
                     <li>
+                        <a href="#tab2a" data-toggle="tab">${message:declar_encours_traitement_bloquees} <span class="badge badge-danger small">${listDeclarationsInProgressAndBlocked?.size()}</span></a>
+                    </li>
+                    <li>
                         <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois} <span class="badge badge-success small">${listTraitedDeclarations?.size()}</span></a>
                     </li>
                 </ul>
@@ -85,6 +88,44 @@
                                    t:inplace="true">
                                 <p:actionCell>
                                     <t:actionlink t:id="viewInProgressDeclaration" context="declaration.id"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    <br/>
+                                </p:actionCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       target="_blank">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
+                                <p:typeCell>
+                                    <t:if test="isAddDeclaration(declaration)">
+                                        ${message:arrival}
+                                        <p:else>
+                                            <t:if test="isDepartDeclaration(declaration)">
+                                                ${message:departure}
+                                                <p:else>
+                                                    ${message:modification}
+                                                </p:else>
+                                            </t:if>
+                                        </p:else>
+                                    </t:if>
+                                </p:typeCell>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tab2a" class="tab-pane">
+                        <div class="eg largfixe">
+                            <p>Déclarations en cours, ayant au moins une action à ERROR depuis au moins 2 jours.</p>
+                            <table t:type="grid" t:source="listDeclarationsInProgressAndBlocked" t:row="declaration"
+                                   t:model="declarationInProgressAndBlockedModel" t:rowsPerPage="20" t:pagerPosition="top"
+                                   t:inplace="true">
+                                <p:actionCell>
+                                    <t:actionlink t:id="viewInProgressAndBlockedDeclaration" context="declaration.id"><img
                                             src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
                                     <br/>
                                 </p:actionCell>

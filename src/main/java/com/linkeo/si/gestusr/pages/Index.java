@@ -7,13 +7,19 @@ package com.linkeo.si.gestusr.pages;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.commons.utils.Pair;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.beanutils.BeanComparator;
 import org.apache.commons.collections.ComparatorUtils;
+import org.apache.commons.lang.StringUtils;
+import org.apache.tapestry5.PropertyConduit;
 import org.apache.tapestry5.annotations.Import;
 import org.apache.tapestry5.annotations.InjectPage;
 import org.apache.tapestry5.annotations.Property;
@@ -26,9 +32,8 @@ import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.lang.annotation.Annotation;
+import java.util.*;
 
 /**
  * Start page of application testTapestry.
@@ -42,6 +47,9 @@ public class Index {
 
     @Inject
     private DeclarationService declarationService;
+
+    @Inject
+    private ActionService actionService;
 
     @Inject
     private SecurityService securityService;
@@ -101,28 +109,9 @@ public class Index {
     }
 
     public BeanModel<Declaration> getDeclarationInProgressAndBlockedModel() {
-        if (isUserUpdate()) {
-            return getDeclarationModelForUpdate();
-        } else {
-            return getDeclarationModel();
-        }
+        return getBlockedDeclarationModel();
     }
 
-    public List<Declaration> getListDeclarationsInProgress() {
-
-        List<Declaration> declarations;
-        if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
-            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
-            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS));
-        } else {
-            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS,
-                    securityService.getUserID(), null);
-            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
-                    securityService.getUserID(), null));
-        }
-        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateCreation")));
-        return declarations;
-    }
     public List<Declaration> getListDeclarationsInProgress() {
 
         List<Declaration> declarations;
@@ -140,18 +129,22 @@ public class Index {
     }
 
     public List<Declaration> getListDeclarationsInProgressAndBlocked() {
+        List<Declaration> list = getListDeclarationsInProgress();
+        List<Declaration> declarations = new ArrayList<>(list.size());
+        declarations.addAll(list);
 
-        List<Declaration> declarations;
-        if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
-            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
-            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS));
-        } else {
-            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS,
-                    securityService.getUserID(), null);
-            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
-                    securityService.getUserID(), null));
+        Iterator<Declaration> it = declarations.iterator();
+        while (it.hasNext()) {
+            Declaration d = it.next();
+            Long nb = actionService.countByQuery("" +
+                    "from Action " +
+                    "where dateDebut < '" + DateUtils.formatDate(DateUtils.addDays(DateUtils.truncate(new Date(), Calendar.DATE), -1), "yyyy-MM-dd") + "' " +
+                    "and etat = 'ERROR' " +
+                    "and idDeclaration = " + d.getId());
+            if (nb < 1) {
+                it.remove();
+            }
         }
-        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateCreation")));
         return declarations;
     }
 
@@ -184,6 +177,74 @@ public class Index {
         gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
                 GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement,
                 GestusrConstants.declarationJiraTicket, GestusrConstants.declarationType, GestusrConstants.action);
+        return gridDataBeanForValidationModel;
+    }
+
+    Pair<String,Date> retrieveActionBlocked(Declaration declaration) {
+        List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
+        String actionClass = null;
+        Date actionDate = null;
+        if (actions != null && ! actions.isEmpty()) {
+            for (Action action : actions) {
+                if (StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString())) {
+                    actionClass = StringUtils.removeStart(action.getType(), "com.linkeo.si.gestusr.actions.");
+                    actionDate = action.getDateDebut();
+                    break;
+                }
+            }
+        }
+        return new Pair<>(actionClass, actionDate);
+    }
+
+    private BeanModel<Declaration> getBlockedDeclarationModel() {
+        BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
+        gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
+        gridDataBeanForValidationModel.add(GestusrConstants.action, null);
+        gridDataBeanForValidationModel.add("actionBloquee", new PropertyConduit() {
+            @Override
+            public Object get(Object instance) {
+                return retrieveActionBlocked((Declaration)instance).getPair1();
+            }
+
+            @Override
+            public void set(Object instance, Object value) {
+                throw new RuntimeException("Unable to set property 'actionBloquee' for Declaration");
+            }
+
+            @Override
+            public Class getPropertyType() {
+                return String.class;
+            }
+
+            @Override
+            public <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
+                return null;
+            }
+        });
+        gridDataBeanForValidationModel.add("dateBloquee", new PropertyConduit() {
+            @Override
+            public Object get(Object instance) {
+                return retrieveActionBlocked((Declaration)instance).getPair2();
+            }
+
+            @Override
+            public void set(Object instance, Object value) {
+                throw new RuntimeException("Unable to set property 'dateBloquee' for Declaration");
+            }
+
+            @Override
+            public Class getPropertyType() {
+                return Date.class;
+            }
+
+            @Override
+            public <T extends Annotation> T getAnnotation(Class<T> annotationClass) {
+                return null;
+            }
+        });
+        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
+                GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation,
+                GestusrConstants.declarationJiraTicket, GestusrConstants.declarationType, "actionBloquee", "dateBloquee", GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 
@@ -252,6 +313,10 @@ public class Index {
     }
 
     Object onActionFromViewInProgressDeclaration(long id) {
+        return viewDeclaration(id, false);
+    }
+
+    Object onActionFromViewInProgressAndBlockedDeclaration(long id) {
         return viewDeclaration(id, false);
     }
 
