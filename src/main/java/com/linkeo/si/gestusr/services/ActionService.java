@@ -47,7 +47,7 @@ public class ActionService extends GenericDAO<Action> {
                 .setString("newState", newState)
                 .setString("message", action.getMessage())
                 .setString("idAction", String.valueOf(action.getId()));
-        if (updateDateTraitement) {
+        if (updateDateTraitement || action.getDateDebut() == null) {
             query.setCalendar("date", Calendar.getInstance());
         }
         int updatedEntities = query.executeUpdate();
