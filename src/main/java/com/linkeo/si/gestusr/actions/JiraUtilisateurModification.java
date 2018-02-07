@@ -58,18 +58,18 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
                     log.info(message);
                     result = true;
                 } else {
-                    message = "Error while executing JiraUtilisateur Update : result false of webservice";
+                    message = "update User in jira : failure: webservice response was 'false'";
                     log.error(message);
                     result = false;
                 }
                 log.info("le resultat d'execution de webservice est " + res);
             } catch (Exception e) {
-                message = "Error while executing JiraUtilisateur Update: exception when calling the webservice : " + e.getMessage();
+                message = "update User in jira : failure: exception when calling the webservice : " + e.getMessage();
                 log.error(message, e);
                 result = false;
             }
         } else {
-            message = "Error while executing JiraUtilisateur Update:  declaration with id = " + declaration.getId() + "not found";
+            message = "update User in jira : failure: declaration with id = " + declaration.getId() + "not found";
             log.error(message);
             result = false;
         }

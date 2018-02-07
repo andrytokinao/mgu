@@ -41,9 +41,11 @@ public class Action extends GenericEntity {
     @Column(name = "Date_traitement")
     private Date dateTraitement;
 
+    @Column(name = "Date_debut")
+    private Date dateDebut;
+
     @Column(name = "Id_declaration")
     private Long idDeclaration;
-
 
     @Override
     public Object getEntityId() {
@@ -120,5 +122,13 @@ public class Action extends GenericEntity {
 
     public void setDateTraitement(Date dateTraitement) {
         this.dateTraitement = dateTraitement;
+    }
+
+    public Date getDateDebut() {
+        return dateDebut;
+    }
+
+    public void setDateDebut(Date dateDebut) {
+        this.dateDebut = dateDebut;
     }
 }

@@ -100,7 +100,46 @@ public class Index {
         }
     }
 
+    public BeanModel<Declaration> getDeclarationInProgressAndBlockedModel() {
+        if (isUserUpdate()) {
+            return getDeclarationModelForUpdate();
+        } else {
+            return getDeclarationModel();
+        }
+    }
+
     public List<Declaration> getListDeclarationsInProgress() {
+
+        List<Declaration> declarations;
+        if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
+            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS));
+        } else {
+            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS,
+                    securityService.getUserID(), null);
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
+                    securityService.getUserID(), null));
+        }
+        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateCreation")));
+        return declarations;
+    }
+    public List<Declaration> getListDeclarationsInProgress() {
+
+        List<Declaration> declarations;
+        if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {
+            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS));
+        } else {
+            declarations = declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS,
+                    securityService.getUserID(), null);
+            declarations.addAll(declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.A_VALIDER,
+                    securityService.getUserID(), null));
+        }
+        Collections.sort(declarations, ComparatorUtils.reversedComparator(new BeanComparator("dateCreation")));
+        return declarations;
+    }
+
+    public List<Declaration> getListDeclarationsInProgressAndBlocked() {
 
         List<Declaration> declarations;
         if (securityService.isUserInRole("ROLE_CAN_VALIDATE")) {

@@ -70,6 +70,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
             criteria = criteria
                     .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, date));
         }
+
         criteria.addOrder(Order.desc(GestusrConstants.declarationDateCreation));
         return (List<Declaration>) criteria.list();
     }

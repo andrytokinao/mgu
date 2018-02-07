@@ -41,6 +41,7 @@ public class ActionService extends GenericDAO<Action> {
         hqlUpdate = "update Action a " +
                 "set a.etat = :newState, a.message = :message " +
                 (updateDateTraitement ? ", a.dateTraitement = :date " : "") +
+                (action.getDateDebut() == null ? ", a.dateDebut = :date " : "") +
                 "where a.id = :idAction ";
         Query query = getSession().createQuery(hqlUpdate)
                 .setString("newState", newState)

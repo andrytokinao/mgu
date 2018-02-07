@@ -59,19 +59,19 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                     log.info(message);
                     result = true;
                 } else {
-                    message = "Error while executing  JiraUtilisateur Creation : result false of webservice";
+                    message = "add User to jira : failure: webservice response was 'false'";
                     log.error(message);
                     result = false;
                 }
                 log.info("le resultat d'execution de webservice est " + res);
             } catch (Exception e) {
-                message = "Error while executing  JiraUtilisateur Creation: exception when calling the webservice : " + e.getMessage();
+                message = "add User to jira : failure: exception when calling the webservice : " + e.getMessage();
                 log.error(message, e);
                 result = false;
             }
 
         } else {
-            message = "Error while executing  JiraUtilisateur Creation:  declaration with id = " + declaration.getId() + "not found";
+            message = "add User to jira : failure: declaration with id = " + declaration.getId() + "not found";
             log.error(message);
             result = false;
         }
