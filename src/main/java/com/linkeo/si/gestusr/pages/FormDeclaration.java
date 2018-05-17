@@ -733,7 +733,7 @@ public class FormDeclaration {
 
     public void setSelectedJob(JobsList selectedJob) {
         this.selectedJob = selectedJob;
-        declarationDataBean.setJob(selectedJob.name());
+        declarationDataBean.setJob(selectedJob != null ? selectedJob.name() : null);
     }
 
     public JobsList getSelectedJob() {
