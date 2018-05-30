@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.utils.DeclarationState;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -44,6 +45,11 @@ public class DeclarationService extends GenericDAO<Declaration> {
         setPersistentClass(Declaration.class);
     }
 
+    public Declaration findById(Long id) {
+        return (Declaration) getSession().createCriteria(Declaration.class)
+                .add(Restrictions.idEq(id))
+                .uniqueResult();
+    }
 
     public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state) {
         return getDeclarations(type, state, null, null);

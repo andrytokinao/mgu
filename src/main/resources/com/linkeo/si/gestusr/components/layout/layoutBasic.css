@@ -666,7 +666,8 @@ table.listeInfos tr.info > td.longText {
 
 
 tr.ERROR {
-	background-color: palevioletred;
+	background-color: #e74c3c78;
+	font-weight: bold;
 }
 tr.DONE {
 	background-color: palegreen;

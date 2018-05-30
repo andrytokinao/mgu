@@ -82,8 +82,11 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                     try {
                         jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
                         userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
+                        if (userRemoved) {
+                            log.debug("Remove " + declaration.getUidUser() + " from job " + jobName);
+                        }
                     } catch (NameNotFoundException e) {
-                        log.error("Error while executing  LdapJobDeassociation: no job with Id " + jobName + " found in Ldap", e);
+                        log.error("Error while executing  LdapJobDeassociation: no job with Id " + jobName + " found in Ldap: " + e.getMessage());
                     }
                 }
                 if (!userRemoved) {
@@ -99,9 +102,12 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                                 log.debug("Remove " + declaration.getUidUser() + " from job " + jb.getLabel());
                             }
                         } catch (NameNotFoundException e) {
-                            log.error("Error while executing  LdapJobDeassociation: no job with Id " + jb + " found in Ldap", e);
+                            log.error("Error while executing  LdapJobDeassociation: no job with Id " + jb + " found in Ldap: " + e.getMessage());
                         }
                     }
+                }
+                if (!userRemoved) {
+                    log.warn("User " + declaration.getUidUser() + " was associated with no known job in our list");
                 }
 
                 log.debug("execute LdapJobDeassociation : success");

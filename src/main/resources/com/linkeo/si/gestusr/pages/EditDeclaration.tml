@@ -68,12 +68,12 @@
                         <dt>Etat</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(le ${declaration.dateTraitement})</t:if></dd>
                         <dt>Actions</dt>
                         <dd>
-                            <table class="listeInfos" style="width:auto!important;">
+                            <table class="listeInfos" style="width:auto!important; border-spacing: 2px; border-collapse: separate;">
                                 <thead>
-                                    <tr  class="info">
+                                    <tr class="info">
                                         <th style="width: auto !important;">type</th>
                                         <th style="width: 4em !important;">priorité</th>
-                                        <th style="width: 5em !important;">état</th>
+                                        <th style="width: 7em !important;">état</th>
                                         <th style="width: 10em !important;">date traitement</th>
                                         <th style="width: auto !important;">message</th>
                                     </tr>
@@ -81,8 +81,16 @@
                                 <tbody>
                                     <tr t:type="loop" t:source="getActions(declaration)" t:value="actionOfDeclaration"  class="info ${actionOfDeclaration.etat}">
                                         <td>${actionOfDeclaration.type}</td>
-                                        <td style="text-align: right !important;">${actionOfDeclaration.priorite}</td>
-                                        <td style="text-align: center !important;">${actionOfDeclaration.etat}</td>
+                                        <td style="text-align: right !important; padding-right:5px;">${actionOfDeclaration.priorite}</td>
+                                        <td style="text-align: left !important;">${actionOfDeclaration.etat}
+                                            <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
+                                                <t:if test="etatCanBeForced(actionOfDeclaration)">
+                                                    <t:actionlink context="[declaration.id,actionOfDeclaration.id]" t:id="forceToDoneManually">
+                                                        <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
+                                                    </t:actionlink>
+                                                </t:if>
+                                            </t:security.ifuserinrole>
+                                        </td>
                                         <td style="text-align: center !important;">${actionOfDeclaration.dateTraitement}</td>
                                         <td>${actionOfDeclaration.message}</td>
                                     </tr>

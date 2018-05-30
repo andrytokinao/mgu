@@ -35,7 +35,7 @@ public class ActionService extends GenericDAO<Action> {
         customInitDao();
     }
 
-    public void updateActionState(Action action, String newState) {
+    public int updateActionState(Action action, String newState) {
         String hqlUpdate;
         boolean updateDateTraitement = StringUtils.equalsIgnoreCase(newState, Actionstate.DONE.toString());
         hqlUpdate = "update Action a " +
@@ -51,6 +51,13 @@ public class ActionService extends GenericDAO<Action> {
             query.setCalendar("date", Calendar.getInstance());
         }
         int updatedEntities = query.executeUpdate();
+        return updatedEntities;
+    }
+
+    public Action findById(Long id) {
+        return (Action) getSession().createCriteria(Action.class)
+                .add(Restrictions.idEq(id))
+                .uniqueResult();
     }
 
     public List<Action> findAllActionsOfDeclaration(Declaration declaration) {

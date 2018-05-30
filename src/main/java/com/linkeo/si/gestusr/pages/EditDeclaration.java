@@ -74,20 +74,27 @@ public class EditDeclaration extends AbstractPage {
     }
 
     void onActivate() {
-        logger.info("Initialisation de la page editDeclaration");
-        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-        if (declaration != null) {
-            formDeclaration.setDonneesDeclaration(declaration.getDonnees());
-            if (declaration.getType().equals(TypeDeclaration.UPDATE.toString())) {
-                //Update ou départ
-                currentUser = peopleDao.findByUid(declaration.getUidUser());
+        logger.info("Initialisation de la page editDeclaration for declaration with id " + idDeclaration);
+        Declaration declaration = null;
+        if (idDeclaration != null) {
+            declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+            if (declaration != null) {
+                formDeclaration.setDonneesDeclaration(declaration.getDonnees());
+                if (declaration.getType().equals(TypeDeclaration.UPDATE.toString())) {
+                    //Update ou départ
+                    currentUser = peopleDao.findByUid(declaration.getUidUser());
+                }
+                Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+                DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                dateDepartLinkeo = declarationDataBean.getDateLeavingLinkeo();
+                uidResponsableOrRemplacant = declarationDataBean.getUidResponsableOrRemplacant();
+            } else {
+                throw new IllegalArgumentException("No declaration found for ID " + idDeclaration + ". Unable to proceed !");
             }
-            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
-            DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
-            dateDepartLinkeo = declarationDataBean.getDateLeavingLinkeo();
-            uidResponsableOrRemplacant = declarationDataBean.getUidResponsableOrRemplacant();
+            formDeclaration.setValidateFlag(true);
+        } else {
+            throw new IllegalArgumentException("No declaration ID was specified. Unable to proceed !");
         }
-        formDeclaration.setValidateFlag(true);
     }
 
     Long onPassivate() {
@@ -215,6 +222,38 @@ public class EditDeclaration extends AbstractPage {
     public FormDeclaration getFormDeclaration() {
         return formDeclaration;
     }
+
+    public boolean etatCanBeForced(Action action) {
+        return (action != null && StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString()));
+    }
+
+    Object onActionFromForceToDoneManually(long declarationId, long actionId) {
+        Action action = actionService.findById(actionId);
+        if (action == null) {
+            logger.error("No action found for id " + actionId);
+            return null;
+        }
+        action.setMessage("Manually processed." + (StringUtils.isNotBlank(action.getMessage()) ? " Was: " + action.getMessage() : ""));
+        action.setEtat(Actionstate.DONE.toString());
+        Date now = new Date();
+        action.setDateTraitement(now);
+        actionService.update(action);
+        logger.info("action with id " + actionId + " was updated: state=" + action.getEtat() + ", message=" + action.getMessage());
+
+        Declaration declaration = declarationService.findById(declarationId);
+        if (declaration != null) {
+            List<Action> unfinishedActions = actionService.findUnfinishedActionsOfDeclaration(declaration);
+            if (unfinishedActions != null && unfinishedActions.isEmpty()) {
+                declaration.setState(DeclarationState.TRAITEE.toString());
+                declaration.setDateTraitement(now);
+                declarationService.update(declaration);
+                logger.info("Declaration with id " + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
+            }
+        }
+
+        return this;
+    }
+
 
     public boolean isEditFlag() {
         return editFlag;
