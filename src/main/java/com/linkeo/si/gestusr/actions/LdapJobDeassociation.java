@@ -9,7 +9,6 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
-import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,38 +53,65 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
 
     @Override
     public void execute() {
-        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-        People p;
+        /*JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+        String jobName = jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString();*/
+
+        // deassociate from all actual jobs (in our known list)
+        actuallyExecute(null);
+    }
+
+    private void actuallyExecute(String jobName) {
+        People p = null;
+        Name fullDn = null;
         Jobs jobs;
-        String jobName = jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString();
-        if (StringUtils.isNotBlank(jobName)) {
+
+        try {
+            Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             try {
-                Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                try {
-
-                    p = peopleDao.findByUid(declaration.getUidUser());
-                    Name fullDn = peopleDao.buildFullDn(p.getUid());
-                    jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
-                    Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
-
-                    log.debug("execute LdapJobDeassociation : success");
-                    message = "LdapJobDeassociation : sucess";
-                    result = true;
-
-                } catch (NameNotFoundException e) {
-                    message = "Error while executing  LdapJobDeassociation: uid " + declaration.getUidUser() + " or job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString() + " not found in Ldap";
-                    log.error(message, e);
-                    result = false;
-                }
-
-            } catch (Exception e) {
-                message = "Error while executing  LdapJobDeassociation: " + e.getMessage();
+                p = peopleDao.findByUid(declaration.getUidUser());
+                fullDn = peopleDao.buildFullDn(p.getUid());
+            } catch (NameNotFoundException e) {
+                message = "Error while executing LdapJobDeassociation: uid " + declaration.getUidUser() + " not found in Ldap";
                 log.error(message, e);
                 result = false;
             }
-        } else {
-            message = "Error while executing LdapJobDeassociation: job should be mentioned";
-            log.error(message);
+
+            if (p != null && fullDn != null) {
+                boolean userRemoved = false;
+                if (StringUtils.isNotBlank(jobName)) {
+                    try {
+                        jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
+                        userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
+                    } catch (NameNotFoundException e) {
+                        log.error("Error while executing  LdapJobDeassociation: no job with Id " + jobName + " found in Ldap", e);
+                    }
+                }
+                if (!userRemoved) {
+                    for (JobsList jb : JobsList.values()) {
+                        try {
+                            // skip the one already checked
+                            if (StringUtils.isNotBlank(jobName) && StringUtils.equals(JobsList.valueOf(jobName).getLdapId(), jb.getLdapId())) {
+                                continue;
+                            }
+                            jobs = jobsDao.findByPrimaryKey(jb.getLdapId());
+                            userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
+                            if (userRemoved) {
+                                log.debug("Remove " + declaration.getUidUser() + " from job " + jb.getLabel());
+                            }
+                        } catch (NameNotFoundException e) {
+                            log.error("Error while executing  LdapJobDeassociation: no job with Id " + jb + " found in Ldap", e);
+                        }
+                    }
+                }
+
+                log.debug("execute LdapJobDeassociation : success");
+                message = "LdapJobDeassociation : sucess";
+                result = true;
+            }
+
+        } catch (Exception e) {
+            message = "Error while executing  LdapJobDeassociation: " + e.getMessage();
+            log.error(message, e);
             result = false;
         }
     }

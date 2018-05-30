@@ -629,15 +629,21 @@ public class Utils {
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
     }
 
-    public static void removeMember(LdapTemplate ldapTemplate, Jobs jobs, String buildFullDn) {
+    public static boolean removeMember(LdapTemplate ldapTemplate, Jobs jobs, String buildFullDn) {
         assert jobs != null;
+
+        boolean res = false;
+
         Name dn = buildDn(jobs.getCn());
 
         if (jobs.getMembers().contains(buildFullDn)) {
             ModificationItem member[] = new ModificationItem[1];
             member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
             ldapTemplate.modifyAttributes(dn, member);
+            res = true;
         }
+
+        return res;
     }
 
     private static Name buildDn(String cn) {
