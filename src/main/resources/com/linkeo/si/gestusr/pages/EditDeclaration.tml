@@ -85,7 +85,8 @@
                                         <td style="text-align: left !important;">${actionOfDeclaration.etat}
                                             <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
                                                 <t:if test="etatCanBeForced(actionOfDeclaration)">
-                                                    <t:actionlink context="[declaration.id,actionOfDeclaration.id]" t:id="forceToDoneManually">
+                                                    <t:actionlink context="[declaration.id,actionOfDeclaration.id]" t:id="forceToDoneManually"
+                                                                  t:mixins="Confirm" t:message="Cet action va être marquée traitée manuellement. Vous devez vous assurer que les opérations correspondantes sont effectuées. Confirmer ?">
                                                         <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
                                                     </t:actionlink>
                                                 </t:if>
