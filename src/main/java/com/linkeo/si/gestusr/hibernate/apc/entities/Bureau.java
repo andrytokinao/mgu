@@ -14,6 +14,7 @@ public class Bureau extends GenericEntity implements Serializable{
     private Integer idBureau;
     private String nomBureau;
     private Integer idResponsable;
+    private Integer idResponsableAdjoint;
     private Integer zone;
 
     @Id
@@ -46,6 +47,14 @@ public class Bureau extends GenericEntity implements Serializable{
     }
     public void setIdResponsable(final Integer idResponsable) {
         this.idResponsable = idResponsable;
+    }
+
+    @Column(name = "id_responsable_adjoint")
+    public Integer getIdResponsableAdjoint() {
+        return idResponsableAdjoint;
+    }
+    public void setIdResponsableAdjoint(final Integer idResponsableAdjoint) {
+        this.idResponsableAdjoint = idResponsableAdjoint;
     }
 
     @Basic

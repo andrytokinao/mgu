@@ -16,6 +16,12 @@
 	    </layout>
 	</appender>
 
+	<category name="com.linkeo.si.gestusr.hibernate.apc.dao" additivity="false">
+		<priority value="info"/>
+		<appender-ref ref="stdout"/>
+		<appender-ref ref="rolling"/>
+	</category>
+
 	<category name="com.linkeo.si" additivity="false">
 		<priority value="debug"/>
 		<appender-ref ref="stdout"/>

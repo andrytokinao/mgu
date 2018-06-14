@@ -11,8 +11,28 @@ import java.util.List;
  */
 @Entity
 @javax.persistence.Table(name = "zone", schema = "", catalog = "siapc")
-public class Zone extends GenericEntity implements Serializable{
+public class Zone extends GenericEntity implements Serializable {
     private Integer idZone;
+    private String nomZone;
+    private String intituleZoneCommercial;
+    private Byte isPme;
+    private Byte isTpe;
+    private Byte isAgence;
+    private Byte isIdep;
+    private Byte isCanada;
+    private Byte isMarqueBlanche;
+    private String destinataireRetoursProspection;
+    private String organisation;
+    private String canal;
+    private String prefixeCodeBouton;
+    private String prefixeNumeroContrat;
+    private String donneesTemplates;
+    private Integer timezoneOffset;
+    private String codeGed;
+    private Integer idResponsable;
+    private List<Commercial> commercials;
+    private Integer orgznisationId;
+    private Integer pays;
 
     @Id
     @GeneratedValue
@@ -25,8 +45,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.idZone = idZone;
     }
 
-    private String nomZone;
-
     @Basic
     @javax.persistence.Column(name = "nom_zone")
     public String getNomZone() {
@@ -36,8 +54,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setNomZone(String nomZone) {
         this.nomZone = nomZone;
     }
-
-    private String intituleZoneCommercial;
 
     @Basic
     @javax.persistence.Column(name = "intitule_zone_commercial")
@@ -49,8 +65,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.intituleZoneCommercial = intituleZoneCommercial;
     }
 
-    private Byte isPme;
-
     @Basic
     @javax.persistence.Column(name = "is_pme")
     public Byte getIsPme() {
@@ -60,8 +74,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setIsPme(Byte isPme) {
         this.isPme = isPme;
     }
-
-    private Byte isTpe;
 
     @Basic
     @javax.persistence.Column(name = "is_tpe")
@@ -73,8 +85,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.isTpe = isTpe;
     }
 
-    private Byte isAgence;
-
     @Basic
     @javax.persistence.Column(name = "is_agence")
     public Byte getIsAgence() {
@@ -84,8 +94,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setIsAgence(Byte isAgence) {
         this.isAgence = isAgence;
     }
-
-    private Byte isIdep;
 
     @Basic
     @javax.persistence.Column(name = "is_idep")
@@ -97,8 +105,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.isIdep = isIdep;
     }
 
-    private Byte isCanada;
-
     @Basic
     @javax.persistence.Column(name = "is_canada")
     public Byte getIsCanada() {
@@ -108,8 +114,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setIsCanada(Byte isCanada) {
         this.isCanada = isCanada;
     }
-
-    private Byte isMarqueBlanche;
 
     @Basic
     @javax.persistence.Column(name = "is_marque_blanche")
@@ -121,8 +125,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.isMarqueBlanche = isMarqueBlanche;
     }
 
-    private String destinataireRetoursProspection;
-
     @Basic
     @javax.persistence.Column(name = "destinataire_retours_prospection")
     public String getDestinataireRetoursProspection() {
@@ -132,8 +134,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setDestinataireRetoursProspection(String destinataireRetoursProspection) {
         this.destinataireRetoursProspection = destinataireRetoursProspection;
     }
-
-    private String organisation;
 
     @Basic
     @javax.persistence.Column(name = "organisation")
@@ -145,8 +145,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.organisation = organisation;
     }
 
-    private String canal;
-
     @Basic
     @javax.persistence.Column(name = "canal")
     public String getCanal() {
@@ -156,8 +154,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setCanal(String canal) {
         this.canal = canal;
     }
-
-    private String prefixeCodeBouton;
 
     @Basic
     @javax.persistence.Column(name = "prefixe_code_bouton")
@@ -169,8 +165,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.prefixeCodeBouton = prefixeCodeBouton;
     }
 
-    private String prefixeNumeroContrat;
-
     @Basic
     @javax.persistence.Column(name = "prefixe_numero_contrat")
     public String getPrefixeNumeroContrat() {
@@ -180,8 +174,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setPrefixeNumeroContrat(String prefixeNumeroContrat) {
         this.prefixeNumeroContrat = prefixeNumeroContrat;
     }
-
-    private String donneesTemplates;
 
     @Basic
     @javax.persistence.Column(name = "donnees_templates")
@@ -193,8 +185,6 @@ public class Zone extends GenericEntity implements Serializable{
         this.donneesTemplates = donneesTemplates;
     }
 
-    private Integer timezoneOffset;
-
     @Basic
     @javax.persistence.Column(name = "timezone_offset")
     public Integer getTimezoneOffset() {
@@ -204,8 +194,6 @@ public class Zone extends GenericEntity implements Serializable{
     public void setTimezoneOffset(Integer timezoneOffset) {
         this.timezoneOffset = timezoneOffset;
     }
-
-    private String codeGed;
 
     @Basic
     @javax.persistence.Column(name = "code_ged")
@@ -217,19 +205,16 @@ public class Zone extends GenericEntity implements Serializable{
         this.codeGed = codeGed;
     }
 
-    private Integer idResponsable;
-
     @Column(name = "id_responsable")
     public Integer getIdResponsable() {
         return idResponsable;
     }
+
     public void setIdResponsable(final Integer idResponsable) {
         this.idResponsable = idResponsable;
     }
 
-
-    private List<Commercial> commercials;
-    @OneToMany(mappedBy="zone", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "zone", fetch = FetchType.LAZY)
     public List<Commercial> getCommercials() {
         return commercials;
     }
@@ -238,15 +223,8 @@ public class Zone extends GenericEntity implements Serializable{
         this.commercials = commercials;
     }
 
-
-
-    private Integer orgznisationId;
-
-
-    private Integer pays;
-
     @Basic
-    @Column(name="id_organisation")
+    @Column(name = "id_organisation")
     public Integer getOrgznisationId() {
         return orgznisationId;
     }
@@ -256,13 +234,12 @@ public class Zone extends GenericEntity implements Serializable{
     }
 
 
-
-
     @Basic
-    @Column(name="id_pays ")
+    @Column(name = "id_pays ")
     public Integer getPays() {
         return pays;
     }
+
     public void setPays(Integer pays) {
         this.pays = pays;
     }

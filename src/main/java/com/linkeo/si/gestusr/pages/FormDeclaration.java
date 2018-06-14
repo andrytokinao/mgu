@@ -153,7 +153,7 @@ public class FormDeclaration {
     @Component(id = "weekOfRdv")
     private DateField weekOfRdv;
 
-	private static final List<String> OBSOLETE_ZONES = Arrays.asList(Zones.LinkeoCommerceZone2.toString(), Zones.LinkeoCommerceZoneTT.toString(),
+	public static final List<String> OBSOLETE_ZONES = Arrays.asList(Zones.LinkeoCommerceZone2.toString(), Zones.LinkeoCommerceZoneTT.toString(),
 			Zones.IdepAgenceLyon.toString(), Zones.IdepAgenceParis1.toString(), Zones.IdepAgenceParis2.toString(),
             Zones.LinkeoCommercePME.toString(), Zones.StrategieCommunicationMB.toString(), Zones.LinkeoCommerceGC.toString());
 

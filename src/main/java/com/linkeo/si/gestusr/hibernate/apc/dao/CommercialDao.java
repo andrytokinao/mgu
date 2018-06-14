@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import org.apache.commons.lang.StringUtils;
 import org.hibernate.Query;
 import org.hibernate.SessionFactory;
 import org.hibernate.classic.Session;
@@ -20,7 +21,6 @@ import java.util.List;
 public class CommercialDao extends GenericDAO<Commercial> {
 
     public CommercialDao() {
-
     }
 
     @Autowired
@@ -132,5 +132,27 @@ public class CommercialDao extends GenericDAO<Commercial> {
         }
 
         return (List<Commercial>) query1.list();
+    }
+
+
+    protected String queryStringForFindByPropertyIn(final String propertyName, final String additionalCondition) {
+        return "from " + getPersistentClass().getSimpleName() + " " +
+                "where " + propertyName + " in (:values) " +
+                (StringUtils.isNotBlank(additionalCondition) ? " and " + additionalCondition : "");
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Commercial> findByPropertyIn(String propertyName, List<? extends Object> values) {
+        log.debug("finding " + getPersistentClass().getSimpleName() + " instance with property: " + propertyName + ", value in " + values);
+        try {
+            Session session = getHibernateTemplate().getSessionFactory().getCurrentSession();
+            String query = queryStringForFindByPropertyIn(propertyName, getDefaultAdditionalCondition());
+            return session.createQuery(query)
+                    .setParameterList("values", values)
+                    .list();
+        } catch (RuntimeException re) {
+            log.error("find by property in list failed", re);
+            throw re;
+        }
     }
 }

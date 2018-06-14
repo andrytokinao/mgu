@@ -223,8 +223,11 @@ public class EditDeclaration extends AbstractPage {
         return formDeclaration;
     }
 
-    public boolean etatCanBeForced(Action action) {
+    public boolean actionEtatCanBeForced(Action action) {
         return (action != null && StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString()));
+    }
+    public boolean declarationEtatCanBeForced(Declaration declaration) {
+        return (declaration != null && !DeclarationState.TRAITEE.toString().equals(declaration.getState()));
     }
 
     Object onActionFromForceToDoneManually(long declarationId, long actionId) {
@@ -249,6 +252,32 @@ public class EditDeclaration extends AbstractPage {
                 declarationService.update(declaration);
                 logger.info("Declaration with id " + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
             }
+        }
+
+        return this;
+    }
+
+    Object onActionFromForceDeclarationToDoneManually(long declarationId) {
+        Date now = new Date();
+        Declaration declaration = declarationService.findById(declarationId);
+        if (declaration != null) {
+            List<Action> unfinishedActions = actionService.findUnfinishedActionsOfDeclaration(declaration);
+            if (unfinishedActions != null && !unfinishedActions.isEmpty()) {
+                for (Action action : unfinishedActions) {
+                    action.setMessage("Manually processed." + (StringUtils.isNotBlank(action.getMessage()) ? " Was: " + action.getMessage() : ""));
+                    action.setEtat(Actionstate.DONE.toString());
+                    action.setDateTraitement(now);
+                    actionService.update(action);
+                    logger.info("Action with id " + action.getId() + " was updated: state=" + action.getEtat() + ", message=" + action.getMessage());
+                }
+            }
+            declaration.setState(DeclarationState.TRAITEE.toString());
+            declaration.setDateTraitement(now);
+            declarationService.update(declaration);
+            logger.info("Declaration with id " + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
+        } else {
+            logger.error("No declaration found for id " + idDeclaration);
+            return null;
         }
 
         return this;

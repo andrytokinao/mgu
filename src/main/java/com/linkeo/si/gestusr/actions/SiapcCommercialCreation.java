@@ -104,7 +104,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         if (commercial.getBureau() != null) {
                             Bureau b = bureauDao.findById(commercial.getBureau());
                             if (b != null) {
-                                if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
+                                if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE) || jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
                                     bureauToUpdate = b;
                                 } else {
                                     commercial.setCds(b.getIdResponsable());
@@ -129,7 +129,11 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         commercialDao.save(commercial);
                         log.debug("Saved into database " + commercial);
                         if (bureauToUpdate != null) {
-                            bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
+                            if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
+                                bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
+                            } else if (jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
+                                bureauToUpdate.setIdResponsableAdjoint(commercial.getIdCommercial());
+                            }
                             bureauDao.save(bureauToUpdate);
                             log.debug("Updated " + bureauToUpdate);
                         }

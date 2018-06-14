@@ -81,9 +81,9 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                         JobsList jobByName = JobsList.valueOf(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
 
 	                    // cds
-	                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
+	                    String idCDS = jsonObject.optString(GestusrConstants.declarationDataBeanIdCDS);
                         final Integer prevIdCds = commercial.getCds();
-	                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
+	                    if (StringUtils.isBlank(idCDS) || !StringUtils.isNumeric(idCDS)) {
                             commercial.setCds(null);
                         } else {
                             commercial.setCds(Integer.parseInt(idCDS));
@@ -93,9 +93,9 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 	                        commercial.setDateChangementCds(dateChangement);
                         }
 
-                        String idBureau = jsonObject.getString(GestusrConstants.declarationDataBeanIdBureau);
+                        String idBureau = jsonObject.optString(GestusrConstants.declarationDataBeanIdBureau);
                         final Integer prevIdBureau = commercial.getBureau();
-	                    if (idBureau == null || !StringUtils.isNumeric(idBureau)) {
+	                    if (StringUtils.isBlank(idBureau ) || !StringUtils.isNumeric(idBureau)) {
                             commercial.setBureau(null);
                             commercial.setCds(null);
                         } else {
@@ -139,6 +139,10 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                                 if (b != null) {
                                     if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
                                         b.setIdResponsable(commercial.getIdCommercial());
+                                        bureauDao.save(b);
+                                        log.debug("Updated " + b);
+                                    } else if (jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
+                                        b.setIdResponsableAdjoint(commercial.getIdCommercial());
                                         bureauDao.save(b);
                                         log.debug("Updated " + b);
                                     } else {

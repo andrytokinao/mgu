@@ -187,6 +187,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
                 (StringUtils.isNotBlank(additionalCondition) ? " and " + additionalCondition : "");
     }
 
+
     @SuppressWarnings("unchecked")
     public List<T> findByProperty(String propertyName, Object value) {
         log.debug("finding " + getPersistentClass().getSimpleName() + " instance with property: " + propertyName + ", value: " + value);
@@ -204,6 +205,7 @@ public abstract class GenericDAO<T extends GenericEntity> extends HibernateDaoSu
             throw re;
         }
     }
+
 
     public boolean existsByProperty(String propertyName, Object value) {
         log.debug("checks whether " + getPersistentClass().getSimpleName() + " instance with property: " + propertyName + ", value: " + value + " exists or not");

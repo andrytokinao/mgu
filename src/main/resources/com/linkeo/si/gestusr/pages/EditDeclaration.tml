@@ -65,7 +65,16 @@
                         <dt>Création</dt> <dd>le ${declaration.dateCreation} par ${declaration.uidCreateur}</dd>
                         <dt>Type</dt> <dd>${declaration.type}</dd>
                         <dt>uid</dt> <dd>${declaration.uidUser}</dd>
-                        <dt>Etat</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(le ${declaration.dateTraitement})</t:if></dd>
+                        <dt>Etat</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(le ${declaration.dateTraitement})</t:if>
+                            <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
+                                <t:if test="declarationEtatCanBeForced(declaration)">
+                                    <t:actionlink context="declaration.id" t:id="forceDeclarationToDoneManually"
+                                                  t:mixins="Confirm" t:message="Toutes les actions non terminées de cette déclaration vont être marquées traitée manuellement. Vous devez vous assurer que les opérations correspondantes sont effectuées. Confirmer ?">
+                                        <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
+                                    </t:actionlink>
+                                </t:if>
+                            </t:security.ifuserinrole>
+                            </dd>
                         <dt>Actions</dt>
                         <dd>
                             <table class="listeInfos" style="width:auto!important; border-spacing: 2px; border-collapse: separate;">
@@ -84,9 +93,9 @@
                                         <td style="text-align: right !important; padding-right:5px;">${actionOfDeclaration.priorite}</td>
                                         <td style="text-align: left !important;">${actionOfDeclaration.etat}
                                             <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
-                                                <t:if test="etatCanBeForced(actionOfDeclaration)">
+                                                <t:if test="actionEtatCanBeForced(actionOfDeclaration)">
                                                     <t:actionlink context="[declaration.id,actionOfDeclaration.id]" t:id="forceToDoneManually"
-                                                                  t:mixins="Confirm" t:message="Cet action va être marquée traitée manuellement. Vous devez vous assurer que les opérations correspondantes sont effectuées. Confirmer ?">
+                                                                  t:mixins="Confirm" t:message="Cette action va être marquée traitée manuellement. Vous devez vous assurer que les opérations correspondantes sont effectuées. Confirmer ?">
                                                         <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
                                                     </t:actionlink>
                                                 </t:if>

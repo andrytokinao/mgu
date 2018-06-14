@@ -13,7 +13,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class ZoneDao extends GenericDAO<Zone> {
-
     @Autowired
     public ZoneDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
         super.setSessionFactory(sessionFactory);

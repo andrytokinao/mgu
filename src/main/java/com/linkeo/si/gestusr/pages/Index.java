@@ -339,6 +339,16 @@ public class Index {
     private Scheduler quartzScheduler;
 
     public void onFireJobsNow() {
+        try {
+            if (!quartzScheduler.isStarted() || quartzScheduler.isShutdown() || quartzScheduler.isInStandbyMode()) {
+                logger.debug("Scheduler is not available. Ignoring request.");
+                return;
+            }
+        } catch (SchedulerException e) {
+            logger.error("Error when accessing QuartzScheduler state", e);
+            return;
+        }
+
         for (String name : Arrays.asList("runCheckDelayedActions", "runModifyState", "runExecuteAction")) {
             try {
                 quartzScheduler.triggerJobWithVolatileTrigger(name, null);
