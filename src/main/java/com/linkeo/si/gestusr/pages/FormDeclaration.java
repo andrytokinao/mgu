@@ -434,6 +434,9 @@ public class FormDeclaration {
                 if (commercialUser != null) {
                     selectedZone = zoneDao.findById(commercialUser.getZone());
                     declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                    if (commercialUser.getBureau() != null) {
+                        selectedBureau = bureauDao.findById(commercialUser.getBureau());
+                    }
                     if (selectedBureau != null) {
                         declarationDataBean.setBureau(selectedBureau.getIdBureau().toString());
                     }
