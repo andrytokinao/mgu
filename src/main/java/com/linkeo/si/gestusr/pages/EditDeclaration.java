@@ -55,7 +55,8 @@ public class EditDeclaration extends AbstractPage {
     private FormDeclaration formDeclaration;
 
     @SessionState
-    private boolean editFlag;
+    private Boolean editFlag;
+    private boolean editFlagExists;
 
     @Inject
     protected OrganisationDao organisationDao;
@@ -67,6 +68,9 @@ public class EditDeclaration extends AbstractPage {
     private String uidResponsableOrRemplacant;
 
     void setupRender() {
+        if (!editFlagExists) {
+            throw new IllegalStateException("Direct access to this page is not allowed. Please go to index page first.");
+        }
         if (currentUser != null) {
             formDeclaration.setUpdateFlag(true);
             formDeclaration.setUser(currentUser);

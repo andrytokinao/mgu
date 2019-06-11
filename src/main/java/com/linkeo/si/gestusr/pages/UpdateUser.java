@@ -49,7 +49,8 @@ public class UpdateUser extends AbstractPage {
     private FormDeclaration formDeclaration;
 
     @SessionState
-    private boolean editFlag;
+    private Boolean editFlag;
+    private boolean editFlagExists;
 
     void setupRender() {
         if (currentUser != null) {

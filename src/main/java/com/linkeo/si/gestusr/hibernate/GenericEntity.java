@@ -24,4 +24,8 @@ public abstract class GenericEntity {
      */
     @Transient
     public abstract Object getEntityId();
+
+    public String toString() {
+        return this.getEntityName() + "#" + this.getEntityId();
+    }
 }

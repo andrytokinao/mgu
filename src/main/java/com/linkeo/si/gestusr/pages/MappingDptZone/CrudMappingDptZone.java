@@ -3,7 +3,6 @@ package com.linkeo.si.gestusr.pages.MappingDptZone;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmMappingDptZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmMappingDptZone;
 import org.apache.commons.beanutils.BeanComparator;
-import org.apache.commons.collections.ComparatorUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.annotations.Import;
@@ -42,7 +41,7 @@ public class CrudMappingDptZone {
     private Messages messages;
 
     void setupRender() {
-        mappingList = crmMappingDptZoneDao.findAll();
+        mappingList = crmMappingDptZoneDao.findAllByNullZoneOrNullCodeDepartement();
         Collections.sort(mappingList, new BeanComparator("codeDepartement"));
     }
 

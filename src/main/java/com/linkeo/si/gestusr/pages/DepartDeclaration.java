@@ -65,7 +65,8 @@ public class DepartDeclaration extends AbstractPage {
     private CommercialDao commercialDao;
 
     @SessionState
-    private boolean editFlag;
+    private Boolean editFlag;
+    private boolean editFlagExists;
 
     void setupRender() {
         if (currentUser != null) {

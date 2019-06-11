@@ -1,8 +1,6 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
-import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmMappingDptZone;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -10,7 +8,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.persistence.PostUpdate;
 import java.util.List;
 
 /**
@@ -48,6 +45,16 @@ public class CrmMappingDptZoneDao extends GenericDAO<CrmMappingDptZone> {
             return (CrmMappingDptZone) getHibernateTemplate().get("com.linkeo.si.gestusr.hibernate.apc.entities.CrmMappingDptZone", id);
         } catch (DataAccessException re) {
             log.error("findById failed", re);
+            throw re;
+        }
+    }
+
+    public List<CrmMappingDptZone> findAllByNullZoneOrNullCodeDepartement() {
+        log.debug("finding all CrmMappingDptZone instances, without null zone or codeDepartement");
+        try {
+            return getHibernateTemplate().find(queryForFindAll("(codeDepartement is not null and zone is not null)"));
+        } catch (RuntimeException re) {
+            log.error("findAllByNullZoneOrNullCodeDepartement failed", re);
             throw re;
         }
     }

@@ -119,7 +119,7 @@
                                         <t:label for="selectedZone">${message:zone} *</t:label>
                                     </td>
                                     <td>
-                                        <t:if test="!updateFlag">
+                                        <!--t:if test="!updateFlag" -->
                                             <t:if test="zoneEditable">
                                                 <select t:type="select" t:id="selectedZone" t:model="zoneModel"
                                                         t:value="selectedZone" t:encoder="zoneEncoder"
@@ -128,7 +128,7 @@
                                                         t:blankLabel="literal:Sélectionnez une région"
                                                         t:validate="required"/>
 
-                                            </t:if>
+                                            <!-- /t:if -->
                                         </t:if>
                                         <t:if test="!zoneEditable">
                                             <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"

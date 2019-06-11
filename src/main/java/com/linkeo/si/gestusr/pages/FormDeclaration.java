@@ -85,7 +85,8 @@ public class FormDeclaration {
 
     @SessionState
     @Property
-    private boolean editFlag;
+    private Boolean editFlag;
+    private boolean editFlagExists;
 
     private boolean updateFlag = false;
 
@@ -158,6 +159,12 @@ public class FormDeclaration {
             Zones.LinkeoCommercePME.toString(), Zones.StrategieCommunicationMB.toString(), Zones.LinkeoCommerceGC.toString());
 
     void setupRender() {
+        if (!editFlagExists) {
+            logger.debug("editFlag not set yet => setting value to " + updateFlag);
+            editFlag = updateFlag;
+        }
+
+        logger.debug("editFlag:" + editFlag + ", updateFlag:" + updateFlag);
 
         allJobs = new ArrayList<>();
 
@@ -248,7 +255,11 @@ public class FormDeclaration {
                     this.zones.addAll(zones);
                 }
 
-                bureaux = bureauDao.findByProperty("zone", selectedZone.getIdZone());
+                if (selectedZone != null) {
+                    bureaux = bureauDao.findByProperty("zone", selectedZone.getIdZone());
+                } else {
+                    bureaux = new ArrayList<>(0);
+                }
                 String idCDS = declarationDataBean.getIdCDS();
                 if (idCDS != null && !idCDS.isEmpty()) {
                     selectedCDS = commercialDao.findById(Integer.parseInt(idCDS));
@@ -433,6 +444,7 @@ public class FormDeclaration {
                 }
                 if (commercialUser != null) {
                     selectedZone = zoneDao.findById(commercialUser.getZone());
+                    findCDSandCDZforZone(selectedZone);
                     declarationDataBean.setZone(selectedZone.getIdZone().toString());
                     if (commercialUser.getBureau() != null) {
                         selectedBureau = bureauDao.findById(commercialUser.getBureau());
@@ -662,7 +674,7 @@ public class FormDeclaration {
     }
 
     public boolean isZoneEditable() {
-        if (!editFlag || updateFlag) {
+        if (!editFlag) {
             return false;
         }
         JobsList userJob = getJobsList();
@@ -691,7 +703,7 @@ public class FormDeclaration {
     }
 
     public boolean isDReditable(){
-        if (!editFlag || updateFlag) {
+        if (!editFlag) {
             return false;
         }
         JobsList userJob = getJobsList();
@@ -700,7 +712,7 @@ public class FormDeclaration {
     }
 
     public boolean isRDeditable(){
-        if (!editFlag || updateFlag) {
+        if (!editFlag) {
             return false;
         }
         JobsList userJob = getJobsList();

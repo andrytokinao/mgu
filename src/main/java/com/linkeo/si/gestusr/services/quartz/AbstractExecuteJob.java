@@ -14,6 +14,7 @@ import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
+import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.quartz.*;
@@ -51,6 +52,12 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                     try {
                         MDC.put("declaration", declaration.getId().toString());
                         log.info("Begin processing Declaration#" + declaration.getId());
+
+                        // in dev and it envs, avoid to process oldest pending declarations
+                        if (!CoreUtils.isEnvProd() && declaration.getDateCreation() != null && declaration.getDateCreation().before(DateUtils.addDays(new Date(), -7))) {
+                            log.info("Env is not prod and declaration was created more than 7 days ago. Skipping.");
+                            continue;
+                        }
 
                         List<Action> actions = actionService.findUnfinishedActionsOfDeclaration(declaration);
                         int compteur = 0;

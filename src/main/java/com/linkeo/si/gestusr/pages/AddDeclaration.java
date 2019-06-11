@@ -32,7 +32,8 @@ public class AddDeclaration extends AbstractPage {
     private FormDeclaration formDeclaration;
 
     @SessionState
-    private boolean editFlag;
+    private Boolean editFlag;
+    private boolean editFlagExists;
 
     void setupRender() {
         editFlag = true;
