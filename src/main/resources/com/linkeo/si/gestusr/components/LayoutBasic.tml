@@ -62,6 +62,7 @@
 			Linkeo.com S.A. - (c) ${currentYear}
 			<t:if negate="true" test="execEnvIsProd">
 	       		 - <span id="exec-env" class="exec-env ${execEnv}">[${execEnv}]</span>
+				 - <span class="app-version">v${appVersion}</span>
 	       	</t:if>
 		</div>
 	</div>
