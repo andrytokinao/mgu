@@ -312,6 +312,11 @@ a#deconnexion:hover {
 	font-weight: bold;
 }
 
+#app-version {
+	color: #496B3B;
+	font-weight: bold;
+}
+
 /***********************************************************************/
 	/* Contenu de la page */
 #page {

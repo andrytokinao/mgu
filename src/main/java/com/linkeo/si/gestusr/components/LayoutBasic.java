@@ -144,4 +144,8 @@ public class LayoutBasic {
 	public String getRenderedPage() {
 		return resources.getPageName();
 	}
+
+	public String getAppVersion() {
+		return "1.2.0"; //versionHolder.getAppVersion();
+	}
 }
