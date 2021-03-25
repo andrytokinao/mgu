@@ -3,6 +3,7 @@ package com.linkeo.si.gestusr.components;
 
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
+import com.linkeo.si.gestusr.utils.MguVersionHolder;
 import com.linkeo.si.utils.date.DateUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.Asset;
@@ -76,6 +77,9 @@ public class LayoutBasic {
 	@Inject
 	private SecurityService securityService;
 
+	@Inject
+	private MguVersionHolder versionHolder;
+
 	@AfterRender
 	void afterRender() {
 	//	renderSupport.addScript(String.format("new NavBarLoading('%s');", loadingImage.toClientURL()));
@@ -146,6 +150,6 @@ public class LayoutBasic {
 	}
 
 	public String getAppVersion() {
-		return "1.2.0"; //versionHolder.getAppVersion();
+		return versionHolder.getAppVersion();
 	}
 }
