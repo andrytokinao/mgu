@@ -194,7 +194,7 @@ public class EditDeclaration extends AbstractPage {
 
                 setLoginExist(Utils.existlogin(declarationService, declarationDataBean.getLoginLinkeo()));
                 setEmailExist(Utils.existMail(declarationService, declarationDataBean.getLinkeoMail()));
-                setUIDExist(Utils.existUID(declarationService, peopleDao, declaration.getUidUser()));
+                setUIDExist(Utils.existUID(declarationService, peopleDao, declarationDataBean.getUidUser()));
                 String checkUser = Utils.existUserLinkeo(declarationService, crmUtilisateurDao, declarationDataBean.getFirstName(), declarationDataBean.getLastName());
                 setExistingUser(checkUser != null && !createExistingUser);
 
