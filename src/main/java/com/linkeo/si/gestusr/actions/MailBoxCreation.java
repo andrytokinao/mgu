@@ -28,7 +28,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPassword};
+    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLoginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -61,7 +61,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
     @Override
     public void execute() {
 
-        if (CoreUtils.isEnvProd()) {
+        //if (CoreUtils.isEnvProd()) {
             //Création du compte mail uniquement en prod
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
@@ -72,6 +72,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                     String email = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
+                    String login = jsonObject.get(GestusrConstants.declarationDataBeanLoginLinkeo).toString();
 
                     //TODO Code Specifique Commercial : il faudra pouvoir trouver les groupes optimail en fonction du job
                     List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", people.getUid());
@@ -86,7 +87,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     }
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                    String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password);
+                    String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password, login);
                     if (msgReturn == null) {
                         //TODO supprimer l'envoi du mail quand le service d'ajout aux groupes sera en place dans Optimail
                         String sender;
@@ -118,8 +119,8 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 log.error(message);
                 result = false;
             }
-        } else {
+        /*} else {
             result = true;
-        }
+        }*/
     }
 }
