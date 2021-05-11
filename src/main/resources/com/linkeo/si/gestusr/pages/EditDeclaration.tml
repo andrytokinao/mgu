@@ -1,11 +1,48 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
                title="Visualisation d'une déclaration" subTitle="Visualiser les informations d'une déclaration">
+    <style>
+        #existing li {
+            margin-left: 30px !important;
+            margin-right: 30px;
+            height: 40px !important;
+        }
+
+        #existing input[type=text] {
+            height: 18px !important;
+            padding: .25rem .5rem !important;
+            margin: 0 10px;
+        }
+
+        #existing td {
+            padding: 10px;
+        }
+
+        .choice pagelink {
+            margin: 0 1em !important;
+        }
+
+        #existing input[type=checkbox] {
+            margin: 0;
+        }
+
+        .error-message {
+            color: red;
+        }
+    </style>
 
     <div class="main">
         <div class="section">
             <form t:id="editDeclarationsform">
-                <t:errors/>
                 <table style="min-width: 75%;">
+
+                    <t:if test="hasError">
+                        <h3 class="text-error">${message:validation.error}</h3>
+                    </t:if>
+
+                    <br />
+                    <br />
+                    <br />
+
                     <tr>
                         <td>
                             <t:FormDeclaration t:id="formDeclaration"/>
@@ -43,14 +80,118 @@
                             </td>
                         </tr>
                     </t:if>
+
+                    <t:if test="hasError">
+                        <tr>
+                            <td>
+                                <div class="t-error" id="existing">
+                                    <div class="t-banner">${message:error.title}</div>
+                                    <table>
+                                        <t:if test="existingUser">
+                                            <tr>
+                                                <td class="error-message">${message:existing.user.title}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="['user', formDeclaration.declarationDataBean.uidUser]">
+                                                        ${message:view.user.label}
+                                                    </t:pagelink>
+                                                </td>
+                                                <td><span class="input"><t:checkBox t:id="createExistingUser"
+                                                                                    t:value="createExistingUser"
+                                                                                    autocomplete="off"/></span>
+                                                    ${message:checkbox.create.existing.user}
+                                                </td>
+
+                                            </tr>
+                                        </t:if>
+
+                                        <t:if test="emailExist">
+                                            <tr>
+                                                <td class="error-message">${message:existing.mail.title}
+                                                    <b>${formDeclaration.declarationDataBean.linkeoMail}</b> ${message:existe.deja}
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:mail.proposition.title}</span>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="linkeoEmailPrefixe" t:value="linkeoEmailPrefixe"
+                                                                 size="50"/>
+                                                </td>
+                                                <td>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="['mail', formDeclaration.declarationDataBean.linkeoMail]">
+                                                        ${message:view.mail.label}
+                                                    </t:pagelink>
+                                                </td>
+                                            </tr>
+                                        </t:if>
+
+
+                                        <t:if test="UIDExist">
+                                            <tr>
+                                                <td class="error-message">${message:existing.uid.title}
+                                                    <b>${formDeclaration.declarationDataBean.uidUser}</b> ${message:existe.deja}
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:uid.proposition.title}</span>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="linkeoUIDPrefixe" t:value="linkeoUIDPrefixe"
+                                                                 size="50"/>
+                                                </td>
+                                                <td>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="['uid', formDeclaration.declarationDataBean.uidUser]">
+                                                        ${message:view.user.label}
+                                                    </t:pagelink>
+                                                </td>
+                                            </tr>
+                                        </t:if>
+
+                                        <t:if test="loginExist">
+                                            <tr>
+                                                <td class="error-message">${message:existing.login.title}
+                                                    <b>${formDeclaration.declarationDataBean.loginLinkeo}</b> ${message:existe.deja}
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:login.proposition.title}</span>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="linkeoLoginPrefixe" t:value="linkeoLoginPrefixe"
+                                                                 size="50"/>
+                                                </td>
+                                                <td>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="['login', formDeclaration.declarationDataBean.loginLinkeo]">
+                                                        ${message:view.mail.label}
+                                                    </t:pagelink>
+                                                </td>
+                                            </tr>
+                                        </t:if>
+
+                                    </table>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </t:if>
+
                     <tr>
                         <td style="padding: 2em;">
                             <t:if test="editFlag">
-                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType" class="btn-info" style="margin-right: 1em;" />
-                                <input type="submit" value="${message:button_validate}" t:id="validateSubmitType" class="btn-success" style="margin-right: 1em;"
-                                       t:mixins="Confirm" t:message="Confirmer la validation ?"/>
+                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType"
+                                       class="btn-info" style="margin-right: 1em;"/>
+                                <input type="button" value="${message:button_validate}" t:id="validateSubmitType"
+                                       class="btn-success" style="margin-right: 1em;"
+                                       onclick="verify()"/>
                             </t:if>
-                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL" class="btn-warning" style="margin-right: 1em;"/>
+                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL"
+                                   class="btn-warning" style="margin-right: 1em;"/>
                         </td>
                     </tr>
                 </table>
@@ -112,6 +253,31 @@
             </t:if>
         </t:if>
         </t:security.ifuserinrole>
+        <script type="text/javascript">
+            var message = "";
+
+            function verify() {
+                //if (jQuery("#uselinkeoEmailPrefixe").is(':checked') || jQuery("#uselinkeoLoginPrefixe").is(':checked') || jQuery("#uselinkeoUIDPrefixe").is(':checked')) {
+                var linkeoEmailPrefixe = jQuery('#linkeoEmailPrefixe').attr("value");
+                var linkeoLoginPrefixe = jQuery('#linkeoLoginPrefixe').attr("value");
+                var linkeoUIDPrefixe = jQuery('#linkeoUIDPrefixe').attr("value");
+
+                message += linkeoEmailPrefixe != undefined ? ' adresse email: ' + linkeoEmailPrefixe : '';
+                message += linkeoLoginPrefixe != undefined ? ' login email: ' + linkeoLoginPrefixe : '';
+                message += linkeoUIDPrefixe != undefined ? ' uid: ' + linkeoUIDPrefixe : '';
+
+                if (message != "") {
+                    message = "Etes-vous certain de vouloir créer l’utilisateur avec les valeurs suivantes:" + message;
+                    if (confirm(message)) {
+                        jQuery("#editDeclarationsform").submit();
+                    }
+                } else {
+                    if (confirm("Confirmer la validation ?") == true) {
+                        jQuery("#editDeclarationsform").submit();
+                    }
+                }
+            }
+        </script>
 
     </div>
 </t:layoutBasic>
