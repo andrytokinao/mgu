@@ -20,22 +20,22 @@ public class UtilsTest {
 	@Test
 	public void testGenerateUid() throws Exception {
 		SpecificPeopleDao peopleDao = new SpecificPeopleDao();
-		assertEquals("Unexpected uid", "dvador", Utils.generateUid(peopleDao, "Dark", "Vador"));
+		assertEquals("Unexpected uid", "dvador", Utils.generateUid( "Dark", "Vador"));
 
 		peopleDao.addToExistingUids("dvador");
-		assertEquals("Unexpected uid", "davador", Utils.generateUid(peopleDao, "Dark", "Vador"));
+		assertEquals("Unexpected uid", "davador", Utils.generateUid("Dark", "Vador"));
 
 		peopleDao.addToExistingUids("davador", "darvador");
-		assertEquals("Unexpected uid", "darkvador", Utils.generateUid(peopleDao, "Dark", "Vador"));
+		assertEquals("Unexpected uid", "darkvador", Utils.generateUid( "Dark", "Vador"));
 
 		peopleDao.addToExistingUids("darkvador");
-		assertEquals("Unexpected uid", "dvador2", Utils.generateUid(peopleDao, "Dark", "Vador"));
+		assertEquals("Unexpected uid", "dvador2", Utils.generateUid("Dark", "Vador"));
 
 		peopleDao.clearExistingUids();
-		assertEquals("Unexpected uid", "dsvador", Utils.generateUid(peopleDao, "Dark", "S. Vador"));
-		assertEquals("Unexpected uid", "dvador", Utils.generateUid(peopleDao, "Dark", "V'ador"));
-		assertEquals("Unexpected uid", "dvaadore", Utils.generateUid(peopleDao, "Dark", "Vâàdôré"));
-		assertEquals("Unexpected uid", "dv294", Utils.generateUid(peopleDao, "Dark", "V2*9+4=$"));
+		assertEquals("Unexpected uid", "dsvador", Utils.generateUid("Dark", "S. Vador"));
+		assertEquals("Unexpected uid", "dvador", Utils.generateUid("Dark", "V'ador"));
+		assertEquals("Unexpected uid", "dvaadore", Utils.generateUid( "Dark", "Vâàdôré"));
+		assertEquals("Unexpected uid", "dv294", Utils.generateUid( "Dark", "V2*9+4=$"));
 	}
 
 	@Test
