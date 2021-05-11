@@ -67,12 +67,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                     String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim();
                     if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                        String uid = Utils.generateUid(peopleDao, firstName, lastName);
-                        declaration.setUidUser(uid);
-                        declarationService.update(declaration);
-                        declarationService.getHibernateTemplate().flush();
-
-                        p.setUid(uid.toLowerCase());
+                        p.setUid(declaration.getUidUser().toLowerCase());
                         p.setDisplayName(firstName + " " + lastName);
                         p.setLastName(lastName);
                         p.setFirstName(firstName);
