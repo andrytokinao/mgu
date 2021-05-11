@@ -65,10 +65,13 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
                 message = "Add email in ldap for uid=" + p.getUid();
                 log.debug(message);
             }
+            result = true;
         } catch (Exception e) {
-            message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage() + " .Automatically processed";
+            message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage();
             log.error(message, e);
+            result = false;
+        } finally {
+            log.debug("Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
         }
-        result = true;
     }
 }
