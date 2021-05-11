@@ -15,18 +15,16 @@
                 <td valign="top" style="width:48%;">
                     <table>
 
-                        <t:if test="updateFlag">
-                            <t:if test="!editFlag">
-                                <tr>
-                                    <td>
-                                        <t:label for="uid">${message:uid}</t:label>
-                                    </td>
-                                    <td>
-                                        <t:textfield t:id="uid" t:value="declarationDataBean.uidUser" size="50"
-                                                     validate="required" disabled="true"/>
-                                    </td>
-                                </tr>
-                            </t:if>
+                        <t:if test="showFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="uid">${message:uid}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="uid" t:value="declarationDataBean.uidUser" size="50"
+                                                 validate="required" disabled="true"/>
+                                </td>
+                            </tr>
                         </t:if>
 
                         <tr>
@@ -295,31 +293,30 @@
                                 </td>
                             </tr>
                         </t:if>
-                        <t:if test="updateFlag">
-                            <t:if test="!editFlag">
-                                <tr>
-                                    <td>
-                                        <t:label for="linkeoMail">${message:mail_linkeo}</t:label>
-                                    </td>
-                                    <td>
-                                        <t:textfield t:id="linkeoMail" t:value="declarationDataBean.linkeoMail"
-                                                     size="40"
-                                                     disabled="${!editFlag}"/>
-                                    </td>
-                                </tr>
 
-                                <tr>
-                                    <td>
-                                        <t:label for="linkeologin">${message:login_linkeo}</t:label>
-                                    </td>
-                                    <td>
-                                        <t:textfield t:id="linkeologin" t:value="declarationDataBean.loginLinkeo"
-                                                     size="40"
-                                                     disabled="${!editFlag}"/>
-                                    </td>
-                                </tr>
+                        <t:if test="showFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="linkeoMail">${message:mail_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="linkeoMail" t:value="declarationDataBean.linkeoMail"
+                                                 size="40"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
 
-                            </t:if>
+                            <tr>
+                                <td>
+                                    <t:label for="linkeologin">${message:login_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="linkeologin" t:value="declarationDataBean.loginLinkeo"
+                                                 size="40"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+
                         </t:if>
                     </table>
                 </td>

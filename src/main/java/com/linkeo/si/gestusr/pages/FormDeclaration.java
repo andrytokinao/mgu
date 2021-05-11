@@ -93,6 +93,8 @@ public class FormDeclaration {
 
     private boolean validateFlag = false;
 
+    private boolean showFlag = false;
+
     private JobsList selectedJob;
 
     private List<JobsList> allJobs;
@@ -967,6 +969,10 @@ public class FormDeclaration {
 
     public void setValidateFlag(boolean validateFlag) {
         this.validateFlag = validateFlag;
+    }
+
+    public boolean isShowFlag() {
+        return !editFlag || updateFlag;
     }
 }
 
