@@ -73,22 +73,22 @@ public class EditDeclaration extends AbstractPage {
     @Property
     private String uidResponsableOrRemplacant;
 
-    @Component(id = "linkeoEmailPrefixe")
-    private TextField linkeoEmailPrefixeField;
+    @Component(id = "linkeoEmail")
+    private TextField linkeoEmailField;
 
     @Persist
-    private String linkeoEmailPrefixe;
+    private String linkeoEmail;
 
-    @Component(id = "linkeoUIDPrefixe")
-    private TextField linkeoUIDPrefixeField;
+    @Component(id = "linkeoUID")
+    private TextField linkeoUIDField;
 
     @Persist
-    private String linkeoUIDPrefixe;
+    private String linkeoUID;
 
-    @Component(id = "linkeoLoginPrefixe")
-    private TextField llinkeoLoginPrefixeField;
+    @Component(id = "linkeoLogin")
+    private TextField llinkeoLoginField;
     @Persist
-    private String linkeoLoginPrefixe;
+    private String linkeoLogin;
 
     @Persist
     private boolean emailExist;
@@ -183,9 +183,9 @@ public class EditDeclaration extends AbstractPage {
                 String uidGenerated = Utils.generateUid(declarationDataBean.getFirstName(), declarationDataBean.getLastName());
                 String loginGenerated = Utils.generateLogin(declarationDataBean.getFirstName(), declarationDataBean.getLastName());
 
-                declarationDataBean.setLinkeoMail(getLinkeoEmailPrefixe() != null ? getLinkeoEmailPrefixe() : mailLinkeoGenerated);
-                declarationDataBean.setUidUser(getLinkeoUIDPrefixe() != null ? getLinkeoUIDPrefixe() : uidGenerated);
-                declarationDataBean.setLoginLinkeo(getLinkeoLoginPrefixe() != null ? getLinkeoLoginPrefixe() : loginGenerated);
+                declarationDataBean.setLinkeoMail(getLinkeoEmail() != null ? getLinkeoEmail() : mailLinkeoGenerated);
+                declarationDataBean.setUidUser(getLinkeoUID() != null ? getLinkeoUID() : uidGenerated);
+                declarationDataBean.setLoginLinkeo(getLinkeoLogin() != null ? getLinkeoLogin() : loginGenerated);
 
                 jsonDecDataBean = gson.toJson(declarationDataBean);
                 declaration.setDonnees(jsonDecDataBean);
@@ -199,15 +199,15 @@ public class EditDeclaration extends AbstractPage {
                 setExistingUser(checkUser != null && !createExistingUser);
 
                 if (isLoginExist()) {
-                    setLinkeoLoginPrefixe(Utils.generateLoginLinkeoSuffix(declarationService, declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
+                    setLinkeoLogin(Utils.generateLoginLinkeo(declarationService, declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
                 }
 
                 if (isEmailExist()) {
-                    setLinkeoEmailPrefixe(Utils.generateMailLinkeoSuffix(declarationService, declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
+                    setLinkeoEmail(Utils.generateMailLinkeo(declarationService, declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
                 }
 
                 if (isUIDExist()) {
-                    setLinkeoUIDPrefixe(Utils.generateUIDLinkeoSuffix(declarationService, peopleDao, declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
+                    setLinkeoUID(Utils.generateUIDLinkeo(declarationService, peopleDao, declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
                 }
 
                 setHasError(isExistingUser() || isLoginExist() || isEmailExist() || isUIDExist());
@@ -408,17 +408,17 @@ public class EditDeclaration extends AbstractPage {
         return actionService.findAllActionsOfDeclaration(declaration);
     }
 
-    public String getLinkeoEmailPrefixe() {
-        return linkeoEmailPrefixe;
+    public String getLinkeoEmail() {
+        return linkeoEmail;
     }
 
-    public void setLinkeoEmailPrefixe(String linkeoEmailPrefixe) {
-        this.linkeoEmailPrefixe = linkeoEmailPrefixe;
+    public void setLinkeoEmail(String linkeoEmail) {
+        this.linkeoEmail = linkeoEmail;
     }
 
     @CleanupRender
     void cleanupRender() {
-        setLinkeoEmailPrefixe(null);
+        setLinkeoEmail(null);
         setEmailExist(false);
         setUIDExist(false);
         setExistingUser(false);
@@ -451,12 +451,12 @@ public class EditDeclaration extends AbstractPage {
         this.UIDExist = UIDExist;
     }
 
-    public String getLinkeoUIDPrefixe() {
-        return linkeoUIDPrefixe;
+    public String getLinkeoUID() {
+        return linkeoUID;
     }
 
-    public void setLinkeoUIDPrefixe(String linkeoUIDPrefixe) {
-        this.linkeoUIDPrefixe = linkeoUIDPrefixe;
+    public void setLinkeoUID(String linkeoUID) {
+        this.linkeoUID = linkeoUID;
     }
 
     public boolean isLoginExist() {
@@ -467,12 +467,12 @@ public class EditDeclaration extends AbstractPage {
         LoginExist = loginExist;
     }
 
-    public String getLinkeoLoginPrefixe() {
-        return linkeoLoginPrefixe;
+    public String getLinkeoLogin() {
+        return linkeoLogin;
     }
 
-    public void setLinkeoLoginPrefixe(String linkeoLoginPrefixe) {
-        this.linkeoLoginPrefixe = linkeoLoginPrefixe;
+    public void setLinkeoLogin(String linkeoLogin) {
+        this.linkeoLogin = linkeoLogin;
     }
 
     public String getUid() {

@@ -139,17 +139,17 @@ public class Utils {
         return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || declarationService.getDeclarationByMail(mailLinkeo) != null);
     }
 
-    public static String generateMailLinkeoSuffix(DeclarationService declarationService, String rawFirstName, String rawLastName) {
+    public static String generateMailLinkeo(DeclarationService declarationService, String rawFirstName, String rawLastName) {
         int suffix = 1;
         String login = generateLogin(rawFirstName, rawLastName);
-        String mailLinkeoSuffix = null;
+        String mailLinkeo = null;
         boolean existMail = true;
         while (existMail) {
-            mailLinkeoSuffix = String.format("%s%d%s", login, suffix, "@linkeo.com");
-            existMail = existMail(declarationService, mailLinkeoSuffix);
+            mailLinkeo = String.format("%s%d%s", login, suffix, "@linkeo.com");
+            existMail = existMail(declarationService, mailLinkeo);
             suffix++;
         }
-        return mailLinkeoSuffix;
+        return mailLinkeo;
     }
 
     public static String existUserLinkeo(DeclarationService declarationService, CrmUtilisateurDao crmUtilisateurDao, String rawFirstName, String rawLastName) {
@@ -172,7 +172,7 @@ public class Utils {
         return (existsInLDAP(peopleDao, uid) || declarationService.existsByProperty("uid_user", uid));
     }
 
-    public static String generateUIDLinkeoSuffix(DeclarationService declarationService, PeopleDao peopleDao, String rawFirstName, String rawLastName) {
+    public static String generateUIDLinkeo(DeclarationService declarationService, PeopleDao peopleDao, String rawFirstName, String rawLastName) {
         boolean existUID = true;
         String firstName = cleanUp(rawFirstName);
         String lastName = cleanUp(rawLastName);
@@ -201,17 +201,17 @@ public class Utils {
         return (rpcOptimail.getIdUserByLogin(loginLinkeo) != null || declarationService.getDeclarationByLogin(loginLinkeo) != null);
     }
 
-    public static String generateLoginLinkeoSuffix(DeclarationService declarationService, String rawFirstName, String rawLastName) {
+    public static String generateLoginLinkeo(DeclarationService declarationService, String rawFirstName, String rawLastName) {
         boolean existlogin = true;
-        String loginLinkeoSuffix = null;
-        String loginLinkeo = generateLogin(rawFirstName, rawLastName);
+        String loginLinkeo = null;
+        String loginLinkeoInitial = generateLogin(rawFirstName, rawLastName);
         int suffix = 1;
         while (existlogin) {
-            loginLinkeoSuffix = String.format("%s%d", loginLinkeo, suffix);
-            existlogin = existlogin(declarationService, loginLinkeoSuffix);
+            loginLinkeo = String.format("%s%d", loginLinkeoInitial, suffix);
+            existlogin = existlogin(declarationService, loginLinkeo);
             suffix++;
         }
-        return loginLinkeoSuffix;
+        return loginLinkeo;
     }
 
     public static String cleanUp(String rawName) {

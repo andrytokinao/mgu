@@ -117,7 +117,7 @@
                                                     <span>${message:mail.proposition.title}</span>
                                                 </td>
                                                 <td>
-                                                    <t:textfield t:id="linkeoEmailPrefixe" t:value="linkeoEmailPrefixe"
+                                                    <t:textfield t:id="linkeoEmail" t:value="linkeoEmail"
                                                                  size="50"/>
                                                 </td>
                                                 <td>
@@ -140,7 +140,7 @@
                                                     <span>${message:uid.proposition.title}</span>
                                                 </td>
                                                 <td>
-                                                    <t:textfield t:id="linkeoUIDPrefixe" t:value="linkeoUIDPrefixe"
+                                                    <t:textfield t:id="linkeoUID" t:value="linkeoUID"
                                                                  size="50"/>
                                                 </td>
                                                 <td>
@@ -162,7 +162,7 @@
                                                     <span>${message:login.proposition.title}</span>
                                                 </td>
                                                 <td>
-                                                    <t:textfield t:id="linkeoLoginPrefixe" t:value="linkeoLoginPrefixe"
+                                                    <t:textfield t:id="linkeoLogin" t:value="linkeoLogin"
                                                                  size="50"/>
                                                 </td>
                                                 <td>
@@ -254,17 +254,16 @@
         </t:if>
         </t:security.ifuserinrole>
         <script type="text/javascript">
-            var message = "";
-
             function verify() {
-                //if (jQuery("#uselinkeoEmailPrefixe").is(':checked') || jQuery("#uselinkeoLoginPrefixe").is(':checked') || jQuery("#uselinkeoUIDPrefixe").is(':checked')) {
-                var linkeoEmailPrefixe = jQuery('#linkeoEmailPrefixe').attr("value");
-                var linkeoLoginPrefixe = jQuery('#linkeoLoginPrefixe').attr("value");
-                var linkeoUIDPrefixe = jQuery('#linkeoUIDPrefixe').attr("value");
+                var message = "";
+                //if (jQuery("#uselinkeoEmail").is(':checked') || jQuery("#uselinkeoLogin").is(':checked') || jQuery("#uselinkeoUID").is(':checked')) {
+                var linkeoEmail = jQuery('#linkeoEmail').attr("value");
+                var linkeoLogin = jQuery('#linkeoLogin').attr("value");
+                var linkeoUID = jQuery('#linkeoUID').attr("value");
 
-                message += linkeoEmailPrefixe != undefined ? ' adresse email: ' + linkeoEmailPrefixe : '';
-                message += linkeoLoginPrefixe != undefined ? ' login email: ' + linkeoLoginPrefixe : '';
-                message += linkeoUIDPrefixe != undefined ? ' uid: ' + linkeoUIDPrefixe : '';
+                message += linkeoEmail != undefined ? ' adresse email: ' + linkeoEmail : '';
+                message += linkeoLogin != undefined ? ' login email: ' + linkeoLogin : '';
+                message += linkeoUID != undefined ? ' uid: ' + linkeoUID : '';
 
                 if (message != "") {
                     message = "Etes-vous certain de vouloir créer l’utilisateur avec les valeurs suivantes:" + message;
