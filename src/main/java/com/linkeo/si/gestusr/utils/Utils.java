@@ -7,16 +7,21 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
 import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
+import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
+import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -84,7 +89,7 @@ public class Utils {
         return aCrypter.toString();
     }
 
-    public static String generateUid(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
+    public static String generateUid(String rawFirstName, String rawLastName) throws IllegalArgumentException {
         String firstName = cleanUp(rawFirstName);
         String lastName = cleanUp(rawLastName);
 
@@ -93,25 +98,19 @@ public class Utils {
         }
 
         String uid = String.format("%s%s", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName);
-
-        // let's try with more letters of firstname
-        boolean found = existsInLDAP(peopleDao, uid);
-        int index = 2;
-        while (found && index <= firstName.length()) {
-            uid = String.format("%s%s", firstName.substring(0, index), lastName);
-            index++;
-            found = existsInLDAP(peopleDao, uid);
-        }
-
-        // let's try with initial uid and a counter
-        int cmp = 2;
-        while (found && cmp < 100) {
-            uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
-            cmp++;
-            found = existsInLDAP(peopleDao, uid);
-        }
-
         return uid;
+    }
+
+    public static String generateLogin(String rawFirstName, String rawLastName) throws IllegalArgumentException {
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
+
+        if (StringUtils.isBlank(firstName) && StringUtils.isBlank(lastName)) {
+            throw new IllegalArgumentException("First and last names cannot be empty (make sure that they contains at least one allowed character)");
+        }
+
+        String login = String.format("%s.%s", firstName, lastName);
+        return login;
     }
 
     private static boolean existsInLDAP(PeopleDao peopleDao, String uid) {
@@ -124,34 +123,102 @@ public class Utils {
         return false;
     }
 
-    public static String generateMailLinkeo(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
-
+    public static String generateMailLinkeo(String rawFirstName, String rawLastName) throws IllegalArgumentException {
         String firstName = StringUtils.defaultIfEmpty(cleanUp(rawFirstName), "john");
         String lastName = StringUtils.defaultIfEmpty(cleanUp(rawLastName), "doe");
         StringBuilder mailBuilder = new StringBuilder();
-        ;
-        boolean isValid = false;
-        int i = 0;
-        while (!isValid) {
-            mailBuilder.append(firstName);
-            mailBuilder.append(".");
-            mailBuilder.append(lastName);
-            if (i > 0) {
-                mailBuilder.append(i);
-            }
-            mailBuilder.append("@linkeo.com");
-            List<People> peoples = peopleDao.findByAttribute(People.MAIL, mailBuilder.toString());
-            if (peoples.isEmpty()) {
-                isValid = true;
-            } else {
-                mailBuilder = new StringBuilder();
-            }
-            i++;
-        }
-
+        mailBuilder.append(firstName);
+        mailBuilder.append(".");
+        mailBuilder.append(lastName);
+        mailBuilder.append("@linkeo.com");
         return mailBuilder.toString();
     }
 
+    public static Boolean existMail(DeclarationService declarationService, String mailLinkeo) {
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || declarationService.getDeclarationByMail(mailLinkeo) != null);
+    }
+
+    public static String generateMailLinkeoSuffix(DeclarationService declarationService, String rawFirstName, String rawLastName) {
+        int suffix = 1;
+        String login = generateLogin(rawFirstName, rawLastName);
+        String mailLinkeoSuffix = null;
+        boolean existMail = true;
+        while (existMail) {
+            mailLinkeoSuffix = String.format("%s%d%s", login, suffix, "@linkeo.com");
+            existMail = existMail(declarationService, mailLinkeoSuffix);
+            suffix++;
+        }
+        return mailLinkeoSuffix;
+    }
+
+    public static String existUserLinkeo(DeclarationService declarationService, CrmUtilisateurDao crmUtilisateurDao, String rawFirstName, String rawLastName) {
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
+
+        List<CrmUtilisateur> users = crmUtilisateurDao.findByProperty("pseudo_utilisateur", firstName + " " + lastName);
+        if (CollectionUtils.isNotEmpty(users) && users.get(0) != null) {
+            return users.get(0).getUidUtilisateur();
+        } else {
+            Declaration checkUserBDD = declarationService.getUser(firstName, lastName);
+            if (checkUserBDD != null) {
+                return checkUserBDD.getUidUser();
+            }
+        }
+        return null;
+    }
+
+    public static boolean existUID(DeclarationService declarationService, PeopleDao peopleDao, String uid) {
+        return (existsInLDAP(peopleDao, uid) || declarationService.existsByProperty("uid_user", uid));
+    }
+
+    public static String generateUIDLinkeoSuffix(DeclarationService declarationService, PeopleDao peopleDao, String rawFirstName, String rawLastName) {
+        boolean existUID = true;
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
+        String uid = null;
+
+        // let's try with more letters of firstname
+        int index = 2;
+        while (existUID && index <= firstName.length()) {
+            uid = String.format("%s%s", firstName.substring(0, index), lastName);
+            existUID = existUID(declarationService, peopleDao, uid);
+            index++;
+        }
+
+        // let's try with initial uid and a counter2
+        int cmp = 2;
+        while (existUID) {
+            uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
+            existUID = existUID(declarationService, peopleDao, uid);
+            cmp++;
+        }
+        return uid;
+    }
+
+    public static Boolean existlogin(DeclarationService declarationService, String loginLinkeo) {
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        return (rpcOptimail.getIdUserByLogin(loginLinkeo) != null || declarationService.getDeclarationByLogin(loginLinkeo) != null);
+    }
+
+    public static Boolean existlogin(DeclarationService declarationService, String loginLinkeo) {
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        return (rpcOptimail.getIdUserByLogin(loginLinkeo) != null || declarationService.getDeclarationByLogin(loginLinkeo) != null);
+    }
+
+    public static String generateLoginLinkeoSuffix(DeclarationService declarationService, String rawFirstName, String rawLastName) {
+        boolean existlogin = true;
+        String loginLinkeoSuffix = null;
+        String loginLinkeo = generateLogin(rawFirstName, rawLastName);
+        int suffix = 1;
+        while (existlogin) {
+            loginLinkeoSuffix = String.format("%s%d", loginLinkeo, suffix);
+            existlogin = existlogin(declarationService, loginLinkeoSuffix);
+            suffix++;
+        }
+        return loginLinkeoSuffix;
+    }
+    
     public static String cleanUp(String rawName) {
         // remove unwanted chars
         String res = StringUtils.deleteWhitespace(StringUtils.lowerCase(rawName));
@@ -168,6 +235,41 @@ public class Utils {
         if (declarationDataBean.getDateBeginLinkeo() != null) {
             descrption.append("Date d'arrivée : *").append(formater.format(declarationDataBean.getDateBeginLinkeo())).append("*");
         }
+        return null;
+    }
+
+    public static boolean existUID(DeclarationService declarationService, PeopleDao peopleDao, String uid) {
+        return (existsInLDAP(peopleDao, uid) || declarationService.existsByProperty("uid_user", uid));
+    }
+
+    public static String generateUIDLinkeoSuffix(DeclarationService declarationService, PeopleDao peopleDao, String rawFirstName, String rawLastName) {
+        boolean existUID = true;
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
+        String uid = null;
+
+        // let's try with more letters of firstname
+        int index = 2;
+        while (existUID && index <= firstName.length()) {
+            uid = String.format("%s%s", firstName.substring(0, index), lastName);
+            existUID = existUID(declarationService, peopleDao, uid);
+            index++;
+        }
+
+        // let's try with initial uid and a counter2
+        int cmp = 2;
+        while (existUID) {
+            uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
+            existUID = existUID(declarationService, peopleDao, uid);
+            cmp++;
+        }
+        return uid;
+    }
+
+    public static Boolean existlogin(DeclarationService declarationService, String loginLinkeo) {
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        return (rpcOptimail.getIdUserByLogin(loginLinkeo) != null || declarationService.getDeclarationByLogin(loginLinkeo) != null);
+    }
 
         descrption.append(" \\\\ \\\\ " + "\n" + "|| Hardware à fournir  ||____Fourni____||\n");
         descrption.append("| ").append("Poste de travail (Nom: ___ S/N: ___)").append(" |  (x)  |\n");

@@ -105,4 +105,44 @@ public class DeclarationService extends GenericDAO<Declaration> {
         d1.add(Calendar.MONTH, -1);
         return d1.getTime();
     }
+
+    public Declaration getDeclarationByMail(String mail) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        Declaration declaration = (Declaration) criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+                .add(Restrictions.like(GestusrConstants.declarationDonnees, "%\"" + GestusrConstants.declarationDataBeanLinkeoMail + "\":\"" + mail + "\"%"))
+                .setMaxResults(1).uniqueResult();
+        return declaration;
+    }
+
+    public Declaration getUser(String firstName, String lastName) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        Declaration declaration = (Declaration) criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+                .add(Restrictions.like(GestusrConstants.declarationDonnees, "%\"" + GestusrConstants.declarationDataBeanfirstName + "\":\"" + firstName + "\"%"))
+                .add(Restrictions.like(GestusrConstants.declarationDonnees, "%\"" + GestusrConstants.declarationDataBeanLastName + "\":\"" + lastName + "\"%"))
+                .setMaxResults(1).uniqueResult();
+        return declaration;
+    }
+
+    public Declaration getDeclarationByLogin(String login) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        Declaration declaration = (Declaration) criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
+                .add(Restrictions.like(GestusrConstants.declarationDonnees, "%\"" + GestusrConstants.declarationDataBeanLoginLinkeo + "\":\"" + login + "\"%"))
+                .setMaxResults(1).uniqueResult();
+        return declaration;
+    }
+
+    public Declaration getDeclarationByUID(String uid) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        Declaration declaration = (Declaration) criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationUidUser, uid))
+                .setMaxResults(1).uniqueResult();
+        return declaration;
+    }
 }
