@@ -16,6 +16,7 @@ public interface GestusrConstants {
     String declarationDonnees = "donnees";
     String declarationJiraTicket = "jiraTicket";
     String declarationUidCreateur = "uidCreateur";
+    String declarationUidUser = "uidUser";
     String declarationId = "id";
     String declarationType = "type";
     String userFisrAndLastName = "userFisrAndLastName";
@@ -57,6 +58,8 @@ public interface GestusrConstants {
     String declarationDataBeanDescription = "description";
     String declarationDataBeanLinkeoMail = "linkeoMail";
     String declarationUidResponsableOrRemplacant = "uidResponsableOrRemplacant";
+    String declarationDataBeanLoginLinkeo = "loginLinkeo";
+    String declarationDataBeanUiduser = "uidUser";
 
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 
