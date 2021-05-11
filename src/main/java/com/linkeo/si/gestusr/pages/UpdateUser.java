@@ -11,6 +11,7 @@ import com.linkeo.si.gestusr.actions.UpdateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.utils.*;
+import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Import;
@@ -94,47 +95,47 @@ public class UpdateUser extends AbstractPage {
         Boolean updateLoginMailLinkeo = false;
 
         List<String> updatedParameters = new ArrayList<>();
-        if (declarationDataBean.getLastName() != null && !declarationDataBean.getLastName().equals(oldDeclarationDataBean.getLastName())) {
+        if (declarationDataBean.getLastName() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLastName(), oldDeclarationDataBean.getLastName())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanLastName);
         }
-        if (declarationDataBean.getFirstName() != null && !declarationDataBean.getFirstName().equals(oldDeclarationDataBean.getFirstName())) {
+        if (declarationDataBean.getFirstName() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getFirstName(), oldDeclarationDataBean.getFirstName())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanfirstName);
         }
-        if (declarationDataBean.getPersonalMail() != null && !declarationDataBean.getPersonalMail().equals(oldDeclarationDataBean.getPersonalMail())) {
+        if (declarationDataBean.getPersonalMail() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getPersonalMail(), oldDeclarationDataBean.getPersonalMail())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanPersonalMail);
         }
-        if (declarationDataBean.getAddress() != null && !declarationDataBean.getAddress().equals(oldDeclarationDataBean.getAddress())) {
+        if (declarationDataBean.getAddress() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getAddress(), oldDeclarationDataBean.getAddress())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanAddress);
         }
-        if (declarationDataBean.getCity() != null && !declarationDataBean.getCity().equals(oldDeclarationDataBean.getCity())) {
+        if (declarationDataBean.getCity() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getCity(), oldDeclarationDataBean.getCity())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanCity);
         }
-        if (declarationDataBean.getZip() != null && !declarationDataBean.getZip().equals(oldDeclarationDataBean.getZip())) {
+        if (declarationDataBean.getZip() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getZip(), oldDeclarationDataBean.getZip())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanZip);
         }
-        if (declarationDataBean.getJob() != null && !declarationDataBean.getJob().equals(oldDeclarationDataBean.getJob())) {
+        if (declarationDataBean.getJob() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getJob(), oldDeclarationDataBean.getJob())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanJob);
             updatedParameters.add(GestusrConstants.declarationDataBeanOldJob);
         }
-        if (declarationDataBean.getZone() != null && !declarationDataBean.getZone().equals(oldDeclarationDataBean.getZone())) {
+        if (declarationDataBean.getZone() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getZone(), oldDeclarationDataBean.getZone())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanZone);
         }
         if ((declarationDataBean.getIdCDS() == null && oldDeclarationDataBean.getIdCDS() != null) ||
-                (declarationDataBean.getIdCDS() != null && !declarationDataBean.getIdCDS().equals(oldDeclarationDataBean.getIdCDS()))) {
+                (declarationDataBean.getIdCDS() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getIdCDS(), oldDeclarationDataBean.getIdCDS()))) {
             updatedParameters.add(GestusrConstants.declarationDataBeanIdCDS);
         }
         if ((declarationDataBean.getBureau() == null && oldDeclarationDataBean.getBureau()!= null) ||
-                (declarationDataBean.getBureau() != null && !declarationDataBean.getBureau().equals(oldDeclarationDataBean.getBureau()))) {
+                (declarationDataBean.getBureau() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getBureau(), oldDeclarationDataBean.getBureau()))) {
             updatedParameters.add(GestusrConstants.declarationDataBeanIdBureau);
         }
         if (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().isEmpty() && !declarationDataBean.getTelLinkeo().equals("null")) {
             if ((declarationDataBean.getTelLinkeo() == null && oldDeclarationDataBean.getTelLinkeo() != null) ||
-                    (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().equals(oldDeclarationDataBean.getTelLinkeo()))) {
+                    (declarationDataBean.getTelLinkeo() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getTelLinkeo(), oldDeclarationDataBean.getTelLinkeo()))) {
                 updatedParameters.add(GestusrConstants.declarationDataBeanTelLinkeo);
             }
         }
 
-        if (declarationDataBean.getLoginLinkeo() != null && !declarationDataBean.getLoginLinkeo().equals(oldDeclarationDataBean.getLoginLinkeo())) {
+        if (declarationDataBean.getLoginLinkeo() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLoginLinkeo(), oldDeclarationDataBean.getLoginLinkeo())) {
             String mail = rpcOptimail.getIdUserByLogin(declarationDataBean.getLoginLinkeo(), "address");
             if (mail != null) {
                 declarationDataBean.setLinkeoMail(mail);
@@ -144,7 +145,7 @@ public class UpdateUser extends AbstractPage {
             }
         }
 
-        if (declarationDataBean.getLinkeoMail() != null && !declarationDataBean.getLinkeoMail().equals(oldDeclarationDataBean.getLinkeoMail())) {
+        if (declarationDataBean.getLinkeoMail() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLinkeoMail(), oldDeclarationDataBean.getLinkeoMail())) {
             String login = rpcOptimail.getIdUserByEmail(declarationDataBean.getLinkeoMail(), "login");
             if (login != null) {
                 declarationDataBean.setLoginLinkeo(login);
