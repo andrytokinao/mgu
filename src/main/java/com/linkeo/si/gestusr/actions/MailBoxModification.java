@@ -62,7 +62,6 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     } else {
                         People peopleResp = null;
                         String emailRedirect = null;
-                        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
                             String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
                             try {
