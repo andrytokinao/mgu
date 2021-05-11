@@ -144,7 +144,8 @@ public abstract class AbstractPage {
     }
 
     protected Boolean getStateUser(String uid) {
-        return getUserByUID(uid).isActive();
+        People people = getUserByUID(uid);
+        return people != null && people.isActive();
     }
 
     protected List<People> searchUser(String searchText) {
