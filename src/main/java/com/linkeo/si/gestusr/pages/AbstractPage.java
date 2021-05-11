@@ -10,6 +10,7 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.SearchService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
@@ -132,6 +133,27 @@ public abstract class AbstractPage {
             return jobsForUser.get(0).getCn();
         }
         return null;
+    }
+
+    protected People getUserByUID(String uid) {
+        People people = null;
+        if (uid != null) {
+            people = peopleDao.findByUid(uid);
+        }
+        return people;
+    }
+
+    protected Boolean getStateUser(String uid) {
+        return getUserByUID(uid).isActive();
+    }
+
+    protected List<People> searchUser(String searchText) {
+        ClientXmlRpcOptimail clientXmlRpcOptimail = new ClientXmlRpcOptimail();
+        String mailLinkeo = clientXmlRpcOptimail.getIdUserByLogin(searchText, "mail");
+        if (mailLinkeo != null) {
+            searchText = mailLinkeo;
+        }
+        return searchUsers(searchText);
     }
 
     protected List<People> searchUsers(String searchText) {

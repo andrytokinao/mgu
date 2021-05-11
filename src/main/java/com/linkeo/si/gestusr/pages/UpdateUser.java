@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.MailFinTraitementUpdateEnvoi;
 import com.linkeo.si.gestusr.actions.UpdateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.Component;
@@ -66,7 +67,7 @@ public class UpdateUser extends AbstractPage {
 
     void onActivate(String searchText) {
         this.searchText = searchText;
-        foundUsers = searchUsers(this.searchText);
+        foundUsers = searchUser(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
             if (JobsList.getJobByLdapId(getUserJob(currentUser)) == null) {
@@ -89,6 +90,9 @@ public class UpdateUser extends AbstractPage {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         DeclarationDataBean oldDeclarationDataBean = formDeclaration.getOldDeclarationDataBean();
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        Boolean updateLoginMailLinkeo = false;
+
         List<String> updatedParameters = new ArrayList<>();
         if (declarationDataBean.getLastName() != null && !declarationDataBean.getLastName().equals(oldDeclarationDataBean.getLastName())) {
             updatedParameters.add(GestusrConstants.declarationDataBeanLastName);
@@ -128,6 +132,31 @@ public class UpdateUser extends AbstractPage {
                     (declarationDataBean.getTelLinkeo() != null && !declarationDataBean.getTelLinkeo().equals(oldDeclarationDataBean.getTelLinkeo()))) {
                 updatedParameters.add(GestusrConstants.declarationDataBeanTelLinkeo);
             }
+        }
+
+        if (declarationDataBean.getLoginLinkeo() != null && !declarationDataBean.getLoginLinkeo().equals(oldDeclarationDataBean.getLoginLinkeo())) {
+            String mail = rpcOptimail.getIdUserByLogin(declarationDataBean.getLoginLinkeo(), "address");
+            if (mail != null) {
+                declarationDataBean.setLinkeoMail(mail);
+                updateLoginMailLinkeo = true;
+            } else {
+                updateForm.recordError("Le login pour cet utilisateur n'existe pas");
+            }
+        }
+
+        if (declarationDataBean.getLinkeoMail() != null && !declarationDataBean.getLinkeoMail().equals(oldDeclarationDataBean.getLinkeoMail())) {
+            String login = rpcOptimail.getIdUserByEmail(declarationDataBean.getLinkeoMail(), "login");
+            if (login != null) {
+                declarationDataBean.setLoginLinkeo(login);
+                updateLoginMailLinkeo = true;
+            } else {
+                updateForm.recordError("Le mail pour cet utilisateur n'existe pas");
+            }
+        }
+
+        if (updateLoginMailLinkeo) {
+            updatedParameters.add(GestusrConstants.declarationDataBeanLoginLinkeo);
+            updatedParameters.add(GestusrConstants.declarationDataBeanLinkeoMail);
         }
 
         if (!updatedParameters.isEmpty()) {

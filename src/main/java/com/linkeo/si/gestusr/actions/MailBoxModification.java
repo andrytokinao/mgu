@@ -21,7 +21,7 @@ import org.springframework.stereotype.Repository;
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLoginLinkeo, GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -42,7 +42,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
     @Override
     public void execute() {
 
-        if (CoreUtils.isEnvProd()) {
+        //if (CoreUtils.isEnvProd()) {
             //Modification du compte mail uniquement en prod
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
@@ -51,12 +51,14 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     String email = people.getEmail();
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                     String msgReturn;
                     if (people.isActive()) {
                         //Modification de données
-                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
+                        String loginLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanLoginLinkeo).toString();
+                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName, loginLinkeo);
                     } else {
                         People peopleResp = null;
                         String emailRedirect = null;
@@ -121,9 +123,9 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                 log.error(message);
                 result = false;
             }
-        } else {
+        /*} else {
             result = true;
-        }
+        }*/
     }
 
 }
