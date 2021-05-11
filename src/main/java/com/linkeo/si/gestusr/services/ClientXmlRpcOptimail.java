@@ -222,7 +222,12 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
         return null;
     }
 
-    private String getIdUserByEmail(String email) {
+    public String getIdUserByEmail(String email) {
+        return getIdUserByEmail(email, "id_user");
+    }
+    public String getIdUserByLogin(String login) { return getIdUserByLogin(login, "id_user"); }
+
+    public String getIdUserByEmail(String email, String value) {
         try {
             Vector params = new Vector();
             params.addElement(SERVER_LOGIN);
@@ -232,7 +237,28 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             Object result = client.execute(DEFAULT_METHOD_NAME, params);
             if (result != null && result instanceof HashMap) {
                 HashMap r = (HashMap) result;
-                String sIduserEmail = (String) r.get("id_user");
+                String sIduserEmail = (String) r.get(value);
+                r.clear();
+                return sIduserEmail;
+            }
+
+        } catch (Exception exc) {
+
+        }
+        return null;
+    }
+
+    public String getIdUserByLogin(String login, String value) {
+        try {
+            Vector params = new Vector();
+            params.addElement(SERVER_LOGIN);
+            params.addElement(SERVER_PASSWORD);
+            params.addElement("get_optimail_user_by_login");
+            params.addElement(login);
+            Object result = client.execute(DEFAULT_METHOD_NAME, params);
+            if (result != null && result instanceof HashMap) {
+                HashMap r = (HashMap) result;
+                String sIduserEmail = (String) r.get(value);
                 r.clear();
                 return sIduserEmail;
             }
