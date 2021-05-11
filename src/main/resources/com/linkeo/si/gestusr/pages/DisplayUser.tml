@@ -1,0 +1,20 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+               title="Visualisation d'un utilisateur" subTitle="Visualiser les informations d'un utilisateur">
+    <div class="main">
+        <div class="section">
+            <form t:id="showDeclarationsform">
+                <t:errors/>
+                <table style="min-width: 75%;">
+                    <tr>
+                        <td>
+                            <t:FormDeclaration t:id="formDeclaration"/>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+            <t:if test="load">
+                <h4>${message:user.in.process.title}</h4>
+            </t:if>
+        </div>
+    </div>
+</t:layoutBasic>
