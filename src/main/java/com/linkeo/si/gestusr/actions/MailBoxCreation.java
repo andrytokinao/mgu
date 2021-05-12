@@ -28,7 +28,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLoginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLogin};
 
     public String[] getParams() {
         return params;
@@ -72,7 +72,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                     String email = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
-                    String login = jsonObject.get(GestusrConstants.declarationDataBeanLoginLinkeo).toString();
+                    String login = jsonObject.get(GestusrConstants.declarationDataBeanLogin).toString();
 
                     //TODO Code Specifique Commercial : il faudra pouvoir trouver les groupes optimail en fonction du job
                     List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", people.getUid());
@@ -105,18 +105,18 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         result = true;
                     } else {
                         message = "Error while executing MailBox Creation: " + msgReturn;
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } catch (Exception e) {
                     message = "Error while executing MailBox Creation: exception when calling the webservice : " + e.getMessage();
-                    log.error(message, e);
+                    log.error(getLogMessage(), e);
                     result = false;
                 }
 
             } else {
-                message = "Error while executing MailBox Creation: declaration with id = " + declaration.getId() + " not found";
-                log.error(message);
+                message = "Error while executing MailBox Creation: declaration#" + declaration.getId() + " not found";
+                log.error(getLogMessage());
                 result = false;
             }
         /*} else {

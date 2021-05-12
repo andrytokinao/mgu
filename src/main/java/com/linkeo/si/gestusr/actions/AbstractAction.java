@@ -55,4 +55,11 @@ public abstract class AbstractAction {
         return JSONObject.fromObject(keyValueMap);
     }
 
+    protected String getLogPrefix() {
+        return "declaration#" + idDeclaration;
+    }
+
+    protected String getLogMessage() {
+        return getLogPrefix() + " " + message;
+    }
 }

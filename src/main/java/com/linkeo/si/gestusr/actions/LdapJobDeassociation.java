@@ -72,7 +72,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                 fullDn = peopleDao.buildFullDn(p.getUid());
             } catch (NameNotFoundException e) {
                 message = "Error while executing LdapJobDeassociation: uid " + declaration.getUidUser() + " not found in Ldap";
-                log.error(message, e);
+                log.error(getLogMessage(), e);
                 result = false;
             }
 
@@ -83,10 +83,10 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                         jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
                         userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
                         if (userRemoved) {
-                            log.debug("Remove " + declaration.getUidUser() + " from job " + jobName);
+                            log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jobName);
                         }
                     } catch (NameNotFoundException e) {
-                        log.error("Error while executing  LdapJobDeassociation: no job with Id " + jobName + " found in Ldap: " + e.getMessage());
+                        log.error(getLogPrefix() + " Error while executing  LdapJobDeassociation: no job with Id " + jobName + " found in Ldap: " + e.getMessage());
                     }
                 }
                 if (!userRemoved) {
@@ -99,25 +99,25 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                             jobs = jobsDao.findByPrimaryKey(jb.getLdapId());
                             userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
                             if (userRemoved) {
-                                log.debug("Remove " + declaration.getUidUser() + " from job " + jb.getLabel());
+                                log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jb.getLabel());
                             }
                         } catch (NameNotFoundException e) {
-                            log.error("Error while executing  LdapJobDeassociation: no job with Id " + jb + " found in Ldap: " + e.getMessage());
+                            log.error(getLogPrefix() + " Error while executing  LdapJobDeassociation: no job with Id " + jb + " found in Ldap: " + e.getMessage());
                         }
                     }
                 }
                 if (!userRemoved) {
-                    log.warn("User " + declaration.getUidUser() + " was associated with no known job in our list");
+                    log.warn(getLogPrefix() + " User " + declaration.getUidUser() + " was associated with no known job in our list");
                 }
 
-                log.debug("execute LdapJobDeassociation : success");
                 message = "LdapJobDeassociation : sucess";
+                log.debug(getLogMessage());
                 result = true;
             }
 
         } catch (Exception e) {
             message = "Error while executing  LdapJobDeassociation: " + e.getMessage();
-            log.error(message, e);
+            log.error(getLogMessage(), e);
             result = false;
         }
     }

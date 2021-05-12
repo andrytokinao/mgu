@@ -2,18 +2,14 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -27,7 +23,7 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
         return 15;
     }
 
-    private String[] params = { GestusrConstants.declarationDataBeanLinkeoMail };
+    private String[] params = { GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -63,15 +59,15 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
                 peopleDao.updateUser(p);
 
                 message = "Add email in ldap for uid=" + p.getUid();
-                log.debug(message);
+                log.debug(getLogMessage());
             }
             result = true;
         } catch (Exception e) {
             message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage();
-            log.error(message, e);
+            log.error(getLogMessage(), e);
             result = false;
         } finally {
-            log.debug("Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
+            log.debug(getLogPrefix() + " Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
         }
     }
 }

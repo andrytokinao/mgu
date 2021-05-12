@@ -13,7 +13,6 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -92,24 +91,24 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
 
                         message = "Add user to ldap with uid=" + p.getUid();
                         result = true;
-                        log.debug(message);
+                        log.debug(getLogMessage());
                     } else {
                         message = "Error when execute " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } else {
                     message = "Error when execute " + this.getClass().getSimpleName() + ": zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + " not found";
-                    log.error(message);
+                    log.error(getLogMessage());
                     result = false;
                 }
             }
         } catch (Exception e) {
             message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage();
-            log.error(message, e);
+            log.error(getLogMessage(), e);
             result = false;
         } finally {
-            log.debug("Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
+            log.debug(getLogPrefix() + " Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
         }
     }
 }

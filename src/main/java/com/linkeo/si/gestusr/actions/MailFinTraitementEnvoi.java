@@ -62,17 +62,17 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT_PATTERN, env), msgBody);
 
                 message = "Send Mail fin Traitement : success";
-                log.info(message);
+                log.info(getLogMessage());
                 result = true;
             } catch (NameNotFoundException e) {
                 message = "Error while executing  MailFinTraitement :  People with uid " + declaration.getUidCreateur() + " not found";
-                log.error(message);
+                log.error(getLogMessage());
                 result = false;
             }
 
         } else {
-            message = "Error while executing  MailFinTraitement :  declaration with id = " + idDeclaration + " not found";
-            log.error(message);
+            message = "Error while executing  MailFinTraitement :  declaration#" + idDeclaration + " not found";
+            log.error(getLogMessage());
             result = false;
         }
     }

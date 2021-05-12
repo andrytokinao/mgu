@@ -5,7 +5,6 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -21,7 +20,7 @@ import org.springframework.stereotype.Repository;
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLoginLinkeo, GestusrConstants.declarationDataBeanLinkeoMail};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -57,7 +56,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     String msgReturn;
                     if (people.isActive()) {
                         //Modification de données
-                        String loginLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanLoginLinkeo).toString();
+                        String loginLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanLogin).toString();
                         msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName, loginLinkeo);
                     } else {
                         People peopleResp = null;
@@ -108,18 +107,18 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         result = true;
                     } else {
                         message = "Error while executing MailBox Modification: " + msgReturn;
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } catch (Exception e) {
                     message = "Error while executing MailBox Modification: exception when calling the webservice : " + e.getMessage();
-                    log.error(message, e);
+                    log.error(getLogMessage(), e);
                     result = false;
                 }
 
             } else {
-                message = "Error while executing MailBox Modification:  declaration with id = " + declaration.getId() + " not found";
-                log.error(message);
+                message = "Error while executing MailBox Modification:  declaration#" + declaration.getId() + " not found";
+                log.error(getLogMessage());
                 result = false;
             }
         /*} else {

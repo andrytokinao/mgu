@@ -55,22 +55,22 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
                 String res = resultExecuteService.get("result").toString();
                 if (StringUtils.equalsIgnoreCase(res, "true")) {
                     message = "update User in jira : success";
-                    log.info(message);
+                    log.info(getLogMessage());
                     result = true;
                 } else {
                     message = "update User in jira : failure: webservice response was 'false'";
-                    log.error(message);
+                    log.error(getLogMessage());
                     result = false;
                 }
                 log.info("le resultat d'execution de webservice est " + res);
             } catch (Exception e) {
                 message = "update User in jira : failure: exception when calling the webservice : " + e.getMessage();
-                log.error(message, e);
+                log.error(getLogMessage(), e);
                 result = false;
             }
         } else {
-            message = "update User in jira : failure: declaration with id = " + declaration.getId() + "not found";
-            log.error(message);
+            message = "update User in jira : failure: declaration#" + declaration.getId() + "not found";
+            log.error(getLogMessage());
             result = false;
         }
     }

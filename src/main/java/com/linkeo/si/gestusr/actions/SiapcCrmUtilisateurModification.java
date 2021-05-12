@@ -120,18 +120,20 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     crmUtilisateurDao.update(crmUtilisateur);
                     result = true;
                     message = "Execute modify user in siApc - CrmUtilisateur : success";
+                    log.info(getLogMessage());
                 } catch (Exception e) {
                     message = "Error when execute SiapcCrmUtilisateurModification: " + e.getMessage();
-                    log.error(message, e);
+                    log.error(getLogMessage(), e);
                     result = false;
                 }
             } else {
                 message = "No user to modify in siApc - CrmUtilisateur with uid " + declaration.getUidUser() + " : success";
                 result = true;
+                log.info(getLogMessage());
             }
         } else {
-            log.error("load declaration with id " + idDeclaration + " ---->failed");
             message = "Error getting declaration";
+            log.error(getLogMessage());
             result = false;
         }
     }

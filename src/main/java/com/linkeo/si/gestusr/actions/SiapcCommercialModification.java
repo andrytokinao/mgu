@@ -130,7 +130,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                                 if (zoneToUpdate != null) {
                                     zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
                                     zoneDao.save(zoneToUpdate);
-                                    log.debug("Updated " + zoneToUpdate);
+                                    log.debug(getLogPrefix() + " Updated " + zoneToUpdate);
                                 }
                             }
 
@@ -140,11 +140,11 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                                     if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
                                         b.setIdResponsable(commercial.getIdCommercial());
                                         bureauDao.save(b);
-                                        log.debug("Updated " + b);
+                                        log.debug(getLogPrefix() + " Updated " + b);
                                     } else if (jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
                                         b.setIdResponsableAdjoint(commercial.getIdCommercial());
                                         bureauDao.save(b);
-                                        log.debug("Updated " + b);
+                                        log.debug(getLogPrefix() + " Updated " + b);
                                     } else {
                                         commercial.setCds(b.getIdResponsable());
                                         if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
@@ -173,30 +173,32 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                             commercialDao.update(commercial);
                             result = true;
                             message = "success modify commercial to siApc";
+                            log.info(getLogMessage());
                         } catch (Exception e) {
                             message = "Error when executing modify commercial: " + e.getMessage();
-                            log.error(message, e);
+                            log.error(getLogMessage(), e);
                             result = false;
                         }
                     } else {
 
                         message = "Error idZone format when executing " + this.getClass().getName();
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } else {
                     result = true;
                     message = "no commercial to modify to siApc";
+                    log.info(getLogMessage());
                 }
             } else {
                 message = "Error getting uidUser when executing " + this.getClass().getName();
-                log.error(message);
+                log.error(getLogMessage());
                 result = false;
             }
 
         } else {
-            log.error("load declaration with id " + idDeclaration + " ---->failed");
             message = "Error getting declaration";
+            log.error(getLogMessage());
             result = false;
         }
     }
