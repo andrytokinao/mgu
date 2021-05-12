@@ -87,27 +87,62 @@
                                 <div class="t-error" id="existing">
                                     <div class="t-banner">${message:error.title}</div>
                                     <table>
-                                        <t:if test="existingUser">
+                                        <t:if test="uidExists">
                                             <tr>
-                                                <td class="error-message">${message:existing.user.title}</td>
-                                                <td></td>
+                                                <td class="error-message">${message:existing.uid.title}
+                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja}
+                                                </td>
                                                 <td></td>
                                                 <td>
-                                                    <t:pagelink page="DisplayUser" target="_blank"
-                                                                t:context="['user', formDeclaration.declarationDataBean.uidUser]">
-                                                        ${message:view.user.label}
-                                                    </t:pagelink>
+                                                    <span>${message:uid.proposition.title}</span>
                                                 </td>
-                                                <td><span class="input"><t:checkBox t:id="createExistingUser"
-                                                                                    t:value="createExistingUser"
-                                                                                    autocomplete="off"/></span>
-                                                    ${message:checkbox.create.existing.user}
+                                                <td>
+                                                    <t:textfield t:id="uidLinkeo" t:value="uidLinkeo"
+                                                                 size="50" />
                                                 </td>
-
+                                                <td>
+                                                    <t:if test="uidExistsInJira">
+                                                        <t:pagelink page="DisplayUser" target="_blank"
+                                                                    t:context="['jira', formDeclaration.declarationDataBean.uid]">
+                                                            Jira
+                                                        </t:pagelink>
+                                                    </t:if>
+                                                    <t:if test="uidExistsInLdap">
+                                                        <span>
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="['ldap', formDeclaration.declarationDataBean.uid]">
+                                                                Ldap
+                                                            </t:pagelink>
+                                                        </span>
+                                                    </t:if>
+                                                    <t:if test="uidExistsInPendingDeclaration">
+                                                        <span>
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="['declaration', formDeclaration.declarationDataBean.uid]">
+                                                                Déclaration
+                                                            </t:pagelink>
+                                                        </span>
+                                                    </t:if>
+                                                    <t:if test="uidExistsInCrmUtilisateur">
+                                                        <span>
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="['user', formDeclaration.declarationDataBean.uid]">
+                                                                Ldap
+                                                            </t:pagelink>
+                                                        </span>
+                                                    </t:if>
+                                                    <t:if test="uidExistsInCommercial">
+                                                        <span>
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="['commercial', formDeclaration.declarationDataBean.uid]">
+                                                                Ldap
+                                                            </t:pagelink>
+                                                        </span>
+                                                    </t:if>
+                                                </td>
                                             </tr>
                                         </t:if>
-
-                                        <t:if test="emailExist">
+                                        <t:if test="loginExists">
                                             <tr>
                                                 <td class="error-message">${message:existing.mail.title}
                                                     <b>${formDeclaration.declarationDataBean.linkeoMail}</b> ${message:existe.deja}
@@ -117,63 +152,18 @@
                                                     <span>${message:mail.proposition.title}</span>
                                                 </td>
                                                 <td>
-                                                    <t:textfield t:id="linkeoEmail" t:value="linkeoEmail"
+                                                    <t:textfield t:id="loginLinkeo" t:value="loginLinkeo"
                                                                  size="50"/>
+                                                    <span>@linkeo.com</span>
                                                 </td>
                                                 <td>
                                                     <t:pagelink page="DisplayUser" target="_blank"
-                                                                t:context="['mail', formDeclaration.declarationDataBean.linkeoMail]">
+                                                                t:context="['login', formDeclaration.declarationDataBean.login]">
                                                         ${message:view.mail.label}
                                                     </t:pagelink>
                                                 </td>
                                             </tr>
                                         </t:if>
-
-
-                                        <t:if test="UIDExist">
-                                            <tr>
-                                                <td class="error-message">${message:existing.uid.title}
-                                                    <b>${formDeclaration.declarationDataBean.uidUser}</b> ${message:existe.deja}
-                                                </td>
-                                                <td></td>
-                                                <td>
-                                                    <span>${message:uid.proposition.title}</span>
-                                                </td>
-                                                <td>
-                                                    <t:textfield t:id="linkeoUID" t:value="linkeoUID"
-                                                                 size="50"/>
-                                                </td>
-                                                <td>
-                                                    <t:pagelink page="DisplayUser" target="_blank"
-                                                                t:context="['uid', formDeclaration.declarationDataBean.uidUser]">
-                                                        ${message:view.user.label}
-                                                    </t:pagelink>
-                                                </td>
-                                            </tr>
-                                        </t:if>
-
-                                        <t:if test="loginExist">
-                                            <tr>
-                                                <td class="error-message">${message:existing.login.title}
-                                                    <b>${formDeclaration.declarationDataBean.loginLinkeo}</b> ${message:existe.deja}
-                                                </td>
-                                                <td></td>
-                                                <td>
-                                                    <span>${message:login.proposition.title}</span>
-                                                </td>
-                                                <td>
-                                                    <t:textfield t:id="linkeoLogin" t:value="linkeoLogin"
-                                                                 size="50"/>
-                                                </td>
-                                                <td>
-                                                    <t:pagelink page="DisplayUser" target="_blank"
-                                                                t:context="['login', formDeclaration.declarationDataBean.loginLinkeo]">
-                                                        ${message:view.mail.label}
-                                                    </t:pagelink>
-                                                </td>
-                                            </tr>
-                                        </t:if>
-
                                     </table>
 
                                 </div>
