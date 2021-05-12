@@ -529,7 +529,7 @@ public class FormDeclaration {
                 declarationDataBean.setAddress(adress);
                 declarationDataBean.setCity(city);
                 declarationDataBean.setZip(zip);
-                declarationDataBean.setLoginLinkeo(linkeoLogin);
+                declarationDataBean.setLogin(linkeoLogin);
 
                 Name name = peopleDao.buildFullDn(userUID);
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());

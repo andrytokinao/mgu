@@ -39,8 +39,8 @@ public class DeclarationDataBean implements Cloneable {
     private String description;
     private String linkeoMail;
     private String uidResponsableOrRemplacant;
-    private String loginLinkeo;
-    private String uidUser;
+    private String login;
+    private String uid;
 
     public Date getDateLeavingLinkeo() {
         return dateLeavingLinkeo;
@@ -238,20 +238,20 @@ public class DeclarationDataBean implements Cloneable {
         this.bureau = bureau;
     }
 
-    public String getLoginLinkeo() {
-        return loginLinkeo;
+    public String getLogin() {
+        return login;
     }
 
-    public void setLoginLinkeo(String loginLinkeo) {
-        this.loginLinkeo = loginLinkeo;
+    public void setLogin(String login) {
+        this.login = login;
     }
 
-    public String getUidUser() {
-        return uidUser;
+    public String getUid() {
+        return uid;
     }
 
-    public void setUidUser(String uidUser) {
-        this.uidUser = uidUser;
+    public void setUid(String uid) {
+        this.uid = uid;
     }
 }
 

@@ -135,8 +135,8 @@ public class UpdateUser extends AbstractPage {
             }
         }
 
-        if (declarationDataBean.getLoginLinkeo() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLoginLinkeo(), oldDeclarationDataBean.getLoginLinkeo())) {
-            String mail = rpcOptimail.getIdUserByLogin(declarationDataBean.getLoginLinkeo(), "address");
+        if (declarationDataBean.getLogin() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLogin(), oldDeclarationDataBean.getLogin())) {
+            String mail = rpcOptimail.getIdUserByLogin(declarationDataBean.getLogin(), "address");
             if (mail != null) {
                 declarationDataBean.setLinkeoMail(mail);
                 updateLoginMailLinkeo = true;
@@ -148,7 +148,7 @@ public class UpdateUser extends AbstractPage {
         if (declarationDataBean.getLinkeoMail() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLinkeoMail(), oldDeclarationDataBean.getLinkeoMail())) {
             String login = rpcOptimail.getIdUserByEmail(declarationDataBean.getLinkeoMail(), "login");
             if (login != null) {
-                declarationDataBean.setLoginLinkeo(login);
+                declarationDataBean.setLogin(login);
                 updateLoginMailLinkeo = true;
             } else {
                 updateForm.recordError("Le mail pour cet utilisateur n'existe pas");
@@ -156,7 +156,7 @@ public class UpdateUser extends AbstractPage {
         }
 
         if (updateLoginMailLinkeo) {
-            updatedParameters.add(GestusrConstants.declarationDataBeanLoginLinkeo);
+            updatedParameters.add(GestusrConstants.declarationDataBeanLogin);
             updatedParameters.add(GestusrConstants.declarationDataBeanLinkeoMail);
         }
 
@@ -168,8 +168,8 @@ public class UpdateUser extends AbstractPage {
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.update(declaration);
 
-                logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
-                logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
+                logger.info("declaration#" + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
+                logger.info("action : update of table declaration#" + declaration.getId() + "------> Success");
 
                 Reflections reflections = new Reflections(GestusrConstants.basePackageAction);
                 Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
@@ -209,9 +209,9 @@ public class UpdateUser extends AbstractPage {
                 }
                 declaration.setState(DeclarationState.EN_COURS.toString());
                 declarationService.update(declaration);
-                logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
+                logger.info("declaration#" + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
 
-                logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
+                logger.debug("action : validate declaration#" + declaration.getId() + "------> success");
             }
         }
         return "Index";

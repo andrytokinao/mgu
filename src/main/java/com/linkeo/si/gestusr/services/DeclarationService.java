@@ -1,11 +1,11 @@
 package com.linkeo.si.gestusr.services;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
-import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.utils.DeclarationState;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.TypeDeclaration;
+import com.linkeo.si.gestusr.utils.*;
+import org.apache.commons.lang.StringUtils;
 import org.hibernate.Criteria;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -132,7 +132,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
         Criteria criteria = session.createCriteria(Declaration.class);
         Declaration declaration = (Declaration) criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.EN_COURS.toString()))
                 .add(Restrictions.eq(GestusrConstants.declarationType, TypeDeclaration.CREATE.toString()))
-                .add(Restrictions.like(GestusrConstants.declarationDonnees, "%\"" + GestusrConstants.declarationDataBeanLoginLinkeo + "\":\"" + login + "\"%"))
+                .add(Restrictions.like(GestusrConstants.declarationDonnees, "%\"" + GestusrConstants.declarationDataBeanLogin + "\":\"" + login + "\"%"))
                 .setMaxResults(1).uniqueResult();
         return declaration;
     }

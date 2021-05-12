@@ -21,7 +21,7 @@
                                     <t:label for="uid">${message:uid}</t:label>
                                 </td>
                                 <td>
-                                    <t:textfield t:id="uid" t:value="declarationDataBean.uidUser" size="50"
+                                    <t:textfield t:id="uid" t:value="declarationDataBean.uid" size="50"
                                                  validate="required" disabled="true"/>
                                 </td>
                             </tr>
@@ -311,7 +311,7 @@
                                     <t:label for="linkeologin">${message:login_linkeo}</t:label>
                                 </td>
                                 <td>
-                                    <t:textfield t:id="linkeologin" t:value="declarationDataBean.loginLinkeo"
+                                    <t:textfield t:id="linkeologin" t:value="declarationDataBean.login"
                                                  size="40"
                                                  disabled="${!editFlag}"/>
                                 </td>
