@@ -122,12 +122,14 @@
                                                                  size="50"/>
                                                     <span>@linkeo.com</span>
                                                 </td>
+                                                <!--
                                                 <td>
                                                     <t:pagelink page="DisplayUser" target="_blank"
                                                                 t:context="['login', formDeclaration.declarationDataBean.login]">
                                                         ${message:view.mail.label}
                                                     </t:pagelink>
                                                 </td>
+                                                -->
                                             </tr>
                                         </t:if>
                                     </table>
@@ -220,13 +222,11 @@
 
                 if (message != "") {
                     message = "Etes-vous certain de vouloir créer l’utilisateur avec les valeurs suivantes:" + message;
-                    if (confirm(message)) {
-                        jQuery("#editDeclarationsform").submit();
-                    }
                 } else {
-                    if (confirm("Confirmer la validation ?") == true) {
-                        jQuery("#editDeclarationsform").submit();
-                    }
+                    message = "Confirmer la validation ?";
+                }
+                if (confirm(message)) {
+                    jQuery("#editDeclarationsform").submit();
                 }
             }
         </script>
