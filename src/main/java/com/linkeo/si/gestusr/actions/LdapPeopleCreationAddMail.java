@@ -21,7 +21,7 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     public int getPriority() {
-        return 15;
+        return 25;
     }
 
     private String[] params = { GestusrConstants.declarationDataBeanLinkeoMail};
