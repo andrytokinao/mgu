@@ -68,7 +68,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 try {
                     People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                     if (people == null) {
-                        message = "Error while executing MailBox Creation: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                        message = "Error while executing MailBox Creation: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
                         log.error(getLogMessage());
                         result = false;
                         return;

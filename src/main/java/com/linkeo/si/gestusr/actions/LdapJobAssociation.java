@@ -57,7 +57,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                 Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
                 People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 if (p == null) {
-                    message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    message = "execute LdapJobAssociation : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;

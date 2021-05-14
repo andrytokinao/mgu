@@ -49,7 +49,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                 try {
                     People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                     if (people == null) {
-                        message = "Error while executing MailBox Modification: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                        message = "Error while executing MailBox Modification: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
                         log.error(getLogMessage());
                         result = false;
                         return;

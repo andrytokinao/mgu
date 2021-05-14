@@ -65,7 +65,7 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
 
             People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (p == null) {
-                message = "Add email in ldap : failure: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                message = "Add email in ldap : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
                 log.error(getLogMessage());
                 result = false;
                 return;

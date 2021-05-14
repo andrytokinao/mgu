@@ -69,7 +69,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (p == null) {
-                message = "execute LdapJobDeassociation : failure: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                message = "execute LdapJobDeassociation : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
                 log.error(getLogMessage());
                 result = false;
                 return;
