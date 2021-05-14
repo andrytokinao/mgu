@@ -47,12 +47,24 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             try {
-                People manager = peopleDao.findByUid(declaration.getUidCreateur());
+                People manager = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidCreateur());
+                if (manager == null) {
+                    message = "Send Mail fin Traitement: uid créateur " + declaration.getUidCreateur() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String emailManager = manager.getEmail();
                 if (!CoreUtils.isEnvProd()) {
                     emailManager = GestusrConstants.EMAIL_DEV;
                 }
-                People user = peopleDao.findByUid(declaration.getUidUser());
+                People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (user == null) {
+                    message = "Send Mail fin Traitement: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
 
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());

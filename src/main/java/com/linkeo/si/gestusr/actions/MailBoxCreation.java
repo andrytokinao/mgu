@@ -66,7 +66,13 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
                 try {
-                    People people = peopleDao.findByUid(declaration.getUidUser());
+                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                    if (people == null) {
+                        message = "Error while executing MailBox Creation: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                        log.error(getLogMessage());
+                        result = false;
+                        return;
+                    }
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);

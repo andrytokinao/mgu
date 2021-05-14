@@ -7,6 +7,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -52,7 +53,13 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
         log.info("begin execution  action " + this.getClass().getName());
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
-            People people = peopleDao.findByUid(declaration.getUidUser());
+            People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+            if (people == null) {
+                message = "Error  when execute addCrmUtilisateur: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                log.error(getLogMessage());
+                result = false;
+                return;
+            }
             CrmUtilisateur crmUtilisateur = new CrmUtilisateur();
             crmUtilisateur.setUidUtilisateur(people.getUid());
             try {

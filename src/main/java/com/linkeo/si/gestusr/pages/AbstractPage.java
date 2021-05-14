@@ -138,16 +138,8 @@ public abstract class AbstractPage {
         return null;
     }
 
-    protected People getUserByUID(String uid) {
-        People people = null;
-        if (uid != null) {
-            people = peopleDao.findByUid(uid);
-        }
-        return people;
-    }
-
     protected Boolean getStateUser(String uid) {
-        People people = getUserByUID(uid);
+        People people = Utils.ldapGetPeopleByUid(peopleDao, uid);
         return people != null && people.isActive();
     }
 

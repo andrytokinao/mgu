@@ -68,7 +68,11 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             if (declaration != null) {
-                People user = peopleDao.findByUid(declaration.getUidUser());
+                if (!Utils.isUidExistsInLDAP(peopleDao, declaration.getUidUser())) {
+                    message = "Error while executing  GPLIAutoConnection : uid "  + declaration.getUidUser() + " not found in LDAP";
+                    log.error(getLogMessage());
+                    return;
+                }
                 WebClient webClient = initWebClient();
                 try {
                     if (webClient.getCookieManager() != null) {
@@ -80,7 +84,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                     }
                     if (StringUtils.equals(NEW_CAS_TITLE, page.getTitleText()) || StringUtils.equals(CAS_TITLE, page.getTitleText()) || StringUtils.equals(ALT_CAS_TITLE, page.getTitleText()) || StringUtils.equals(OLD_CAS_TITLE, page.getTitleText())) {
                         String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
-                        loginCAS(page, user.getUid(), password);
+                        loginCAS(page, declaration.getUidUser(), password);
                         result = true;
                     } else {
                         log.debug("Unexpected page title : '" + page.getTitleText() + "'");

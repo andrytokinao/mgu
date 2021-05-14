@@ -49,10 +49,10 @@ public class SearchService {
             //On refait une recherche si elle est différente de la précédente
             setSearch(search);
             searchResults = new ArrayList<>();
-            try {
-                People user = peopleDao.findByUid(search);
+            People user = Utils.ldapGetPeopleByUid(peopleDao, search);
+            if (user != null)
                 searchResults.add(user);
-            } catch (Exception e) {
+            else {
                 //La recherche par UID n'a rien donné, on étend la recherche
                 searchResults.addAll(findByUidLike(search + "*"));
                 searchResults.removeAll(Collections.singleton(null));

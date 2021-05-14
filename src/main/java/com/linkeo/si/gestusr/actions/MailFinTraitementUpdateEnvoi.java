@@ -51,7 +51,13 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                 if (!CoreUtils.isEnvProd()) {
                     emailSupport = GestusrConstants.EMAIL_DEV;
                 }
-                People user = peopleDao.findByUid(declaration.getUidUser());
+                People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (user == null) {
+                    message = "Send Mail fin Traitement update: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String msgBody = Utils.generateMessageUpdateUserBodyToSupport(user.getFirstName(), user.getLastName());
 
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");

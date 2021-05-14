@@ -62,6 +62,11 @@ public class Utils {
      * The logger.
      */
     protected static final Logger logger = Logger.getLogger(Utils.class);
+    public static final String SERVICE_LDAP = "ldap";
+    public static final String SERVICE_JIRA = "jira";
+    public static final String SERVICE_DECLARATION = "declaration";
+    public static final String SERVICE_CRM_USER = "user";
+    public static final String SERVICE_CRM_COMMERCIAL = "commercial";
 
     /**
      * Helper classes cannot be instanciated.
@@ -106,13 +111,18 @@ public class Utils {
     }
 
     public static boolean isUidExistsInLDAP(PeopleDao peopleDao, String uid) {
+        return ldapGetPeopleByUid(peopleDao, uid) != null;
+    }
+
+    public static People ldapGetPeopleByUid(PeopleDao peopleDao, String uid) {
+        if (StringUtils.isEmpty(uid) || peopleDao == null)
+            return null;
         try {
-            People people = peopleDao.findByUid(uid);
-            return people != null;
+            return peopleDao.findByUid(uid);
         } catch (Exception ignored) {
             // we don't care
         }
-        return false;
+        return null;
     }
 
     /**
@@ -394,13 +404,9 @@ public class Utils {
 
         String forward = "___";
         if (peopleDao != null && declarationDataBean.getUidResponsableOrRemplacant() != null) {
-            try {
-                People people = peopleDao.findByUid(declarationDataBean.getUidResponsableOrRemplacant());
-                if (people != null && people.getEmail() != null && !people.getEmail().isEmpty()) {
-                    forward = people.getEmail();
-                }
-            } catch (Exception e) {
-                //responsable/remplacant pas trouvé
+            People people = Utils.ldapGetPeopleByUid(peopleDao, declarationDataBean.getUidResponsableOrRemplacant());
+            if (people != null && people.getEmail() != null && !people.getEmail().isEmpty()) {
+                forward = people.getEmail();
             }
         }
 
@@ -778,6 +784,30 @@ public class Utils {
             default:
                 return false;
         }
+    }
+
+    /**
+     * Vérifie si l'uid existe au moins dans un des services cités Ldap, Jira, CrmUtilisateur, CrmCommercial
+     * si oui renvoyer le nom du service
+     * @param uid
+     * @param declarationService
+     * @param peopleDao
+     * @param crmUtilisateurDao
+     * @param commercialDao
+     * @return
+     */
+    public static String uidExistsInService(String uid, DeclarationService declarationService, PeopleDao peopleDao, CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao) {
+        if (isUidExistsInLDAP(peopleDao, uid))
+            return SERVICE_LDAP;
+        if (isUidExistsInJira(uid))
+            return SERVICE_JIRA;
+        if (isUidExistsInPendingDeclaration(declarationService, uid))
+            return SERVICE_DECLARATION;
+        if (isUidExistsInCrmUtilisateur(crmUtilisateurDao, uid))
+            return SERVICE_CRM_USER;
+        if (isUidExistsInCommercial(commercialDao, uid))
+            return SERVICE_CRM_COMMERCIAL;
+        return null;
     }
 
     private static class JobsAttributMapper implements AttributesMapper {

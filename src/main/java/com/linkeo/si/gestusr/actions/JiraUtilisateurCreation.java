@@ -44,7 +44,13 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
             try {
-                People people = peopleDao.findByUid(declaration.getUidUser());
+                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (people == null) {
+                    message = "add User to jira : failure: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String firstName = people.getFirstName();
                 String lastName = people.getLastName();
                 String fullName = firstName + " " + lastName;

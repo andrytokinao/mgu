@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.JobsList;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -49,14 +50,25 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
     @Override
     public void execute() {
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-        People p;
         Jobs jobs;
         if (StringUtils.isNotBlank(jsonObject.optString(GestusrConstants.declarationDataBeanJob))) {
             try {
 
                 Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                p = peopleDao.findByUid(declaration.getUidUser());
+                People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (p == null) {
+                    message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 Name fullDn = peopleDao.buildFullDn(p.getUid());
+                if (fullDn == null) {
+                    message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " can't create fullDn";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
 
                 try {
                     String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();

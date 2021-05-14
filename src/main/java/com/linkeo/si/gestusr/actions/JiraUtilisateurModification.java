@@ -5,6 +5,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -45,7 +46,13 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
             try {
-                People people = peopleDao.findByUid(declaration.getUidUser());
+                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (people == null) {
+                    message = "update User in jira : failure: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String firstName = people.getFirstName();
                 String lastName = people.getLastName();
                 String fullName = firstName + " " + lastName;

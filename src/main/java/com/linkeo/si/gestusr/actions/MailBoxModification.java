@@ -6,6 +6,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -46,7 +47,13 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
                 try {
-                    People people = peopleDao.findByUid(declaration.getUidUser());
+                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                    if (people == null) {
+                        message = "Error while executing MailBox Modification: uid" + declaration.getUidUser() + " n'existe pas dans LDAP";
+                        log.error(getLogMessage());
+                        result = false;
+                        return;
+                    }
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     String email = people.getEmail();
@@ -63,14 +70,12 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         String emailRedirect = null;
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
                             String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
-                            try {
-                                peopleResp = peopleDao.findByUid(uidResp);
+                            peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
+                            if (uidResp != null) {
                                 emailRedirect = peopleResp.getEmail();
-                            } catch (Exception e) {
-                                //pas de correspondance
                             }
                         }
-                        else {
+                        if (StringUtils.isEmpty(emailRedirect)) {
                             emailRedirect = "service@linkeo.com";
                         }
                         //Déclaration de départ

@@ -66,7 +66,26 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                     String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim();
                     if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                        p.setUid(declaration.getUidUser().toLowerCase());
+                        if (declaration == null) {
+                            message = "Error when execute " + this.getClass().getSimpleName() + ": declaration n'existe pas";
+                            log.error(getLogMessage());
+                            result = false;
+                            return;
+                        }
+                        String uid = declaration.getUidUser().toLowerCase();
+                        if (StringUtils.isEmpty(uid)) {
+                            message = "Error when execute " + this.getClass().getSimpleName() + ": uid declaration vide";
+                            log.error(getLogMessage());
+                            result = false;
+                            return;
+                        }
+                        if (Utils.isUidExistsInLDAP(peopleDao, uid)) {
+                            message = "Error when execute " + this.getClass().getSimpleName() + ": uid existe déjà dans LDAP";
+                            log.error(getLogMessage());
+                            result = false;
+                            return;
+                        }
+                        p.setUid(uid);
                         p.setDisplayName(firstName + " " + lastName);
                         p.setLastName(lastName);
                         p.setFirstName(firstName);
