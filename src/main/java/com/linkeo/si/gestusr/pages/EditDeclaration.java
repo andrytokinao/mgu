@@ -100,23 +100,7 @@ public class EditDeclaration extends AbstractPage {
 
     @Persist
     @Property
-    private boolean uidExistsInLdap;
-
-    @Persist
-    @Property
-    private boolean uidExistsInJira;
-
-    @Persist
-    @Property
-    private boolean uidExistsInCrmUtilisateur;
-
-    @Persist
-    @Property
-    private boolean uidExistsInCommercial;
-
-    @Persist
-    @Property
-    private boolean uidExistsInPendingDeclaration;
+    private String uidExistsInService;
 
     @Persist
     @Property
@@ -141,7 +125,7 @@ public class EditDeclaration extends AbstractPage {
                 formDeclaration.setDonneesDeclaration(declaration.getDonnees());
                 if (declaration.getType().equals(TypeDeclaration.UPDATE.toString())) {
                     //Update ou départ
-                    currentUser = peopleDao.findByUid(declaration.getUidUser());
+                    currentUser = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 }
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                 DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
@@ -210,12 +194,9 @@ public class EditDeclaration extends AbstractPage {
 
                 // check les identites
                 loginExists = Utils.emailExistsWithLogin(declarationService, declarationDataBean.getLogin());
-                uidExistsInJira = Utils.isUidExistsInJira(declarationDataBean.getUid());
-                uidExistsInLdap = Utils.isUidExistsInLDAP(peopleDao, declarationDataBean.getUid());
-                uidExistsInPendingDeclaration = Utils.isUidExistsInPendingDeclaration(declarationService, declarationDataBean.getUid());
-                uidExistsInCrmUtilisateur = Utils.isUidExistsInCrmUtilisateur(crmUtilisateurDao, declarationDataBean.getUid());
-                uidExistsInCommercial = Utils.isUidExistsInCommercial(commercialDao, declarationDataBean.getUid());
-                uidExists = uidExistsInJira || uidExistsInLdap || uidExistsInPendingDeclaration || uidExistsInCrmUtilisateur || uidExistsInCommercial;
+                uidExistsInService = Utils.uidExistsInService(declarationDataBean.getUid(), declarationService,
+                        peopleDao, crmUtilisateurDao, commercialDao);
+                uidExists = StringUtils.isNotEmpty(uidExistsInService);
 
                 // faire des propositions
                 if (loginExists) {
@@ -265,7 +246,7 @@ public class EditDeclaration extends AbstractPage {
                     }
                     Bureau selectedBureau = formDeclaration.getBureau();
 
-                //  Create Jira Ticket
+                    //  Create Jira Ticket
                     Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
 
                     // send message to RH
@@ -330,6 +311,7 @@ public class EditDeclaration extends AbstractPage {
     public boolean actionEtatCanBeForced(Action action) {
         return (action != null && StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString()));
     }
+
     public boolean declarationEtatCanBeForced(Declaration declaration) {
         return (declaration != null && !DeclarationState.TRAITEE.toString().equals(declaration.getState()));
     }
@@ -414,6 +396,7 @@ public class EditDeclaration extends AbstractPage {
     }
 
     private Declaration declaration;
+
     public Declaration getDeclaration() {
         if (declaration == null) {
             declaration = declarationService.findDeclarationByIdCreate(idDeclaration);

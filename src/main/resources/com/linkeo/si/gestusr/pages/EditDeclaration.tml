@@ -90,7 +90,7 @@
                                         <t:if test="uidExists">
                                             <tr>
                                                 <td class="error-message">${message:existing.uid.title}
-                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja}
+                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja} <b> dans ${uidExistsInService}</b>
                                                 </td>
                                                 <td></td>
                                                 <td>
@@ -101,44 +101,10 @@
                                                                  size="50" />
                                                 </td>
                                                 <td>
-                                                    <t:if test="uidExistsInJira">
-                                                        <t:pagelink page="DisplayUser" target="_blank"
-                                                                    t:context="['jira', formDeclaration.declarationDataBean.uid]">
-                                                            Jira
-                                                        </t:pagelink>
-                                                    </t:if>
-                                                    <t:if test="uidExistsInLdap">
-                                                        <span>
-                                                            <t:pagelink page="DisplayUser" target="_blank"
-                                                                        t:context="['ldap', formDeclaration.declarationDataBean.uid]">
-                                                                Ldap
-                                                            </t:pagelink>
-                                                        </span>
-                                                    </t:if>
-                                                    <t:if test="uidExistsInPendingDeclaration">
-                                                        <span>
-                                                            <t:pagelink page="DisplayUser" target="_blank"
-                                                                        t:context="['declaration', formDeclaration.declarationDataBean.uid]">
-                                                                Déclaration
-                                                            </t:pagelink>
-                                                        </span>
-                                                    </t:if>
-                                                    <t:if test="uidExistsInCrmUtilisateur">
-                                                        <span>
-                                                            <t:pagelink page="DisplayUser" target="_blank"
-                                                                        t:context="['user', formDeclaration.declarationDataBean.uid]">
-                                                                Ldap
-                                                            </t:pagelink>
-                                                        </span>
-                                                    </t:if>
-                                                    <t:if test="uidExistsInCommercial">
-                                                        <span>
-                                                            <t:pagelink page="DisplayUser" target="_blank"
-                                                                        t:context="['commercial', formDeclaration.declarationDataBean.uid]">
-                                                                Ldap
-                                                            </t:pagelink>
-                                                        </span>
-                                                    </t:if>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="[uidExistsInService, formDeclaration.declarationDataBean.uid]">
+                                                        ${uidExistsInService}
+                                                    </t:pagelink>
                                                 </td>
                                             </tr>
                                         </t:if>
@@ -246,14 +212,11 @@
         <script type="text/javascript">
             function verify() {
                 var message = "";
-                //if (jQuery("#uselinkeoEmail").is(':checked') || jQuery("#uselinkeoLogin").is(':checked') || jQuery("#uselinkeoUID").is(':checked')) {
-                var linkeoEmail = jQuery('#linkeoEmail').attr("value");
-                var linkeoLogin = jQuery('#linkeoLogin').attr("value");
-                var linkeoUID = jQuery('#linkeoUID').attr("value");
+                var loginLinkeo = jQuery('#loginLinkeo').attr("value");
+                var uidLinkeo = jQuery('#uidLinkeo').attr("value");
 
-                message += linkeoEmail != undefined ? ' adresse email: ' + linkeoEmail : '';
-                message += linkeoLogin != undefined ? ' login email: ' + linkeoLogin : '';
-                message += linkeoUID != undefined ? ' uid: ' + linkeoUID : '';
+                message += loginLinkeo != undefined ? ' login email: ' + loginLinkeo : '';
+                message += uidLinkeo != undefined ? ' uid: ' + uidLinkeo : '';
 
                 if (message != "") {
                     message = "Etes-vous certain de vouloir créer l’utilisateur avec les valeurs suivantes:" + message;

@@ -144,8 +144,10 @@
                                             <!-- /t:if -->
                                         </t:if>
                                         <t:if test="!zoneEditable">
-                                            <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
-                                                         disabled="true"/>
+                                            <t:if test="selectedZone">
+                                                <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
+                                                             disabled="true"/>
+                                            </t:if>
                                         </t:if>
                                     </td>
                                 </tr>

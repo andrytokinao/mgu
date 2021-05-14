@@ -4,6 +4,7 @@ import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
@@ -53,19 +54,18 @@ public class DisplayUser extends AbstractPage {
 
         if (check.equalsIgnoreCase("user")) {
             setLoad(false);
-            currentUser = getUserByUID(find);
+            currentUser = Utils.ldapGetPeopleByUid(peopleDao, find);
             if (currentUser == null) {
                 declaration = declarationService.getDeclarationByUID(find);
             }
         }
 
         if (check.equalsIgnoreCase("uid")) {
-            try {
-                People people = getUserByUID(find);
+            People people = Utils.ldapGetPeopleByUid(peopleDao, find);
+            if (people != null)
                 url = LDAP_URLBASE + "people?uid=" + people.getUid();
-            } catch (Exception exc) {
+            else
                 declaration = declarationService.getDeclarationByUID(find);
-            }
         }
 
         if (check.equalsIgnoreCase("login")) {
