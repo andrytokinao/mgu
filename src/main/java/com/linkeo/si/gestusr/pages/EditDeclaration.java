@@ -116,7 +116,7 @@ public class EditDeclaration extends AbstractPage {
         }
     }
 
-    void onActivate() {
+    void loadData() {
         logger.info("Initialisation de la page editDeclaration for declaration#" + idDeclaration);
         Declaration declaration = null;
         if (idDeclaration != null) {
@@ -146,7 +146,7 @@ public class EditDeclaration extends AbstractPage {
 
     void onActivate(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
-        onActivate();
+        loadData();
     }
 
     void onValidateFromEditDeclarationsform() {
@@ -175,12 +175,16 @@ public class EditDeclaration extends AbstractPage {
             if (declaration != null) {
                 String login = StringUtils.isNotEmpty(loginLinkeo)
                         ? loginLinkeo
-                        : Utils.generateLogin(declarationDataBean.getFirstName(), declarationDataBean.getLastName());
+                        : (StringUtils.isNotEmpty(declarationDataBean.getLogin())
+                        ?  declarationDataBean.getLogin()
+                        : Utils.generateLogin(declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
                 String email = Utils.generateEmail(login);
 
                 String uid = StringUtils.isNotEmpty(uidLinkeo)
                         ? uidLinkeo
-                        : Utils.generateUid(declarationDataBean.getFirstName(), declarationDataBean.getLastName());
+                        : (StringUtils.isNotEmpty(declarationDataBean.getUid())
+                        ?  declarationDataBean.getUid()
+                        : Utils.generateUid(declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
 
                 // save data
                 declarationDataBean.setLinkeoMail(email);

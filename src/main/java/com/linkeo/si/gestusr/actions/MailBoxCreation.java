@@ -108,6 +108,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         String subject = "[MGU] Associer un compte mail aux groupes Optimail";
                         String message = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
                         Utils.sendEmail(sender, receiver, subject, message);
+                        message = "Email creation successful: " + email;
                         result = true;
                     } else {
                         message = "Error while executing MailBox Creation: " + msgReturn;

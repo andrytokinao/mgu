@@ -75,7 +75,7 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
             p.setEmail(email);
             peopleDao.updateUser(p);
 
-            message = "Add email in ldap for uid=" + p.getUid();
+            message = "Add email " + email + " in ldap for uid=" + p.getUid();
             log.debug(getLogMessage());
             result = true;
         } catch (Exception e) {
