@@ -111,6 +111,10 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         message = "Add user to ldap with uid=" + p.getUid();
                         result = true;
                         log.debug(getLogMessage());
+                        try {
+                            Thread.sleep(750L); // milliseconds
+                        } catch (InterruptedException ignored) {
+                        }
                     } else {
                         message = "Error when execute " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
                         log.error(getLogMessage());
