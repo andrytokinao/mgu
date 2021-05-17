@@ -109,6 +109,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         String message = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
                         Utils.sendEmail(sender, receiver, subject, message);
                         message = "Email creation successful: " + email;
+                        log.info(getLogMessage());
                         result = true;
                     } else {
                         message = "Error while executing MailBox Creation: " + msgReturn;

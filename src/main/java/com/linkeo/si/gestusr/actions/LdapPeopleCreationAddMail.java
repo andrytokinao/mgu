@@ -51,12 +51,14 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
                 message = "Error  when execute " + this.getClass().getSimpleName() + ": email vide or null";
                 log.error(getLogMessage());
                 result = false;
+                return;
             }
             String email = (String) emailObj;
             if (StringUtils.equalsIgnoreCase(email, "null") || !StringUtils.endsWithIgnoreCase(email, "@linkeo.com")) {
                 message = "Error  when execute " + this.getClass().getSimpleName() + ": email null ou ne finit pas par @linkeo.com";
                 log.error(getLogMessage());
                 result = false;
+                return;
             }
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (StringUtils.isBlank(declaration.getUidUser())) {
