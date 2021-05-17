@@ -2,8 +2,6 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -13,7 +11,6 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -24,10 +21,10 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     public int getPriority() {
-        return 15;
+        return 25;
     }
 
-    private String[] params = { GestusrConstants.declarationDataBeanLinkeoMail };
+    private String[] params = { GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -49,26 +46,44 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
     public void execute() {
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), "null")) {
-
-                Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                if (StringUtils.isBlank(declaration.getUidUser())) {
-                    throw new IllegalArgumentException("Declaration#" + declaration.getId() + " cannot have empty uidUser value");
-                }
-
-                People p = peopleDao.findByUid(declaration.getUidUser().toLowerCase());
-
-                //Ajout du mail apres creation car bug dans API LDAP, le mail n'est pas persisté en création
-                p.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString().trim());
-                peopleDao.updateUser(p);
-
-                message = "Add email in ldap for uid=" + p.getUid();
-                log.debug(message);
+            Object emailObj = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail);
+            if (emailObj == null || !(emailObj instanceof String)) {
+                message = "Error  when execute " + this.getClass().getSimpleName() + ": email vide or null";
+                log.error(getLogMessage());
+                result = false;
             }
+            String email = (String) emailObj;
+            if (StringUtils.equalsIgnoreCase(email, "null") || !StringUtils.endsWithIgnoreCase(email, "@linkeo.com")) {
+                message = "Error  when execute " + this.getClass().getSimpleName() + ": email null ou ne finit pas par @linkeo.com";
+                log.error(getLogMessage());
+                result = false;
+            }
+            Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+            if (StringUtils.isBlank(declaration.getUidUser())) {
+                throw new IllegalArgumentException("Declaration#" + declaration.getId() + " cannot have empty uidUser value");
+            }
+
+            People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+            if (p == null) {
+                message = "Add email in ldap : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                log.error(getLogMessage());
+                result = false;
+                return;
+            }
+
+            //Ajout du mail apres creation car bug dans API LDAP, le mail n'est pas persisté en création
+            p.setEmail(email);
+            peopleDao.updateUser(p);
+
+            message = "Add email " + email + " in ldap for uid=" + p.getUid();
+            log.debug(getLogMessage());
+            result = true;
         } catch (Exception e) {
-            message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage() + " .Automatically processed";
-            log.error(message, e);
+            message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage();
+            log.error(getLogMessage(), e);
+            result = false;
+        } finally {
+            log.debug(getLogPrefix() + " Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
         }
-        result = true;
     }
 }

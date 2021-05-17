@@ -97,12 +97,12 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             }
 
             peopleDao.updateUser(userToUpdate);
-            log.debug(message = "execute LdapPeopleModification: success");
             message = "Update user in ldap with uid=" + userToUpdate.getUid();
+            log.debug(getLogMessage());
             result = true;
         } catch (Exception e) {
             message = "Error when execute LdapPeopleModification: " + e.getMessage();
-            log.error(message, e);
+            log.error(getLogMessage(), e);
             result = false;
         }
     }

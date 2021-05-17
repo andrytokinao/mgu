@@ -44,7 +44,13 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
             try {
-                People people = peopleDao.findByUid(declaration.getUidUser());
+                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (people == null) {
+                    message = "add User to jira : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String firstName = people.getFirstName();
                 String lastName = people.getLastName();
                 String fullName = firstName + " " + lastName;
@@ -56,23 +62,23 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                 String res = resultExecuteService.get("result").toString();
                 if (StringUtils.equalsIgnoreCase(res, "true")) {
                     message = "add User to jira : success";
-                    log.info(message);
+                    log.info(getLogMessage());
                     result = true;
                 } else {
                     message = "add User to jira : failure: webservice response was 'false'";
-                    log.error(message);
+                    log.error(getLogMessage());
                     result = false;
                 }
                 log.info("le resultat d'execution de webservice est " + res);
             } catch (Exception e) {
                 message = "add User to jira : failure: exception when calling the webservice : " + e.getMessage();
-                log.error(message, e);
+                log.error(getLogMessage(), e);
                 result = false;
             }
 
         } else {
-            message = "add User to jira : failure: declaration with id = " + declaration.getId() + "not found";
-            log.error(message);
+            message = "add User to jira : failure: declaration#" + declaration.getId() + "not found";
+            log.error(getLogMessage());
             result = false;
         }
     }

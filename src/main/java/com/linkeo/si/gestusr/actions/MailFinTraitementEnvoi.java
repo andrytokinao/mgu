@@ -47,12 +47,24 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             try {
-                People manager = peopleDao.findByUid(declaration.getUidCreateur());
+                People manager = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidCreateur());
+                if (manager == null) {
+                    message = "Send Mail fin Traitement: uid créateur " + declaration.getUidCreateur() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String emailManager = manager.getEmail();
                 if (!CoreUtils.isEnvProd()) {
                     emailManager = GestusrConstants.EMAIL_DEV;
                 }
-                People user = peopleDao.findByUid(declaration.getUidUser());
+                People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (user == null) {
+                    message = "Send Mail fin Traitement: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
 
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
@@ -62,17 +74,17 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT_PATTERN, env), msgBody);
 
                 message = "Send Mail fin Traitement : success";
-                log.info(message);
+                log.info(getLogMessage());
                 result = true;
             } catch (NameNotFoundException e) {
                 message = "Error while executing  MailFinTraitement :  People with uid " + declaration.getUidCreateur() + " not found";
-                log.error(message);
+                log.error(getLogMessage());
                 result = false;
             }
 
         } else {
-            message = "Error while executing  MailFinTraitement :  declaration with id = " + idDeclaration + " not found";
-            log.error(message);
+            message = "Error while executing  MailFinTraitement :  declaration#" + idDeclaration + " not found";
+            log.error(getLogMessage());
             result = false;
         }
     }

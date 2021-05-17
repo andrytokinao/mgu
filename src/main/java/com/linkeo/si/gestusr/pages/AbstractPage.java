@@ -6,10 +6,13 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.SearchService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
@@ -22,6 +25,7 @@ import org.apache.tapestry5.beaneditor.BeanModel;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.BeanModelSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.core.LdapTemplate;
 
 import javax.naming.Name;
@@ -132,6 +136,20 @@ public abstract class AbstractPage {
             return jobsForUser.get(0).getCn();
         }
         return null;
+    }
+
+    protected Boolean getStateUser(String uid) {
+        People people = Utils.ldapGetPeopleByUid(peopleDao, uid);
+        return people != null && people.isActive();
+    }
+
+    protected List<People> searchUser(String searchText) {
+        ClientXmlRpcOptimail clientXmlRpcOptimail = new ClientXmlRpcOptimail();
+        String mailLinkeo = clientXmlRpcOptimail.getIdUserByLogin(searchText, "mail");
+        if (mailLinkeo != null) {
+            searchText = mailLinkeo;
+        }
+        return searchUsers(searchText);
     }
 
     protected List<People> searchUsers(String searchText) {

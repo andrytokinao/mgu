@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
@@ -17,6 +19,7 @@ import org.apache.tapestry5.PersistenceConstants;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
+import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
@@ -61,11 +64,47 @@ public class EditDeclaration extends AbstractPage {
     @Inject
     protected OrganisationDao organisationDao;
 
+    @Inject
+    protected CrmUtilisateurDao crmUtilisateurDao;
+
+    @Inject
+    protected CommercialDao commercialDao;
+
     @Property
     private Date dateDepartLinkeo;
 
     @Property
     private String uidResponsableOrRemplacant;
+
+    @Component(id = "uidLinkeo")
+    private TextField uidLinkeoField;
+
+    @Persist
+    @Property
+    private String uidLinkeo;
+
+    @Component(id = "loginLinkeo")
+    private TextField loginLinkeoField;
+
+    @Persist
+    @Property
+    private String loginLinkeo;
+
+    @Persist
+    @Property
+    private boolean loginExists;
+
+    @Persist
+    @Property
+    private boolean uidExists;
+
+    @Persist
+    @Property
+    private String uidExistsInService;
+
+    @Persist
+    @Property
+    private boolean hasError;
 
     void setupRender() {
         if (!editFlagExists) {
@@ -77,8 +116,8 @@ public class EditDeclaration extends AbstractPage {
         }
     }
 
-    void onActivate() {
-        logger.info("Initialisation de la page editDeclaration for declaration with id " + idDeclaration);
+    void loadData() {
+        logger.info("Initialisation de la page editDeclaration for declaration#" + idDeclaration);
         Declaration declaration = null;
         if (idDeclaration != null) {
             declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
@@ -86,7 +125,7 @@ public class EditDeclaration extends AbstractPage {
                 formDeclaration.setDonneesDeclaration(declaration.getDonnees());
                 if (declaration.getType().equals(TypeDeclaration.UPDATE.toString())) {
                     //Update ou départ
-                    currentUser = peopleDao.findByUid(declaration.getUidUser());
+                    currentUser = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 }
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                 DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
@@ -107,7 +146,7 @@ public class EditDeclaration extends AbstractPage {
 
     void onActivate(Long idDeclaration) {
         this.idDeclaration = idDeclaration;
-        onActivate();
+        loadData();
     }
 
     void onValidateFromEditDeclarationsform() {
@@ -122,80 +161,126 @@ public class EditDeclaration extends AbstractPage {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-        declarationDataBean.setLinkeoMail(Utils.generateMailLinkeo(peopleDao, declarationDataBean.getFirstName(),
-                declarationDataBean.getLastName()));
         String jsonDecDataBean = gson.toJson(declarationDataBean);
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
             if (declaration != null) {
                 declaration.setDonnees(jsonDecDataBean);
                 declarationService.update(declaration);
-                logger.info("update of table delaration with id " + declaration.getId() + "------> Success");
+                logger.info("update declaration#" + declaration.getId() + " : successfull");
             } else {
-                logger.info("update of table delaration with id " + idDeclaration + "------> failed");
+                logger.info("update declaration#" + idDeclaration + " : failed");
             }
         } else if (StringUtils.equals(action, validateSubmitTypeAction)) {
             if (declaration != null) {
-                declaration.setDonnees(jsonDecDataBean);
-                declaration.setState(DeclarationState.VALIDEE.toString());
-                declarationService.update(declaration);
-                logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
-                logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
+                String login = StringUtils.isNotEmpty(loginLinkeo)
+                        ? loginLinkeo
+                        : (StringUtils.isNotEmpty(declarationDataBean.getLogin())
+                        ?  declarationDataBean.getLogin()
+                        : Utils.generateLogin(declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
+                String email = Utils.generateEmail(login);
 
-                Reflections reflections = new Reflections(GestusrConstants.basePackageAction);
-                Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
-                for (Class<? extends AbstractAction> c : allClasses) {
-                    Class[] theInterfaces = c.getInterfaces();
-                    if (Arrays.asList(theInterfaces).contains(CreateUserAction.class)) {
-                        logger.debug("interface of the action  " + c.getName() + "  find");
-                        try {
-                            Object obj = c.newInstance();
-                            Method methodgetParams = obj.getClass().getMethod("getParams");
-                            Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
-                            Method methodGetPriority = obj.getClass().getMethod("getPriority");
-                            executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
-                        } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
-                            logger.error("Exception occurred", e);
+                String uid = StringUtils.isNotEmpty(uidLinkeo)
+                        ? uidLinkeo
+                        : (StringUtils.isNotEmpty(declarationDataBean.getUid())
+                        ?  declarationDataBean.getUid()
+                        : Utils.generateUid(declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
+
+                // save data
+                declarationDataBean.setLinkeoMail(email);
+                declarationDataBean.setLogin(login);
+                declarationDataBean.setUid(uid);
+                jsonDecDataBean = gson.toJson(declarationDataBean);
+                declaration.setDonnees(jsonDecDataBean);
+                declarationService.update(declaration);
+
+                logger.info("declaration#" + declaration.getId() + " saved before checking and validation");
+
+                // check les identites
+                loginExists = Utils.emailExistsWithLogin(declarationService, declarationDataBean.getLogin());
+                uidExistsInService = Utils.uidExistsInService(declarationDataBean.getUid(), declarationService,
+                        peopleDao, crmUtilisateurDao, commercialDao);
+                uidExists = StringUtils.isNotEmpty(uidExistsInService);
+
+                // faire des propositions
+                if (loginExists) {
+                    // générer un login/email inexistant
+                    loginLinkeo = Utils.generateValidLogin(declarationService, declarationDataBean.getFirstName(), declarationDataBean.getLastName());
+                }
+
+                if (uidExists) {
+                    // générer un uid inexistant partout !!!!!! ca prend du temps
+                    uidLinkeo = Utils.generateUIDLinkeo(declarationService, peopleDao, crmUtilisateurDao, commercialDao,
+                            declarationDataBean.getFirstName(), declarationDataBean.getLastName());
+                }
+
+                hasError = loginExists || uidExists;
+
+                if (!hasError) {
+                    // validation is OK
+                    declaration.setUidUser(declarationDataBean.getUid());
+                    declaration.setState(DeclarationState.VALIDEE.toString());
+                    declarationService.update(declaration);
+                    logger.info("declaration#" + declaration.getId() + " passed to " + DeclarationState.VALIDEE);
+                    logger.info("action : update of table declaration#" + declaration.getId() + "------> Success");
+
+                    Reflections reflections = new Reflections(GestusrConstants.basePackageAction);
+                    Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
+                    for (Class<? extends AbstractAction> c : allClasses) {
+                        Class[] theInterfaces = c.getInterfaces();
+                        if (Arrays.asList(theInterfaces).contains(CreateUserAction.class)) {
+                            logger.debug("interface of the action  " + c.getName() + "  find");
+                            try {
+                                Object obj = c.newInstance();
+                                Method methodgetParams = obj.getClass().getMethod("getParams");
+                                Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
+                                Method methodGetPriority = obj.getClass().getMethod("getPriority");
+                                executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
+                            } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
+                                logger.error("Exception occurred", e);
+                            }
                         }
                     }
-                }
-                Zone selectedZone = formDeclaration.getZone();
-                Organisation orga;
-                try {
-                    orga = organisationDao.findById(selectedZone.getOrgznisationId());
-                } catch (Exception e) {
-                    orga = null;
-                }
-                Bureau selectedBureau = formDeclaration.getBureau();
+                    Zone selectedZone = formDeclaration.getZone();
+                    Organisation orga;
+                    try {
+                        orga = organisationDao.findById(selectedZone.getOrgznisationId());
+                    } catch (Exception e) {
+                        orga = null;
+                    }
+                    Bureau selectedBureau = formDeclaration.getBureau();
 
-                //  Create Jira Ticket
-                Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
+                    //  Create Jira Ticket
+                    Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
 
-                // send message to RH
-                String sender;
-                String receiver;
-                if (CoreUtils.isEnvProd()) {
-                    sender = GestusrConstants.EMAIL_SUPPORT;
-                    receiver = GestusrConstants.EMAIL_RH;
-                } else {
-                    sender = GestusrConstants.EMAIL_DEV;
-                    receiver = GestusrConstants.EMAIL_DEV;
+                    // send message to RH
+                    String sender;
+                    String receiver;
+                    if (CoreUtils.isEnvProd()) {
+                        sender = GestusrConstants.EMAIL_SUPPORT;
+                        receiver = GestusrConstants.EMAIL_RH;
+                    } else {
+                        sender = GestusrConstants.EMAIL_DEV;
+                        receiver = GestusrConstants.EMAIL_DEV;
+                    }
+                    String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
+                    String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao, bureauDao);
+                    Utils.sendEmail(sender, receiver, subject, message);
+                    if (CoreUtils.isEnvProd()) {
+                        Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
+                    }
+                    declaration.setState(DeclarationState.EN_COURS.toString());
+                    declarationService.update(declaration);
+                    logger.info("declaration#" + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
+                    logger.debug("action : validate declaration#" + declaration.getId() + "------> success");
+                    return "Index";
                 }
-                String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
-                String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao, bureauDao);
-                Utils.sendEmail(sender, receiver, subject, message);
-                if (CoreUtils.isEnvProd()) {
-                    Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
-                }
-                declaration.setState(DeclarationState.EN_COURS.toString());
-                declarationService.update(declaration);
-                logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
-                logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
             } else {
-                logger.info("action : validate delaration with id " + idDeclaration + "------> failed");
+                logger.info("action : validate declaration#" + idDeclaration + "------> failed");
+                form.recordError("Erreur lors de la validation de la déclaration " + idDeclaration);
             }
         }
-        return "Index";
+        return null;
     }
 
     /*
@@ -230,6 +315,7 @@ public class EditDeclaration extends AbstractPage {
     public boolean actionEtatCanBeForced(Action action) {
         return (action != null && StringUtils.equals(action.getEtat(), Actionstate.ERROR.toString()));
     }
+
     public boolean declarationEtatCanBeForced(Declaration declaration) {
         return (declaration != null && !DeclarationState.TRAITEE.toString().equals(declaration.getState()));
     }
@@ -254,7 +340,7 @@ public class EditDeclaration extends AbstractPage {
                 declaration.setState(DeclarationState.TRAITEE.toString());
                 declaration.setDateTraitement(now);
                 declarationService.update(declaration);
-                logger.info("Declaration with id " + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
+                logger.info("Declaration#" + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
             }
         }
 
@@ -278,7 +364,7 @@ public class EditDeclaration extends AbstractPage {
             declaration.setState(DeclarationState.TRAITEE.toString());
             declaration.setDateTraitement(now);
             declarationService.update(declaration);
-            logger.info("Declaration with id " + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
+            logger.info("Declaration#" + declarationId + " has now no unfinished action => set etat to " + declaration.getState());
         } else {
             logger.error("No declaration found for id " + idDeclaration);
             return null;
@@ -314,6 +400,7 @@ public class EditDeclaration extends AbstractPage {
     }
 
     private Declaration declaration;
+
     public Declaration getDeclaration() {
         if (declaration == null) {
             declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
@@ -327,4 +414,15 @@ public class EditDeclaration extends AbstractPage {
     public List<Action> getActions(Declaration declaration) {
         return actionService.findAllActionsOfDeclaration(declaration);
     }
+
+
+    @CleanupRender
+    void cleanupRender() {
+        loginExists = false;
+        uidExists = false;
+        uidLinkeo = null;
+        loginLinkeo = null;
+        hasError = false;
+    }
+
 }

@@ -134,8 +134,8 @@ public class DepartDeclaration extends AbstractPage {
             declaration.setState(DeclarationState.VALIDEE.toString());
             declarationService.update(declaration);
 
-            logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
-            logger.info("action : update of table delaration with id " + declaration.getId() + "------> Success");
+            logger.info("declaration#" + declaration.getId() + " passed to " + DeclarationState.VALIDEE.toString());
+            logger.info("action : update of table declaration#" + declaration.getId() + "------> Success");
 
             Reflections reflections = new Reflections(GestusrConstants.basePackageAction);
             Set<Class<? extends AbstractAction>> allClasses = reflections.getSubTypesOf(AbstractAction.class);
@@ -156,9 +156,9 @@ public class DepartDeclaration extends AbstractPage {
             }
             declaration.setState(DeclarationState.EN_COURS.toString());
             declarationService.update(declaration);
-            logger.info("delaration with id " + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
+            logger.info("declaration#" + declaration.getId() + " passed to " + DeclarationState.EN_COURS.toString());
 
-            logger.debug("action : validate delaration with id " + declaration.getId() + "------> success");
+            logger.debug("action : validate declaration#" + declaration.getId() + "------> success");
 
             // send message to support
             String sender;

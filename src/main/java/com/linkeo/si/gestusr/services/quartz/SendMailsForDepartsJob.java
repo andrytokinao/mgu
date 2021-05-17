@@ -7,6 +7,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,7 +44,11 @@ public class SendMailsForDepartsJob extends QuartzJobBean implements StatefulJob
                 StringBuilder builder = new StringBuilder();
                 builder.append("Voici la liste des personnes parties depuis le mois dernier : \n\n");
                 for (Declaration declaration : declarations) {
-                    People people = peopleDao.findByUid(declaration.getUidUser());
+                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                    if (people == null) {
+                        log.error("Error  when execute SendMailsForDepartsJob: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP");
+                        return;
+                    }
                     builder.append(people.getFirstName());
                     builder.append(" ");
                     builder.append(people.getLastName());

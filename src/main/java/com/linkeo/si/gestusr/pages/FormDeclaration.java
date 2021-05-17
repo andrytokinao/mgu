@@ -12,6 +12,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.commons.directory.Zones;
 import com.linkeo.si.gestusr.hibernate.apc.dao.*;
 import com.linkeo.si.gestusr.hibernate.apc.entities.*;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.JobsList;
@@ -91,6 +92,8 @@ public class FormDeclaration {
     private boolean updateFlag = false;
 
     private boolean validateFlag = false;
+
+    private boolean showFlag = false;
 
     private JobsList selectedJob;
 
@@ -411,7 +414,11 @@ public class FormDeclaration {
                 String city = null;
                 String zip = null;
                 CrmUtilisateur crmUser = null;
+                String linkeoLogin = null;
+
                 List<CrmUtilisateur> crmUsers = crmDao.findByProperty("uidUtilisateur", user.getUid());
+                ClientXmlRpcOptimail clientXmlRpcOptimail = new ClientXmlRpcOptimail();
+
                 if (!crmUsers.isEmpty()) {
                     crmUser = crmUsers.get(0);
                 }
@@ -435,6 +442,7 @@ public class FormDeclaration {
                     adress = crmUser.getAdresse();
                     city = crmUser.getVille();
                     zip = crmUser.getCodePostal();
+                    linkeoLogin = clientXmlRpcOptimail.getIdUserByEmail(linkeoMail, "login");
                 }
 
                 Commercial commercialUser = null;
@@ -521,6 +529,7 @@ public class FormDeclaration {
                 declarationDataBean.setAddress(adress);
                 declarationDataBean.setCity(city);
                 declarationDataBean.setZip(zip);
+                declarationDataBean.setLogin(linkeoLogin);
 
                 Name name = peopleDao.buildFullDn(userUID);
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
@@ -960,6 +969,10 @@ public class FormDeclaration {
 
     public void setValidateFlag(boolean validateFlag) {
         this.validateFlag = validateFlag;
+    }
+
+    public boolean isShowFlag() {
+        return !editFlag || updateFlag;
     }
 }
 

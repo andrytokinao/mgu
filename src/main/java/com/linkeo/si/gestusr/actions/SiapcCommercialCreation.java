@@ -127,7 +127,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     commercial.setNouvelleRem(new java.sql.Date(DateUtils.getQuarterStart(DateUtils.extractQuarter(dateEntree), DateUtils.extractYear(dateEntree)).getTime()));
                     try {
                         commercialDao.save(commercial);
-                        log.debug("Saved into database " + commercial);
+                        log.debug(getLogPrefix() + " Saved into database " + commercial);
                         if (bureauToUpdate != null) {
                             if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
                                 bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
@@ -135,36 +135,36 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                                 bureauToUpdate.setIdResponsableAdjoint(commercial.getIdCommercial());
                             }
                             bureauDao.save(bureauToUpdate);
-                            log.debug("Updated " + bureauToUpdate);
+                            log.debug(getLogPrefix() + " Updated " + bureauToUpdate);
                         }
                         if (zoneToUpdate != null) {
                             zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
                             zoneDao.save(zoneToUpdate);
-                            log.debug("Updated " + zoneToUpdate);
+                            log.debug(getLogPrefix() + " Updated " + zoneToUpdate);
                         }
                         result = true;
                         message = "success add commercial to siapc";
                     } catch (Exception e) {
                         message = "Error when executing add commercial: " + e.getMessage();
-                        log.error(message, e);
+                        log.error(getLogMessage(), e);
                         result = false;
                     }
                 } else {
 
                     message = "Error idZone format when executing " + this.getClass().getName();
-                    log.error(message);
+                    log.error(getLogMessage());
                     result = false;
                 }
 
             } else {
                 message = "Error uid when executing " + this.getClass().getName();
-                log.error(message);
+                log.error(getLogMessage());
                 result = false;
             }
 
         } else {
-            log.error("load declaration with id " + idDeclaration + " ---->failed");
             message = "Error getting declaration";
+            log.error(getLogMessage());
             result = false;
         }
     }

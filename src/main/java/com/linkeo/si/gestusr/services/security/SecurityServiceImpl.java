@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.services.security;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.slf4j.Logger;
@@ -91,13 +92,7 @@ public class SecurityServiceImpl implements SecurityService {
     }
 
     public People getPeopleFromUserID(String uid) {
-        People people = null;
-        try {
-            people = peopleDao.findByUid(uid);
-        } catch (NameNotFoundException exc) {
-            log.warn("User " + uid + " was not found in LDAP: " + exc.getMessage());
-        }
-        return people;
+        return Utils.ldapGetPeopleByUid(peopleDao, uid);
     }
 
     /**

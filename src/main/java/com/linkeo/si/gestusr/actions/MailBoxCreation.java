@@ -28,7 +28,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPassword};
+    private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLogin};
 
     public String[] getParams() {
         return params;
@@ -61,17 +61,24 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
     @Override
     public void execute() {
 
-        if (CoreUtils.isEnvProd()) {
+        //if (CoreUtils.isEnvProd()) {
             //Création du compte mail uniquement en prod
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
                 try {
-                    People people = peopleDao.findByUid(declaration.getUidUser());
+                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                    if (people == null) {
+                        message = "Error while executing MailBox Creation: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                        log.error(getLogMessage());
+                        result = false;
+                        return;
+                    }
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
                     String email = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
+                    String login = jsonObject.get(GestusrConstants.declarationDataBeanLogin).toString();
 
                     //TODO Code Specifique Commercial : il faudra pouvoir trouver les groupes optimail en fonction du job
                     List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", people.getUid());
@@ -86,7 +93,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     }
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                    String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password);
+                    String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password, login);
                     if (msgReturn == null) {
                         //TODO supprimer l'envoi du mail quand le service d'ajout aux groupes sera en place dans Optimail
                         String sender;
@@ -101,25 +108,26 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         String subject = "[MGU] Associer un compte mail aux groupes Optimail";
                         String message = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
                         Utils.sendEmail(sender, receiver, subject, message);
+                        message = "Email creation successful: " + email;
                         result = true;
                     } else {
                         message = "Error while executing MailBox Creation: " + msgReturn;
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } catch (Exception e) {
                     message = "Error while executing MailBox Creation: exception when calling the webservice : " + e.getMessage();
-                    log.error(message, e);
+                    log.error(getLogMessage(), e);
                     result = false;
                 }
 
             } else {
-                message = "Error while executing MailBox Creation: declaration with id = " + declaration.getId() + " not found";
-                log.error(message);
+                message = "Error while executing MailBox Creation: declaration#" + declaration.getId() + " not found";
+                log.error(getLogMessage());
                 result = false;
             }
-        } else {
+        /*} else {
             result = true;
-        }
+        }*/
     }
 }

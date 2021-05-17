@@ -7,6 +7,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -52,7 +53,13 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
         log.info("begin execution  action " + this.getClass().getName());
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
-            People people = peopleDao.findByUid(declaration.getUidUser());
+            People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+            if (people == null) {
+                message = "Error  when execute addCrmUtilisateur: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                log.error(getLogMessage());
+                result = false;
+                return;
+            }
             CrmUtilisateur crmUtilisateur = new CrmUtilisateur();
             crmUtilisateur.setUidUtilisateur(people.getUid());
             try {
@@ -89,19 +96,19 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                     message = "Execute add user to siApc - CrmUtilisateur : success";
                 } catch (Exception e) {
 	                message = "Error  when execute addCrmUtilisateur: " + e.getMessage();
-	                log.error(message, e);
+	                log.error(getLogMessage(), e);
                     result = false;
                 }
 
             } catch (Exception e) {
-                log.error("Error when extracting data from Json", e);
                 message = "Error getting uidUser when executing " + this.getClass().getName() + ": " + e.getMessage();
+                log.error(getLogMessage(), e);
                 result = false;
             }
 
         } else {
-            log.error("load declaration with id " + idDeclaration + " ---->failed");
             message = "Error getting declaration";
+            log.error(getLogMessage());
             result = false;
         }
     }

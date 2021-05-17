@@ -69,7 +69,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
         }
     }
 
-    public String optimailInscription(String email, String nom, String prenom, String password) {
+    public String optimailInscription(String email, String nom, String prenom, String password, String login) {
         try {
             if (StringUtils.isBlank(email) || !StringUtils.contains(email, '@')) {
                 return "Email null ou invalide";
@@ -90,7 +90,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             }
             params.removeAllElements();
 
-            return optimailAddUser(email, nom, prenom, password, sIdEts, DEFAULT_MAIL_QUOTA);
+            return optimailAddUser(email, nom, prenom, password, sIdEts, DEFAULT_MAIL_QUOTA, login);
             //TODO
             //Ajouter dans les groupes
         } catch (Exception exc) {
@@ -100,7 +100,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
     }
 
     private String optimailAddUser(String email, String nom, String prenom, String password, String sIdEts,
-                                   String sQuotaBytes) {
+                                   String sQuotaBytes, String login) {
         Vector params = new Vector();
         Hashtable mapping = new Hashtable();
         Object result = null;
@@ -108,10 +108,6 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
 
         try {
             String idUser = getIdUserByEmail(email);
-            if (idUser != null) {
-                return "Le compte mail existe déjà";
-            }
-
             mapping.clear();
             params.removeAllElements();
             params.addElement(SERVER_LOGIN);
@@ -120,7 +116,8 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             // Param obligatoire : email, quota_bytes, nom and prenom
 
             mapping.put("email", email);
-            mapping.put("login", Utils.cleanUp(prenom) + "." + Utils.cleanUp(nom));
+            //mapping.put("login", Utils.cleanUp(prenom) + "." + Utils.cleanUp(nom));
+            mapping.put("login", login);
             mapping.put("quota_bytes", sQuotaBytes);
             mapping.put("nom", nom);
             mapping.put("prenom", prenom);
@@ -144,7 +141,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
 
     }
 
-    public String optimailUpdateUser(String email, String nom, String prenom) {
+    public String optimailUpdateUser(String email, String nom, String prenom, String login) {
 
         String idUser = getIdUserByEmail(email);
         if (idUser == null) {
@@ -163,6 +160,7 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             mapping.put("nom", nom);
             mapping.put("prenom", prenom);
             mapping.put("name", prenom + " " + nom);
+            mapping.put("login", login);
             params.addElement(idUser);
             params.addElement(mapping);
             result = client.execute(DEFAULT_METHOD_NAME, params);
@@ -222,7 +220,12 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
         return null;
     }
 
-    private String getIdUserByEmail(String email) {
+    public String getIdUserByEmail(String email) {
+        return getIdUserByEmail(email, "id_user");
+    }
+    public String getIdUserByLogin(String login) { return getIdUserByLogin(login, "id_user"); }
+
+    public String getIdUserByEmail(String email, String value) {
         try {
             Vector params = new Vector();
             params.addElement(SERVER_LOGIN);
@@ -232,7 +235,28 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             Object result = client.execute(DEFAULT_METHOD_NAME, params);
             if (result != null && result instanceof HashMap) {
                 HashMap r = (HashMap) result;
-                String sIduserEmail = (String) r.get("id_user");
+                String sIduserEmail = (String) r.get(value);
+                r.clear();
+                return sIduserEmail;
+            }
+
+        } catch (Exception exc) {
+
+        }
+        return null;
+    }
+
+    public String getIdUserByLogin(String login, String value) {
+        try {
+            Vector params = new Vector();
+            params.addElement(SERVER_LOGIN);
+            params.addElement(SERVER_PASSWORD);
+            params.addElement("get_optimail_user_by_login");
+            params.addElement(login);
+            Object result = client.execute(DEFAULT_METHOD_NAME, params);
+            if (result != null && result instanceof HashMap) {
+                HashMap r = (HashMap) result;
+                String sIduserEmail = (String) r.get(value);
                 r.clear();
                 return sIduserEmail;
             }

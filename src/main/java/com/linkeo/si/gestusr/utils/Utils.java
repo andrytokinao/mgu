@@ -1,22 +1,30 @@
 package com.linkeo.si.gestusr.utils;
 
+import com.atlassian.jira.rpc.exception.RemoteAuthenticationException;
+import com.atlassian.jira.rpc.exception.RemoteException;
+import com.atlassian.jira.rpc.exception.RemotePermissionException;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapService;
+import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapServiceServiceLocator;
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.*;
 import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
+import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ActionService;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
+import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
@@ -39,6 +47,7 @@ import javax.naming.directory.Attributes;
 import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
+import javax.xml.rpc.ServiceException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -53,6 +62,11 @@ public class Utils {
      * The logger.
      */
     protected static final Logger logger = Logger.getLogger(Utils.class);
+    public static final String SERVICE_LDAP = "ldap";
+    public static final String SERVICE_JIRA = "jira";
+    public static final String SERVICE_DECLARATION = "declaration";
+    public static final String SERVICE_CRM_USER = "user";
+    public static final String SERVICE_CRM_COMMERCIAL = "commercial";
 
     /**
      * Helper classes cannot be instanciated.
@@ -84,72 +98,172 @@ public class Utils {
         return aCrypter.toString();
     }
 
-    public static String generateUid(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
+    public static String generateUid(String rawFirstName, String rawLastName) throws IllegalArgumentException {
         String firstName = cleanUp(rawFirstName);
         String lastName = cleanUp(rawLastName);
 
-        if (StringUtils.isBlank(firstName) && StringUtils.isBlank(lastName)) {
-            throw new IllegalArgumentException("First and last names cannot be empty (make sure that they contains at least one allowed character)");
+        if (StringUtils.isBlank(lastName)) {
+            throw new IllegalArgumentException("Last name cannot be empty (make sure that they contains at least one allowed character)");
         }
 
-        String uid = String.format("%s%s", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName);
-
-        // let's try with more letters of firstname
-        boolean found = existsInLDAP(peopleDao, uid);
-        int index = 2;
-        while (found && index <= firstName.length()) {
-            uid = String.format("%s%s", firstName.substring(0, index), lastName);
-            index++;
-            found = existsInLDAP(peopleDao, uid);
-        }
-
-        // let's try with initial uid and a counter
-        int cmp = 2;
-        while (found && cmp < 100) {
-            uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
-            cmp++;
-            found = existsInLDAP(peopleDao, uid);
-        }
-
+        String uid = String.format("%s%s", (StringUtils.isNotEmpty(firstName) ? firstName.charAt(0) : ""), lastName);
         return uid;
     }
 
-    private static boolean existsInLDAP(PeopleDao peopleDao, String uid) {
+    public static boolean isUidExistsInLDAP(PeopleDao peopleDao, String uid) {
+        return ldapGetPeopleByUid(peopleDao, uid) != null;
+    }
+
+    public static People ldapGetPeopleByUid(PeopleDao peopleDao, String uid) {
+        if (StringUtils.isEmpty(uid) || peopleDao == null)
+            return null;
         try {
-            People people = peopleDao.findByUid(uid);
-            return people != null;
+            return peopleDao.findByUid(uid);
         } catch (Exception ignored) {
             // we don't care
+        }
+        return null;
+    }
+
+    /**
+     * Generate login firstname.lastname for the given parameters
+     * @param rawFirstName  (can be null or empty)
+     * @param rawLastName (cannot be null nor empty
+     * @return
+     * @throws IllegalArgumentException
+     */
+    public static String generateLogin(String rawFirstName, String rawLastName) throws IllegalArgumentException {
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
+        if (StringUtils.isEmpty(lastName))
+            return null;
+        StringBuilder mailBuilder = new StringBuilder();
+        if (StringUtils.isNotEmpty(firstName)) {
+            mailBuilder.append(firstName);
+            mailBuilder.append(".");
+        }
+        mailBuilder.append(lastName);
+        return mailBuilder.toString();
+    }
+
+    /**
+     * Generate email from parameters and verify
+     * @param declarationService
+     * @param rawFirstName
+     * @param rawLastName
+     * @return
+     */
+    public static String generateValidLogin(DeclarationService declarationService, String rawFirstName, String rawLastName) {
+        int suffix = 0;
+        String login = generateLogin(rawFirstName, rawLastName);
+        String testLogin = login;
+        while (emailExistsWithLogin(declarationService, testLogin)) {
+            suffix++;
+            testLogin = String.format("%s%d", login, suffix);
+        }
+        return testLogin;
+    }
+
+    /**
+     * Generate a linkeo email from login
+     * @param login
+     * @return
+     * @throws IllegalArgumentException
+     */
+    public static String generateEmail(String login) throws IllegalArgumentException {
+        StringBuilder mailBuilder = new StringBuilder(login);
+        mailBuilder.append("@linkeo.com");
+        return mailBuilder.toString();
+    }
+
+    /**
+     * Verify if login (email) exists in Optimail
+     * @param declarationService
+     * @param login
+     * @return
+     */
+    public static Boolean emailExistsWithLogin(DeclarationService declarationService, String login) {
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        String mailLinkeo = generateEmail(login);
+        return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || declarationService.getDeclarationByMail(mailLinkeo) != null)
+                || (rpcOptimail.getIdUserByLogin(login) != null || declarationService.getDeclarationByLogin(login) != null);
+    }
+
+    public static boolean isUidExistsInPendingDeclaration(DeclarationService declarationService, String uid) {
+        return declarationService.existsByProperty("uid_user", uid);
+    }
+
+    /**
+     * Tests if uid exists in different services: ldap, jira OR pending declaration
+     * @param declarationService
+     * @param peopleDao
+     * @param uid
+     * @return
+     */
+    public static boolean uidExists(DeclarationService declarationService, PeopleDao peopleDao,
+                                    CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao,
+                                    String uid) {
+        return isUidExistsInLDAP(peopleDao, uid)
+                || isUidExistsInPendingDeclaration(declarationService, uid)
+                || isUidExistsInJira(uid) || isUidExistsInCrmUtilisateur(crmUtilisateurDao, uid)
+                || isUidExistsInCommercial(commercialDao, uid);
+    }
+
+    public static boolean isUidExistsInCrmUtilisateur(CrmUtilisateurDao crmUtilisateurDao, String uid) {
+        List<CrmUtilisateur> crmUsers = crmUtilisateurDao.findByProperty("uidUtilisateur", uid);
+        return CollectionUtils.isNotEmpty(crmUsers) && crmUsers.get(0) != null;
+    }
+
+    public static boolean isUidExistsInCommercial(CommercialDao commercialDao, String uid) {
+        List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
+        return CollectionUtils.isNotEmpty(commercials) && commercials.get(0) != null;
+    }
+
+    public static boolean isUidExistsInJira(String userName) {
+        JiraSoapServiceServiceLocator locator = new JiraSoapServiceServiceLocator();
+        locator.setJirasoapserviceV2EndpointAddress(JiraClientConnector.DEFAULT_SOAP_JIRA_URL);
+        try {
+            JiraSoapService service = locator.getJirasoapserviceV2();
+            String token = service.login(JiraClientConnector.DEFAULT_SOAP_JIRA_USER, JiraClientConnector.DEFAULT_SOAP_JIRA_PWD);
+            return service.getUser(token, userName) != null;
+        } catch (ServiceException e) {
+            e.printStackTrace();
+        } catch (RemoteAuthenticationException e) {
+            e.printStackTrace();
+        } catch (RemotePermissionException e) {
+            e.printStackTrace();
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        } catch (java.rmi.RemoteException e) {
+            e.printStackTrace();
         }
         return false;
     }
 
-    public static String generateMailLinkeo(PeopleDao peopleDao, String rawFirstName, String rawLastName) throws IllegalArgumentException {
+    public static String generateUIDLinkeo(DeclarationService declarationService, PeopleDao peopleDao,
+                                           CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao,
+                                           String rawFirstName, String rawLastName) {
+        boolean existUID = true;
+        String firstName = cleanUp(rawFirstName);
+        String lastName = cleanUp(rawLastName);
+        String uid = null;
 
-        String firstName = StringUtils.defaultIfEmpty(cleanUp(rawFirstName), "john");
-        String lastName = StringUtils.defaultIfEmpty(cleanUp(rawLastName), "doe");
-        StringBuilder mailBuilder = new StringBuilder();
-        ;
-        boolean isValid = false;
-        int i = 0;
-        while (!isValid) {
-            mailBuilder.append(firstName);
-            mailBuilder.append(".");
-            mailBuilder.append(lastName);
-            if (i > 0) {
-                mailBuilder.append(i);
-            }
-            mailBuilder.append("@linkeo.com");
-            List<People> peoples = peopleDao.findByAttribute(People.MAIL, mailBuilder.toString());
-            if (peoples.isEmpty()) {
-                isValid = true;
-            } else {
-                mailBuilder = new StringBuilder();
-            }
-            i++;
+        // let's try with more letters of firstname
+        int index = 2;
+        while (existUID && index <= firstName.length()) {
+            uid = String.format("%s%s", firstName.substring(0, index), lastName);
+            existUID = uidExists(declarationService, peopleDao, crmUtilisateurDao, commercialDao, uid);
+            index++;
         }
 
-        return mailBuilder.toString();
+        // let's try with initial uid and a counter2
+        int cmp = 2;
+        while (existUID) {
+            uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
+            existUID = uidExists(declarationService, peopleDao, crmUtilisateurDao, commercialDao, uid);
+            cmp++;
+        }
+        return uid;
     }
 
     public static String cleanUp(String rawName) {
@@ -290,13 +404,9 @@ public class Utils {
 
         String forward = "___";
         if (peopleDao != null && declarationDataBean.getUidResponsableOrRemplacant() != null) {
-            try {
-                People people = peopleDao.findByUid(declarationDataBean.getUidResponsableOrRemplacant());
-                if (people != null && people.getEmail() != null && !people.getEmail().isEmpty()) {
-                    forward = people.getEmail();
-                }
-            } catch (Exception e) {
-                //responsable/remplacant pas trouvé
+            People people = Utils.ldapGetPeopleByUid(peopleDao, declarationDataBean.getUidResponsableOrRemplacant());
+            if (people != null && people.getEmail() != null && !people.getEmail().isEmpty()) {
+                forward = people.getEmail();
             }
         }
 
@@ -674,6 +784,30 @@ public class Utils {
             default:
                 return false;
         }
+    }
+
+    /**
+     * Vérifie si l'uid existe au moins dans un des services cités Ldap, Jira, CrmUtilisateur, CrmCommercial
+     * si oui renvoyer le nom du service
+     * @param uid
+     * @param declarationService
+     * @param peopleDao
+     * @param crmUtilisateurDao
+     * @param commercialDao
+     * @return
+     */
+    public static String uidExistsInService(String uid, DeclarationService declarationService, PeopleDao peopleDao, CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao) {
+        if (isUidExistsInLDAP(peopleDao, uid))
+            return SERVICE_LDAP;
+        if (isUidExistsInJira(uid))
+            return SERVICE_JIRA;
+        if (isUidExistsInPendingDeclaration(declarationService, uid))
+            return SERVICE_DECLARATION;
+        if (isUidExistsInCrmUtilisateur(crmUtilisateurDao, uid))
+            return SERVICE_CRM_USER;
+        if (isUidExistsInCommercial(commercialDao, uid))
+            return SERVICE_CRM_COMMERCIAL;
+        return null;
     }
 
     private static class JobsAttributMapper implements AttributesMapper {

@@ -51,24 +51,30 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                 if (!CoreUtils.isEnvProd()) {
                     emailSupport = GestusrConstants.EMAIL_DEV;
                 }
-                People user = peopleDao.findByUid(declaration.getUidUser());
+                People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (user == null) {
+                    message = "Send Mail fin Traitement update: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
                 String msgBody = Utils.generateMessageUpdateUserBodyToSupport(user.getFirstName(), user.getLastName());
 
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT_PATTERN, env), msgBody);
 
                 message = "Send Mail fin Traitement update : success";
-                log.info(message);
+                log.info(getLogMessage());
                 result = true;
             } catch (NameNotFoundException e) {
                 message = "Error while executing  MailFinTraitementUpdate :  People with uid " + declaration.getUidCreateur() + " not found";
-                log.error(message);
+                log.error(getLogMessage());
                 result = false;
             }
 
         } else {
-            message = "Error while executing  MailFinTraitementUpdate :  declaration with id = " + idDeclaration + " not found";
-            log.error(message);
+            message = "Error while executing  MailFinTraitementUpdate :  declaration#" + idDeclaration + " not found";
+            log.error(getLogMessage());
             result = false;
         }
     }

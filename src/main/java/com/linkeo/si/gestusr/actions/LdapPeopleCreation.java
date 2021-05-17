@@ -13,7 +13,6 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -67,12 +66,26 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                     String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim();
                     if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                        String uid = Utils.generateUid(peopleDao, firstName, lastName);
-                        declaration.setUidUser(uid);
-                        declarationService.update(declaration);
-                        declarationService.getHibernateTemplate().flush();
-
-                        p.setUid(uid.toLowerCase());
+                        if (declaration == null) {
+                            message = "Error when execute " + this.getClass().getSimpleName() + ": declaration n'existe pas";
+                            log.error(getLogMessage());
+                            result = false;
+                            return;
+                        }
+                        String uid = declaration.getUidUser().toLowerCase();
+                        if (StringUtils.isEmpty(uid)) {
+                            message = "Error when execute " + this.getClass().getSimpleName() + ": uid declaration vide";
+                            log.error(getLogMessage());
+                            result = false;
+                            return;
+                        }
+                        if (Utils.isUidExistsInLDAP(peopleDao, uid)) {
+                            message = "Error when execute " + this.getClass().getSimpleName() + ": uid existe déjà dans LDAP";
+                            log.error(getLogMessage());
+                            result = false;
+                            return;
+                        }
+                        p.setUid(uid);
                         p.setDisplayName(firstName + " " + lastName);
                         p.setLastName(lastName);
                         p.setFirstName(firstName);
@@ -97,24 +110,28 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
 
                         message = "Add user to ldap with uid=" + p.getUid();
                         result = true;
-                        log.debug(message);
+                        log.debug(getLogMessage());
+                        try {
+                            Thread.sleep(750L); // milliseconds
+                        } catch (InterruptedException ignored) {
+                        }
                     } else {
                         message = "Error when execute " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } else {
                     message = "Error when execute " + this.getClass().getSimpleName() + ": zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + " not found";
-                    log.error(message);
+                    log.error(getLogMessage());
                     result = false;
                 }
             }
         } catch (Exception e) {
             message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage();
-            log.error(message, e);
+            log.error(getLogMessage(), e);
             result = false;
         } finally {
-            log.debug("Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
+            log.debug(getLogPrefix() + " Action " + this.getClass().getSimpleName() + ": " + (result ? "success" : "failure"));
         }
     }
 }

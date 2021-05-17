@@ -16,6 +16,7 @@ public interface GestusrConstants {
     String declarationDonnees = "donnees";
     String declarationJiraTicket = "jiraTicket";
     String declarationUidCreateur = "uidCreateur";
+    String declarationUidUser = "uidUser";
     String declarationId = "id";
     String declarationType = "type";
     String userFisrAndLastName = "userFisrAndLastName";
@@ -57,6 +58,8 @@ public interface GestusrConstants {
     String declarationDataBeanDescription = "description";
     String declarationDataBeanLinkeoMail = "linkeoMail";
     String declarationUidResponsableOrRemplacant = "uidResponsableOrRemplacant";
+    String declarationDataBeanLogin = "login";
+    String declarationDataBeanUid = "uid";
 
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 
@@ -68,7 +71,7 @@ public interface GestusrConstants {
     String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
     String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
 
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "francois@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "frederic.ramandaniarivo@linkeo.com");
 
 
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";

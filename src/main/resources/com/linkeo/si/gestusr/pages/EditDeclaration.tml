@@ -1,11 +1,48 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
                title="Visualisation d'une déclaration" subTitle="Visualiser les informations d'une déclaration">
+    <style>
+        #existing li {
+            margin-left: 30px !important;
+            margin-right: 30px;
+            height: 40px !important;
+        }
+
+        #existing input[type=text] {
+            height: 18px !important;
+            padding: .25rem .5rem !important;
+            margin: 0 10px;
+        }
+
+        #existing td {
+            padding: 10px;
+        }
+
+        .choice pagelink {
+            margin: 0 1em !important;
+        }
+
+        #existing input[type=checkbox] {
+            margin: 0;
+        }
+
+        .error-message {
+            color: red;
+        }
+    </style>
 
     <div class="main">
         <div class="section">
             <form t:id="editDeclarationsform">
-                <t:errors/>
                 <table style="min-width: 75%;">
+
+                    <t:if test="hasError">
+                        <h3 class="text-error">${message:validation.error}</h3>
+                    </t:if>
+
+                    <br />
+                    <br />
+                    <br />
+
                     <tr>
                         <td>
                             <t:FormDeclaration t:id="formDeclaration"/>
@@ -43,14 +80,78 @@
                             </td>
                         </tr>
                     </t:if>
+
+                    <t:if test="hasError">
+                        <tr>
+                            <td>
+                                <div class="t-error" id="existing">
+                                    <div class="t-banner">${message:error.title}</div>
+                                    <table>
+                                        <t:if test="uidExists">
+                                            <tr>
+                                                <td class="error-message">${message:existing.uid.title}
+                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja} <b> dans ${uidExistsInService}</b>
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:uid.proposition.title}</span>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="uidLinkeo" t:value="uidLinkeo"
+                                                                 size="50" />
+                                                </td>
+                                                <!--
+                                                <td>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="[uidExistsInService, formDeclaration.declarationDataBean.uid]">
+                                                        ${uidExistsInService}
+                                                    </t:pagelink>
+                                                </td>
+                                                -->
+                                            </tr>
+                                        </t:if>
+                                        <t:if test="loginExists">
+                                            <tr>
+                                                <td class="error-message">${message:existing.mail.title}
+                                                    <b>${formDeclaration.declarationDataBean.linkeoMail}</b> ${message:existe.deja}
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:mail.proposition.title}</span>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="loginLinkeo" t:value="loginLinkeo"
+                                                                 size="50"/>
+                                                    <span>@linkeo.com</span>
+                                                </td>
+                                                <!--
+                                                <td>
+                                                    <t:pagelink page="DisplayUser" target="_blank"
+                                                                t:context="['login', formDeclaration.declarationDataBean.login]">
+                                                        ${message:view.mail.label}
+                                                    </t:pagelink>
+                                                </td>
+                                                -->
+                                            </tr>
+                                        </t:if>
+                                    </table>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </t:if>
+
                     <tr>
                         <td style="padding: 2em;">
                             <t:if test="editFlag">
-                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType" class="btn-info" style="margin-right: 1em;" />
-                                <input type="submit" value="${message:button_validate}" t:id="validateSubmitType" class="btn-success" style="margin-right: 1em;"
-                                       t:mixins="Confirm" t:message="Confirmer la validation ?"/>
+                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType"
+                                       class="btn-info" style="margin-right: 1em;"/>
+                                <input type="button" value="${message:button_validate}" t:id="validateSubmitType"
+                                       class="btn-success" style="margin-right: 1em;"
+                                       onclick="verify()"/>
                             </t:if>
-                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL" class="btn-warning" style="margin-right: 1em;"/>
+                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL"
+                                   class="btn-warning" style="margin-right: 1em;"/>
                         </td>
                     </tr>
                 </table>
@@ -112,6 +213,25 @@
             </t:if>
         </t:if>
         </t:security.ifuserinrole>
+        <script type="text/javascript">
+            function verify() {
+                var message = "";
+                var loginLinkeo = jQuery('#loginLinkeo').attr("value");
+                var uidLinkeo = jQuery('#uidLinkeo').attr("value");
+
+                message += loginLinkeo != undefined ? ' login email: ' + loginLinkeo : '';
+                message += uidLinkeo != undefined ? ' uid: ' + uidLinkeo : '';
+
+                if (message != "") {
+                    message = "Etes-vous certain de vouloir créer l’utilisateur avec les valeurs suivantes:" + message;
+                } else {
+                    message = "Confirmer la validation ?";
+                }
+                if (confirm(message)) {
+                    jQuery("#editDeclarationsform").submit();
+                }
+            }
+        </script>
 
     </div>
 </t:layoutBasic>

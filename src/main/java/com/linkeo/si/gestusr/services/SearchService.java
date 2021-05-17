@@ -49,10 +49,10 @@ public class SearchService {
             //On refait une recherche si elle est différente de la précédente
             setSearch(search);
             searchResults = new ArrayList<>();
-            try {
-                People user = peopleDao.findByUid(search);
+            People user = Utils.ldapGetPeopleByUid(peopleDao, search);
+            if (user != null)
                 searchResults.add(user);
-            } catch (Exception e) {
+            else {
                 //La recherche par UID n'a rien donné, on étend la recherche
                 searchResults.addAll(findByUidLike(search + "*"));
                 searchResults.removeAll(Collections.singleton(null));
@@ -92,12 +92,17 @@ public class SearchService {
         filter5.and(new EqualsFilter("objectclass", "uidObject"));
         filter5.and(new LikeFilter("uid", name));
 
+        AndFilter filter6 = new AndFilter();
+        filter6.and(new EqualsFilter("objectclass", "lnkExtInfo"));
+        filter6.and(new LikeFilter("mail", name));
+
         OrFilter filter = new OrFilter();
         filter.or(filter1);
         filter.or(filter2);
         filter.or(filter3);
         filter.or(filter4);
         filter.or(filter5);
+        filter.or(filter6);
 
         return ldapTemplate.search("", filter.encode(),
                 new PersonAttributMapper());

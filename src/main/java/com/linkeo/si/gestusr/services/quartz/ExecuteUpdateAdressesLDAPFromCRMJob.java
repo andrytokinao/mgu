@@ -4,6 +4,7 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.quartz.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,7 +28,7 @@ public class ExecuteUpdateAdressesLDAPFromCRMJob extends QuartzJobBean implement
                 List<CrmUtilisateur> allUsers = crmUtilisateurDao.findActivesUsers();
                 for (CrmUtilisateur user : allUsers) {
                     try {
-                        People people = peopleDao.findByUid(user.getUidUtilisateur());
+                        People people = Utils.ldapGetPeopleByUid(peopleDao, user.getUidUtilisateur());
                         if (people != null && people.isActive()) {
                             people.setCity(user.getVille());
                             people.setPostalCode(user.getCodePostal());

@@ -5,8 +5,8 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Repository;
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail};
 
     public String[] getParams() {
         return params;
@@ -42,35 +42,40 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
     @Override
     public void execute() {
 
-        if (CoreUtils.isEnvProd()) {
+        //if (CoreUtils.isEnvProd()) {
             //Modification du compte mail uniquement en prod
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
                 try {
-                    People people = peopleDao.findByUid(declaration.getUidUser());
+                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                    if (people == null) {
+                        message = "Error while executing MailBox Modification: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                        log.error(getLogMessage());
+                        result = false;
+                        return;
+                    }
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     String email = people.getEmail();
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                     String msgReturn;
                     if (people.isActive()) {
                         //Modification de données
-                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
+                        String loginLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanLogin).toString();
+                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName, loginLinkeo);
                     } else {
                         People peopleResp = null;
                         String emailRedirect = null;
-                        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
                             String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
-                            try {
-                                peopleResp = peopleDao.findByUid(uidResp);
+                            peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
+                            if (uidResp != null) {
                                 emailRedirect = peopleResp.getEmail();
-                            } catch (Exception e) {
-                                //pas de correspondance
                             }
                         }
-                        else {
+                        if (StringUtils.isEmpty(emailRedirect)) {
                             emailRedirect = "service@linkeo.com";
                         }
                         //Déclaration de départ
@@ -107,23 +112,23 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         result = true;
                     } else {
                         message = "Error while executing MailBox Modification: " + msgReturn;
-                        log.error(message);
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } catch (Exception e) {
                     message = "Error while executing MailBox Modification: exception when calling the webservice : " + e.getMessage();
-                    log.error(message, e);
+                    log.error(getLogMessage(), e);
                     result = false;
                 }
 
             } else {
-                message = "Error while executing MailBox Modification:  declaration with id = " + declaration.getId() + " not found";
-                log.error(message);
+                message = "Error while executing MailBox Modification:  declaration#" + declaration.getId() + " not found";
+                log.error(getLogMessage());
                 result = false;
             }
-        } else {
+        /*} else {
             result = true;
-        }
+        }*/
     }
 
 }
