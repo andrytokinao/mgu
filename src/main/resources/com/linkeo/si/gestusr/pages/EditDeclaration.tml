@@ -100,12 +100,14 @@
                                                     <t:textfield t:id="uidLinkeo" t:value="uidLinkeo"
                                                                  size="50" />
                                                 </td>
+                                                <!--
                                                 <td>
                                                     <t:pagelink page="DisplayUser" target="_blank"
                                                                 t:context="[uidExistsInService, formDeclaration.declarationDataBean.uid]">
                                                         ${uidExistsInService}
                                                     </t:pagelink>
                                                 </td>
+                                                -->
                                             </tr>
                                         </t:if>
                                         <t:if test="loginExists">
