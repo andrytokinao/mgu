@@ -145,4 +145,12 @@ public class DeclarationService extends GenericDAO<Declaration> {
                 .setMaxResults(1).uniqueResult();
         return declaration;
     }
+
+    public Declaration getDeclaration(String value) {
+        if (getDeclarationByLogin(value) != null)
+            return getDeclarationByLogin(value);
+        if (getDeclarationByUID(value) != null)
+            return getDeclarationByUID(value);
+        return null;
+    }
 }

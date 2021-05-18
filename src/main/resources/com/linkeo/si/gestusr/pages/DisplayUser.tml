@@ -12,9 +12,9 @@
                     </tr>
                 </table>
             </form>
-            <t:if test="load">
-                <h4>${message:user.in.process.title}</h4>
-            </t:if>
+<!--            <t:if test="load">-->
+<!--                <h4>${message:user.in.process.title}</h4>-->
+<!--            </t:if>-->
         </div>
     </div>
 </t:layoutBasic>
