@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.CreateUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
@@ -104,7 +105,19 @@ public class EditDeclaration extends AbstractPage {
 
     @Persist
     @Property
+    private String emailWithLoginExistsInService;
+
+    @Persist
+    @Property
     private boolean hasError;
+
+    private final static String LDAP_URLBASE = Config.getEnv("ldap.urlBase", "http://si-play1.linkeo.com:9000/people?uid=%s");
+    private final static String JIRA_URLBASE = Config.getEnv("jira.urlBase", "http://jira.linkeo.com/secure/ViewProfile.jspa?name=%s");
+    private final static String OPTIMAIL_URLBASE = Config.getEnv("ldap.urlBase", "http://optimail-lnk.linkeo.com/admin/_top?login=%s");
+    private final static String CRM_URLBASE = Config.getEnv("crm.urlBase", "http://si.linkeo.com/crm/fr/supervision/");
+
+    private final static String CRM_USER_PAGE = CRM_URLBASE + "cda/vieweditcrmutilisateur/%s";
+    private final static String COMMERCIAL_USER_PAGE = CRM_URLBASE + "vieweditcommercial/%s";
 
     void setupRender() {
         if (!editFlagExists) {
@@ -197,7 +210,8 @@ public class EditDeclaration extends AbstractPage {
                 logger.info("declaration#" + declaration.getId() + " saved before checking and validation");
 
                 // check les identites
-                loginExists = Utils.emailExistsWithLogin(declarationService, declarationDataBean.getLogin());
+                emailWithLoginExistsInService = Utils.emailWithLoginExistsInService(declarationDataBean.getLogin(), declarationService);
+                loginExists = StringUtils.isNotEmpty(emailWithLoginExistsInService);
                 uidExistsInService = Utils.uidExistsInService(declarationDataBean.getUid(), declarationService,
                         peopleDao, crmUtilisateurDao, commercialDao);
                 uidExists = StringUtils.isNotEmpty(uidExistsInService);
@@ -425,4 +439,31 @@ public class EditDeclaration extends AbstractPage {
         hasError = false;
     }
 
+    public boolean isServiceDeclaration(String service) {
+        return service.equalsIgnoreCase(Utils.SERVICE_DECLARATION);
+    }
+
+    public String getServiceRedirectionUrl(String service, String value) {
+        String urlToRedirect = null;
+        if (!service.isEmpty() && !value.isEmpty()) {
+            switch (service.toLowerCase()) {
+                case Utils.SERVICE_LDAP:
+                    urlToRedirect = String.format(LDAP_URLBASE, value);
+                    break;
+                case Utils.SERVICE_JIRA:
+                    urlToRedirect = String.format(JIRA_URLBASE, value);
+                    break;
+                case Utils.SERVICE_OPTIMAIL:
+                    urlToRedirect = String.format(OPTIMAIL_URLBASE, value);
+                    break;
+                case Utils.SERVICE_CRM_COMMERCIAL:
+                    urlToRedirect = String.format(COMMERCIAL_USER_PAGE, value);
+                    break;
+                case Utils.SERVICE_CRM_USER:
+                    urlToRedirect = String.format(CRM_USER_PAGE, value);
+                    break;
+            }
+        }
+        return urlToRedirect;
+    }
 }

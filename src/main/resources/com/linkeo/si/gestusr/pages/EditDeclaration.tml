@@ -1,4 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+               xmlns:p="tapestry:parameter"
                title="Visualisation d'une déclaration" subTitle="Visualiser les informations d'une déclaration">
     <style>
         #existing li {
@@ -25,8 +26,8 @@
             margin: 0;
         }
 
-        .error-message {
-            color: red;
+        .error-message, .error-message a {
+            color: red!important;
         }
     </style>
 
@@ -90,48 +91,62 @@
                                         <t:if test="uidExists">
                                             <tr>
                                                 <td class="error-message">${message:existing.uid.title}
-                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja} <b> dans ${uidExistsInService}</b>
+                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja}
+                                                    dans
+                                                    <b>
+                                                        <t:if test="isServiceDeclaration(uidExistsInService)">
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="[formDeclaration.declarationDataBean.uid]">
+                                                                ${uidExistsInService}
+                                                            </t:pagelink>
+                                                            <p:else>
+                                                                <a href="${getServiceRedirectionUrl(uidExistsInService, formDeclaration.declarationDataBean.uid)}"
+                                                                   class="external-app" target="_blank"
+                                                                   title="${uidExistsInService}">${uidExistsInService}</a>
+                                                            </p:else>
+                                                        </t:if>
+                                                    </b>
                                                 </td>
                                                 <td></td>
                                                 <td>
                                                     <span>${message:uid.proposition.title}</span>
                                                 </td>
+                                                <td>&nbsp;&nbsp;&nbsp;</td>
                                                 <td>
                                                     <t:textfield t:id="uidLinkeo" t:value="uidLinkeo"
                                                                  size="50" />
                                                 </td>
-                                                <!--
-                                                <td>
-                                                    <t:pagelink page="DisplayUser" target="_blank"
-                                                                t:context="[uidExistsInService, formDeclaration.declarationDataBean.uid]">
-                                                        ${uidExistsInService}
-                                                    </t:pagelink>
-                                                </td>
-                                                -->
                                             </tr>
                                         </t:if>
                                         <t:if test="loginExists">
                                             <tr>
                                                 <td class="error-message">${message:existing.mail.title}
                                                     <b>${formDeclaration.declarationDataBean.linkeoMail}</b> ${message:existe.deja}
+                                                    dans
+                                                    <b>
+                                                        <t:if test="isServiceDeclaration(emailWithLoginExistsInService)">
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="[formDeclaration.declarationDataBean.login]">
+                                                                ${emailWithLoginExistsInService}
+                                                            </t:pagelink>
+                                                            <p:else>
+                                                                <a href="${getServiceRedirectionUrl(emailWithLoginExistsInService, formDeclaration.declarationDataBean.login)}"
+                                                                   class="external-app" target="_blank"
+                                                                   title="${emailWithLoginExistsInService}">${emailWithLoginExistsInService}</a>
+                                                            </p:else>
+                                                        </t:if>
+                                                    </b>
                                                 </td>
                                                 <td></td>
                                                 <td>
                                                     <span>${message:mail.proposition.title}</span>
                                                 </td>
+                                                <td>&nbsp;&nbsp;&nbsp;</td>
                                                 <td>
                                                     <t:textfield t:id="loginLinkeo" t:value="loginLinkeo"
                                                                  size="50"/>
                                                     <span>@linkeo.com</span>
                                                 </td>
-                                                <!--
-                                                <td>
-                                                    <t:pagelink page="DisplayUser" target="_blank"
-                                                                t:context="['login', formDeclaration.declarationDataBean.login]">
-                                                        ${message:view.mail.label}
-                                                    </t:pagelink>
-                                                </td>
-                                                -->
                                             </tr>
                                         </t:if>
                                     </table>

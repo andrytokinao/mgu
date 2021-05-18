@@ -67,6 +67,7 @@ public class Utils {
     public static final String SERVICE_DECLARATION = "declaration";
     public static final String SERVICE_CRM_USER = "user";
     public static final String SERVICE_CRM_COMMERCIAL = "commercial";
+    public static final String SERVICE_OPTIMAIL = "optimail";
 
     /**
      * Helper classes cannot be instanciated.
@@ -183,10 +184,19 @@ public class Utils {
      * @return
      */
     public static Boolean emailExistsWithLogin(DeclarationService declarationService, String login) {
+        return isEmailWithLoginExistsInOptimail(login)
+                || isEmailWithLoginExistsInPendingDeclaration(declarationService, login);
+    }
+
+    public static boolean isEmailWithLoginExistsInOptimail(String login) {
         ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
         String mailLinkeo = generateEmail(login);
-        return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || declarationService.getDeclarationByMail(mailLinkeo) != null)
-                || (rpcOptimail.getIdUserByLogin(login) != null || declarationService.getDeclarationByLogin(login) != null);
+        return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || rpcOptimail.getIdUserByLogin(login) != null);
+    }
+
+    public static boolean isEmailWithLoginExistsInPendingDeclaration(DeclarationService declarationService, String login) {
+        String mailLinkeo = generateEmail(login);
+        return (declarationService.getDeclarationByMail(mailLinkeo) != null || declarationService.getDeclarationByLogin(login) != null);
     }
 
     public static boolean isUidExistsInPendingDeclaration(DeclarationService declarationService, String uid) {
@@ -807,6 +817,14 @@ public class Utils {
             return SERVICE_CRM_USER;
         if (isUidExistsInCommercial(commercialDao, uid))
             return SERVICE_CRM_COMMERCIAL;
+        return null;
+    }
+
+    public static String emailWithLoginExistsInService(String login, DeclarationService declarationService) {
+        if (isEmailWithLoginExistsInOptimail(login))
+            return SERVICE_OPTIMAIL;
+        if (isEmailWithLoginExistsInPendingDeclaration(declarationService, login))
+            return SERVICE_DECLARATION;
         return null;
     }
 
