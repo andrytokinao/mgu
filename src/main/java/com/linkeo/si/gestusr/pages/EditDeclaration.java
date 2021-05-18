@@ -174,10 +174,14 @@ public class EditDeclaration extends AbstractPage {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
-        String jsonDecDataBean = gson.toJson(declarationDataBean);
+        String jsonDecDataBean = null;
 
         if (StringUtils.equals(action, saveSubmitTypeAction)) {
             if (declaration != null) {
+                declarationDataBean.setLinkeoMail(null);
+                declarationDataBean.setUid(null);
+                declarationDataBean.setLogin(null);
+                jsonDecDataBean = gson.toJson(declarationDataBean);
                 declaration.setDonnees(jsonDecDataBean);
                 declarationService.update(declaration);
                 logger.info("update declaration#" + declaration.getId() + " : successfull");
