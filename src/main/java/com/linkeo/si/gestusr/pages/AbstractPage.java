@@ -143,14 +143,14 @@ public abstract class AbstractPage {
         return people != null && people.isActive();
     }
 
-    protected List<People> searchUser(String searchText) {
+    /*protected List<People> searchUser(String searchText) {
         ClientXmlRpcOptimail clientXmlRpcOptimail = new ClientXmlRpcOptimail();
         String mailLinkeo = clientXmlRpcOptimail.getIdUserByLogin(searchText, "mail");
         if (mailLinkeo != null) {
             searchText = mailLinkeo;
         }
         return searchUsers(searchText);
-    }
+    }*/
 
     protected List<People> searchUsers(String searchText) {
         List<People> foundUsers = new ArrayList<>();

@@ -54,7 +54,7 @@ public class SearchService {
                 searchResults.add(user);
             else {
                 //La recherche par UID n'a rien donné, on étend la recherche
-                searchResults.addAll(findByUidLike(search + "*"));
+                searchResults.addAll(findByOtherCriteria(search + "*"));
                 searchResults.removeAll(Collections.singleton(null));
                 List<People> toRemove = new ArrayList<>();
                 for (People foundUser : searchResults) {
@@ -70,15 +70,15 @@ public class SearchService {
         return new ArrayList<>(searchResults);
     }
 
-    private List<People> findByUidLike(String name) {
+    private List<People> findByOtherCriteria(String name) {
 
         AndFilter filter1 = new AndFilter();
         filter1.and(new EqualsFilter("objectclass", "person"));
-        filter1.and(new LikeFilter("sn", name));
+        filter1.and(new LikeFilter(People.LASTNAME_SCHEMA_ATTRIBUTE, name));
 
         AndFilter filter2 = new AndFilter();
         filter2.and(new EqualsFilter("objectclass", "person"));
-        filter2.and(new LikeFilter("givenname", name));
+        filter2.and(new LikeFilter(People.FIRSTSURNAME_SCHEMA_ATTRIBUTE, name));
 
         AndFilter filter3 = new AndFilter();
         filter3.and(new EqualsFilter("objectclass", "person"));
@@ -86,7 +86,7 @@ public class SearchService {
 
         AndFilter filter4 = new AndFilter();
         filter4.and(new EqualsFilter("objectclass", "person"));
-        filter4.and(new LikeFilter("cn", name));
+        filter4.and(new LikeFilter(People.DISPLAYNAME_SCHEMA_ATTRIBUTE, name));
 
         AndFilter filter5 = new AndFilter();
         filter5.and(new EqualsFilter("objectclass", "uidObject"));
@@ -94,7 +94,11 @@ public class SearchService {
 
         AndFilter filter6 = new AndFilter();
         filter6.and(new EqualsFilter("objectclass", "lnkExtInfo"));
-        filter6.and(new LikeFilter("mail", name));
+        filter6.and(new LikeFilter(People.MAIL, name));
+
+        AndFilter filter7 = new AndFilter();
+        filter7.and(new EqualsFilter("objectclass", "lnkExtInfo"));
+        filter7.and(new LikeFilter(People.MOBILE, name));
 
         OrFilter filter = new OrFilter();
         filter.or(filter1);
@@ -103,6 +107,7 @@ public class SearchService {
         filter.or(filter4);
         filter.or(filter5);
         filter.or(filter6);
+        filter.or(filter7);
 
         return ldapTemplate.search("", filter.encode(),
                 new PersonAttributMapper());

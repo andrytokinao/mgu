@@ -68,7 +68,7 @@ public class UpdateUser extends AbstractPage {
 
     void onActivate(String searchText) {
         this.searchText = searchText;
-        foundUsers = searchUser(this.searchText);
+        foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
             if (JobsList.getJobByLdapId(getUserJob(currentUser)) == null) {
