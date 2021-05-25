@@ -4,6 +4,7 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.utils.Utils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.LdapTemplate;
@@ -45,7 +46,7 @@ public class SearchService {
     }
 
     public List<People> searchPeople(String search) {
-        if (search != null && !search.equals(this.search)) {
+        if (StringUtils.isNotEmpty(search) && !StringUtils.equals(search, this.search)) {
             //On refait une recherche si elle est différente de la précédente
             setSearch(search);
             searchResults = new ArrayList<>();
