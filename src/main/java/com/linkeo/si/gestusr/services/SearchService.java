@@ -54,7 +54,7 @@ public class SearchService {
                 searchResults.add(user);
             else {
                 //La recherche par UID n'a rien donné, on étend la recherche
-                searchResults.addAll(findByOtherCriteria(search + "*"));
+                searchResults.addAll(findByOtherCriteria("*" + search + "*"));
                 searchResults.removeAll(Collections.singleton(null));
                 List<People> toRemove = new ArrayList<>();
                 for (People foundUser : searchResults) {
