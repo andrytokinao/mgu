@@ -96,10 +96,6 @@ public class SearchService {
         filter6.and(new EqualsFilter("objectclass", "lnkExtInfo"));
         filter6.and(new LikeFilter(People.MAIL, name));
 
-        AndFilter filter7 = new AndFilter();
-        filter7.and(new EqualsFilter("objectclass", "lnkExtInfo"));
-        filter7.and(new LikeFilter(People.MOBILE, name));
-
         OrFilter filter = new OrFilter();
         filter.or(filter1);
         filter.or(filter2);
@@ -107,7 +103,6 @@ public class SearchService {
         filter.or(filter4);
         filter.or(filter5);
         filter.or(filter6);
-        filter.or(filter7);
 
         return ldapTemplate.search("", filter.encode(),
                 new PersonAttributMapper());
