@@ -135,31 +135,6 @@ public class UpdateUser extends AbstractPage {
             }
         }
 
-        if (declarationDataBean.getLogin() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLogin(), oldDeclarationDataBean.getLogin())) {
-            String mail = rpcOptimail.getIdUserByLogin(declarationDataBean.getLogin(), "address");
-            if (mail != null) {
-                declarationDataBean.setLinkeoMail(mail);
-                updateLoginMailLinkeo = true;
-            } else {
-                updateForm.recordError("Le login pour cet utilisateur n'existe pas");
-            }
-        }
-
-        if (declarationDataBean.getLinkeoMail() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getLinkeoMail(), oldDeclarationDataBean.getLinkeoMail())) {
-            String login = rpcOptimail.getIdUserByEmail(declarationDataBean.getLinkeoMail(), "login");
-            if (login != null) {
-                declarationDataBean.setLogin(login);
-                updateLoginMailLinkeo = true;
-            } else {
-                updateForm.recordError("Le mail pour cet utilisateur n'existe pas");
-            }
-        }
-
-        if (updateLoginMailLinkeo) {
-            updatedParameters.add(GestusrConstants.declarationDataBeanLogin);
-            updatedParameters.add(GestusrConstants.declarationDataBeanLinkeoMail);
-        }
-
         if (!updatedParameters.isEmpty()) {
             //Si aucun param mis à jour, rien à faire
             if (currentUser != null) {
