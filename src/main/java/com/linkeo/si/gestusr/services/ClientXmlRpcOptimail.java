@@ -141,7 +141,9 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
 
     }
 
-    public String optimailUpdateUser(String email, String nom, String prenom, String login) {
+    public String optimailUpdateUser(String email, String nom, String prenom) {
+        if (StringUtils.isEmpty(email))
+            return "Email vide pour l'appel optimailUpdateUser ";
 
         String idUser = getIdUserByEmail(email);
         if (idUser == null) {
@@ -160,7 +162,6 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
             mapping.put("nom", nom);
             mapping.put("prenom", prenom);
             mapping.put("name", prenom + " " + nom);
-            mapping.put("login", login);
             params.addElement(idUser);
             params.addElement(mapping);
             result = client.execute(DEFAULT_METHOD_NAME, params);
@@ -178,7 +179,8 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
     }
 
     public String optimailUpdateUserForDepart(String email, String emailRedirect, String autoResponse) {
-
+        if (StringUtils.isEmpty(email))
+            return "Email vide pour l'appel optimailUpdateUserForDepart ";
         String idUser = getIdUserByEmail(email);
         if (idUser == null) {
             return "Le compte Optimail n'existe pas pour l'adresse " + email;
