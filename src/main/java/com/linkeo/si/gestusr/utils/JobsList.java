@@ -27,7 +27,7 @@ public enum JobsList {
 
     //FRANCE
     COM_FRANCE("Commercial France", "France - Commercial", 1, false, true),
-    TECHNICOCOM_FRANCE("Technico-commercial France", "France - Commercial", 1, false, true, true),
+    TECHNICOCOM_FRANCE("Technico-commercial France", "France - TechnicoCommercial", 1, false, true, true),
     DOMTOM_FRANCE("Commercial DOM/TOM France", "Commercial TPE DOM/TOM", 1, false, true),
     RB_ADJOINT_FRANCE("Responsable adjoint de Bureau France", "France - Responsable de Bureau Adjoint - RBA", 7, false, true,   COM_FRANCE, DOMTOM_FRANCE, TECHNICOCOM_FRANCE),
     RB_FRANCE("Responsable de Bureau France", "France - Responsable de Bureau - RB", 3, false, true,                            COM_FRANCE, DOMTOM_FRANCE, TECHNICOCOM_FRANCE, RB_ADJOINT_FRANCE),
