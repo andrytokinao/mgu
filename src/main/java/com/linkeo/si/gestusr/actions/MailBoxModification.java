@@ -109,13 +109,11 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         builder.append("L'équipe Linkeo");
                         msgReturn = rpcOptimail.optimailUpdateUserForDepart(email, emailRedirect, builder.toString());
                     }
-                    if (msgReturn == null) {
-                        result = true;
-                    } else {
-                        message = "Error while executing MailBox Modification: " + msgReturn;
-                        log.error(getLogMessage());
-                        result = false;
+                    if (StringUtils.isNotEmpty(msgReturn)) {
+                        message = "MailBoxModification : Skipping. Warning: " + msgReturn;
+                        log.info("action : departure => Job: MailBoxModification declaration#" + declaration.getId() + " Success. Mail " + email + " not found => By passing");
                     }
+                    result = true;
                 } catch (Exception e) {
                     message = "Error while executing MailBox Modification: exception when calling the webservice : " + e.getMessage();
                     log.error(getLogMessage(), e);
