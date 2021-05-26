@@ -63,16 +63,17 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     String msgReturn;
                     if (people.isActive()) {
                         //Modification de données
-                        String loginLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanLogin).toString();
-                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName, loginLinkeo);
+                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
                     } else {
+                        // départ
                         People peopleResp = null;
                         String emailRedirect = null;
                         if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
                             String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
-                            peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
                             if (uidResp != null) {
-                                emailRedirect = peopleResp.getEmail();
+                                peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
+                                if (peopleResp != null)
+                                    emailRedirect = peopleResp.getEmail();
                             }
                         }
                         if (StringUtils.isEmpty(emailRedirect)) {
