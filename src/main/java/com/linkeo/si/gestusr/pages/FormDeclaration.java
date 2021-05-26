@@ -546,21 +546,13 @@ public class FormDeclaration {
 
                 allJobs = new ArrayList<>();
                 JobsList[] values = JobsList.values();
-                if (selectedJob == null) {
-                    for (JobsList value : values) {
-                        if (!value.isDeprecatedJob())
-                            allJobs.add(value);
-                    }
-                } else {
+                for (JobsList value : values) {
+                    if (!value.isDeprecatedJob())
+                        allJobs.add(value);
+                }
+                if (selectedJob != null) {
                     declarationDataBean.setJob(selectedJob.name());
                     declarationDataBean.setOldJob(selectedJob.name());
-                    for (JobsList job : values) {
-                        if (job.isFrance() && (selectedJob.isFrance() || selectedJob.isHome())) {
-                            allJobs.add(job);
-                        } else if (job.isHome() && selectedJob.isHome()) {
-                            allJobs.add(job);
-                        }
-                    }
                 }
                 if (userIdZone != null && userIdZone != 5 && userIdZone != 3003) {
                     //Pour la zone autre que Ile de France (version Home ou France), on enlève le job Commercial DOM TOM
