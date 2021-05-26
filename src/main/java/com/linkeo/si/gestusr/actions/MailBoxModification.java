@@ -60,7 +60,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                    String msgReturn;
+                    String msgReturn = "";
                     if (people.isActive()) {
                         //Modification de données
                         msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
