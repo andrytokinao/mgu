@@ -16,6 +16,6 @@ public class JobsEncoder implements ValueEncoder<JobsList> {
 
     @Override
     public JobsList toValue(String id) {
-        return JobsList.getJobByName(id);
+        return JobsList.getJobByLabel(id);
     }
 }

@@ -1,5 +1,7 @@
 package com.linkeo.si.gestusr.utils;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -87,21 +89,24 @@ public enum JobsList {
         return Collections.unmodifiableList(subJobs);
     }
 
+    // get job by constant name
     public static JobsList getJobByName(String name) {
-
         JobsList[] values = JobsList.values();
         for (JobsList job : values) {
-            if (job.getLabel().equals(name) && !job.isDeprecatedJob()) {
+            if (StringUtils.equalsIgnoreCase(job.name(), name)) {
                 return job;
             }
         }
-        // not found. Let's retry with deprecated jobs
-        for (JobsList job : values) {
-            if (job.getLabel().equals(name)) {
-                return job;
-            }
-        }
+        return null;
+    }
 
+    public static JobsList getJobByLabel(String name) {
+        JobsList[] values = JobsList.values();
+        for (JobsList job : values) {
+            if (StringUtils.equalsIgnoreCase(job.getLabel(), name)) {
+                return job;
+            }
+        }
         return null;
     }
 

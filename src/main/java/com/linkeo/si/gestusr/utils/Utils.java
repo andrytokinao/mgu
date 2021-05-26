@@ -7,9 +7,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapService;
 import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapServiceServiceLocator;
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.commons.directory.People;
-import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.commons.directory.*;
 import com.linkeo.si.gestusr.actions.*;
 import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
@@ -28,6 +26,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.ldap.NameNotFoundException;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.LdapTemplate;
@@ -749,25 +748,43 @@ public class Utils {
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
     }
 
-    public static boolean removeMember(LdapTemplate ldapTemplate, Jobs jobs, String buildFullDn) {
+    public static boolean ldapRemoveMember(LdapTemplate ldapTemplate, Jobs jobs, String buildFullDn) {
         assert jobs != null;
 
         boolean res = false;
 
-        Name dn = buildDn(jobs.getCn());
-
-        if (jobs.getMembers().contains(buildFullDn)) {
-            ModificationItem member[] = new ModificationItem[1];
-            member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
-            ldapTemplate.modifyAttributes(dn, member);
-            res = true;
+        Name dn = buildDnForJobs(jobs.getCn());
+        try {
+            // enlever espace car le test if ci-dessous ne marcherait pas
+            String fullDn = StringUtils.replace(buildFullDn, " ", "");
+            if (jobs.getMembers().contains(fullDn)) {
+                ModificationItem member[] = new ModificationItem[1];
+                member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
+                ldapTemplate.modifyAttributes(dn, member);
+                res = true;
+            }
+        } catch (Exception e) {
+            logger.error("Error when executing removeMember " + buildFullDn + " from Ldap job " + jobs.getCn(), e);
         }
-
         return res;
     }
 
-    private static Name buildDn(String cn) {
+    public static boolean ldapAddMember(LdapTemplate ldapTemplate, Jobs jobs, Name fullDn) {
+        assert jobs != null;
+        Name dn = buildDnForJobs(jobs.getCn());
+        // enlever espace car le test if ci-dessous ne marcherait pas
+        String buildFullDn = StringUtils.replace(fullDn.toString(), " ", "");
+        if (!jobs.getMembers().contains(buildFullDn)) {
+            ModificationItem[] member = new ModificationItem[]{new ModificationItem(DirContext.ADD_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn))};
+            ldapTemplate.modifyAttributes(dn, member);
+            return true;
+        } else {
+            logger.info(fullDn + "Executing ldapAddMember: is already member of Ldap job " + jobs.getCn());
+            return false;
+        }
+    }
 
+    private static Name buildDnForJobs(String cn) {
         DistinguishedName dn = new DistinguishedName();
         dn.add("ou", "Jobs");
         dn.add("cn", cn);
@@ -825,6 +842,26 @@ public class Utils {
             return SERVICE_OPTIMAIL;
         if (isEmailWithLoginExistsInPendingDeclaration(declarationService, login))
             return SERVICE_DECLARATION;
+        return null;
+    }
+
+    public static Jobs ldapFindJob(JobsDao jobsDao, String jobName) {
+        JobsList enumJob = JobsList.getJobByName(jobName);
+        if (enumJob == null) {
+            logger.error("execute ldapFindJob job " + jobName + " not in JobsList Enums");
+            return null;
+        }
+        return ldapFindJob(jobsDao, enumJob);
+    }
+
+    public static Jobs ldapFindJob(JobsDao jobsDao, JobsList enumJob) {
+        try {
+            return jobsDao.findByPrimaryKey(enumJob.getLdapId());
+        } catch (NameNotFoundException ne) {
+            logger.warn("Error while calling ldapFindJob with JobsList.enum LdapId: " + enumJob.getLdapId());
+        } catch (Exception e) {
+            logger.error("Error while calling ldapFindJob with JobsList.enum LdapId: " + enumJob.getLdapId(), e);
+        }
         return null;
     }
 

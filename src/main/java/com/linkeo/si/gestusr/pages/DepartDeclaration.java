@@ -112,7 +112,7 @@ public class DepartDeclaration extends AbstractPage {
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
             if (uidResponsableOrRemplacant == null) {
-                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), JobsList.valueOf(declarationDataBean.getJob()));
+                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), JobsList.getJobByName(declarationDataBean.getJob()));
             }
             declarationDataBean.setUidResponsableOrRemplacant(uidResponsableOrRemplacant);
             Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
@@ -250,6 +250,8 @@ public class DepartDeclaration extends AbstractPage {
     }
 
     private String findResponsable(JobsList userJob, Integer zone) {
+        if (userJob == null)
+            return null;
         JobsList jobAbove = userJob.getJobAbove();
         Integer idRole = null;
         if (jobAbove != null) {

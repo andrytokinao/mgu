@@ -208,7 +208,7 @@ public class FormDeclaration {
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
-                    selectedJob = JobsList.valueOf(job);
+                    selectedJob = JobsList.getJobByName(job);
                 }
                 List<Zone> zones;
                 Name name = peopleDao.buildFullDn(currentUser.getUid());
