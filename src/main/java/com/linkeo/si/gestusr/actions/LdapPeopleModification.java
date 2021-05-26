@@ -7,6 +7,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -48,7 +49,25 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            People userToUpdate = peopleDao.findByPrimaryKey(declaration.getUidUser());
+            if (declaration == null) {
+                message = "Error when execute LdapPeopleModification: declaration#" + idDeclaration + " not found";
+                log.error(getLogMessage());
+                result = false;
+                return;
+            }
+            if (StringUtils.isEmpty(declaration.getUidUser())) {
+                message = "Error when execute LdapPeopleModification: declaration#" + idDeclaration + " without uid";
+                log.error(getLogMessage());
+                result = false;
+                return;
+            }
+            People userToUpdate = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+            if (userToUpdate == null) {
+                message = "Error when execute LdapPeopleModification: user " + declaration.getUidUser() + " not found";
+                log.error(getLogMessage());
+                result = false;
+                return;
+            }
             if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString().trim()) &&
                     !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString(), "null")
                     && StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim())
