@@ -13,7 +13,6 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ldap.NameNotFoundException;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -83,31 +82,33 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
             }
 
             boolean userRemoved = false;
+            JobsList enumJob = null;
             if (StringUtils.isNotBlank(jobName)) {
-                try {
-                    jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
-                    userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
-                    if (userRemoved) {
-                        log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jobName);
+                enumJob = JobsList.getJobByName(jobName);
+                if (enumJob != null) {
+                    jobs = Utils.ldapFindJob(jobsDao, enumJob);
+                    if (jobs != null) {
+                        userRemoved = Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
+                        if (userRemoved) {
+                            log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jobName);
+                        } else {
+                            log.warn(getLogPrefix() + " User " + declaration.getUidUser() + " not found in job " + jobName);
+                        }
                     }
-                } catch (NameNotFoundException e) {
-                    log.error(getLogPrefix() + " Error while executing  LdapJobDeassociation: no job with Id " + jobName + " found in Ldap: " + e.getMessage());
                 }
             }
             if (!userRemoved) {
                 for (JobsList jb : JobsList.values()) {
-                    try {
-                        // skip the one already checked
-                        if (StringUtils.isNotBlank(jobName) && StringUtils.equals(JobsList.valueOf(jobName).getLdapId(), jb.getLdapId())) {
-                            continue;
-                        }
-                        jobs = jobsDao.findByPrimaryKey(jb.getLdapId());
-                        userRemoved = Utils.removeMember(ldapTemplate, jobs, fullDn.toString());
+                    // skip the one already checked
+                    if (enumJob != null && StringUtils.equals(enumJob.getLdapId(), jb.getLdapId())) {
+                        continue;
+                    }
+                    jobs = Utils.ldapFindJob(jobsDao, jb);
+                    if (jobs != null) {
+                        userRemoved = Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
                         if (userRemoved) {
                             log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jb.getLabel());
                         }
-                    } catch (NameNotFoundException e) {
-                        log.error(getLogPrefix() + " Error while executing  LdapJobDeassociation: no job with Id " + jb + " found in Ldap: " + e.getMessage());
                     }
                 }
             }

@@ -7,17 +7,18 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ldap.NameNotFoundException;
+import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.stereotype.Repository;
 
 import javax.naming.Name;
+import javax.naming.directory.BasicAttribute;
+import javax.naming.directory.ModificationItem;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -36,6 +37,9 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
 
     @Autowired
     private DeclarationService declarationService;
+
+    @Autowired
+    private LdapTemplate ldapTemplate;
 
     public String[] getParams() {
         return params;
@@ -70,22 +74,32 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     return;
                 }
 
-                try {
-                    String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
-                    log.debug("JobName: " + jobName);
-                    jobs = jobsDao.findByPrimaryKey(JobsList.valueOf(jobName).getLdapId());
-                    jobsDao.addMember(jobs, fullDn);
-
-                    message = "execute LdapJobAssociation : success / add " + declaration.getUidUser() + " as member of job " + jobs.getCn();
-                    log.debug(getLogMessage());
-                    result = true;
-
-                } catch (NameNotFoundException e) {
-                    message = "Error while executing LdapJobAssociation: uid " + declaration.getUidUser() + " or job with Id " + jsonObject.get(GestusrConstants.declarationDataBeanJob).toString() + " not found in Ldap";
+                String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
+                if (StringUtils.isEmpty(jobName)) {
+                    message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " unspecified jobName";
                     log.error(getLogMessage());
                     result = false;
+                    return;
                 }
-
+                log.debug("JobName: " + jobName);
+                jobs = Utils.ldapFindJob(jobsDao, jobName);
+                if (jobs == null) {
+                    message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " unknown job in Ldap: " + jobName;
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
+                try {
+                    message = Utils.ldapAddMember(ldapTemplate, jobs, fullDn)
+                            ? "execute LdapJobAssociation : success / add " + declaration.getUidUser() + " as member of job " + jobs.getCn()
+                            : "execute LdapJobAssociation : " + declaration.getUidUser() + " already is member of job " + jobs.getCn();
+                    log.debug(getLogMessage());
+                    result = true;
+                } catch (Exception e) {
+                    message = "Error when executing addMember " + fullDn + " into Ldap job " + jobs.getCn();
+                    log.error(message, e);
+                    result = false;
+                }
             } catch (Exception e) {
                 message = "Error while executing LdapJobAssociation: " + e.getMessage();
                 log.error(getLogMessage(), e);
