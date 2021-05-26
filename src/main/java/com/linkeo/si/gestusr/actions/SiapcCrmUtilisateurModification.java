@@ -62,7 +62,8 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     String lastName = jsonObject.getString(GestusrConstants.declarationDataBeanLastName);
                     String firstName = jsonObject.getString(GestusrConstants.declarationDataBeanfirstName);
                     if (StringUtils.isNotBlank(lastName) || (StringUtils.isNotBlank(lastName))) {
-                        crmUtilisateur.setPseudoUtilisateur(firstName + " " + lastName);
+                        String fullName = firstName + " " + lastName;
+                        crmUtilisateur.setPseudoUtilisateur(fullName.trim());
                     } else {
                         crmUtilisateur.setPseudoUtilisateur(declaration.getUidUser());
                     }

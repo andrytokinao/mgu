@@ -71,14 +71,14 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
             String uid = declaration.getUidUser();
             if (StringUtils.isNotBlank(uid)) {
                 List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
-                if (!commercials.isEmpty()) {
+                if (!commercials.isEmpty() && commercials.get(0) != null) {
                     Commercial commercial = commercials.get(0);
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
-                    if (!(StringUtils.equals(idZone, null)) && StringUtils.isNumeric(idZone)) {
+                    if (StringUtils.isNotEmpty(idZone) && StringUtils.isNumeric(idZone)) {
 	                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
 
-                        JobsList jobByName = JobsList.valueOf(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                        JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
 
 	                    // cds
 	                    String idCDS = jsonObject.optString(GestusrConstants.declarationDataBeanIdCDS);

@@ -92,7 +92,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         commercial.setBureau(Integer.parseInt(idBureau));
                     }
 
-                    JobsList jobByName = JobsList.valueOf(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                    JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
                         commercial.setCommercialProfil(jobByName.isTechnicoCommercial() ? 5 /*technicocommercial*/ : 4 /*commercial*/);
