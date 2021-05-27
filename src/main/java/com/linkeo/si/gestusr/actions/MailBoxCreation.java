@@ -48,12 +48,6 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
     @Autowired
     private ZoneDao zoneDao;
 
-    @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
     public int getPriority() {
         return priority;
     }

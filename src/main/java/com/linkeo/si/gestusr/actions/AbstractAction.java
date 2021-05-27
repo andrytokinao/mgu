@@ -26,7 +26,12 @@ public abstract class AbstractAction {
      * todo Il faut spécifier les données partagées
      */
 
-    public abstract void init(Long idDeclaration, String jsonParameters);
+    public void init(Long idDeclaration, String jsonParameters) {
+        this.idDeclaration = idDeclaration;
+        this.donneesAction = jsonParameters;
+        this.message = null;
+        this.result = false;
+    }
 
     public abstract void execute();
 

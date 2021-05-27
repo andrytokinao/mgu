@@ -34,12 +34,6 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
     private PeopleDao peopleDao;
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
 
         //if (CoreUtils.isEnvProd()) {

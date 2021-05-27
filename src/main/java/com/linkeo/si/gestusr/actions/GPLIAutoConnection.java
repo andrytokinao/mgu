@@ -55,12 +55,6 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
     }
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
         result = false;
         if (CoreUtils.isEnvProd()) {

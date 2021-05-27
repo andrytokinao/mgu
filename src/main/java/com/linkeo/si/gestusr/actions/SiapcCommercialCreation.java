@@ -55,12 +55,6 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
     }
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
         String uid;
         log.info("begin execution  action SiapcCommercialCreation");

@@ -45,12 +45,6 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
     private DeclarationService declarationService;
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
         People p = new People();
         Zone zone;

@@ -37,12 +37,6 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
     private DeclarationService declarationService;
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);

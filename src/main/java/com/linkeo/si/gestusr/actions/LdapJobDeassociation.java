@@ -45,12 +45,6 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
     }
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
         /*JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         String jobName = jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString();*/

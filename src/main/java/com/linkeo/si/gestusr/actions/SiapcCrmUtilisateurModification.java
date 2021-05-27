@@ -40,12 +40,6 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
     }
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
 
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);

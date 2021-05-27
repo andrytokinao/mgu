@@ -58,12 +58,6 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
     }
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
         log.info("begin execution  action SiapcCommercialModification");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);

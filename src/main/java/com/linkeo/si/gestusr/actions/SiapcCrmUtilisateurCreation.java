@@ -40,12 +40,6 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
     private DeclarationService declarationService;
 
     @Override
-    public void init(Long idDeclaration, String jsonParameters) {
-        this.idDeclaration = idDeclaration;
-        this.donneesAction = jsonParameters;
-    }
-
-    @Override
     public void execute() {
 
         String lastName;
