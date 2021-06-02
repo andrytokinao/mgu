@@ -60,10 +60,8 @@
 		<div class="poweredbymessage" >
 	    	<a href="http://www.linkeo.com/" target="_blank" id="powered"><img src="${asset:layout/images/_logolinkeo.gif}" alt="agence de r&eacute;f&acute;rencement" /></a>
 			Linkeo.com S.A. - (c) ${currentYear}
-			<t:if negate="true" test="execEnvIsProd">
-	       		 - <span id="exec-env" class="exec-env ${execEnv}">[${execEnv}]</span>
-				 - <span id="app-version">v${appVersion}</span>
-	       	</t:if>
+			- <span id="exec-env" class="exec-env ${execEnv}">[${execEnv}]</span>
+			- <span id="app-version">v${appVersion}</span>
 		</div>
 	</div>
  	<!-- end footer -->
