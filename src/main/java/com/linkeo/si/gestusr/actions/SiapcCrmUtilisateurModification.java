@@ -98,6 +98,11 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                         crmUtilisateur.setMobile(telLinkeo);
                     }
 
+                    String pays = jsonObject.get(GestusrConstants.declarationDataBeanPays).toString();
+                    if (StringUtils.isNotBlank(pays)) {
+                        crmUtilisateur.setPays(pays);
+                    }
+
                     String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
                     if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
                         Date dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");

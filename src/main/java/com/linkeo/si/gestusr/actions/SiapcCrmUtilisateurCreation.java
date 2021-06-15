@@ -24,7 +24,7 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
     protected Logger log = LoggerFactory.getLogger(this.getClass());
     private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity,
-            GestusrConstants.declarationDataBeanLinkeoMail};
+            GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanPays};
 
     public String[] getParams() {
         return params;
@@ -82,6 +82,9 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                 }
                 if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())) {
                     crmUtilisateur.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                }
+                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPays).toString())) {
+                    crmUtilisateur.setPays(jsonObject.get(GestusrConstants.declarationDataBeanPays).toString());
                 }
                 crmUtilisateur.setActif((byte) 1);
                 try {
