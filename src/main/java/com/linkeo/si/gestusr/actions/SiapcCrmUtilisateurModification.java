@@ -27,7 +27,7 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanAddress,
             GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo,
-            GestusrConstants.declarationDataBeanDateLeavingLinkeo};
+            GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanPays};
 
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
