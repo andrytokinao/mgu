@@ -61,6 +61,9 @@ public class FormDeclaration {
     private ZoneDao zoneDao;
 
     @Inject
+    private PaysDao paysDao;
+
+    @Inject
     private BureauDao bureauDao;
 
     @Inject
@@ -283,7 +286,9 @@ public class FormDeclaration {
 
                 if (userIdZone != null) {
                     selectedZone = zoneDao.findById(userIdZone);
+                    Pays pays = paysDao.findById(selectedZone.getPays());
                     declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                    declarationDataBean.setPays(pays.getCodeAlpha2());
                 }
 
                 if (userIdBureau != null) {
@@ -454,6 +459,8 @@ public class FormDeclaration {
                     selectedZone = zoneDao.findById(commercialUser.getZone());
                     findCDSandCDZforZone(selectedZone);
                     declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                    Pays pays = paysDao.findById(selectedZone.getPays());
+                    declarationDataBean.setPays(pays.getCodeAlpha2());
                     if (commercialUser.getBureau() != null) {
                         selectedBureau = bureauDao.findById(commercialUser.getBureau());
                     }

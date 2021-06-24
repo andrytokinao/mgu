@@ -37,6 +37,7 @@ public interface GestusrConstants {
     String declarationDataBeanAddress = "address";
     String declarationDataBeanZip = "zip";
     String declarationDataBeanCity = "city";
+    String declarationDataBeanPays = "pays";
     String declarationDataBeanPersonalMail = "personalMail";
     String declarationDataBeanPersonalTel = "personalTel";
     String declarationDataBeanDateBeginLinkeo = "dateBeginLinkeo";

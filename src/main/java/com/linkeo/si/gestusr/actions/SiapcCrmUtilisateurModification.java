@@ -27,7 +27,7 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanAddress,
             GestusrConstants.declarationDataBeanCity, GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanTelLinkeo,
-            GestusrConstants.declarationDataBeanDateLeavingLinkeo};
+            GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanPays};
 
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
@@ -96,6 +96,11 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     String telLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString();
                     if (StringUtils.isNotBlank(telLinkeo)) {
                         crmUtilisateur.setMobile(telLinkeo);
+                    }
+
+                    String pays = jsonObject.get(GestusrConstants.declarationDataBeanPays).toString();
+                    if (StringUtils.isNotBlank(pays)) {
+                        crmUtilisateur.setPays(pays);
                     }
 
                     String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
