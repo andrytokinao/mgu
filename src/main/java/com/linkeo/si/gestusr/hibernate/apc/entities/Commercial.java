@@ -24,6 +24,7 @@ public class Commercial extends GenericEntity implements Serializable {
 	private Integer zonePrecedente;
 	private Integer bureauPrecedent;
 	private Integer commercialProfil;
+	private Integer profilPrecedent;
     private Integer commercialRole;
 	private Integer rolePrecedent;
     private Integer cds;
@@ -259,5 +260,15 @@ public class Commercial extends GenericEntity implements Serializable {
 	}
 	public void setDateChangementBureau(final Date dateChangementBureau) {
 		this.dateChangementBureau = dateChangementBureau;
+	}
+
+	@Basic
+	@Column(name = "id_profil_precedent")
+	public Integer getProfilPrecedent() {
+		return profilPrecedent;
+	}
+
+	public void setProfilPrecedent(Integer profilPrecedent) {
+		this.profilPrecedent = profilPrecedent;
 	}
 }

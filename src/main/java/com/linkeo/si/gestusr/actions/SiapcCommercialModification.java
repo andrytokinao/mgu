@@ -117,7 +117,11 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                                 commercial.setDateChangementRole(dateChangement);
                             }
 
+                            final Integer prevIdProfil = commercial.getCommercialProfil();
                             commercial.setCommercialProfil(jobByName.isTechnicoCommercial() ? 5 /*technicocommercial*/ : 4 /*commercial*/);
+                            if (prevIdProfil != null && !prevIdProfil.equals(commercial.getCommercialProfil())) {
+                                commercial.setProfilPrecedent(prevIdProfil);
+                            }
 
                             if (commercial.getZone() > 0 && jobByName.equals(JobsList.DR_FRANCE)) {
                                 Zone zoneToUpdate = zoneDao.findById(commercial.getZone());
