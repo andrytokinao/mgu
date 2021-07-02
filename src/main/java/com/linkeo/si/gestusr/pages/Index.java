@@ -328,6 +328,16 @@ public class Index {
         return viewDeclaration(id, true);
     }
 
+    void onActionFromRemoveDeclaration(Long id) {
+        if (id != null) {
+            Declaration declaration = declarationService.findById(id);
+            if (declaration != null) {
+                logger.warn("Deleting " + declaration);
+                declarationService.delete(declaration);
+            }
+        }
+    }
+
     private Object viewDeclaration(long id, boolean canEdit) {
         editDeclaration.setIdDeclaration(id);
         editDeclaration.setEditFlag(canEdit);

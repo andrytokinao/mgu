@@ -38,6 +38,7 @@ public class EditDeclaration extends AbstractPage {
     private static final String saveSubmitTypeAction = "saveSubmitType";
     private static final String validateSubmitTypeAction = "validateSubmitType";
     private static final String exitSubmitTypeAction = "exitSubmitType";
+    private static final String removeSubmitTypeAction = "removeSubmitType";
     private String action;
 
     @Persist(PersistenceConstants.FLASH)
@@ -51,6 +52,9 @@ public class EditDeclaration extends AbstractPage {
 
     @Component(id = "exitSubmitType")
     private Submit exitSubmitType;
+
+    @Component(id = "removeSubmitType")
+    private Submit removeSubmitType;
 
     @Component(id = "editDeclarationsform")
     private Form form;
@@ -297,7 +301,14 @@ public class EditDeclaration extends AbstractPage {
                 logger.info("action : validate declaration#" + idDeclaration + "------> failed");
                 form.recordError("Erreur lors de la validation de la déclaration " + idDeclaration);
             }
+        } else if (StringUtils.equals(action, removeSubmitTypeAction)) {
+            if (declaration != null) {
+                logger.warn("Deleting " + declaration);
+                declarationService.delete(declaration);
+                return "Index";
+            }
         }
+
         return null;
     }
 
@@ -324,6 +335,11 @@ public class EditDeclaration extends AbstractPage {
     String exitSubmitTypeClicked() {
         this.action = exitSubmitTypeAction;
         return "Index";
+    }
+
+    @OnEvent(component = "removeSubmitType", value = EventConstants.SELECTED)
+    void removeSubmitTypeClicked() {
+        this.action = removeSubmitTypeAction;
     }
 
     public FormDeclaration getFormDeclaration() {

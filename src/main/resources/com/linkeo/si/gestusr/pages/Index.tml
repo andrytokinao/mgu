@@ -68,7 +68,14 @@
                                         <t:actionlink t:id="editToValidateDeclaration" context="declaration.id"><img
                                                 src="${context:images/edit-validate.png}" width="20" height="20"
                                                 title="${message:proceed_to_validation}"/></t:actionlink>
+
+                                        <t:actionlink t:id="removeDeclaration" context="declaration.id"
+                                                      t:mixins="Confirm"
+                                                      t:message="Etes-vous certain de vouloir supprimer l'entrée ?"><img
+                                                src="${context:images/Button-Close-icon.png}" width="20" height="20"
+                                                title="${message:remove_declaration}"/></t:actionlink>
                                         <br/>
+
                                     </p:actionCell>
 
                                     <p:uidCreateurCell>

@@ -161,6 +161,9 @@
                             <t:if test="editFlag">
                                 <input type="submit" value="${message:button_update}" t:id="saveSubmitType"
                                        class="btn-info" style="margin-right: 1em;"/>
+                                <input type="submit" value="${message:button_remove}" t:id="removeSubmitType"
+                                       class="btn-danger" style="margin-right: 1em;" t:mixins="Confirm"
+                                       t:message="Etes-vous certain de vouloir supprimer l'entrée ?"/>
                                 <input type="button" value="${message:button_validate}" t:id="validateSubmitType"
                                        class="btn-success" style="margin-right: 1em;"
                                        onclick="verify()"/>
