@@ -19,7 +19,9 @@ import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.gestusr.utils.tapestry.*;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
+import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.annotations.Component;
@@ -50,6 +52,12 @@ public class FormDeclaration {
 
     private Bureau selectedBureau;
 
+    @Property
+    private List<Departement> departements;
+
+    @Property
+    private List<Departement> selectedDepartement;
+
     @Persist
     private DeclarationDataBean declarationDataBean;
 
@@ -69,6 +77,12 @@ public class FormDeclaration {
 
     @Inject
     private OrganisationDao organisationDao;
+
+    @Inject
+    private DepartementDao departementDao;
+
+    @Inject
+    private CrmMappingDptZoneDao crmMappingDptZoneDao;
 
     @Inject
     private PeopleDao peopleDao;
@@ -144,9 +158,15 @@ public class FormDeclaration {
     @Component(id = "zoneBureau")
     private org.apache.tapestry5.corelib.components.Zone zoneBureau;
 
+    @Component(id = "zoneDepartement")
+    private org.apache.tapestry5.corelib.components.Zone zoneDepartement;
+
     @Component(id = "zoneLabelBureau")
     private org.apache.tapestry5.corelib.components.Zone zoneLabelBureau;
-    
+
+    @Component(id = "zoneLabelDepartement")
+    private org.apache.tapestry5.corelib.components.Zone zoneLabelDepartement;
+
 //    @Component(id = "zoneCDS")
 //    private org.apache.tapestry5.corelib.components.Zone zoneCDS;
 //
@@ -177,6 +197,8 @@ public class FormDeclaration {
         logger.debug("editFlag:" + editFlag + ", updateFlag:" + updateFlag);
 
         allJobs = new ArrayList<>();
+        departements = new ArrayList<Departement>(0);
+        selectedDepartement = new ArrayList<Departement>(0);
 
         if (!updateFlag) {
             People currentUser = securityService.getPeopleFromUserID();
@@ -213,6 +235,15 @@ public class FormDeclaration {
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                 declarationDataBean = gson.fromJson(donneesDeclaration, DeclarationDataBean.class);
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
+                String[] codesDeps = StringUtils.split(declarationDataBean.getDepartement(), "/");
+                if (codesDeps != null) {
+                    for (String codesDep : codesDeps) {
+                        String codeDepartement = StringUtils.trim(codesDep);
+                        selectedDepartement.add(departementDao.findByCodeDepartement(codeDepartement));
+                    }
+                }
+                departements = new ArrayList<Departement>(selectedDepartement);
+
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
                     selectedJob = jobService.findByName(job);
@@ -267,8 +298,13 @@ public class FormDeclaration {
 
                 if (selectedZone != null) {
                     bureaux = bureauDao.findByProperty("zone", selectedZone.getIdZone());
+                    if (departements == null) {
+                        List<CrmMappingDptZone> crmMappingDptZones = crmMappingDptZoneDao.findByProperty("zone", selectedZone.getIdZone());
+                        departements = departementDao.findByIds(crmMappingDptZones);
+                    }
                 } else {
                     bureaux = new ArrayList<>(0);
+                    departements = new ArrayList<>(0);
                 }
                 String idCDS = declarationDataBean.getIdCDS();
                 if (idCDS != null && !idCDS.isEmpty()) {
@@ -581,7 +617,15 @@ public class FormDeclaration {
     public BureauEncoder getBureauEncoder() {
         return new BureauEncoder(bureauDao);
     }
-    
+
+    public DepartementEncoder getDepartementEncoder() {
+        return new DepartementEncoder(departementDao);
+    }
+
+    public SelectModel getDepartementModel() {
+        return (new DepartementModel(departements));
+    }
+
     public DeclarationDataBean getDeclarationDataBean() {
         return declarationDataBean;
     }
@@ -633,8 +677,9 @@ public class FormDeclaration {
             }
         }
             ajaxResponseRenderer.addRender("zoneCDZ", zoneCDZ)
-                    .addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau);
-                    //.addRender("zoneCDS", zoneCDS).addRender("zoneLabelCDS", zoneLabelCDS);
+                    .addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau)
+                    .addRender("zoneDepartement", zoneDepartement).addRender("zoneLabelDepartement", zoneLabelDepartement);
+//                    .addRender("zoneCDS", zoneCDS).addRender("zoneLabelCDS", zoneLabelCDS);
     }
 
     private void findCDSandCDZforZone(Zone selectedZone) {
@@ -642,6 +687,8 @@ public class FormDeclaration {
             this.selectedZone = selectedZone;
             allCDS = commercialDao.findCDSForZone(selectedZone.getIdZone());
             bureaux = bureauDao.findByProperty("zone", selectedZone.getIdZone());
+            List<CrmMappingDptZone> crmMappingDptZones = crmMappingDptZoneDao.findByProperty("zone", selectedZone.getIdZone());
+            departements = departementDao.findByIds(crmMappingDptZones);
             final List<Commercial> cdzForZone = commercialDao.findCDZForZone(selectedZone.getIdZone());
             if(cdzForZone != null && !cdzForZone.isEmpty()) {
                 setSelectedCDZ(cdzForZone.get(0));
@@ -653,6 +700,7 @@ public class FormDeclaration {
             setSelectedCDZ(null);
             allCDS = commercialDao.findAllCDS();
             bureaux = ListUtils.EMPTY_LIST;
+            departements = ListUtils.EMPTY_LIST;
         }
     }
 
@@ -667,8 +715,9 @@ public class FormDeclaration {
             }
         }
 
-        ajaxResponseRenderer.addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau);
-            //.addRender("zoneCDS", zoneCDS).addRender("zoneLabelCDS", zoneLabelCDS);
+        ajaxResponseRenderer.addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau)
+            .addRender("zoneDepartement", zoneDepartement).addRender("zoneLabelDepartement", zoneLabelDepartement);
+       //     .addRender("zoneCDS", zoneCDS).addRender("zoneLabelCDS", zoneLabelCDS);
     }
 
 
@@ -872,8 +921,25 @@ public class FormDeclaration {
 //            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir un reponsable de bureau.");
 //        }
         if (selectedJob != null && selectedBureau == null && Utils.isAnyOf(selectedJob.getJobName(), "COM_FRANCE", "DOMTOM_FRANCE", "RB_ADJOINT_FRANCE", "RB_FRANCE")) {
-            form.recordError(selectedBureauComponent, "Les commerciaux, technicocommerciaux et responsables de bureau France doivent être associés à un bureau.");
-        }
+
+            if (CollectionUtils.isNotEmpty(selectedDepartement)) {
+                StringBuffer stringBuffer = new StringBuffer();
+                for (Departement departement : selectedDepartement) {
+                    if (departement != null && departement.getCodeDepartement() != null) {
+                        stringBuffer.append(departement.getCodeDepartement());
+                        stringBuffer.append("/");
+                    }
+                }
+                stringBuffer.setLength(stringBuffer.length() != 0 ? stringBuffer.length() - 1 : 0);
+                declarationDataBean.setDepartement(stringBuffer.toString());
+            }
+//
+//        if (selectedJob != null && selectedJob.isHome() && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
+//            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir un reponsable de bureau.");
+//        }
+//        if (selectedJob != null && selectedJob.isFrance() && selectedBureau == null && Arrays.asList(JobsList.COM_FRANCE, JobsList.DOMTOM_FRANCE, JobsList.RB_ADJOINT_FRANCE, JobsList.RB_FRANCE).contains(selectedJob)) {
+//            form.recordError(selectedBureauComponent, "Les commerciaux, technicocommerciaux et responsables de bureau France doivent être associés à un bureau.");
+//        }
 
 //        if (selectedJob != null && selectedZone != null) {
 //            Organisation zoneOrga = organisationDao.findById(selectedZone.getOrgznisationId());
@@ -896,35 +962,36 @@ public class FormDeclaration {
 //                }
 //            }
 //        }
-        if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-            if (declarationDataBean.getDateOfarrivalParisTraining().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
-                form.recordError(dateOfarrivalParisTraining, "La date d'arrivee doit etre anterieure a la date de debut de formation.");
-            }
-        }
-        if (declarationDataBean.getSingleLaunch() != null) {
-            if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
-                form.recordError(singleLaunch, "La date d'arrivee doit etre anterieure a la date de lancement sur le terrain");
-            }
             if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-                if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
-                    form.recordError(singleLaunch, "La date de debut de formation doit etre anterieure a la date de lancement sur le terrain.");
+                if (declarationDataBean.getDateOfarrivalParisTraining().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
+                    form.recordError(dateOfarrivalParisTraining, "La date d'arrivee doit etre anterieure a la date de debut de formation.");
                 }
             }
-        }
-        if (declarationDataBean.getWeekOfRdv() != null) {
-            if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
-                form.recordError(weekOfRdv, "La date d'arrivee doit etre anterieure a la date de debut de prise de RDV.");
-            }
-            if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-                if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
-                    form.recordError(weekOfRdv, "La date de debut de formation doit etre anterieure a la date de debut de prise de RDV.");
+            if (declarationDataBean.getSingleLaunch() != null) {
+                if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
+                    form.recordError(singleLaunch, "La date d'arrivee doit etre anterieure a la date de lancement sur le terrain");
+                }
+                if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
+                    if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
+                        form.recordError(singleLaunch, "La date de debut de formation doit etre anterieure a la date de lancement sur le terrain.");
+                    }
                 }
             }
+            if (declarationDataBean.getWeekOfRdv() != null) {
+                if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
+                    form.recordError(weekOfRdv, "La date d'arrivee doit etre anterieure a la date de debut de prise de RDV.");
+                }
+                if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
+                    if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
+                        form.recordError(weekOfRdv, "La date de debut de formation doit etre anterieure a la date de debut de prise de RDV.");
+                    }
+                }
 /*            if (declarationDataBean.getSingleLaunch() != null) {
                 if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getSingleLaunch()) < 0) {
                     form.recordError(weekOfRdv, "La date de lancement sur le terrain doit etre anterieure a la date de debut de prise de RDV.");
                 }
             }*/
+            }
         }
     }
 

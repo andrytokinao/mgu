@@ -243,11 +243,27 @@
                         <t:if test="!updateFlag">
                             <tr>
                                 <td>
-                                    <t:label for="departement">${message:departements} </t:label>
+                                    <t:zone t:id="zoneLabelDepartement" t:update="show">
+                                        <label>${message:departements} </label>
+                                    </t:zone>
                                 </td>
                                 <td>
-                                    <t:textfield t:id="departement" t:value="declarationDataBean.departement" size="40"
-                                                 disabled="${!editFlag}"/>
+                                    <t:zone t:id="zoneDepartement" t:update="show">
+                                        <t:palette t:id="departements" t:model="departementModel"
+                                                   t:selected="selectedDepartement" t:encoder="departementEncoder"
+                                                   t:blankOption="always"
+                                                   t:blankLabel="literal:Sélectionnez un département"
+                                                   t:disabled="${!editFlag}" size="5"
+                                                   reorder="true"
+                                        >
+                                            <p:availableLabel>
+                                                ${message:departements-not-selected}
+                                            </p:availableLabel>
+                                            <p:selectedLabel>
+                                                ${message:departements-selected}
+                                            </p:selectedLabel>
+                                        </t:palette>
+                                    </t:zone>
                                 </td>
                             </tr>
                         </t:if>
