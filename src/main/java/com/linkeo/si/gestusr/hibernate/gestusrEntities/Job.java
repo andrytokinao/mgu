@@ -35,8 +35,8 @@ public class Job extends GenericEntity {
     private Long above;
 
     @Basic
-    @Column(name = "id_pays")
-    private Integer pays;
+    @Column(name = "id_organisation")
+    private Integer organisation;
 
     @Basic
     @Column(name = "job_name")
@@ -100,14 +100,6 @@ public class Job extends GenericEntity {
         this.above = above;
     }
 
-    public Integer getPays() {
-        return pays;
-    }
-
-    public void setPays(Integer pays) {
-        this.pays = pays;
-    }
-
     public String getJobName() {
         return jobName;
     }
@@ -130,5 +122,13 @@ public class Job extends GenericEntity {
 
     public void setProfilCommerciale(Integer profilCommerciale) {
         this.profilCommerciale = profilCommerciale;
+    }
+
+    public Integer getOrganisation() {
+        return organisation;
+    }
+
+    public void setOrganisation(Integer organisation) {
+        this.organisation = organisation;
     }
 }
