@@ -16,10 +16,8 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.ActionService;
-import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
-import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.services.JiraService;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
 import org.apache.commons.collections.CollectionUtils;
@@ -845,22 +843,22 @@ public class Utils {
         return null;
     }
 
-    public static Jobs ldapFindJob(JobsDao jobsDao, String jobName) {
-        JobsList enumJob = JobsList.getJobByName(jobName);
-        if (enumJob == null) {
+    public static Jobs ldapFindJob(JobsDao jobsDao, JobService jobService, String jobName) {
+        Job job = jobService.findByName(jobName);
+        if (job == null) {
             logger.error("execute ldapFindJob job " + jobName + " not in JobsList Enums");
             return null;
         }
-        return ldapFindJob(jobsDao, enumJob);
+        return ldapFindJob(jobsDao, job);
     }
 
-    public static Jobs ldapFindJob(JobsDao jobsDao, JobsList enumJob) {
+    public static Jobs ldapFindJob(JobsDao jobsDao, Job job) {
         try {
-            return jobsDao.findByPrimaryKey(enumJob.getLdapId());
+            return jobsDao.findByPrimaryKey(job.getIntituleJobLdap());
         } catch (NameNotFoundException ne) {
-            logger.warn("Error while calling ldapFindJob with JobsList.enum LdapId: " + enumJob.getLdapId());
+            logger.warn("Error while calling ldapFindJob with JobsList.enum LdapId: " + job.getIntituleJobLdap());
         } catch (Exception e) {
-            logger.error("Error while calling ldapFindJob with JobsList.enum LdapId: " + enumJob.getLdapId(), e);
+            logger.error("Error while calling ldapFindJob with JobsList.enum LdapId: " + job.getIntituleJobLdap(), e);
         }
         return null;
     }
@@ -906,5 +904,18 @@ public class Utils {
                     return AUTRE;
             }
         }
+    }
+
+    public static boolean isAnyOf(String src, String... strings) {
+        if (src == null || strings == null) {
+            return false;
+        }
+
+        for (String string : strings) {
+            if (src.equalsIgnoreCase(string)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
