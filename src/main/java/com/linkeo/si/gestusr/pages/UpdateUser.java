@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.MailFinTraitementUpdateEnvoi;
 import com.linkeo.si.gestusr.actions.UpdateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.commons.lang.StringUtils;
@@ -71,7 +72,7 @@ public class UpdateUser extends AbstractPage {
         foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
-            if (JobsList.getJobByLdapId(getUserJob(currentUser)) == null) {
+            if (jobService.findByLdapId(getUserJob(currentUser)) == null) {
                 //Le job n'est pas géré, on ne permet pas la modification
                 currentUser = null;
             }
@@ -217,7 +218,7 @@ public class UpdateUser extends AbstractPage {
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
-                JobsList job = JobsList.getJobByLdapId(getUserJob(p));
+                Job job = jobService.findByLdapId(getUserJob(p));
                 if (job != null) {
                     //On ne propose que les uid dont le job est géré
                     names.add(p.getUid());
