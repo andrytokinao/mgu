@@ -429,8 +429,8 @@ public class EditDeclaration extends AbstractPage {
     }
 
     public boolean isShowRemplacant() {
-        return uidResponsableOrRemplacant != null &&
-                (formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE || formDeclaration.getSelectedJob() == JobsList.DIRCOM_FRANCE);
+        return uidResponsableOrRemplacant != null && formDeclaration.getSelectedJob() != null &&
+                (Utils.isAnyOf(formDeclaration.getSelectedJob().getJobName(), "DIRCOM_HOME", "DIRCOM_OFFICE", "DIRCOM_FRANCE"));
     }
 
     private Declaration declaration;

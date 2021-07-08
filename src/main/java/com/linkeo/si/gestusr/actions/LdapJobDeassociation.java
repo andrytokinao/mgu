@@ -5,9 +5,10 @@ import com.linkeo.si.commons.directory.JobsDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -36,6 +37,9 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
 
     @Autowired
     private JobsDao jobsDao;
+
+    @Autowired
+    private JobService jobService;
 
     @Autowired
     private DeclarationService declarationService;
@@ -76,11 +80,11 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
             }
 
             boolean userRemoved = false;
-            JobsList enumJob = null;
+            Job job = null;
             if (StringUtils.isNotBlank(jobName)) {
-                enumJob = JobsList.getJobByName(jobName);
-                if (enumJob != null) {
-                    jobs = Utils.ldapFindJob(jobsDao, enumJob);
+                job = jobService.findByName(jobName);
+                if (job != null) {
+                    jobs = Utils.ldapFindJob(jobsDao, job);
                     if (jobs != null) {
                         userRemoved = Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
                         if (userRemoved) {
@@ -92,16 +96,16 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                 }
             }
             if (!userRemoved) {
-                for (JobsList jb : JobsList.values()) {
+                for (Job jb : jobService.findAllActiveJob()) {
                     // skip the one already checked
-                    if (enumJob != null && StringUtils.equals(enumJob.getLdapId(), jb.getLdapId())) {
+                    if (job != null && StringUtils.equals(job.getIntituleJobLdap(), jb.getIntituleJobLdap())) {
                         continue;
                     }
                     jobs = Utils.ldapFindJob(jobsDao, jb);
                     if (jobs != null) {
                         userRemoved = Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
                         if (userRemoved) {
-                            log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jb.getLabel());
+                            log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jb.getLabelJob());
                         }
                     }
                 }

@@ -133,13 +133,13 @@
                                     </td>
                                     <td>
                                         <!--t:if test="!updateFlag" -->
-                                            <t:if test="zoneEditable">
-                                                <select t:type="select" t:id="selectedZone" t:model="zoneModel"
-                                                        t:value="selectedZone" t:encoder="zoneEncoder"
-                                                        t:blankOption="always"
-                                                        t:zone="zoneCDZ"
-                                                        t:blankLabel="literal:Sélectionnez une région"
-                                                        t:validate="required"/>
+                                        <t:if test="zoneEditable">
+                                            <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                                    t:value="selectedZone" t:encoder="zoneEncoder"
+                                                    t:blankOption="always"
+                                                    t:zone="zoneCDZ"
+                                                    t:blankLabel="literal:Sélectionnez une région"
+                                                    t:validate="required"/>
 
                                             <!-- /t:if -->
                                         </t:if>
@@ -153,93 +153,92 @@
                                 </tr>
                             </t:if>
 
-                                    <tr>
+                            <tr>
 
-                                        <td>
-                                            <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
-                                        </td>
-                                        <td>
-                                            <t:zone t:id="zoneCDZ" t:update="show">
-                                            <t:if test="selectedCDZCrm">
+                                <td>
+                                    <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
+                                </td>
+                                <td>
+                                    <t:zone t:id="zoneCDZ" t:update="show">
+                                        <t:if test="selectedCDZCrm">
 
-                                                <t:textfield t:id="selectedCDZ" t:value="selectedCDZCrm.pseudoUtilisateur"
+                                            <t:textfield t:id="selectedCDZ" t:value="selectedCDZCrm.pseudoUtilisateur"
+                                                         disabled="true"/>
+                                            <p:else>
+                                                <t:textfield t:id="selectedCDZ2" t:value="${message:aucun_chef_de_zone}"
+                                                             disabled="true"/>
+                                            </p:else>
+
+                                        </t:if>
+                                    </t:zone>
+                                </td>
+
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <t:zone t:id="zoneLabelBureau" t:update="show">
+                                        <t:label for="selectedBureau">${message:bureau}</t:label>
+                                    </t:zone>
+                                </td>
+                                <td>
+                                    <t:zone t:id="zoneBureau" t:update="show">
+                                        <t:if test="!RDeditable">
+                                            <t:if test="selectedBureau">
+                                                <t:textfield t:id="selectedBureau2"
+                                                             t:value="selectedBureau.nomBureau"
                                                              disabled="true"/>
                                                 <p:else>
-                                                    <t:textfield t:id="selectedCDZ2" t:value="${message:aucun_chef_de_zone}"
+                                                    <t:textfield t:id="selectedBureau3"
+                                                                 t:value="${message:aucun_bureau}"
                                                                  disabled="true"/>
                                                 </p:else>
-
                                             </t:if>
-                                            </t:zone>
-                                        </td>
+                                            <p:else>
+                                                <select t:type="select" t:id="selectedBureau"
+                                                        t:model="bureauModel"
+                                                        t:value="selectedBureau" t:encoder="bureauEncoder"
+                                                        t:blankOption="always"
+                                                        t:blankLabel="literal:Sélectionnez un bureau"
+                                                        t:disabled="${!editFlag}"/>
+                                            </p:else>
+                                        </t:if>
+                                    </t:zone>
+                                </td>
+                            </tr>
+                            <!--                                        <tr >-->
+                            <!--                                            <td>-->
+                            <!--                                                <t:zone t:id="zoneLabelCDS" t:update="show">-->
+                            <!--                                                    <t:if test="home">-->
+                            <!--                                                        <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>-->
+                            <!--                                                    </t:if>-->
+                            <!--                                                </t:zone>-->
+                            <!--                                            </td>-->
+                            <!--                                            <td>-->
+                            <!--                                                <t:zone t:id="zoneCDS" t:update="show">-->
+                            <!--                                                    <t:if test="home">-->
+                            <!--                                                        <t:if test="selectedCDSCRMFound">-->
+                            <!--                                                            <t:if test="RDeditable">-->
+                            <!--                                                                <select t:type="select" t:id="selectedCDS" t:model="commercialModel"-->
+                            <!--                                                                        t:value="selectedCDS" t:encoder="commercialEncoder"-->
+                            <!--                                                                        t:blankOption="always"-->
+                            <!--                                                                        t:blankLabel="literal:Sélectionnez un RD"-->
+                            <!--                                                                        t:disabled="${!editFlag}"/>-->
 
-                                    </tr>
-
-                                    <tr>
-                                            <td>
-                                                <t:zone t:id="zoneLabelBureau" t:update="show">
-                                                <t:if test="france">
-                                                    <t:label for="selectedBureau">${message:bureau}</t:label>
-                                                </t:if>
-                                                </t:zone>
-                                            </td>
-                                            <td>
-                                                <t:zone t:id="zoneBureau" t:update="show">
-                                                    <t:if test="france">
-                                                        <t:if test="!RDeditable">
-                                                            <t:if test="selectedBureau">
-                                                                <t:textfield t:id="selectedBureau2" t:value="selectedBureau.nomBureau"
-                                                                             disabled="true"/>
-                                                                <p:else>
-                                                                    <t:textfield t:id="selectedBureau3" t:value="${message:aucun_bureau}"
-                                                                                 disabled="true"/>
-                                                                </p:else>
-                                                            </t:if>
-                                                        <p:else>
-                                                            <select t:type="select" t:id="selectedBureau" t:model="bureauModel"
-                                                                    t:value="selectedBureau" t:encoder="bureauEncoder"
-                                                                    t:blankOption="always"
-                                                                    t:blankLabel="literal:Sélectionnez un bureau"
-                                                                    t:disabled="${!editFlag}"/>
-                                                        </p:else>
-                                                        </t:if>
-                                                    </t:if>
-                                                </t:zone>
-                                            </td>
-                                    </tr>
-                                        <tr >
-                                            <td>
-                                                <t:zone t:id="zoneLabelCDS" t:update="show">
-                                                    <t:if test="home">
-                                                    <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>
-                                                    </t:if>
-                                                </t:zone>
-                                            </td>
-                                            <td>
-                                                <t:zone t:id="zoneCDS" t:update="show">
-                                                    <t:if test="home">
-                                                    <t:if test="selectedCDSCRMFound">
-                                                        <t:if test="RDeditable">
-                                                            <select t:type="select" t:id="selectedCDS" t:model="commercialModel"
-                                                                    t:value="selectedCDS" t:encoder="commercialEncoder"
-                                                                    t:blankOption="always"
-                                                                    t:blankLabel="literal:Sélectionnez un RD"
-                                                                    t:disabled="${!editFlag}"/>
-
-                                                            <p:else>
-                                                                <t:textfield t:id="selectedCDS2" t:value="selectedCDSCrm.pseudoUtilisateur"
-                                                                             disabled="true"/>
-                                                            </p:else>
-                                                        </t:if>
-                                                        <p:else>
-                                                            <t:textfield t:id="selectedCDS3" t:value="${message:aucun_chef_de_secteur}"
-                                                                         disabled="true"/>
-                                                        </p:else>
-                                                    </t:if>
-                                                    </t:if>
-                                                </t:zone>
-                                            </td>
-                                        </tr>
+                            <!--                                                                <p:else>-->
+                            <!--                                                                    <t:textfield t:id="selectedCDS2" t:value="selectedCDSCrm.pseudoUtilisateur"-->
+                            <!--                                                                                 disabled="true"/>-->
+                            <!--                                                                </p:else>-->
+                            <!--                                                            </t:if>-->
+                            <!--                                                            <p:else>-->
+                            <!--                                                                <t:textfield t:id="selectedCDS3" t:value="${message:aucun_chef_de_secteur}"-->
+                            <!--                                                                             disabled="true"/>-->
+                            <!--                                                            </p:else>-->
+                            <!--                                                        </t:if>-->
+                            <!--                                                    </t:if>-->
+                            <!--                                                </t:zone>-->
+                            <!--                                            </td>-->
+                            <!--                                        </tr>-->
                         </t:if>
                         <t:if test="!updateFlag">
                             <tr>

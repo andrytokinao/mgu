@@ -7,9 +7,11 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.JobsList;
+import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -43,6 +45,9 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
 
     @Autowired
     private BureauDao bureauDao;
+
+    @Autowired
+    private JobService jobService;
 
     @Autowired
     private DeclarationService declarationService;
@@ -86,19 +91,19 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         commercial.setBureau(Integer.parseInt(idBureau));
                     }
 
-                    JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                    Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
                     if (jobByName != null && jobByName.getIdRole() != null) {
                         commercial.setCommercialRole(jobByName.getIdRole());
-                        commercial.setCommercialProfil(jobByName.isTechnicoCommercial() ? 5 /*technicocommercial*/ : 4 /*commercial*/);
+                        commercial.setCommercialProfil(jobByName.getProfilCommerciale());
 
-                        if (commercial.getZone() > 0 && jobByName.equals(JobsList.DR_FRANCE)) {
+                        if (commercial.getZone() > 0 && Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE")) {
                             zoneToUpdate = zoneDao.findById(commercial.getZone());
                         }
 
                         if (commercial.getBureau() != null) {
                             Bureau b = bureauDao.findById(commercial.getBureau());
                             if (b != null) {
-                                if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE) || jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
+                                if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE", "RB_ADJOINT_FRANCE")) {
                                     bureauToUpdate = b;
                                 } else {
                                     commercial.setCds(b.getIdResponsable());
@@ -123,9 +128,9 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                         commercialDao.save(commercial);
                         log.debug(getLogPrefix() + " Saved into database " + commercial);
                         if (bureauToUpdate != null) {
-                            if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
+                            if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE")) {
                                 bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
-                            } else if (jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
+                            } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
                                 bureauToUpdate.setIdResponsableAdjoint(commercial.getIdCommercial());
                             }
                             bureauDao.save(bureauToUpdate);

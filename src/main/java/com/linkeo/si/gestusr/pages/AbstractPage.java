@@ -11,10 +11,7 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.ActionService;
-import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
-import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.services.SearchService;
+import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
@@ -76,6 +73,9 @@ public abstract class AbstractPage {
     protected BureauDao bureauDao;
 
     @Inject
+    protected JobService jobService;
+
+    @Inject
     protected JiraClientConnector jiraClientConnector;
 
     protected People currentUser;
@@ -128,7 +128,7 @@ public abstract class AbstractPage {
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
         if (!jobsForUser.isEmpty()) {
             for (Jobs job : jobsForUser) {
-                if (JobsList.getJobByLdapId(job.getCn()) != null) {
+                if (jobService.findByLdapId(job.getCn()) != null) {
                     logger.debug("Returning the first managed job for " + people.getUid() + ": " + job.getCn());
                     return job.getCn();
                 }

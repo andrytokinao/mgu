@@ -7,9 +7,11 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.JobsList;
+import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -48,6 +50,9 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
     @Autowired
     private DeclarationService declarationService;
 
+    @Autowired
+    private JobService jobService;
+
 
     public CommercialDao getCommercialDao() {
         return commercialDao;
@@ -72,7 +77,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                     if (StringUtils.isNotEmpty(idZone) && StringUtils.isNumeric(idZone)) {
 	                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
 
-                        JobsList jobByName = JobsList.getJobByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                        Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
 
 	                    // cds
 	                    String idCDS = jsonObject.optString(GestusrConstants.declarationDataBeanIdCDS);
@@ -118,12 +123,12 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                             }
 
                             final Integer prevIdProfil = commercial.getCommercialProfil();
-                            commercial.setCommercialProfil(jobByName.isTechnicoCommercial() ? 5 /*technicocommercial*/ : 4 /*commercial*/);
+                            commercial.setCommercialProfil(jobByName.getProfilCommerciale());
                             if (prevIdProfil != null && !prevIdProfil.equals(commercial.getCommercialProfil())) {
                                 commercial.setProfilPrecedent(prevIdProfil);
                             }
 
-                            if (commercial.getZone() > 0 && jobByName.equals(JobsList.DR_FRANCE)) {
+                            if (commercial.getZone() > 0 && jobByName.equals(jobService.findByName("DR_FRANCE"))) {
                                 Zone zoneToUpdate = zoneDao.findById(commercial.getZone());
                                 if (zoneToUpdate != null) {
                                     zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
@@ -135,11 +140,11 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                             if (commercial.getBureau() != null) {
                                 Bureau b = bureauDao.findById(commercial.getBureau());
                                 if (b != null) {
-                                    if (jobByName.equals(JobsList.DR_FRANCE) || jobByName.equals(JobsList.RB_FRANCE)) {
+                                    if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE","RB_FRANCE")) {
                                         b.setIdResponsable(commercial.getIdCommercial());
                                         bureauDao.save(b);
                                         log.debug(getLogPrefix() + " Updated " + b);
-                                    } else if (jobByName.equals(JobsList.RB_ADJOINT_FRANCE)) {
+                                    } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
                                         b.setIdResponsableAdjoint(commercial.getIdCommercial());
                                         bureauDao.save(b);
                                         log.debug(getLogPrefix() + " Updated " + b);

@@ -14,6 +14,8 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.utils.date.DateUtils;
 import org.apache.tapestry5.EventConstants;
@@ -64,6 +66,9 @@ public class DepartDeclaration extends AbstractPage {
     @Inject
     private CommercialDao commercialDao;
 
+    @Inject
+    private JobService jobService;
+
     @SessionState
     private Boolean editFlag;
     private boolean editFlagExists;
@@ -86,7 +91,7 @@ public class DepartDeclaration extends AbstractPage {
         foundUsers = searchUsers(this.searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
-            if (JobsList.getJobByLdapId(getUserJob(currentUser)) == null) {
+            if (jobService.findByLdapId(getUserJob(currentUser)) == null) {
                 //Le job n'est pas géré, on ne permet pas la modification
                 currentUser = null;
             }
@@ -112,7 +117,7 @@ public class DepartDeclaration extends AbstractPage {
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
             if (uidResponsableOrRemplacant == null) {
-                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), JobsList.getJobByName(declarationDataBean.getJob()));
+                uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), jobService.findByName(declarationDataBean.getJob()));
             }
             declarationDataBean.setUidResponsableOrRemplacant(uidResponsableOrRemplacant);
             Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
@@ -223,7 +228,7 @@ public class DepartDeclaration extends AbstractPage {
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
-                JobsList job = JobsList.getJobByLdapId(getUserJob(p));
+                Job job = jobService.findByLdapId(getUserJob(p));
                 if (job != null) {
                     //On ne propose que les uid dont le job est géré
                     names.add(p.getUid());
@@ -234,7 +239,7 @@ public class DepartDeclaration extends AbstractPage {
         return names;
     }
 
-    private String findResponsableUid(String uid, JobsList userJob) {
+    private String findResponsableUid(String uid, Job userJob) {
 //TODO Code Specifique Commercial : à modifier pour rechercher un responsable de qqun qui n'est pas un commercial
         List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", uid);
         if (commercials.size() == 1) {
@@ -249,10 +254,10 @@ public class DepartDeclaration extends AbstractPage {
         return null;
     }
 
-    private String findResponsable(JobsList userJob, Integer zone) {
+    private String findResponsable(Job userJob, Integer zone) {
         if (userJob == null)
             return null;
-        JobsList jobAbove = userJob.getJobAbove();
+        Job jobAbove = jobService.getJobAbove(userJob);
         Integer idRole = null;
         if (jobAbove != null) {
             idRole = jobAbove.getIdRole();
@@ -269,16 +274,16 @@ public class DepartDeclaration extends AbstractPage {
     }
 
     public boolean isDirCom() {
-        return formDeclaration.getSelectedJob() == JobsList.DIRCOM_HOME || formDeclaration.getSelectedJob() == JobsList.DIRCOM_OFFICE || formDeclaration.getSelectedJob() == JobsList.DIRCOM_FRANCE;
+        return Utils.isAnyOf(formDeclaration.getSelectedJob().getJobName(), "DIRCOM_HOME", "DIRCOM_OFFICE", "DIRCOM_FRANCE");
     }
 
     List<String> onProvideCompletionsFromUidResponsableOrRemplacant(String partial) {
         List<String> names = new ArrayList<>();
         if (partial.length() > 1) {
             List<People> people = searchService.searchPeople(partial);
-            JobsList selectedJob = JobsList.getJobByLdapId(getUserJob(currentUser));
+            Job selectedJob = jobService.findByLdapId(getUserJob(currentUser));
             for (People p : people) {
-                JobsList job = JobsList.getJobByLdapId(getUserJob(p));
+                Job job = jobService.findByLdapId(getUserJob(p));
                 if (job == selectedJob) {
                     //On autorise en remplaçant que quelqu'un qui a le même job
                     names.add(p.getUid());

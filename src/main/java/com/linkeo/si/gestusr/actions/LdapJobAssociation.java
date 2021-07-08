@@ -6,6 +6,7 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
@@ -37,6 +38,9 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
 
     @Autowired
     private DeclarationService declarationService;
+
+    @Autowired
+    private JobService jobService;
 
     @Autowired
     private LdapTemplate ldapTemplate;
@@ -76,7 +80,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     return;
                 }
                 log.debug("JobName: " + jobName);
-                jobs = Utils.ldapFindJob(jobsDao, jobName);
+                jobs = Utils.ldapFindJob(jobsDao, jobService, jobName);
                 if (jobs == null) {
                     message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " unknown job in Ldap: " + jobName;
                     log.error(getLogMessage());

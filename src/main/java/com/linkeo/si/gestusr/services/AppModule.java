@@ -4,9 +4,11 @@ package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.GenericEntity;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.security.SecurityServiceImpl;
 import com.linkeo.si.gestusr.utils.tapestry.ActionEncoder;
 import com.linkeo.si.gestusr.utils.tapestry.DeclarationEncoder;
+import com.linkeo.si.gestusr.utils.tapestry.JobsEncoder;
 import com.linkeo.si.utils.date.DateUtils;
 
 
@@ -133,6 +135,7 @@ public class AppModule {
     public void contributeValueEncoderSource(MappedConfiguration<Class<? extends GenericEntity>, ValueEncoderFactory<? extends GenericEntity>> configuration) {
         configuration.overrideInstance(com.linkeo.si.gestusr.hibernate.gestusrEntities.Action.class, ActionEncoder.class);
         configuration.overrideInstance(Declaration.class, DeclarationEncoder.class);
+		configuration.overrideInstance(Job.class, JobsEncoder.class);
 
 
     }
