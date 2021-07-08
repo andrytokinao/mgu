@@ -681,7 +681,7 @@ public class FormDeclaration {
         if (!editFlag) {
             return false;
         }
-        Job userJob = getJobsList();
+        Job userJob = getJobForCurrentUser();
         // Si la déclaration est non nulle, on est en validation/edition.
         // Les informations sont éditables quelles qu'elles soient
         //Les CDS et CDZ ne peuvent pas modifier la zone
@@ -690,7 +690,7 @@ public class FormDeclaration {
                 securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
     }
 
-    private Job getJobsList() {
+    private Job getJobForCurrentUser() {
         People currentUser = securityService.getPeopleFromUserID();
         Name name = peopleDao.buildFullDn(currentUser.getUid());
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
@@ -710,7 +710,7 @@ public class FormDeclaration {
         if (!editFlag) {
             return false;
         }
-        Job userJob = getJobsList();
+        Job userJob = getJobForCurrentUser();
         return (userJob != null && Utils.isAnyOf(userJob.getJobName(), "DIRCOM_HOME","DIRCOM_FRANCE")) ||
                 securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
     }
@@ -719,7 +719,7 @@ public class FormDeclaration {
         if (!editFlag) {
             return false;
         }
-        Job userJob = getJobsList();
+        Job userJob = getJobForCurrentUser();
         return (userJob != null && Utils.isAnyOf(userJob.getJobName(), "RD", "DR", "RB_FRANCE", "RB_ADJOINT_FRANCE", "DR_FRANCE")) ||
                 securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
     }
