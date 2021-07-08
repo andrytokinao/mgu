@@ -9,7 +9,6 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;

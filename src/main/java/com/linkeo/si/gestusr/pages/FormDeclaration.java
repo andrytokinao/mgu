@@ -17,7 +17,6 @@ import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.JobsList;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.gestusr.utils.tapestry.*;
 import org.apache.commons.collections.ListUtils;
