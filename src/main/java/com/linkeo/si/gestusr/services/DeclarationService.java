@@ -146,6 +146,15 @@ public class DeclarationService extends GenericDAO<Declaration> {
         return declaration;
     }
 
+    public Declaration getDeclarationByUIDAndTreated(String uid) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(Declaration.class);
+        Declaration declaration = (Declaration) criteria.add(Restrictions.eq(GestusrConstants.declarationState, DeclarationState.TRAITEE.toString()))
+                .add(Restrictions.eq(GestusrConstants.declarationUidUser, uid))
+                .setMaxResults(1).uniqueResult();
+        return declaration;
+    }
+
     public Declaration getDeclaration(String value) {
         if (getDeclarationByLogin(value) != null)
             return getDeclarationByLogin(value);
