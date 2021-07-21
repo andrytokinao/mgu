@@ -240,22 +240,19 @@
                             <!--                                            </td>-->
                             <!--                                        </tr>-->
                         </t:if>
-                        <t:if test="!updateFlag">
+                        <t:if test="!isdepart">
                             <tr>
                                 <td>
                                     <t:zone t:id="zoneLabelDepartement" t:update="show">
                                         <label>${message:departements} </label>
                                     </t:zone>
                                 </td>
-                                <td>
+                                <td style="max-width: 425.5px;">
                                     <t:zone t:id="zoneDepartement" t:update="show">
-                                        <t:palette t:id="departements" t:model="departementModel"
-                                                   t:selected="selectedDepartement" t:encoder="departementEncoder"
-                                                   t:blankOption="always"
-                                                   t:blankLabel="literal:Sélectionnez un département"
+                                        <t:palette t:id="departements" t:encoder="departementEncoder" t:model="departementModel"
+                                                   t:selected="selectedDepartement"
                                                    t:disabled="${!editFlag}" size="5"
-                                                   reorder="true"
-                                        >
+                                                   reorder="true">
                                             <p:availableLabel>
                                                 ${message:departements-not-selected}
                                             </p:availableLabel>

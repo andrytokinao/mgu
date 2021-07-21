@@ -13,8 +13,10 @@ import com.linkeo.si.commons.directory.Zones;
 import com.linkeo.si.gestusr.hibernate.apc.dao.*;
 import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.JobService;
+import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.Utils;
@@ -24,6 +26,7 @@ import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.SelectModel;
+import org.apache.tapestry5.ValueEncoder;
 import org.apache.tapestry5.annotations.Component;
 import org.apache.tapestry5.annotations.Persist;
 import org.apache.tapestry5.annotations.Property;
@@ -97,6 +100,9 @@ public class FormDeclaration {
     private SecurityService securityService;
 
     @Inject
+    protected DeclarationService declarationService;
+
+    @Inject
     private LdapTemplate ldapTemplate;
 
     @Inject
@@ -109,6 +115,10 @@ public class FormDeclaration {
     @Property
     private Boolean editFlag;
     private boolean editFlagExists;
+
+    @Property
+    private Boolean isDepart;
+    private boolean departFlag;
 
     private boolean updateFlag = false;
 
@@ -193,14 +203,13 @@ public class FormDeclaration {
             logger.debug("editFlag not set yet => setting value to " + updateFlag);
             editFlag = updateFlag;
         }
-
+        isDepart =departFlag;
         logger.debug("editFlag:" + editFlag + ", updateFlag:" + updateFlag);
-
-        allJobs = new ArrayList<>();
-        departements = new ArrayList<Departement>(0);
-        selectedDepartement = new ArrayList<Departement>(0);
-
+        allJobs = new ArrayList<>(0);
+        departements = new ArrayList<>(0);
+        selectedDepartement = new ArrayList<>(0);
         if (!updateFlag) {
+            logger.debug("New declaration");
             People currentUser = securityService.getPeopleFromUserID();
             //On va chercher la zone au niveau des commerciaux
             List<Commercial> commerciaux = commercialDao.findByProperty("uidCommercial", currentUser.getUid());
@@ -232,6 +241,7 @@ public class FormDeclaration {
             }
 
             if (donneesDeclaration != null) {
+                logger.debug("Update declaration");
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                 declarationDataBean = gson.fromJson(donneesDeclaration, DeclarationDataBean.class);
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
@@ -242,7 +252,6 @@ public class FormDeclaration {
                         selectedDepartement.add(departementDao.findByCodeDepartement(codeDepartement));
                     }
                 }
-                departements = new ArrayList<Departement>(selectedDepartement);
 
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
@@ -292,20 +301,17 @@ public class FormDeclaration {
                             this.zones.add(zone);
                         }
                     }
-                } else {
-                    this.zones.addAll(zones);
-                }
-
-                if (selectedZone != null) {
                     bureaux = bureauDao.findByProperty("zone", selectedZone.getIdZone());
                     if (departements == null) {
                         List<CrmMappingDptZone> crmMappingDptZones = crmMappingDptZoneDao.findByProperty("zone", selectedZone.getIdZone());
                         departements = departementDao.findByIds(crmMappingDptZones);
                     }
                 } else {
+                    this.zones.addAll(zones);
                     bureaux = new ArrayList<>(0);
                     departements = new ArrayList<>(0);
                 }
+
                 String idCDS = declarationDataBean.getIdCDS();
                 if (idCDS != null && !idCDS.isEmpty()) {
                     selectedCDS = commercialDao.findById(Integer.parseInt(idCDS));
@@ -321,9 +327,9 @@ public class FormDeclaration {
                     selectedCDZCrm = crmDao.findByProperty("uidUtilisateur", selectedCDZ.getUidCommercial()).get(0);
                 }
                 allCDZ = commercialDao.findAllCDZ();
+                findCDSandCDZforZone(selectedZone);
             } else {
                 declarationDataBean = new DeclarationDataBean();
-
                 if (userIdZone != null) {
                     selectedZone = zoneDao.findById(userIdZone);
                     Pays pays = paysDao.findById(selectedZone.getPays());
@@ -444,8 +450,24 @@ public class FormDeclaration {
                 allJobs.addAll(jobService.findAllActiveJob());
             }
         } else {
+            logger.debug("Update registred declaration");
             declarationDataBean = new DeclarationDataBean();
             if (user != null) {
+                Declaration declaration = null;
+                logger.debug("user_uid : "+user.getUid());
+                declaration = declarationService.getDeclarationByUIDAndTreated(user.getUid()) != null ? declarationService.getDeclarationByUIDAndTreated(user.getUid()) : declarationService.getDeclarationByUID(user.getUid());
+                if (declaration != null) {
+                    logger.debug("declaration : " + declaration.toString());
+                    Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+                    declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                    String[] codesDeps = StringUtils.split(declarationDataBean.getDepartement(), "/");
+                    if (codesDeps != null) {
+                        for (String codesDep : codesDeps) {
+                            String codeDepartement = StringUtils.trim(codesDep);
+                            selectedDepartement.add(departementDao.findByCodeDepartement(codeDepartement));
+                        }
+                    }
+                }
                 String userUID = user.getUid();
                 String lastName = user.getLastName();
                 String firstName = user.getFirstName();
@@ -564,7 +586,7 @@ public class FormDeclaration {
                         allCDZ.remove(toRemoveCDZ);
                     }
                 }
-
+                declarationDataBean.setId(declaration.getId());
                 declarationDataBean.setLastName(lastName);
                 declarationDataBean.setFirstName(firstName);
                 declarationDataBean.setLinkeoMail(linkeoMail);
@@ -618,12 +640,15 @@ public class FormDeclaration {
         return new BureauEncoder(bureauDao);
     }
 
-    public DepartementEncoder getDepartementEncoder() {
+    public ValueEncoder<Departement>  getDepartementEncoder() {
         return new DepartementEncoder(departementDao);
     }
 
     public SelectModel getDepartementModel() {
-        return (new DepartementModel(departements));
+        if (departements==null){
+            departements = new ArrayList<>();
+        }
+        return (new DepartementModel(new ArrayList<>(departements)));
     }
 
     public DeclarationDataBean getDeclarationDataBean() {
@@ -1035,6 +1060,14 @@ public class FormDeclaration {
 
     public boolean isShowFlag() {
         return !editFlag || updateFlag;
+    }
+
+    public boolean isDepartFlag() {
+        return departFlag;
+    }
+
+    public void setDepartFlag(boolean departFlag) {
+        this.departFlag = departFlag;
     }
 }
 
