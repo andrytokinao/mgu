@@ -127,6 +127,7 @@ public class EditDeclaration extends AbstractPage {
         if (!editFlagExists) {
             throw new IllegalStateException("Direct access to this page is not allowed. Please go to index page first.");
         }
+        formDeclaration.setDepartFlag(isDepart());
         if (currentUser != null) {
             formDeclaration.setUpdateFlag(true);
             formDeclaration.setUser(currentUser);

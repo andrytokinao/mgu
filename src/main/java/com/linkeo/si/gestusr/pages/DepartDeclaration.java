@@ -77,6 +77,7 @@ public class DepartDeclaration extends AbstractPage {
         if (currentUser != null) {
             //Pas d'edition dans une declaration de depart
             editFlag = false;
+            formDeclaration.setDepartFlag(true);
             formDeclaration.setUpdateFlag(true);
             formDeclaration.setUser(currentUser);
         }
@@ -134,8 +135,8 @@ public class DepartDeclaration extends AbstractPage {
 
             //  Create Jira Ticket
             Utils.createTicketDepart(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
-
-            declaration.setUidUser(currentUser.getUid());
+            declaration.setId(declaration.getId());
+            declaration.setId(declarationDataBean.getId());
             declaration.setState(DeclarationState.VALIDEE.toString());
             declarationService.update(declaration);
 
