@@ -14,10 +14,8 @@ import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
-import org.apache.tapestry5.annotations.Component;
-import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.OnEvent;
-import org.apache.tapestry5.annotations.SessionState;
+import org.apache.tapestry5.PersistenceConstants;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
@@ -135,11 +133,16 @@ public class UpdateUser extends AbstractPage {
                 updatedParameters.add(GestusrConstants.declarationDataBeanTelLinkeo);
             }
         }
+        if ((declarationDataBean.getDepartement() == null && oldDeclarationDataBean.getDepartement()!= null) ||
+                (declarationDataBean.getDepartement() != null && !StringUtils.equalsIgnoreCase(declarationDataBean.getDepartement(), oldDeclarationDataBean.getDepartement()))) {
+            updatedParameters.add(GestusrConstants.declarationDataBeanDepartement);
+        }
 
         if (!updatedParameters.isEmpty()) {
             //Si aucun param mis à jour, rien à faire
             if (currentUser != null) {
                 Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
+                declaration.setId(declarationDataBean.getId());
                 declaration.setUidUser(currentUser.getUid());
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.update(declaration);
@@ -189,6 +192,8 @@ public class UpdateUser extends AbstractPage {
 
                 logger.debug("action : validate declaration#" + declaration.getId() + "------> success");
             }
+        } else {
+            logger.debug("Aucune modification retour à la page index");
         }
         return "Index";
     }
