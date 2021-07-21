@@ -5,6 +5,7 @@ import com.linkeo.si.gestusr.hibernate.GenericEntity;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Objects;
 
 @Entity
 @Table(name = "departement", schema = "", catalog = "siapc")
@@ -82,5 +83,30 @@ public class Departement extends GenericEntity implements Serializable {
 
     public void setIdZone(Integer idZone) {
         this.idZone = idZone;
+    }
+
+    @Override
+    public String toString() {
+        return "Departement{" +
+                "idDepartement=" + idDepartement +
+                ", idZone=" + idZone +
+                ", nomDepartement='" + nomDepartement + '\'' +
+                ", codeDepartement='" + codeDepartement + '\'' +
+                ", langue='" + langue + '\'' +
+                ", dateForclusion=" + dateForclusion +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Departement that = (Departement) o;
+        return getIdDepartement().equals(that.getIdDepartement()) && getIdZone().equals(that.getIdZone()) && getNomDepartement().equals(that.getNomDepartement()) && getCodeDepartement().equals(that.getCodeDepartement()) && Objects.equals(getLangue(), that.getLangue()) && getDateForclusion().equals(that.getDateForclusion());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getIdDepartement(), getIdZone(), getNomDepartement(), getCodeDepartement(), getLangue(), getDateForclusion());
     }
 }
