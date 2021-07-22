@@ -136,6 +136,7 @@ public class DepartDeclaration extends AbstractPage {
             //  Create Jira Ticket
             Utils.createTicketDepart(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
             declaration.setId(declaration.getId());
+            declaration.setUidUser(declarationDataBean.getUid());
             declaration.setId(declarationDataBean.getId());
             declaration.setState(DeclarationState.VALIDEE.toString());
             declarationService.update(declaration);
