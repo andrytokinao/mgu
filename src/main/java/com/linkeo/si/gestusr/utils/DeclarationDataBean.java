@@ -262,6 +262,39 @@ public class DeclarationDataBean implements Cloneable {
     public void setPays(String pays) {
         this.pays = pays;
     }
+
+    @Override
+    public String toString() {
+        return "DeclarationDataBean{" +
+                "id=" + id +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", address='" + address + '\'' +
+                ", zip='" + zip + '\'' +
+                ", city='" + city + '\'' +
+                ", personalMail='" + personalMail + '\'' +
+                ", personalTel='" + personalTel + '\'' +
+                ", dateBeginLinkeo=" + dateBeginLinkeo +
+                ", weekOfRdv=" + weekOfRdv +
+                ", singleLaunch=" + singleLaunch +
+                ", zone='" + zone + '\'' +
+                ", bureau='" + bureau + '\'' +
+                ", departement='" + departement + '\'' +
+                ", dateOfarrivalParisTraining=" + dateOfarrivalParisTraining +
+                ", telLinkeo='" + telLinkeo + '\'' +
+                ", job='" + job + '\'' +
+                ", oldJob='" + oldJob + '\'' +
+                ", idCDS='" + idCDS + '\'' +
+                ", dateLeavingLinkeo=" + dateLeavingLinkeo +
+                ", password='" + password + '\'' +
+                ", description='" + description + '\'' +
+                ", linkeoMail='" + linkeoMail + '\'' +
+                ", uidResponsableOrRemplacant='" + uidResponsableOrRemplacant + '\'' +
+                ", login='" + login + '\'' +
+                ", uid='" + uid + '\'' +
+                ", pays='" + pays + '\'' +
+                '}';
+    }
 }
 
 

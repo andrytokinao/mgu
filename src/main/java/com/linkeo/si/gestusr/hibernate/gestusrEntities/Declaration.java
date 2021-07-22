@@ -116,4 +116,18 @@ public class Declaration extends GenericEntity {
         return id;
     }
 
+    @Override
+    public String toString() {
+        return "Declaration{" +
+                "id=" + id +
+                ", dateCreation=" + dateCreation +
+                ", uidUser='" + uidUser + '\'' +
+                ", uidCreateur='" + uidCreateur + '\'' +
+                ", dateTraitement=" + dateTraitement +
+                ", state='" + state + '\'' +
+                ", donnees='" + donnees + '\'' +
+                ", jiraTicket='" + jiraTicket + '\'' +
+                ", type='" + type + '\'' +
+                '}';
+    }
 }
