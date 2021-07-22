@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.hibernate.apc.entities;
 
 import com.linkeo.si.gestusr.hibernate.GenericEntity;
+import org.apache.commons.lang.StringUtils;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -102,11 +103,14 @@ public class Departement extends GenericEntity implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Departement that = (Departement) o;
-        return getIdDepartement().equals(that.getIdDepartement()) && getIdZone().equals(that.getIdZone()) && getNomDepartement().equals(that.getNomDepartement()) && getCodeDepartement().equals(that.getCodeDepartement()) && Objects.equals(getLangue(), that.getLangue()) && getDateForclusion().equals(that.getDateForclusion());
+
+        return StringUtils.equals(getIdDepartement().toString(),that.getIdDepartement().toString())
+                && StringUtils.equals(getNomDepartement(),that.getNomDepartement())
+                && StringUtils.equals(getCodeDepartement(),that.getCodeDepartement());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdDepartement(), getIdZone(), getNomDepartement(), getCodeDepartement(), getLangue(), getDateForclusion());
+        return Objects.hash(getIdDepartement(), getNomDepartement(), getCodeDepartement());
     }
 }
