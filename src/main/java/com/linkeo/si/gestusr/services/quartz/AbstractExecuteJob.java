@@ -115,7 +115,10 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             //Possible problème lors de la création de la déclaration. On créé le ticket à la volée
                             JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
                             Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
-                            Bureau bureau = bureauDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString()));
+                            Bureau bureau = null;
+                            if (!StringUtils.equals(jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString(),"null")){
+                                bureau = bureauDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString()));
+                            }
                             if (zone != null) {
                                 Organisation orga;
                                 try {
