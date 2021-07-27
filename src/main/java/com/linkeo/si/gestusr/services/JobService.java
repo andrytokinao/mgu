@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Restrictions;
@@ -40,6 +41,16 @@ public class JobService extends GenericDAO<Job> {
         return getSession().createCriteria(Job.class)
                 .add(Restrictions.eq("jobActif", 1))
                 .list();
+    }
+
+    public List<Job> findJobByOrganisation(Organisation organisation) {
+        List<Job> jobList = new ArrayList<>();
+        if (organisation != null) {
+            jobList = getSession().createCriteria(Job.class)
+                    .add(Restrictions.eq("organisation", organisation.getIdOrganisation()))
+                    .list();
+        }
+        return jobList;
     }
 
     public Job findByName(String jobName) {
