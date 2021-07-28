@@ -276,12 +276,17 @@ public class EditDeclaration extends AbstractPage {
                     //  Create Jira Ticket
                     Utils.createTicketArrivee(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
 
-                    // send message to RH
+                    // send message to support
                     String sender;
                     String receiver;
                     if (CoreUtils.isEnvProd()) {
                         sender = GestusrConstants.EMAIL_SUPPORT;
-                        receiver = GestusrConstants.EMAIL_RH;
+                        receiver = GestusrConstants.EMAIL_SUPPORT;
+                        if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "ca")) {
+                            receiver = GestusrConstants.EMAIL_ARRIVE_COM_CA;
+                        } else if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "fr")) {
+                            receiver = GestusrConstants.EMAIL_ARRIVE_COM_FR;
+                        }
                     } else {
                         sender = GestusrConstants.EMAIL_DEV;
                         receiver = GestusrConstants.EMAIL_DEV;
