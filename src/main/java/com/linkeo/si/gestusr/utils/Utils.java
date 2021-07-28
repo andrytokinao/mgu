@@ -496,7 +496,7 @@ public class Utils {
         }
     }
 
-    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, ZoneDao zoneDao, BureauDao bureauDao) {
+    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, JobService jobService, ZoneDao zoneDao, BureauDao bureauDao) {
 
         StringBuilder builder = new StringBuilder();
         builder.append("Nous vous informons que ");
@@ -504,7 +504,8 @@ public class Utils {
         builder.append(" ");
         builder.append(declarationDataBean.getLastName());
         builder.append(" vient d'être enregistré(e) au poste de ");
-        builder.append(declarationDataBean.getJob());
+        Job job = jobService.findByName(declarationDataBean.getJob());
+        builder.append(job.getLabelJob());
         builder.append(".\n\nVoici quelques informations complémentaires : \n\n");
         builder.append("Adresse : ");
         builder.append(declarationDataBean.getAddress());
