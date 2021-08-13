@@ -543,26 +543,13 @@ public class FormDeclaration {
                 declarationDataBean.setLogin(linkeoLogin);
                 declarationDataBean.setUid(userUID);
 
-                Name name = peopleDao.buildFullDn(userUID);
-                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
-                if (!jobsForUser.isEmpty()) {
-                    for (Jobs job : jobsForUser) {
-                        Job current = jobService.findByLdapId(job.getCn());
-                        if (current != null) {
-                            selectedJob = current;
-                            break;
-                        }
-                    }
-                }
+                selectedJob = jobService.findByName(declarationDataBean.getJob());
 
-                Job joUser = jobService.findByName(declarationDataBean.getJob());
-                selectedOrganisation = organisationDao.findById(joUser.getOrganisation());
-                allJobs = jobService.findJobByOrganisation(selectedOrganisation);
-                this.zones = zoneDao.findByProperty("orgznisationId", selectedOrganisation.getIdOrganisation());
-
-                if (selectedJob != null) {
-                    declarationDataBean.setJob(selectedJob.getJobName());
-                    declarationDataBean.setOldJob(selectedJob.getJobName());
+                if (selectedJob != null && selectedJob.getOrganisation() != null) {
+                    selectedOrganisation = organisationDao.findById(selectedJob.getOrganisation());
+                    logger.info("selectedOrganisation" + selectedOrganisation);
+                    allJobs = jobService.findJobByOrganisation(selectedOrganisation);
+                    this.zones = zoneDao.findByProperty("orgznisationId", selectedOrganisation.getIdOrganisation());
                 }
                 if (userIdZone != null && userIdZone != 5 && userIdZone != 3003) {
                     //Pour la zone autre que Ile de France (version Home ou France), on enlève le job Commercial DOM TOM
