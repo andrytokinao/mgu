@@ -497,7 +497,6 @@ public class FormDeclaration {
                     if (selectedBureau != null) {
                         declarationDataBean.setBureau(selectedBureau.getIdBureau().toString());
                     }
-                    Name name = peopleDao.buildFullDn(commercialUser.getUidCommercial());
                     final List<Commercial> cdzForZone = commercialDao.findCDZForZone(commercialUser.getZone());
                     if(commercialUser.getZone() != null && cdzForZone != null && !cdzForZone.isEmpty())
                     setSelectedCDZ(cdzForZone.get(0));
