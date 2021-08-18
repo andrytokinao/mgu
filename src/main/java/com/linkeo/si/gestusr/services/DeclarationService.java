@@ -142,6 +142,7 @@ public class DeclarationService extends GenericDAO<Declaration> {
         Criteria criteria = session.createCriteria(Declaration.class);
         Declaration declaration = (Declaration) criteria
                 .add(Restrictions.eq(GestusrConstants.declarationUidUser, uid))
+                .addOrder(Order.desc(GestusrConstants.declarationDateTraitement))
                 .setMaxResults(1).uniqueResult();
         return declaration;
     }
