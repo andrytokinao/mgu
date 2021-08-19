@@ -142,7 +142,7 @@ public class UpdateUser extends AbstractPage {
             //Si aucun param mis à jour, rien à faire
             if (currentUser != null) {
                 Declaration declaration = createDeclaration(declarationDataBean, TypeDeclaration.UPDATE.toString());
-                declaration.setId(declarationDataBean.getId());
+                declaration.setId(declaration.getId());
                 declaration.setUidUser(currentUser.getUid());
                 declaration.setState(DeclarationState.VALIDEE.toString());
                 declarationService.update(declaration);

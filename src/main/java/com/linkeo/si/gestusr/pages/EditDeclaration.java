@@ -141,7 +141,7 @@ public class EditDeclaration extends AbstractPage {
             declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null) {
                 formDeclaration.setDonneesDeclaration(declaration.getDonnees());
-                if (declaration.getType().equals(TypeDeclaration.UPDATE.toString())) {
+                if (declaration.getType().equalsIgnoreCase(TypeDeclaration.UPDATE.toString()) && !declaration.getState().equalsIgnoreCase(DeclarationState.TRAITEE.toString())) {
                     //Update ou départ
                     currentUser = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 }

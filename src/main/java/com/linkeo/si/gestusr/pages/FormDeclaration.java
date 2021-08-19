@@ -734,9 +734,6 @@ public class FormDeclaration {
                 selectedCDSCrm = new CrmUtilisateur();
             }
         }
-
-        ajaxResponseRenderer.addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau)
-            .addRender("zoneDepartement", zoneDepartement).addRender("zoneLabelDepartement", zoneLabelDepartement);
     }
 
 
@@ -884,8 +881,8 @@ public class FormDeclaration {
 //        if (selectedJob != null && selectedJob.isHome() && !selectedJob.equals(JobsList.TPE) && selectedCDS != null) {
 //            form.recordError(selectedCDSComponent, "Seuls les commerciaux peuvent avoir un reponsable de bureau.");
 //        }
+        StringBuffer stringBuffer = new StringBuffer();
         if (CollectionUtils.isNotEmpty(selectedDepartement)) {
-            StringBuffer stringBuffer = new StringBuffer();
             for (Departement departement : selectedDepartement) {
                 if (departement != null && departement.getCodeDepartement() != null) {
                     stringBuffer.append(departement.getCodeDepartement());
@@ -893,8 +890,8 @@ public class FormDeclaration {
                 }
             }
             stringBuffer.setLength(stringBuffer.length() != 0 ? stringBuffer.length() - 1 : 0);
-            declarationDataBean.setDepartement(stringBuffer.toString());
         }
+        declarationDataBean.setDepartement(stringBuffer != null ? stringBuffer.toString() : null);
 
         if (selectedJob != null && selectedBureau == null && Utils.isAnyOf(selectedJob.getJobName(), "COM_FRANCE", "DOMTOM_FRANCE", "RB_ADJOINT_FRANCE", "RB_FRANCE")) {
             if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
