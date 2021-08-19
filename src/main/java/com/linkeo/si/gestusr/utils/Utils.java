@@ -754,7 +754,7 @@ public class Utils {
         StringBuilder reportMessage = new StringBuilder();
         try {
             // enlever espace car le test if ci-dessous ne marcherait pas
-            if (jobs != null && !jobs.isEmpty()) {
+            if (CollectionUtils.isNotEmpty(jobs)) {
                 for (Jobs job : jobs) {
                     Name dn = buildDnForJobs(job.getCn());
                     String fullDn = StringUtils.replace(buildFullDn, " ", "");
@@ -762,10 +762,10 @@ public class Utils {
                         ModificationItem member[] = new ModificationItem[1];
                         member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
                         ldapTemplate.modifyAttributes(dn, member);
-                        logger.debug("Remove from job " + job.getCn());
+                        logger.info("Remove from job " + job.getCn());
                         reportMessage.append(" - success / add as member of job " + job.getCn());
                     } else {
-                        logger.debug("- User not found in job " + job.getCn());
+                        logger.info("- User not found in job " + job.getCn());
                         reportMessage.append("- User not found in job " + job.getCn());
                     }
                 }
@@ -780,7 +780,7 @@ public class Utils {
         // Possibilité d'avoir plusieurs job
         assert jobs != null;
         StringBuilder reportMessage = new StringBuilder();
-        if (jobs != null && !jobs.isEmpty()) {
+        if (CollectionUtils.isNotEmpty(jobs)) {
             for (Jobs job : jobs) {
                 Name dn = buildDnForJobs(job.getCn());
                 // enlever espace car le test if ci-dessous ne marcherait pas
