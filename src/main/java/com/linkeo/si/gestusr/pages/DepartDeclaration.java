@@ -137,7 +137,6 @@ public class DepartDeclaration extends AbstractPage {
             Utils.createTicketDepart(jiraClientConnector, declaration, selectedZone, selectedBureau, orga, actionService);
             declaration.setId(declaration.getId());
             declaration.setUidUser(declarationDataBean.getUid());
-            declaration.setId(declarationDataBean.getId());
             declaration.setState(DeclarationState.VALIDEE.toString());
             declarationService.update(declaration);
 
@@ -221,6 +220,13 @@ public class DepartDeclaration extends AbstractPage {
                     updateForm.recordError("Le départ de cet utilisateur a déjà été déclaré par " + declaration.getUidCreateur());
                     break;
                 }
+            }
+        }
+
+        if (uidResponsableOrRemplacant != null) {
+            People remplacant = Utils.ldapGetPeopleByUid(peopleDao, uidResponsableOrRemplacant);
+            if (remplacant == null || (remplacant != null && !remplacant.isActive())) {
+                updateForm.recordError("L'uid " + uidResponsableOrRemplacant + " du responsable remplacant est incorrecte");
             }
         }
     }
