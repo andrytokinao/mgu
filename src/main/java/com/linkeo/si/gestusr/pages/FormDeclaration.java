@@ -699,47 +699,28 @@ public class FormDeclaration {
         if (!editFlag) {
             return false;
         }
-        Job userJob = getJobForCurrentUser();
         // Si la déclaration est non nulle, on est en validation/edition.
         // Les informations sont éditables quelles qu'elles soient
         //Les CDS et CDZ ne peuvent pas modifier la zone
         return selectedZone == null || donneesDeclaration != null ||
-                (userJob != null && securityService.isUserInRole("MGU_DIRCOM")) ||
-                securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
+                (securityService.isUserInRole("ROLE_CAN_CREATE") || securityService.isUserInRole("ROLE_CAN_UPDATE") ||
+                        securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT"));
     }
 
-    private Job getJobForCurrentUser() {
-        People currentUser = securityService.getPeopleFromUserID();
-        Name name = peopleDao.buildFullDn(currentUser.getUid());
-        List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
-        Job userJob = null;
-        if (!jobsForUser.isEmpty()) {
-            for (Jobs job : jobsForUser) {
-                userJob = jobService.findByLdapId(job.getCn());
-                if (userJob != null) {
-                    break;
-                }
-            }
-        }
-        return userJob;
-    }
-
-    public boolean isDReditable(){
+    public boolean isDReditable() {
         if (!editFlag) {
             return false;
         }
-        Job userJob = getJobForCurrentUser();
-        return (userJob != null && securityService.isUserInRole("MGU_DIRCOM")) ||
-                securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
+        return (securityService.isUserInRole("ROLE_CAN_CREATE") || securityService.isUserInRole("ROLE_CAN_UPDATE") ||
+                securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT"));
     }
 
-    public boolean isRDeditable(){
+    public boolean isRDeditable() {
         if (!editFlag) {
             return false;
         }
-        Job userJob = getJobForCurrentUser();
-        return (userJob != null && securityService.isUserInRole("MGU_DIRCOM")) ||
-                securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT");
+        return (securityService.isUserInRole("ROLE_CAN_CREATE") || securityService.isUserInRole("ROLE_CAN_UPDATE") ||
+                securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT"));
     }
 
     public Zone getSelectedZone() {
