@@ -287,7 +287,7 @@ public class EditDeclaration extends AbstractPage {
                         receiver = GestusrConstants.EMAIL_DEV;
                     }
                     String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
-                    String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, zoneDao, bureauDao);
+                    String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, jobService, zoneDao, bureauDao);
                     Utils.sendEmail(sender, receiver, subject, message);
                     if (CoreUtils.isEnvProd()) {
                         Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
