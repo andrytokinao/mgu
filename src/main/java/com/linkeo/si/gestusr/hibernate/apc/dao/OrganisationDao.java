@@ -16,6 +16,7 @@ import java.util.List;
  */
 @Repository
 public class OrganisationDao extends GenericDAO<Organisation> {
+    public static String[] MANAGED_ORGANISATIONS = {"Canada", "France"};
 
     @Autowired
     public OrganisationDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
@@ -47,7 +48,7 @@ public class OrganisationDao extends GenericDAO<Organisation> {
 
     public List<Organisation> findAllCAFR() {
         return getSession().createCriteria(Organisation.class)
-                .add(Restrictions.in("nomOrganisation", Arrays.asList("Canada", "France")))
+                .add(Restrictions.in("nomOrganisation", Arrays.asList(MANAGED_ORGANISATIONS)))
                 .list();
     }
     
