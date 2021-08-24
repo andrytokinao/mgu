@@ -3,6 +3,7 @@ package com.linkeo.si.gestusr.services;
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -56,7 +57,7 @@ public class JobService extends GenericDAO<Job> {
 
     public Job findByLdapId(String ldapId) {
         return (Job) getSession().createCriteria(Job.class)
-                .add(Restrictions.eq("intituleJobLdap", ldapId))
+                .add(Restrictions.like("intituleJobLdap", ldapId, MatchMode.ANYWHERE))
                 .setMaxResults(1).uniqueResult();
     }
 

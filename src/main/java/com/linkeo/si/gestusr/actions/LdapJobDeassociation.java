@@ -10,6 +10,7 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
+import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.stereotype.Repository;
 
 import javax.naming.Name;
+import java.util.List;
 
 /**
  * Created by wfarhat on 15/06/2015.
@@ -26,7 +28,7 @@ import javax.naming.Name;
 public class LdapJobDeassociation extends AbstractAction implements DepartUserAction, UpdateUserAction {
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private final int priority = 30;
+    private final int priority = 25;
     private String[] params = {GestusrConstants.declarationDataBeanOldJob};
 
     @Autowired
@@ -50,17 +52,17 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
 
     @Override
     public void execute() {
-        /*JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-        String jobName = jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString();*/
+        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+        String jobName = jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString();
 
         // deassociate from all actual jobs (in our known list)
-        actuallyExecute(null);
+        actuallyExecute(jobName);
     }
 
     private void actuallyExecute(String jobName) {
         People p = null;
         Name fullDn = null;
-        Jobs jobs;
+        List<Jobs> jobs;
 
         try {
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
@@ -79,42 +81,14 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
                 return;
             }
 
-            boolean userRemoved = false;
             Job job = null;
             if (StringUtils.isNotBlank(jobName)) {
                 job = jobService.findByName(jobName);
                 if (job != null) {
                     jobs = Utils.ldapFindJob(jobsDao, job);
-                    if (jobs != null) {
-                        userRemoved = Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
-                        if (userRemoved) {
-                            log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jobName);
-                        } else {
-                            log.warn(getLogPrefix() + " User " + declaration.getUidUser() + " not found in job " + jobName);
-                        }
-                    }
+                    message = "LdapJobDeassociation : " + Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
                 }
             }
-            if (!userRemoved) {
-                for (Job jb : jobService.findAllActiveJob()) {
-                    // skip the one already checked
-                    if (job != null && StringUtils.equals(job.getIntituleJobLdap(), jb.getIntituleJobLdap())) {
-                        continue;
-                    }
-                    jobs = Utils.ldapFindJob(jobsDao, jb);
-                    if (jobs != null) {
-                        userRemoved = Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
-                        if (userRemoved) {
-                            log.debug(getLogPrefix() + " Remove " + declaration.getUidUser() + " from job " + jb.getLabelJob());
-                        }
-                    }
-                }
-            }
-            if (!userRemoved) {
-                log.warn(getLogPrefix() + " User " + declaration.getUidUser() + " was associated with no known job in our list");
-            }
-
-            message = "LdapJobDeassociation : sucess";
             log.debug(getLogMessage());
             result = true;
         } catch (Exception e) {

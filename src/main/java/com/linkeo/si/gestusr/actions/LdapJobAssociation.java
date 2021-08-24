@@ -20,6 +20,7 @@ import org.springframework.stereotype.Repository;
 import javax.naming.Name;
 import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.ModificationItem;
+import java.util.List;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -52,7 +53,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
     @Override
     public void execute() {
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-        Jobs jobs;
+        List<Jobs> jobs;
         if (StringUtils.isNotBlank(jsonObject.optString(GestusrConstants.declarationDataBeanJob))) {
             try {
 
@@ -81,20 +82,18 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                 }
                 log.debug("JobName: " + jobName);
                 jobs = Utils.ldapFindJob(jobsDao, jobService, jobName);
-                if (jobs == null) {
+                if (jobs == null && jobs.isEmpty()) {
                     message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " unknown job in Ldap: " + jobName;
                     log.error(getLogMessage());
                     result = false;
                     return;
                 }
                 try {
-                    message = Utils.ldapAddMember(ldapTemplate, jobs, fullDn)
-                            ? "execute LdapJobAssociation : success / add " + declaration.getUidUser() + " as member of job " + jobs.getCn()
-                            : "execute LdapJobAssociation : " + declaration.getUidUser() + " already is member of job " + jobs.getCn();
+                    message = "LdapJobAssociation : " + Utils.ldapAddMember(ldapTemplate, jobs, fullDn);
                     log.debug(getLogMessage());
                     result = true;
                 } catch (Exception e) {
-                    message = "Error when executing addMember " + fullDn + " into Ldap job " + jobs.getCn();
+                    message = "Error when executing addMember " + fullDn + " into job " + jobName;
                     log.error(message, e);
                     result = false;
                 }

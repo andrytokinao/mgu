@@ -23,6 +23,7 @@ import net.sf.json.JSONObject;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.text.StrBuilder;
 import org.apache.log4j.Logger;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.ldap.core.AttributesMapper;
@@ -47,6 +48,7 @@ import javax.naming.directory.ModificationItem;
 import javax.xml.rpc.ServiceException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Properties;
@@ -747,40 +749,55 @@ public class Utils {
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
     }
 
-    public static boolean ldapRemoveMember(LdapTemplate ldapTemplate, Jobs jobs, String buildFullDn) {
+    public static String ldapRemoveMember(LdapTemplate ldapTemplate, List<Jobs> jobs, String buildFullDn) {
         assert jobs != null;
 
-        boolean res = false;
-
-        Name dn = buildDnForJobs(jobs.getCn());
+        StringBuilder reportMessage = new StringBuilder();
         try {
             // enlever espace car le test if ci-dessous ne marcherait pas
-            String fullDn = StringUtils.replace(buildFullDn, " ", "");
-            if (jobs.getMembers().contains(fullDn)) {
-                ModificationItem member[] = new ModificationItem[1];
-                member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
-                ldapTemplate.modifyAttributes(dn, member);
-                res = true;
+            if (CollectionUtils.isNotEmpty(jobs)) {
+                for (Jobs job : jobs) {
+                    Name dn = buildDnForJobs(job.getCn());
+                    String fullDn = StringUtils.replace(buildFullDn, " ", "");
+                    if (job.getMembers().contains(fullDn)) {
+                        ModificationItem member[] = new ModificationItem[1];
+                        member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
+                        ldapTemplate.modifyAttributes(dn, member);
+                        logger.info("Remove from job " + job.getCn());
+                        reportMessage.append(" - success / add as member of job " + job.getCn());
+                    } else {
+                        logger.info("- User not found in job " + job.getCn());
+                        reportMessage.append("- User not found in job " + job.getCn());
+                    }
+                }
             }
         } catch (Exception e) {
-            logger.error("Error when executing removeMember " + buildFullDn + " from Ldap job " + jobs.getCn(), e);
+            logger.error("Error when executing removeMember " + buildFullDn + " from Ldap job ", e);
         }
-        return res;
+        return reportMessage.toString();
     }
 
-    public static boolean ldapAddMember(LdapTemplate ldapTemplate, Jobs jobs, Name fullDn) {
+    public static String ldapAddMember(LdapTemplate ldapTemplate, List<Jobs> jobs, Name fullDn) {
+        // Possibilité d'avoir plusieurs job
         assert jobs != null;
-        Name dn = buildDnForJobs(jobs.getCn());
-        // enlever espace car le test if ci-dessous ne marcherait pas
-        String buildFullDn = StringUtils.replace(fullDn.toString(), " ", "");
-        if (!jobs.getMembers().contains(buildFullDn)) {
-            ModificationItem[] member = new ModificationItem[]{new ModificationItem(DirContext.ADD_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn))};
-            ldapTemplate.modifyAttributes(dn, member);
-            return true;
-        } else {
-            logger.info(fullDn + "Executing ldapAddMember: is already member of Ldap job " + jobs.getCn());
-            return false;
+        StringBuilder reportMessage = new StringBuilder();
+        if (CollectionUtils.isNotEmpty(jobs)) {
+            for (Jobs job : jobs) {
+                Name dn = buildDnForJobs(job.getCn());
+                // enlever espace car le test if ci-dessous ne marcherait pas
+                String buildFullDn = StringUtils.replace(fullDn.toString(), " ", "");
+                if (!job.getMembers().contains(buildFullDn)) {
+                    ModificationItem[] member = new ModificationItem[]{new ModificationItem(DirContext.ADD_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn))};
+                    ldapTemplate.modifyAttributes(dn, member);
+                    reportMessage.append(" - success / add as member of job " + job.getCn());
+                } else {
+                    reportMessage.append(" - error / is already member of Ldap job " + job.getCn());
+                    logger.info(fullDn + "Executing ldapAddMember: is already member of Ldap job " + job.getCn());
+                }
+                reportMessage.append("\n");
+            }
         }
+        return reportMessage.toString();
     }
 
     private static Name buildDnForJobs(String cn) {
@@ -844,24 +861,28 @@ public class Utils {
         return null;
     }
 
-    public static Jobs ldapFindJob(JobsDao jobsDao, JobService jobService, String jobName) {
+    public static List<Jobs> ldapFindJob(JobsDao jobsDao, JobService jobService, String jobName) {
         Job job = jobService.findByName(jobName);
         if (job == null) {
-            logger.error("execute ldapFindJob job " + jobName + " not in JobsList Enums");
+            logger.error("execute ldapFindJob job " + jobName + " not in JobsList");
             return null;
         }
         return ldapFindJob(jobsDao, job);
     }
 
-    public static Jobs ldapFindJob(JobsDao jobsDao, Job job) {
+    public static List<Jobs> ldapFindJob(JobsDao jobsDao, Job job) {
+        List<Jobs> jobs = new ArrayList<Jobs>();
         try {
-            return jobsDao.findByPrimaryKey(job.getIntituleJobLdap());
+            String[] jobList = job.getIntituleJobLdap().split(",");
+            for (String jb : jobList) {
+                jobs.add(jobsDao.findByPrimaryKey(jb));
+            }
         } catch (NameNotFoundException ne) {
             logger.warn("Error while calling ldapFindJob with JobsList.enum LdapId: " + job.getIntituleJobLdap());
         } catch (Exception e) {
             logger.error("Error while calling ldapFindJob with JobsList.enum LdapId: " + job.getIntituleJobLdap(), e);
         }
-        return null;
+        return jobs;
     }
 
     private static class JobsAttributMapper implements AttributesMapper {
