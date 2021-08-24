@@ -116,7 +116,7 @@ public class EditDeclaration extends AbstractPage {
     private boolean hasError;
 
     private final static String LDAP_URLBASE = Config.getEnv("ldap.urlBase", "http://si-play1.linkeo.com:9000/people?uid=%s");
-    private final static String JIRA_URLBASE = Config.getEnv("jira.urlBase", "http://jira.linkeo.com/secure/ViewProfile.jspa?name=%s");
+    private final static String JIRA_URL_PROFILE = Config.getEnv("jira.urlProfile", "http://jira.linkeo.com/secure/ViewProfile.jspa?name=%s");
     private final static String OPTIMAIL_URLBASE = Config.getEnv("ldap.urlBase", "http://optimail-lnk.linkeo.com/admin/_top?login=%s");
     private final static String CRM_URLBASE = Config.getEnv("crm.urlBase", "http://si.linkeo.com/crm/fr/supervision/");
 
@@ -477,7 +477,7 @@ public class EditDeclaration extends AbstractPage {
                     urlToRedirect = String.format(LDAP_URLBASE, value);
                     break;
                 case Utils.SERVICE_JIRA:
-                    urlToRedirect = String.format(JIRA_URLBASE, value);
+                    urlToRedirect = String.format(JIRA_URL_PROFILE, value);
                     break;
                 case Utils.SERVICE_OPTIMAIL:
                     urlToRedirect = String.format(OPTIMAIL_URLBASE, value);

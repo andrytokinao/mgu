@@ -65,7 +65,7 @@ public interface GestusrConstants {
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 
     // confusing
-    String URl_BASE_JIRA_TICKET = Config.getEnv("mgu.jira.browse.url", "http://jira.linkeo.com/browse/");
+    String JIRA_URL_TICKET = Config.getEnv("jira.urlTicket", "http://jira.linkeo.com/browse/");
 
     String EMAIL_SUPPORT = Config.getEnv("mgu.support.email", "support@linkeo.com");
     String EMAIL_ARRIVE_COM_FR = Config.getEnv("mgu.arrivee.com.fr.email", "arrivee-commercial@linkeo.com");

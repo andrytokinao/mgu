@@ -285,7 +285,7 @@ public class Index {
     }
 
     public String getUrlTicket(String key) {
-        return GestusrConstants.URl_BASE_JIRA_TICKET + key;
+        return GestusrConstants.JIRA_URL_TICKET + key;
     }
 
     public boolean isUserValidate() {
