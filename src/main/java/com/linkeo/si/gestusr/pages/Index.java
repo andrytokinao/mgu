@@ -285,13 +285,7 @@ public class Index {
     }
 
     public String getUrlTicket(String key) {
-        String urlTicket;
-        if (CoreUtils.isEnvProd()) {
-            urlTicket = GestusrConstants.URl_BASE_TICKET_PROD;
-        } else {
-            urlTicket = GestusrConstants.URl_BASE_TICKET_DEV;
-        }
-        return urlTicket + key;
+        return GestusrConstants.URl_BASE_JIRA_TICKET + key;
     }
 
     public boolean isUserValidate() {

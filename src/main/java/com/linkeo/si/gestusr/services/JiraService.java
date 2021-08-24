@@ -31,8 +31,7 @@ import java.util.List;
 
 public class JiraService extends HttpJsonWebService<JSONObject> {
 
-    private final static String SERVICE_JIRA_URL_DEV = Config.getEnv("jira.ws.url", "http://si.linkeo.it/jiraws");
-    private final static String SERVICE_JIRA_URL_PROD = Config.getEnv("jira.ws.url", "http://si.linkeo.com/jiraws");
+    private final static String SERVICE_JIRA_WS_URL = Config.getEnv("jira.ws.url", "http://si.linkeo.com/jiraws");
     private final static String SERVICE = "service.do";
     private static final String SERVICE_ACTION = "action";
     private static final String REQUEST_ACTION_CREATE_USER = "createJiraUser";
@@ -55,8 +54,7 @@ public class JiraService extends HttpJsonWebService<JSONObject> {
 
     @Override
     public String getUrlBase() {
-        String urlToUse = (CoreUtils.isEnvProd() ? SERVICE_JIRA_URL_PROD : SERVICE_JIRA_URL_DEV);
-        return (this.urlBase == null ? urlToUse : super.getUrlBase());
+        return (this.urlBase == null ? SERVICE_JIRA_WS_URL : super.getUrlBase());
     }
 
     public String createTicket(JiraClientConnector jiraClientConnector, String summaryMasterTicket, String summarySubTask, String description, Date dueDate) throws ServiceLocatorException, JiraException {
