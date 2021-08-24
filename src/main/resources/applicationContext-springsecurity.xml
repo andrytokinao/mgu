@@ -102,6 +102,7 @@
 				<entry key="MGU_SUPPORT" value="ROLE_MGU, ROLE_SUPPORT, ROLE_CAN_CREATE, ROLE_CAN_VALIDATE, ROLE_CAN_UPDATE, ROLE_RH, ROLE_CAN_SET_DEPART_DATE, ROLE_CAN_FORCE_ACTION_IN_ERROR"/>
 				<entry key="MGU_RH" value="ROLE_MGU, ROLE_RH, ROLE_CAN_SET_DEPART_DATE"/>
                 <entry key="MGU_USER" value="ROLE_MGU, ROLE_CAN_CREATE" />
+				<entry key="MGU_DIRECTION" value="ROLE_MGU, ROLE_CAN_CREATE, ROLE_CAN_UPDATE"/>
 			</map>
 		</property>
 	</bean>

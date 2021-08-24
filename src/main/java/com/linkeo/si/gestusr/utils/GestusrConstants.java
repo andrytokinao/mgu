@@ -69,10 +69,17 @@ public interface GestusrConstants {
     String URl_BASE_TICKET_PROD = Config.getEnv("mgu.jira.browse.url", "http://jira.linkeo.com/browse/");
 
     String EMAIL_SUPPORT = Config.getEnv("mgu.support.email", "support@linkeo.com");
+    String EMAIL_ARRIVE_COM_FR = Config.getEnv("mgu.arrivee.com.fr.email", "arrivee-commercial@linkeo.com");
+    String EMAIL_DEPART_COM_FR = Config.getEnv("mgu.depart.com.fr.email", "depart-commercial@linkeo.com");
+
+    String EMAIL_ARRIVE_COM_CA = Config.getEnv("mgu.arrivee.com.ca.email", "arrivee-ca@linkeo.com");
+    String EMAIL_DEPART_COM_CA = Config.getEnv("mgu.depart.com.ca.email", "depart-ca@linkeo.com");
+
+
     String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
     String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
 
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "frederic.ramandaniarivo@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "nantenaina.randrianandrasana@linkeo.com");
 
 
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";

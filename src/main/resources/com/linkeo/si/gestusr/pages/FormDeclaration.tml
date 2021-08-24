@@ -112,18 +112,34 @@
 
                 <td valign="top" style="width:48%;">
                     <table>
+                        <tr>
+                            <td>
+                                <t:label for="selectedOrganisation">${message:organisation} *</t:label>
+                            </td>
+                            <td>
+                                <select t:type="select" t:id="selectedOrganisation" t:model="organisationModel"
+                                        t:value="selectedOrganisation" t:encoder="organisationEncoder"
+                                        t:blankOption="always"
+                                        t:zone="zoneJob"
+                                        t:blankLabel="literal:Sélectionnez une organisation" t:validate="required"
+                                        t:disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+
                         <t:if test="jobFound">
                             <tr>
                                 <td>
                                     <t:label for="selectedJob">${message:poste_occupe} *</t:label>
                                 </td>
                                 <td>
-                                    <select t:type="select" t:id="selectedJob" t:model="jobsModel"
-                                            t:value="selectedJob" t:encoder="jobsEncoder"
-                                            t:blankOption="always"
-                                            t:zone="zoneCDZ"
-                                            t:blankLabel="literal:Sélectionnez un poste" t:validate="required"
-                                            t:disabled="${!editFlag}"/>
+                                    <t:zone t:id="zoneJob" t:update="show">
+                                        <select t:type="select" t:id="selectedJob" t:model="jobsModel"
+                                                t:value="selectedJob" t:encoder="jobsEncoder"
+                                                t:blankOption="always"
+                                                t:zone="zoneCDZ"
+                                                t:blankLabel="literal:Sélectionnez un poste" t:validate="required"
+                                                t:disabled="${!editFlag}"/>
+                                    </t:zone>
                                 </td>
                             </tr>
                             <t:if test="zoneFound">
@@ -134,13 +150,14 @@
                                     <td>
                                         <!--t:if test="!updateFlag" -->
                                         <t:if test="zoneEditable">
-                                            <select t:type="select" t:id="selectedZone" t:model="zoneModel"
-                                                    t:value="selectedZone" t:encoder="zoneEncoder"
-                                                    t:blankOption="always"
-                                                    t:zone="zoneCDZ"
-                                                    t:blankLabel="literal:Sélectionnez une région"
-                                                    t:validate="required"/>
-
+                                            <t:zone t:id="zoneRegion" t:update="show">
+                                                <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                                        t:value="selectedZone" t:encoder="zoneEncoder"
+                                                        t:blankOption="always"
+                                                        t:zone="zoneCDZ"
+                                                        t:blankLabel="literal:Sélectionnez une région"
+                                                        t:validate="required"/>
+                                            </t:zone>
                                             <!-- /t:if -->
                                         </t:if>
                                         <t:if test="!zoneEditable">

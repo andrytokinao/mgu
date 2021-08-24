@@ -18,6 +18,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.utils.date.DateUtils;
+import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
@@ -172,6 +173,11 @@ public class DepartDeclaration extends AbstractPage {
             if (CoreUtils.isEnvProd()) {
                 sender = GestusrConstants.EMAIL_RH;
                 receiver = GestusrConstants.EMAIL_SUPPORT;
+                if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "ca")) {
+                    receiver = GestusrConstants.EMAIL_DEPART_COM_CA;
+                } else if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "fr")) {
+                    receiver = GestusrConstants.EMAIL_DEPART_COM_FR;
+                }
             } else {
                 sender = GestusrConstants.EMAIL_DEV;
                 receiver = GestusrConstants.EMAIL_DEV;

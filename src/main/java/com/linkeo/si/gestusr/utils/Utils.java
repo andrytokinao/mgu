@@ -539,7 +539,7 @@ public class Utils {
         SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
         builder.append(formater.format(declarationDataBean.getDateBeginLinkeo()));
         if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-            builder.append("\nDate d'arrivée formation Paris : ");
+            builder.append("\nDate d'arrivée formation : ");
             builder.append(formater.format(declarationDataBean.getDateOfarrivalParisTraining()));
         }
         if (declarationDataBean.getSingleLaunch() != null) {
