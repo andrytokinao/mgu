@@ -550,6 +550,7 @@ public class FormDeclaration {
                     logger.info("selectedOrganisation" + selectedOrganisation);
                     allJobs = jobService.findJobByOrganisation(selectedOrganisation);
                     this.zones = zoneDao.findByProperty("orgznisationId", selectedOrganisation.getIdOrganisation());
+                    declarationDataBean.setOldJob(selectedJob.getJobName());
                 }
                 if (userIdZone != null && userIdZone != 5 && userIdZone != 3003) {
                     //Pour la zone autre que Ile de France (version Home ou France), on enlève le job Commercial DOM TOM
