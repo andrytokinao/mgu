@@ -312,9 +312,6 @@ public class FormDeclaration {
                 declarationDataBean = new DeclarationDataBean();
                 if (userIdZone != null) {
                     selectedZone = zoneDao.findById(userIdZone);
-                    Pays pays = paysDao.findById(selectedZone.getPays());
-                    declarationDataBean.setZone(selectedZone.getIdZone().toString());
-                    declarationDataBean.setPays(pays.getCodeAlpha2());
                 }
 
                 if (userIdBureau != null) {
@@ -489,8 +486,6 @@ public class FormDeclaration {
                     selectedZone = zoneDao.findById(commercialUser.getZone());
                     findCDSandCDZforZone(selectedZone);
                     declarationDataBean.setZone(selectedZone.getIdZone().toString());
-                    Pays pays = paysDao.findById(selectedZone.getPays());
-                    declarationDataBean.setPays(pays.getCodeAlpha2());
                     if (commercialUser.getBureau() != null) {
                         selectedBureau = bureauDao.findById(commercialUser.getBureau());
                     }
@@ -632,6 +627,7 @@ public class FormDeclaration {
     public void onValueChangedFromSelectedZone(Zone selectedZone){
         if(selectedZone != null){
             setSelectedZone(selectedZone);
+            setPays(selectedZone);
             findCDSandCDZforZone(selectedZone);
         }
             ajaxResponseRenderer.addRender("zoneCDZ", zoneCDZ)
@@ -728,6 +724,11 @@ public class FormDeclaration {
     public void setSelectedZone(Zone selectedZone) {
         this.selectedZone = selectedZone;
         declarationDataBean.setZone(selectedZone.getIdZone().toString());
+    }
+
+    public void setPays(Zone selectedZone) {
+        Pays pays = paysDao.findById(selectedZone.getPays());
+        declarationDataBean.setPays(pays.getCodeAlpha2());
     }
 
     public Bureau getSelectedBureau() {
