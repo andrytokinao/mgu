@@ -709,3 +709,9 @@ dd {
 	margin-left: 0;
 	margin-bottom: 0.2em;
 }
+
+span.language-flags {
+	white-space: nowrap;
+}
+
+a.action-link {	margin-left: 1em; }
