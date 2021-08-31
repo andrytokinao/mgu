@@ -42,7 +42,7 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
             try {
                 People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 if (people == null) {
-                    message = "update User in jira : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    message = "update User in jira : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;

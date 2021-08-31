@@ -42,14 +42,14 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             Object emailObj = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail);
             if (emailObj == null || !(emailObj instanceof String)) {
-                message = "Error  when execute " + this.getClass().getSimpleName() + ": email vide or null";
+                message = "Error  when execute " + this.getClass().getSimpleName() + ": email empty or null";
                 log.error(getLogMessage());
                 result = false;
                 return;
             }
             String email = (String) emailObj;
             if (StringUtils.equalsIgnoreCase(email, "null") || !StringUtils.endsWithIgnoreCase(email, "@linkeo.com")) {
-                message = "Error  when execute " + this.getClass().getSimpleName() + ": email null ou ne finit pas par @linkeo.com";
+                message = "Error  when execute " + this.getClass().getSimpleName() + ": email null or does not end with @linkeo.com";
                 log.error(getLogMessage());
                 result = false;
                 return;
@@ -61,7 +61,7 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
 
             People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (p == null) {
-                message = "Add email in ldap : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                message = "Add email in ldap : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                 log.error(getLogMessage());
                 result = false;
                 return;

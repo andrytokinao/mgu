@@ -22,6 +22,7 @@ import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.corelib.components.TextField;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
+import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
 
@@ -111,6 +112,9 @@ public class EditDeclaration extends AbstractPage {
     @Persist
     @Property
     private boolean hasError;
+
+    @Inject
+    Messages message;
 
     private final static String LDAP_URLBASE = Config.getEnv("ldap.urlBase", "http://si-play1.linkeo.com:9000/people?uid=%s");
     private final static String JIRA_URL_PROFILE = Config.getEnv("jira.urlProfile", "http://jira.linkeo.com/secure/ViewProfile.jspa?name=%s");
@@ -303,7 +307,7 @@ public class EditDeclaration extends AbstractPage {
                 }
             } else {
                 logger.info("action : validate declaration#" + idDeclaration + "------> failed");
-                form.recordError("Erreur lors de la validation de la déclaration " + idDeclaration);
+                form.recordError(message.get("error_validation_declaration") + idDeclaration);
             }
         } else if (StringUtils.equals(action, removeSubmitTypeAction)) {
             if (declaration != null) {

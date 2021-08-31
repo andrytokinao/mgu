@@ -24,6 +24,7 @@ import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.hibernate.annotations.CommitAfter;
+import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
 
@@ -73,6 +74,9 @@ public class DepartDeclaration extends AbstractPage {
     @SessionState
     private Boolean editFlag;
     private boolean editFlagExists;
+
+    @Inject
+    private Messages messages;
 
     void setupRender() {
         if (currentUser != null) {
@@ -215,7 +219,7 @@ public class DepartDeclaration extends AbstractPage {
         if (dateDepartLinkeo != null) {
             Date limit = DateUtils.addYears(new Date(), -1);
             if (dateDepartLinkeo.before(limit)) {
-                updateForm.recordError("La date de départ ne peut pas être datée de plus d'un an");
+                updateForm.recordError(messages.get("error_departure_date"));
             }
         }
 
@@ -223,7 +227,7 @@ public class DepartDeclaration extends AbstractPage {
             List<Declaration> declarations = declarationService.findByProperty("uidUser", currentUser.getUid());
             for (Declaration declaration : declarations) {
                 if (Utils.isDepartDeclaration(declaration)) {
-                    updateForm.recordError("Le départ de cet utilisateur a déjà été déclaré par " + declaration.getUidCreateur());
+                    updateForm.recordError( messages.get("error_departure_user") + declaration.getUidCreateur());
                     break;
                 }
             }
@@ -232,7 +236,7 @@ public class DepartDeclaration extends AbstractPage {
         if (uidResponsableOrRemplacant != null) {
             People remplacant = Utils.ldapGetPeopleByUid(peopleDao, uidResponsableOrRemplacant);
             if (remplacant == null || (remplacant != null && !remplacant.isActive())) {
-                updateForm.recordError("L'uid " + uidResponsableOrRemplacant + " du responsable remplacant est incorrecte");
+                updateForm.recordError(messages.format("error_uid_substitute", uidResponsableOrRemplacant));
             }
         }
     }

@@ -46,7 +46,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
             try {
                 People manager = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidCreateur());
                 if (manager == null) {
-                    message = "Send Mail fin Traitement: uid créateur " + declaration.getUidCreateur() + " n'existe pas dans LDAP";
+                    message = "Send Mail end Processing: creator uid " + declaration.getUidCreateur() + " does not exist in LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;
@@ -57,7 +57,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 }
                 People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 if (user == null) {
-                    message = "Send Mail fin Traitement: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    message = "Send Mail end Processing: creator uid " + declaration.getUidUser() + " does not exist in LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;
@@ -69,7 +69,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(mailArrive.get("subject"), env), mailArrive.get("body"));
 
-                message = "Send Mail fin Traitement : success";
+                message = "Send Mail end Processing : success";
                 log.info(getLogMessage());
                 result = true;
             } catch (NameNotFoundException e) {
