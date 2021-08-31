@@ -28,9 +28,19 @@
 		       	<t:if test="subTitle">${subTitle}</t:if>
 		    </div>
 
-		    <div id="userInfos">
-				<span class="username">${fullUserName} <span class="mainRole">${mainRole}</span></span><br/>
-				<a shape="rect" href="${request.contextPath}/logout" title="Déconnexion" id="deconnexion">D&eacute;connexion</a>
+			<div id="userInfos">
+				<span class="username">${fullUserName} <span class="mainRole">${mainRole}</span></span>
+				<span class="language-flags">
+					<t:actionlink t:id="locale_frFR" class="action-link"><img
+							src="${context:layout/images/flags/fr.png}" alt="Français France" title="Français France"/></t:actionlink>
+					<t:actionlink t:id="locale_enUS" class="action-link"><img
+							src="${context:layout/images/flags/gb.png}" alt="Anglais Britannique"
+							title="Anglais Britannique"/></t:actionlink>
+					<t:actionlink t:id="locale_enAU" class="action-link"><img
+							src="${context:layout/images/flags/au.png}" alt="Anglais Australie"
+							title="Anglais Australie"/></t:actionlink>
+				</span>
+				<a shape="rect" href="${request.contextPath}/logout" title="${message:page.deconnexion}" id="deconnexion">${message:page.deconnexion}</a>
 			</div>
 		</div>
 		<!-- end header -->
