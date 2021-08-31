@@ -1,6 +1,6 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
                xmlns:p="tapestry:parameter"
-               title="Visualisation d'une déclaration" subTitle="Visualiser les informations d'une déclaration">
+               title="${message:title}" subTitle="${message:subTitle}">
     <style>
         #existing li {
             margin-left: 30px !important;
@@ -92,7 +92,6 @@
                                             <tr>
                                                 <td class="error-message">${message:existing.uid.title}
                                                     <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja}
-                                                    dans
                                                     <b>
                                                         <t:if test="isServiceDeclaration(uidExistsInService)">
                                                             <t:pagelink page="DisplayUser" target="_blank"
@@ -122,7 +121,6 @@
                                             <tr>
                                                 <td class="error-message">${message:existing.mail.title}
                                                     <b>${formDeclaration.declarationDataBean.linkeoMail}</b> ${message:existe.deja}
-                                                    dans
                                                     <b>
                                                         <t:if test="isServiceDeclaration(emailWithLoginExistsInService)">
                                                             <t:pagelink page="DisplayUser" target="_blank"
@@ -163,7 +161,7 @@
                                        class="btn-info" style="margin-right: 1em;"/>
                                 <input type="submit" value="${message:button_remove}" t:id="removeSubmitType"
                                        class="btn-danger" style="margin-right: 1em;" t:mixins="Confirm"
-                                       t:message="Etes-vous certain de vouloir supprimer l'entrée ?"/>
+                                       t:message="${message:delete_declaration}"/>
                                 <input type="button" value="${message:button_validate}" t:id="validateSubmitType"
                                        class="btn-success" style="margin-right: 1em;"
                                        onclick="verify()"/>
@@ -181,14 +179,14 @@
             <t:if test="declaration">
                 <div class="section">
                     <dl>
-                        <dt>Création</dt> <dd>le ${declaration.dateCreation} par ${declaration.uidCreateur}</dd>
-                        <dt>Type</dt> <dd>${declaration.type}</dd>
-                        <dt>uid</dt> <dd>${declaration.uidUser}</dd>
-                        <dt>Etat</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(le ${declaration.dateTraitement})</t:if>
+                        <dt>${message:creation_title}</dt> <dd>${declaration.dateCreation} ${message:creator_label} ${declaration.uidCreateur}</dd>
+                        <dt>${message:type_title}</dt> <dd>${declaration.type}</dd>
+                        <dt>${message:uid_title}</dt> <dd>${declaration.uidUser}</dd>
+                        <dt>${message:status_title}</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(${declaration.dateTraitement})</t:if>
                             <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
                                 <t:if test="declarationEtatCanBeForced(declaration)">
                                     <t:actionlink context="declaration.id" t:id="forceDeclarationToDoneManually"
-                                                  t:mixins="Confirm" t:message="Toutes les actions non terminées de cette déclaration vont être marquées traitée manuellement. Vous devez vous assurer que les opérations correspondantes sont effectuées. Confirmer ?">
+                                                  t:mixins="Confirm" t:message="${message:manual_processing_all_unfinished_actions}">
                                         <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
                                     </t:actionlink>
                                 </t:if>
@@ -199,11 +197,11 @@
                             <table class="listeInfos" style="width:auto!important; border-spacing: 2px; border-collapse: separate;">
                                 <thead>
                                     <tr class="info">
-                                        <th style="width: auto !important;">type</th>
-                                        <th style="width: 4em !important;">priorité</th>
-                                        <th style="width: 7em !important;">état</th>
-                                        <th style="width: 10em !important;">date traitement</th>
-                                        <th style="width: auto !important;">message</th>
+                                        <th style="width: auto !important;">${message:type_title}</th>
+                                        <th style="width: 4em !important;">${message:priority_title}</th>
+                                        <th style="width: 7em !important;">${message:status_title}</th>
+                                        <th style="width: 10em !important;">${message:processing_date_title}</th>
+                                        <th style="width: auto !important;">${message:message_title}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -214,7 +212,7 @@
                                             <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
                                                 <t:if test="actionEtatCanBeForced(actionOfDeclaration)">
                                                     <t:actionlink context="[declaration.id,actionOfDeclaration.id]" t:id="forceToDoneManually"
-                                                                  t:mixins="Confirm" t:message="Cette action va être marquée traitée manuellement. Vous devez vous assurer que les opérations correspondantes sont effectuées. Confirmer ?">
+                                                                  t:mixins="Confirm" t:message="${message:manual_processing}">
                                                         <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
                                                     </t:actionlink>
                                                 </t:if>
@@ -241,9 +239,9 @@
                 message += uidLinkeo != undefined ? ' uid: ' + uidLinkeo : '';
 
                 if (message != "") {
-                    message = "Etes-vous certain de vouloir créer l’utilisateur avec les valeurs suivantes:" + message;
+                    message = "${message:value_confirmation}" + message;
                 } else {
-                    message = "Confirmer la validation ?";
+                    message = "${message:confirmation_validation}";
                 }
                 if (confirm(message)) {
                     jQuery("#editDeclarationsform").submit();

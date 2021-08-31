@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
-               title="Déclaration d'une arrivée" subTitle="Renseigner les informations relatives à un nouvel utilisateur">
+               title="${message:title}" subTitle="${message:subTitle}">
 
     <style type="text/css">
         td {

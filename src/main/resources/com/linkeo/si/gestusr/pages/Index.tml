@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Gestion des utilisateurs" subTitle="Gérer les arrivées, départs et modifications d'informations des utilisateurs">
+               title="${message:title}" subTitle="${message:subTitle}">
     <div class="main">
         <div class="section">
             <div style="margin-top: 1em; margin-bottom: 1em; font-size: 110%;">
@@ -28,7 +28,7 @@
 
                 <t:security.ifuserinrole role="ROLE_ADMIN">
                     <t:eventLink t:event="fireJobsNow" style="margin-left:1em; margin-right:1em;"><img src="${context:images/stopwatch_run_16.png}" width="16"
-                        height="16"/> Lancer les jobs quartz immédiatement</t:eventLink>
+                        height="16"/> ${message:launch_job}</t:eventLink>
                 </t:security.ifuserinrole>
             </div>
 
@@ -71,7 +71,7 @@
 
                                         <t:actionlink t:id="removeDeclaration" context="declaration.id"
                                                       t:mixins="Confirm"
-                                                      t:message="Etes-vous certain de vouloir supprimer l'entrée ?"><img
+                                                      t:message="${message:delete_declaration}"><img
                                                 src="${context:images/Button-Close-icon.png}" width="20" height="20"
                                                 title="${message:remove_declaration}"/></t:actionlink>
                                         <br/>
@@ -134,7 +134,7 @@
 
                     <div id="tab2a" class="tab-pane">
                         <div class="eg largfixe">
-                            <p>Déclarations en cours, ayant au moins une action à ERROR depuis au moins 2 jours.</p>
+                            <p>${message:blocked_declaration_title}</p>
                             <table t:type="grid" t:source="listDeclarationsInProgressAndBlocked" t:row="declaration"
                                    t:model="declarationInProgressAndBlockedModel" t:rowsPerPage="20" t:pagerPosition="top"
                                    t:inplace="true">
@@ -172,7 +172,7 @@
 
                     <div id="tab3" class="tab-pane">
                         <div class="eg largfixe">
-                            <div>Déclarations traitées depuis un mois</div>
+                            <div>${message:processed_declaration_title}</div>
                             <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
                                    t:model="declarationTraitedModel" t:rowsPerPage="20" t:pagerPosition="top"
                                    t:inplace="true">

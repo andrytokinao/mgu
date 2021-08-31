@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
-               title="Visualisation d'un utilisateur" subTitle="Visualiser les informations d'un utilisateur">
+               title="${message:title}" subTitle="${message:subTitle}">
     <div class="main">
         <div class="section">
             <form t:id="showDeclarationsform">

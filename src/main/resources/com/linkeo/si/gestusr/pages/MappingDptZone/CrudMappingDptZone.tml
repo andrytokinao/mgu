@@ -1,11 +1,11 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Gestion du mapping départements-zones">
+               title="${message:title}">
     <div class="main">
         <div class="section">
             <div class="eg">
                 <t:security.ifuserinrole role="ROLE_CAN_MANAGE_MAPPING_DPT_ZONE">
 
-                    <t:pagelink page="MappingDptZone/CreateMappingDptZone"><img src="${context:images/Button-Add-icon.png}" width="20" height="20" alt="Add"/>  Ajouter une ligne</t:pagelink>
+                    <t:pagelink page="MappingDptZone/CreateMappingDptZone"><img src="${context:images/Button-Add-icon.png}" width="20" height="20" alt="Add"/>  ${message:add_line_label}</t:pagelink>
                     <br/><br/>
 
                     <t:if test="infoMessage">
@@ -20,6 +20,13 @@
                     </t:if>
 
                     <t:grid source="mappingList" row="mapping" include="codeDepartement" add="zone,bureau, commercial,technico, action">
+                        <p:codeDepartementHeader>${message:department_code_title}</p:codeDepartementHeader>
+                        <p:zoneHeader>${message:zone_title}</p:zoneHeader>
+                        <p:bureauHeader>${message:office_title}</p:bureauHeader>
+                        <p:commercialHeader>${message:commercial_title}</p:commercialHeader>
+                        <p:technicoHeader>${message:technico_title}</p:technicoHeader>
+                        <p:actionHeader>${message:action_title}</p:actionHeader>
+
                         <p:zoneCell>${mapping.zone?.nomZone}</p:zoneCell>
                         <p:bureauCell>${mapping.bureau?.nomBureau}</p:bureauCell>
 
@@ -28,10 +35,10 @@
 
                         <p:actionCell>
                             <t:pagelink page="MappingDptZone/UpdateMappingDptZone" context="mapping.id" style="margin-right:1em;">
-                                <img src="${context:images/edit.png}" width="16" height="16" alt="Edit" title="Modifier les informations du département ${mapping.codeDepartement}"/></t:pagelink>
+                                <img src="${context:images/edit.png}" width="16" height="16" alt="Edit" title="${message:modification_department_title} ${mapping.codeDepartement}"/></t:pagelink>
                             <t:eventlink event="Delete" context="mapping.id"
-                                         t:mixins="Confirm" Confirm.message="Supprimer la ligne id ${mapping.id} concernant le département ${mapping.codeDepartement} ?">
-                                <img src="${context:images/Button-Close-icon.png}" width="16" height="16" alt="Delete" title="Supprimer les informations du département ${mapping.codeDepartement} (ligne d'id ${mapping.id})"/></t:eventlink>
+                                         t:mixins="Confirm" Confirm.message="${message:delete_declaration} ${mapping.codeDepartement} ?">
+                                <img src="${context:images/Button-Close-icon.png}" width="16" height="16" alt="Delete" title="${message:delete_department_title} ${mapping.codeDepartement}"/></t:eventlink>
                         </p:actionCell>
                     </t:grid>
 
