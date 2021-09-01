@@ -84,7 +84,6 @@ public interface GestusrConstants {
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
     String MESSAGE_SUBJECT_DEPART = "Départ d'un collaborateur";
 
-    String MESSAGE_FIN_TRAITEMENT_SUBJECT_PATTERN = "[MGU%s] Création d'un nouveau collaborateur";
     String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT_PATTERN = "[MGU%s] Déclarations d'arrivée à valider";
     String MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT_PATTERN = "[MGU%s] Modification d'un collaborateur";
 

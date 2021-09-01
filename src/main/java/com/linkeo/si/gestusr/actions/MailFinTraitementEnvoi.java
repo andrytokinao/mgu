@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
+import java.util.List;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -24,7 +27,7 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     private final int priority = 90;
-    private String[] params = {GestusrConstants.declarationDataBeanPassword};
+    private String[] params = {GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanPays};
 
     public String[] getParams() {
         return params;
@@ -62,10 +65,9 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
 
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
-                String msgBody = Utils.generateMessageArriveeBodyToManager(user.getFirstName(), user.getLastName(), user.getUid(), password);
-
+                HashMap<String, String> mailArrive = Utils.generateMessageArriveeToManager(jsonObject.get(GestusrConstants.declarationDataBeanPays).toString(), user.getFirstName(), user.getLastName(), user.getUid(), password);
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
-                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_SUBJECT_PATTERN, env), msgBody);
+                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(mailArrive.get("subject"), env), mailArrive.get("body"));
 
                 message = "Send Mail fin Traitement : success";
                 log.info(getLogMessage());

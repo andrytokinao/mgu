@@ -48,10 +48,7 @@ import javax.naming.directory.ModificationItem;
 import javax.xml.rpc.ServiceException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 
 /**
  * Created by wfarhat on 04/06/2015.
@@ -67,6 +64,9 @@ public class Utils {
     public static final String SERVICE_CRM_USER = "user";
     public static final String SERVICE_CRM_COMMERCIAL = "commercial";
     public static final String SERVICE_OPTIMAIL = "optimail";
+    public static final String MAIL_ARRIVAL_PREFIX = "MAIL_ARRIVAL_";
+    public static final String MAIL_DEPARTURE_PREFIX = "MAIL_DEPARTURE_";
+    public static final String MAIL_REGISTRATION_PREFIX = "MAIL_REGISTRATION_";
 
     /**
      * Helper classes cannot be instanciated.
@@ -498,142 +498,74 @@ public class Utils {
         }
     }
 
-    public static String generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, JobService jobService, ZoneDao zoneDao, BureauDao bureauDao) {
-
-        StringBuilder builder = new StringBuilder();
-        builder.append("Nous vous informons que ");
-        builder.append(declarationDataBean.getFirstName());
-        builder.append(" ");
-        builder.append(declarationDataBean.getLastName());
-        builder.append(" vient d'être enregistré(e) au poste de ");
-        Job job = jobService.findByName(declarationDataBean.getJob());
-        builder.append(job.getLabelJob());
-        builder.append(".\n\nVoici quelques informations complémentaires : \n\n");
-        builder.append("Adresse : ");
-        builder.append(declarationDataBean.getAddress());
-        builder.append(" ");
-        builder.append(declarationDataBean.getZip());
-        builder.append(", ");
-        builder.append(declarationDataBean.getCity());
-        builder.append("\nTéléphone personnel : ");
-        builder.append(declarationDataBean.getPersonalTel());
-        builder.append("\nEmail personnel : ");
-        builder.append(declarationDataBean.getPersonalMail());
-        builder.append("\nEmail Linkeo : ");
-        builder.append(declarationDataBean.getLinkeoMail());
-        builder.append("\nRégion : ");
-        Zone zone = zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
-        builder.append(zone.getNomZone());
-
-        if (StringUtils.isNotBlank(declarationDataBean.getBureau())) {
-            builder.append("\nBureau : ");
-            Bureau bureau = bureauDao.findById(Integer.valueOf(declarationDataBean.getBureau()));
-            builder.append(bureau.getNomBureau());
+    public static HashMap<String, String> generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, JobService jobService, ZoneDao zoneDao, BureauDao bureauDao) {
+        HashMap<String, String> messageArriveeRH = new HashMap<String, String>();
+        String langueCommunication = getLangueCommunicationPays(declarationDataBean.getPays());
+        if (StringUtils.isNotEmpty(langueCommunication)) {
+            Job job = jobService.findByName(declarationDataBean.getJob());
+            Zone zone = zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
+            SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
+            String msgBody = String.format(MailTemplate.valueOf(MAIL_REGISTRATION_PREFIX.concat(langueCommunication)).msgBody(), declarationDataBean.getFirstName(), declarationDataBean.getLastName(), job.getLabelJob(), declarationDataBean.getAddress(),
+                    declarationDataBean.getZip(), declarationDataBean.getCity(), declarationDataBean.getPersonalTel(), declarationDataBean.getPersonalMail(), declarationDataBean.getLinkeoMail(), zone.getNomZone(),
+                    formater.format(declarationDataBean.getDateBeginLinkeo()));
+            messageArriveeRH.put("subject", MailTemplate.valueOf(MAIL_REGISTRATION_PREFIX.concat(langueCommunication)).subject());
+            messageArriveeRH.put("body", msgBody);
         }
-
-        if (StringUtils.isNotBlank(declarationDataBean.getDepartement())) {
-            builder.append("\nDépartements : ");
-            builder.append(declarationDataBean.getDepartement());
-        }
-        builder.append("\nArrivée prévue : ");
-        SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
-        builder.append(formater.format(declarationDataBean.getDateBeginLinkeo()));
-        if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
-            builder.append("\nDate d'arrivée formation : ");
-            builder.append(formater.format(declarationDataBean.getDateOfarrivalParisTraining()));
-        }
-        if (declarationDataBean.getSingleLaunch() != null) {
-            builder.append("\nDate de lancement seul sur le terrain : ");
-            builder.append(declarationDataBean.getSingleLaunch());
-        }
-        if (declarationDataBean.getWeekOfRdv() != null) {
-            builder.append("\nDate de début prise des RDV par le CDA : ");
-            builder.append(declarationDataBean.getWeekOfRdv());
-        }
-        builder.append("\n\nCordialement,\n\n");
-        builder.append("L'équipe support");
-
-        return builder.toString();
+        return messageArriveeRH;
     }
 
-    public static String generateMessageDepartBodyToSupport(String firstName, String lastName, Date dateDepart) {
-
-        String builder = "Nous vous informons du départ prochain de Linkeo de " +
-                firstName +
-                " " +
-                lastName +
-                " à compter du " +
-                DateFormat.getDateInstance().format(dateDepart) +
-                ".\nLes accès seront coupés au lendemain de la date de départ. " +
-                "\n\nCordialement,\n\n" +
-                "L'équipe RH";
-
-        return builder;
-    }
-
-    public static String generateMessageArriveeBodyToManager(String firstName, String lastName, String uid, String password) {
-        String builder = "Nous vous informons que " +
-                firstName +
-                " " +
-                lastName +
-                " vient d'être enregistré(e) dans le LDAP, Jira et CRM avec les identifiants suivants :\n" +
-                "Login : " +
-                uid +
-                "\nMot de passe : " +
-                password +
-                "\n\nCordialement,\n\n" +
-                "L'équipe support";
-
-        return builder;
-    }
-
-    public static String generateMessageArriveeBodyToSupportForGroups(String firstName, String lastName, String email) {
-        String builder = "Nous vous informons que le compte mail de " +
-                firstName +
-                " " +
-                lastName +
-                " (" +
-                email +
-                ")" +
-                " a bien été créé. Le compte doit maintenant être associé aux groupes dans Optimail." +
-                "\n\nCordialement.";
-        return builder;
-    }
-
-    public static String generateMessageDepartBodyToSupportForGroups(String firstName, String lastName, String email) {
-        String builder = "Suite au départ de " +
-                firstName +
-                " " +
-                lastName +
-                " (" +
-                email +
-                ")" +
-                ", le compte mail doit être retiré des groupes et être placé dans le groupe DEPART." +
-                "\n\nCordialement.";
-        return builder;
-    }
-
-    public static String generateMessageUpdateUserBodyToSupport(String firstName, String lastName) {
-        String builder = "Nous vous informons que les modifications demandées concernant " +
-                firstName +
-                " " +
-                lastName +
-                " sont maintenant effectives dans LDAP, Jira et CRM." +
-                "\n\nCordialement.";
-        return builder;
-    }
-
-    public static String generateMessageDeclarationsValidationBodyToSupport() {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Des déclarations d'arrivée sont en attente de validation.\n");
-        builder.append("Cliquer sur le lien suivant pour y accéder :\n\n");
-        if (!CoreUtils.isEnvProd()) {
-            builder.append(GestusrConstants.URl_APP_DEV);
-        } else {
-            builder.append(GestusrConstants.URl_APP_PROD);
+    public static HashMap<String, String> generateMessageDepartBodyToSupport(String pays, String firstName, String lastName, Date dateDepart) {
+        HashMap<String, String> messageDepart = new HashMap<String, String>();
+        String langueCommunication = getLangueCommunicationPays(pays);
+        if (StringUtils.isNotEmpty(langueCommunication)) {
+            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, dateDepart);
+            messageDepart.put("subject", MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).subject());
+            messageDepart.put("body", msgBody);
         }
-        builder.append("\n\nCordialement.");
-        return builder.toString();
+        return messageDepart;
+    }
+
+    public static HashMap<String, String> generateMessageArriveeToManager(String pays, String firstName, String lastName, String uid, String password) {
+        HashMap<String, String> messageArrivee = new HashMap<String, String>();
+        String langueCommunication = getLangueCommunicationPays(pays);
+        if (StringUtils.isNotEmpty(langueCommunication)) {
+            String msgBody = String.format(MailTemplate.valueOf(MAIL_ARRIVAL_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, uid, password);
+            messageArrivee.put("subject", MailTemplate.valueOf(MAIL_ARRIVAL_PREFIX.concat(langueCommunication)).subject());
+            messageArrivee.put("body", msgBody);
+        }
+        return messageArrivee;
+    }
+
+    public static HashMap<String, String> generateMessageArriveeBodyToSupportForGroups(String firstName, String lastName, String email) {
+        HashMap<String, String> messageArriveeForGroups = new HashMap<String, String>();
+        String msgBody = String.format(MailTemplate.MAIL_GROUP_OPTIMAIL_ASSOC.msgBody(), firstName, lastName, email);
+        messageArriveeForGroups.put("subject", MailTemplate.MAIL_GROUP_OPTIMAIL_ASSOC.subject());
+        messageArriveeForGroups.put("body", msgBody);
+        return messageArriveeForGroups;
+    }
+
+    public static HashMap<String, String> generateMessageDepartBodyToSupportForGroups(String firstName, String lastName, String email) {
+        HashMap<String, String> messageDepartGroups = new HashMap<String, String>();
+        String msgBody = String.format(MailTemplate.MAIL_GROUP_OPTIMAIL_DESASSOC.msgBody(), firstName, lastName);
+        messageDepartGroups.put("subject", MailTemplate.MAIL_GROUP_OPTIMAIL_DESASSOC.subject());
+        messageDepartGroups.put("body", msgBody);
+        return messageDepartGroups;
+    }
+
+    public static HashMap<String, String> generateMessageUpdateUserBodyToSupport(String firstName, String lastName) {
+        HashMap<String, String> messageModificationEffective = new HashMap<String, String>();
+        String msgBody = String.format(MailTemplate.MAIL_UPDATE_EFFECTIVE.msgBody(), firstName, lastName);
+        messageModificationEffective.put("subject", MailTemplate.MAIL_UPDATE_EFFECTIVE.subject());
+        messageModificationEffective.put("body", msgBody);
+        return messageModificationEffective;
+    }
+
+    public static HashMap<String, String> generateMessageDeclarationsValidationBodyToSupport() {
+        HashMap<String, String> messageDeclarationsValidation = new HashMap<String, String>();
+        String msgBody = String.format(MailTemplate.MAIL_ARRIVAL_STANDBY.msgBody(), !CoreUtils.isEnvProd() ? GestusrConstants.URl_APP_DEV : GestusrConstants.URl_APP_PROD);
+        messageDeclarationsValidation.put("subject", MailTemplate.MAIL_ARRIVAL_STANDBY.subject());
+        messageDeclarationsValidation.put("body", msgBody);
+        return messageDeclarationsValidation;
     }
 
     public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Bureau bureau, Organisation organisation, ActionService actionService) {
@@ -939,5 +871,12 @@ public class Utils {
             }
         }
         return false;
+    }
+
+    public static String getLangueCommunicationPays(String pays) {
+        if (StringUtils.isNotEmpty(pays)) {
+            return pays.equalsIgnoreCase("FR") ? "FR" : "EN";
+        }
+        return null;
     }
 }
