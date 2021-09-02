@@ -764,7 +764,7 @@ public class Utils {
                         member[0] = new ModificationItem(DirContext.REMOVE_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn));
                         ldapTemplate.modifyAttributes(dn, member);
                         logger.info("Remove from job " + job.getCn());
-                        reportMessage.append(" - success / add as member of job " + job.getCn());
+                        reportMessage.append(" - success / remove as member of job " + job.getCn());
                     } else {
                         logger.info("- User not found in job " + job.getCn());
                         reportMessage.append("- User not found in job " + job.getCn());
