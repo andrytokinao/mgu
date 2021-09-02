@@ -456,6 +456,8 @@ public class FormDeclaration {
                     if (selectedZone != null) {
                         findCDSandCDZforZone(selectedZone);
                         declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                        Pays pays = paysDao.findById(selectedZone.getPays());
+                        declarationDataBean.setPays(pays.getCodeAlpha2());
                     }
                 }
                 List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
@@ -463,8 +465,6 @@ public class FormDeclaration {
                     Jobs jobUser = jobsForUser.get(0);
                     selectedJob = jobService.findByLdapId(jobUser.getCn());
                     declarationDataBean.setJob(selectedJob.getJobName());
-                    Pays pays = paysDao.findById(selectedZone.getPays());
-                    declarationDataBean.setPays(pays.getCodeAlpha2());
                 }
 
                 Commercial commercialUser = commercialDao.findByUidCommercial(userUID);
