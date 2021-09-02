@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
@@ -39,5 +40,11 @@ public class ZoneDao extends GenericDAO<Zone> {
             log.error("findById failed", re);
             throw re;
         }
+    }
+
+    public Zone findByIntituleZone(String intituleZone) {
+        return (Zone) getSession().createCriteria(Zone.class)
+                .add(Restrictions.eq("intituleZoneCommercial", intituleZone))
+                .setMaxResults(1).uniqueResult();
     }
 }

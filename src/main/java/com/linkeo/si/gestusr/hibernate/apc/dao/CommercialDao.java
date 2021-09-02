@@ -5,6 +5,7 @@ import org.apache.commons.lang.StringUtils;
 import org.hibernate.Query;
 import org.hibernate.SessionFactory;
 import org.hibernate.classic.Session;
+import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
@@ -154,5 +155,11 @@ public class CommercialDao extends GenericDAO<Commercial> {
             log.error("find by property in list failed", re);
             throw re;
         }
+    }
+
+    public Commercial findByUidCommercial(String uidCommercial) {
+        return (Commercial) getSession().createCriteria(Commercial.class)
+                .add(Restrictions.eq("uidCommercial", uidCommercial))
+                .setMaxResults(1).uniqueResult();
     }
 }

@@ -426,6 +426,8 @@ public class FormDeclaration {
                     logger.debug("declaration : " + declaration);
                     Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                     declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
+                    declarationDataBean.setId(declaration.getId());
+                    selectedJob = jobService.findByName(declarationDataBean.getJob());
                     String[] codesDeps = StringUtils.split(declarationDataBean.getDepartement(), "/");
                     if (codesDeps != null) {
                         for (String codesDep : codesDeps) {
@@ -441,51 +443,32 @@ public class FormDeclaration {
                 String lastName = user.getLastName();
                 String firstName = user.getFirstName();
                 String linkeoMail = user.getEmail();
+                String linkeoLogin = StringUtils.remove(linkeoMail, "@linkeo.com");
                 String linkeoTel = user.getTelephoneNumber();
-                String adress = null;
-                String city = null;
-                String zip = null;
-                CrmUtilisateur crmUser = null;
-                String linkeoLogin = null;
+                String adress = user.getStreet();
+                String city = user.getCity();
+                String zip = user.getPostalCode();
+                String intitule_zone = user.getEmployeetype();
+                Name name = peopleDao.buildFullDn(userUID);
 
-                List<CrmUtilisateur> crmUsers = crmDao.findByProperty("uidUtilisateur", user.getUid());
-                ClientXmlRpcOptimail clientXmlRpcOptimail = new ClientXmlRpcOptimail();
-
-                if (!crmUsers.isEmpty()) {
-                    crmUser = crmUsers.get(0);
+                if (StringUtils.isNotEmpty(intitule_zone)) {
+                    selectedZone = zoneDao.findByIntituleZone(intitule_zone);
+                    if (selectedZone != null) {
+                        findCDSandCDZforZone(selectedZone);
+                        declarationDataBean.setZone(selectedZone.getIdZone().toString());
+                    }
+                }
+                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
+                if (CollectionUtils.isNotEmpty(jobsForUser) && jobsForUser.get(0) != null) {
+                    Jobs jobUser = jobsForUser.get(0);
+                    selectedJob = jobService.findByLdapId(jobUser.getCn());
+                    declarationDataBean.setJob(selectedJob.getJobName());
+                    Pays pays = paysDao.findById(selectedZone.getPays());
+                    declarationDataBean.setPays(pays.getCodeAlpha2());
                 }
 
-                if (crmUser != null) {
-                    if (lastName == null || lastName.isEmpty()) {
-                        lastName = crmUser.getLastName();
-                    }
-                    if (firstName == null || firstName.isEmpty()) {
-                        firstName = crmUser.getFirstName();
-                    }
-                    if (linkeoMail == null || linkeoMail.isEmpty()) {
-                        linkeoMail = crmUser.getEmail();
-                    }
-                    if (linkeoTel == null || linkeoTel.isEmpty() || linkeoTel.equals("null")) {
-                        linkeoTel = crmUser.getMobile();
-                        if (linkeoTel == null || linkeoTel.isEmpty() || linkeoTel.equals("null")) {
-                            linkeoTel = "";
-                        }
-                    }
-                    adress = crmUser.getAdresse();
-                    city = crmUser.getVille();
-                    zip = crmUser.getCodePostal();
-                    linkeoLogin = clientXmlRpcOptimail.getIdUserByEmail(linkeoMail, "login");
-                }
-
-                Commercial commercialUser = null;
-                List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", user.getUid());
-                if (!commercials.isEmpty()) {
-                    commercialUser = commercials.get(0);
-                }
+                Commercial commercialUser = commercialDao.findByUidCommercial(userUID);
                 if (commercialUser != null) {
-                    selectedZone = zoneDao.findById(commercialUser.getZone());
-                    findCDSandCDZforZone(selectedZone);
-                    declarationDataBean.setZone(selectedZone.getIdZone().toString());
                     if (commercialUser.getBureau() != null) {
                         selectedBureau = bureauDao.findById(commercialUser.getBureau());
                     }
@@ -493,8 +476,9 @@ public class FormDeclaration {
                         declarationDataBean.setBureau(selectedBureau.getIdBureau().toString());
                     }
                     final List<Commercial> cdzForZone = commercialDao.findCDZForZone(commercialUser.getZone());
-                    if(commercialUser.getZone() != null && cdzForZone != null && !cdzForZone.isEmpty())
-                    setSelectedCDZ(cdzForZone.get(0));
+                    if (commercialUser.getZone() != null && cdzForZone != null && !cdzForZone.isEmpty()) {
+                        setSelectedCDZ(cdzForZone.get(0));
+                    }
                     Integer idCDS = commercialUser.getCds();
                     if (idCDS != null) {
                         selectedCDS = commercialDao.findById(idCDS);
@@ -522,12 +506,13 @@ public class FormDeclaration {
                             break;
                         }
                     }
+
                     //Si la personne recherchée est un CDZ, on l'enlève de la liste
                     if (toRemoveCDZ != null) {
                         allCDZ.remove(toRemoveCDZ);
                     }
                 }
-                declarationDataBean.setId(declaration.getId());
+
                 declarationDataBean.setLastName(lastName);
                 declarationDataBean.setFirstName(firstName);
                 declarationDataBean.setLinkeoMail(linkeoMail);
@@ -537,8 +522,6 @@ public class FormDeclaration {
                 declarationDataBean.setZip(zip);
                 declarationDataBean.setLogin(linkeoLogin);
                 declarationDataBean.setUid(userUID);
-
-                selectedJob = jobService.findByName(declarationDataBean.getJob());
 
                 if (selectedJob != null && selectedJob.getOrganisation() != null) {
                     selectedOrganisation = organisationDao.findById(selectedJob.getOrganisation());
