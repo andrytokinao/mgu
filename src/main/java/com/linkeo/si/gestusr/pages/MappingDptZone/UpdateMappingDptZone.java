@@ -174,6 +174,6 @@ public class UpdateMappingDptZone {
     }
 
     Object onSuccess() {
-        return crmMappingDptZoneDao;
+        return crudMappingDptZonePage;
     }
 }
