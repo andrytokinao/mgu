@@ -27,10 +27,7 @@ import org.reflections.Reflections;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
 public class EditDeclaration extends AbstractPage {
@@ -293,11 +290,10 @@ public class EditDeclaration extends AbstractPage {
                         sender = GestusrConstants.EMAIL_DEV;
                         receiver = GestusrConstants.EMAIL_DEV;
                     }
-                    String subject = GestusrConstants.MESSAGE_SUBJECT_ARRIVEE;
-                    String message = Utils.generateMessageArriveeBodyToRH(declarationDataBean, jobService, zoneDao, bureauDao);
-                    Utils.sendEmail(sender, receiver, subject, message);
+                    HashMap<String, String> messageArriveeRH = Utils.generateMessageArriveeBodyToRH(declarationDataBean, jobService, zoneDao, bureauDao);
+                    Utils.sendEmail(sender, receiver, messageArriveeRH.get("subject"), messageArriveeRH.get("body"));
                     if (CoreUtils.isEnvProd()) {
-                        Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
+                        Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, messageArriveeRH.get("subject"), messageArriveeRH.get("body"));
                     }
                     declaration.setState(DeclarationState.EN_COURS.toString());
                     declarationService.update(declaration);

@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -99,9 +100,8 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                             sender = GestusrConstants.EMAIL_DEV;
                             receiver = GestusrConstants.EMAIL_DEV;
                         }
-                        String subject = "[MGU] Associer un compte mail aux groupes Optimail";
-                        String message = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
-                        Utils.sendEmail(sender, receiver, subject, message);
+                        HashMap<String, String> messageArriveeForGroups = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
+                        Utils.sendEmail(sender, receiver, messageArriveeForGroups.get("subject"), messageArriveeForGroups.get("body"));
                         message = "Email creation successful: " + email;
                         log.info(getLogMessage());
                         result = true;

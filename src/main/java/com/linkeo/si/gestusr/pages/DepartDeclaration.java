@@ -184,12 +184,10 @@ public class DepartDeclaration extends AbstractPage {
                 sender = GestusrConstants.EMAIL_DEV;
                 receiver = GestusrConstants.EMAIL_DEV;
             }
-            String subject = GestusrConstants.MESSAGE_SUBJECT_DEPART;
-            String message = Utils.generateMessageDepartBodyToSupport(declarationDataBean.getFirstName(),
-                    declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
-            Utils.sendEmail(sender, receiver, subject, message);
+            HashMap<String, String> messageDepart = Utils.generateMessageDepartBodyToSupport(declarationDataBean.getPays(), declarationDataBean.getFirstName(), declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
+            Utils.sendEmail(sender, receiver, messageDepart.get("subject"), messageDepart.get("body"));
             if (CoreUtils.isEnvProd()) {
-                Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, subject, message);
+                Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, messageDepart.get("subject"), messageDepart.get("body"));
             }
         }
         return "Index";

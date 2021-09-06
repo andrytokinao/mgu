@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -32,10 +33,10 @@ public class ExecuteCheckDeclarationsToValidateJob extends QuartzJobBean impleme
                     if (!CoreUtils.isEnvProd()) {
                         emailSupport = GestusrConstants.EMAIL_DEV;
                     }
-                    String msgBody = Utils.generateMessageDeclarationsValidationBodyToSupport();
+                    HashMap<String, String> messageDeclarationsValidation = Utils.generateMessageDeclarationsValidationBodyToSupport();
 
                     String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
-                    Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(GestusrConstants.MESSAGE_DECLARATIONS_VALIDATION_SUBJECT_PATTERN, env), msgBody);
+                    Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(messageDeclarationsValidation.get("subject"), env), messageDeclarationsValidation.get("body"));
                 }
             } else {
                 log.error("Error while extracting Service declarationService");

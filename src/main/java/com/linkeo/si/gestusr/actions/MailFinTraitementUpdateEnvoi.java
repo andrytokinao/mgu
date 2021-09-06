@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -52,10 +54,9 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                     result = false;
                     return;
                 }
-                String msgBody = Utils.generateMessageUpdateUserBodyToSupport(user.getFirstName(), user.getLastName());
-
+                HashMap<String, String> messageModificationEffective = Utils.generateMessageUpdateUserBodyToSupport(user.getFirstName(), user.getLastName());
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
-                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(GestusrConstants.MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT_PATTERN, env), msgBody);
+                Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(messageModificationEffective.get("subject"), env), messageModificationEffective.get("body"));
 
                 message = "Send Mail fin Traitement update : success";
                 log.info(getLogMessage());
