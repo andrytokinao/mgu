@@ -177,6 +177,8 @@ public class DepartDeclaration extends AbstractPage {
                     receiver = GestusrConstants.EMAIL_DEPART_COM_CA;
                 } else if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "fr")) {
                     receiver = GestusrConstants.EMAIL_DEPART_COM_FR;
+                } else if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "us")) {
+                    receiver = GestusrConstants.EMAIL_DEPART_COM_US;
                 }
             } else {
                 sender = GestusrConstants.EMAIL_DEV;

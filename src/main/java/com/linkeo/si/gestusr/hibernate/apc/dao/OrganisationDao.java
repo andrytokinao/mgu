@@ -16,7 +16,7 @@ import java.util.List;
  */
 @Repository
 public class OrganisationDao extends GenericDAO<Organisation> {
-    public static String[] MANAGED_ORGANISATIONS = {"Canada", "France"};
+    public static String[] MANAGED_ORGANISATIONS = {"Canada", "France", "USA"};
 
     @Autowired
     public OrganisationDao(@Qualifier("sessionFactoryApc") SessionFactory sessionFactory) {
