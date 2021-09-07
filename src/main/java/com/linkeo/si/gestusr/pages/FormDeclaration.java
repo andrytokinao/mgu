@@ -34,6 +34,7 @@ import org.apache.tapestry5.annotations.SessionState;
 import org.apache.tapestry5.corelib.components.DateField;
 import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Select;
+import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
 import org.springframework.ldap.core.LdapTemplate;
@@ -184,6 +185,9 @@ public class FormDeclaration {
 
     @Component(id = "weekOfRdv")
     private DateField weekOfRdv;
+
+    @Inject
+    Messages messages;
 
 	public static final List<String> OBSOLETE_ZONES = Arrays.asList(Zones.LinkeoCommerceZone2.toString(), Zones.LinkeoCommerceZoneTT.toString(),
 			Zones.IdepAgenceLyon.toString(), Zones.IdepAgenceParis1.toString(), Zones.IdepAgenceParis2.toString(),
@@ -820,26 +824,26 @@ public class FormDeclaration {
         if (selectedJob != null && selectedBureau == null && Utils.isAnyOf(selectedJob.getJobName(), "COM_FRANCE", "DOMTOM_FRANCE", "RB_ADJOINT_FRANCE", "RB_FRANCE")) {
             if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                 if (declarationDataBean.getDateOfarrivalParisTraining().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
-                    form.recordError(dateOfarrivalParisTraining, "La date d'arrivee doit etre anterieure a la date de debut de formation.");
+                    form.recordError(dateOfarrivalParisTraining, messages.get("error_date_arrival_formation"));
                 }
             }
             if (declarationDataBean.getSingleLaunch() != null) {
                 if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
-                    form.recordError(singleLaunch, "La date d'arrivee doit etre anterieure a la date de lancement sur le terrain");
+                    form.recordError(singleLaunch, messages.get("error_date_arrival_launch"));
                 }
                 if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                     if (declarationDataBean.getSingleLaunch().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
-                        form.recordError(singleLaunch, "La date de debut de formation doit etre anterieure a la date de lancement sur le terrain.");
+                        form.recordError(singleLaunch, messages.get("error_date_training"));
                     }
                 }
             }
             if (declarationDataBean.getWeekOfRdv() != null) {
                 if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
-                    form.recordError(weekOfRdv, "La date d'arrivee doit etre anterieure a la date de debut de prise de RDV.");
+                    form.recordError(weekOfRdv, messages.get("error_date_arrival_rdv"));
                 }
                 if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                     if (declarationDataBean.getWeekOfRdv().compareTo(declarationDataBean.getDateOfarrivalParisTraining()) < 0) {
-                        form.recordError(weekOfRdv, "La date de debut de formation doit etre anterieure a la date de debut de prise de RDV.");
+                        form.recordError(weekOfRdv, messages.get("error_date_training_rdv"));
                     }
                 }
             }

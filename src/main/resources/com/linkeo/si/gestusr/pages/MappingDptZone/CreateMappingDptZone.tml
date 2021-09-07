@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Créer un mapping département-zone">
+               title="${message:title}">
     <div class="main">
         <div class="section">
             <div class="eg">
@@ -8,14 +8,14 @@
                     <t:errors globalOnly="true"/>
 
                     <t:beaneditor object="mapping" include="idDepartement,codeDepartement" add="zone,bureau,commercial,technico">
-                        <p:idDepartement><div class="form-group"><label>ID département</label> <t:textfield type="number" class="form-control" value="mapping.idDepartement" /></div></p:idDepartement>
-                        <p:codeDepartement><div class="form-group"><label>Code département (<span style="color: red;">*</span>)</label> <t:textfield type="text" class="form-control" value="mapping.codeDepartement" /></div></p:codeDepartement>
+                        <p:idDepartement><div class="form-group"><label>${message:department_id_title}</label> <t:textfield type="number" class="form-control" value="mapping.idDepartement" /></div></p:idDepartement>
+                        <p:codeDepartement><div class="form-group"><label>${message:department_code_title}(<span style="color: red;">*</span>)</label> <t:textfield type="text" class="form-control" value="mapping.codeDepartement" /></div></p:codeDepartement>
 
-                        <p:zone><div class="form-group"><label>Zone (<span style="color: red;">*</span>)</label><t:select class="form-control" value="mapping.zone" model="zoneModel" encoder="zoneEncoder" blankOption="ALWAYS"/></div></p:zone>
-                        <p:bureau><div class="form-group"><label>Bureau</label><t:select class="form-control" value="mapping.bureau" model="bureauModel" encoder="bureauEncoder" blankOption="ALWAYS"/></div></p:bureau>
+                        <p:zone><div class="form-group"><label>${message:zone_title} (<span style="color: red;">*</span>)</label><t:select class="form-control" value="mapping.zone" model="zoneModel" encoder="zoneEncoder" blankOption="ALWAYS"/></div></p:zone>
+                        <p:bureau><div class="form-group"><label>${message:office_title}</label><t:select class="form-control" value="mapping.bureau" model="bureauModel" encoder="bureauEncoder" blankOption="ALWAYS"/></div></p:bureau>
                         
-                        <p:commercial><div class="form-group"><label>Commercial</label><t:select class="form-control" value="mapping.commercial" model="commercialModel" encoder="commercialEncoder" blankOption="ALWAYS"/></div></p:commercial>
-                        <p:technico><div class="form-group"><label>Technico</label><t:select class="form-control" value="mapping.technico" model="technicoModel" encoder="commercialEncoder" blankOption="ALWAYS"/></div></p:technico>
+                        <p:commercial><div class="form-group"><label>${message:commercial_title}</label><t:select class="form-control" value="mapping.commercial" model="commercialModel" encoder="commercialEncoder" blankOption="ALWAYS"/></div></p:commercial>
+                        <p:technico><div class="form-group"><label>${message:technico_title}</label><t:select class="form-control" value="mapping.technico" model="technicoModel" encoder="commercialEncoder" blankOption="ALWAYS"/></div></p:technico>
                     </t:beaneditor>
 
                         <input type="submit" value="${message:button_save}" class="btn btn-success" style="margin-top: 2em;" />

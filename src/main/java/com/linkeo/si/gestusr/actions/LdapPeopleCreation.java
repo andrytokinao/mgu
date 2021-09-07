@@ -61,20 +61,20 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                     if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
                         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
                         if (declaration == null) {
-                            message = "Error when execute " + this.getClass().getSimpleName() + ": declaration n'existe pas";
+                            message = "Error when executing " + this.getClass().getSimpleName() + ": declaration does not exis";
                             log.error(getLogMessage());
                             result = false;
                             return;
                         }
                         String uid = declaration.getUidUser().toLowerCase();
                         if (StringUtils.isEmpty(uid)) {
-                            message = "Error when execute " + this.getClass().getSimpleName() + ": uid declaration vide";
+                            message = "Error when executing " + this.getClass().getSimpleName() + ": uid declaration empty";
                             log.error(getLogMessage());
                             result = false;
                             return;
                         }
                         if (Utils.isUidExistsInLDAP(peopleDao, uid)) {
-                            message = "Error when execute " + this.getClass().getSimpleName() + ": uid existe déjà dans LDAP";
+                            message = "Error when executing " + this.getClass().getSimpleName() + ": uid already exists in LDAP";
                             log.error(getLogMessage());
                             result = false;
                             return;
@@ -110,18 +110,18 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                         } catch (InterruptedException ignored) {
                         }
                     } else {
-                        message = "Error when execute " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
+                        message = "Error when executing " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
                         log.error(getLogMessage());
                         result = false;
                     }
                 } else {
-                    message = "Error when execute " + this.getClass().getSimpleName() + ": zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + " not found";
+                    message = "Error when executing " + this.getClass().getSimpleName() + ": zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + " not found";
                     log.error(getLogMessage());
                     result = false;
                 }
             }
         } catch (Exception e) {
-            message = "Error  when execute " + this.getClass().getSimpleName() + ": " + e.getMessage();
+            message = "Error when executing " + this.getClass().getSimpleName() + ": " + e.getMessage();
             log.error(getLogMessage(), e);
             result = false;
         } finally {

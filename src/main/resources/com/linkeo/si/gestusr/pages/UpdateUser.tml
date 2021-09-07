@@ -1,5 +1,5 @@
 <t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
-               title="Modification d'un utilisateur" subTitle="Rechercher un utilisateur et modifier ses informations">
+               title="${message:title}" subTitle="${message:subTitle}">
 
     <style type="text/css">
         td {
@@ -80,7 +80,7 @@
                                             <td>
                                                 <input type="submit" value="${message:button_save}"
                                                        t:id="updateSubmitType"
-                                                       t:mixins="Confirm" t:message="Confirmer les modifications ?" class="btn-success" style="margin-right: 1em;"/>
+                                                       t:mixins="Confirm" t:message="${message:update_confirmation}" class="btn-success" style="margin-right: 1em;"/>
                                             </td>
                                             <t:if test="userFound">
                                                 <td>

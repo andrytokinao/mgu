@@ -40,7 +40,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
             try {
                 People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 if (people == null) {
-                    message = "add User to jira : failure: uid " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    message = "add User to jira : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;

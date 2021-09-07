@@ -49,7 +49,7 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
         if (declaration != null && declaration.getUidUser() != null) {
             People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (people == null) {
-                message = "Error  when execute addCrmUtilisateur: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                message = "Error  when execute addCrmUtilisateur: uid user " + declaration.getUidUser() + " does not exist in LDAP";
                 log.error(getLogMessage());
                 result = false;
                 return;

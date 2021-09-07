@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.components;
 
 
+import com.linkeo.si.gestusr.services.LocaleSessionService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.MguVersionHolder;
@@ -9,17 +10,13 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.Asset;
 import org.apache.tapestry5.BindingConstants;
 import org.apache.tapestry5.ComponentResources;
-import org.apache.tapestry5.annotations.AfterRender;
-import org.apache.tapestry5.annotations.Environmental;
-import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.Parameter;
-import org.apache.tapestry5.annotations.Path;
-import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.Request;
 import org.apache.tapestry5.services.javascript.JavaScriptSupport;
 
 import java.util.Date;
+import java.util.Locale;
 
 /**
  * Layout component for pages of application.
@@ -152,4 +149,23 @@ public class LayoutBasic {
 	public String getAppVersion() {
 		return versionHolder.getAppVersion();
 	}
+
+	@Inject
+	private LocaleSessionService localeSessionService;
+
+	@OnEvent(value = "action", component = "locale_frFR")
+	void changeLocaleToFr() {
+		localeSessionService.setLocale(Locale.FRANCE);
+	}
+
+	@OnEvent(value = "action", component = "locale_enUS")
+	void changeLocaleToEnUs() {
+		localeSessionService.setLocale(Locale.US);
+	}
+
+	@OnEvent(value = "action", component = "locale_enAU")
+	void changeLocaleToEnAu() {
+		localeSessionService.setLocale(new Locale("en", "AU"));
+	}
+
 }

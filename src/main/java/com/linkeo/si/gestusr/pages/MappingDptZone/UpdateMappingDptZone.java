@@ -142,22 +142,22 @@ public class UpdateMappingDptZone {
 
     void onValidateFromForm() {
         if (StringUtils.isBlank(mapping.getCodeDepartement())) {
-            form.recordError("Le code département est obligatoire");
+            form.recordError(messages.get("error_department"));
         }
 
         if (mapping.getZone() == null) {
-            form.recordError("La zone est obligatoire");
+            form.recordError(messages.get("error_zone"));
         } else {
             if (mapping.getBureau() != null && mapping.getBureau().getZone() != null && !mapping.getBureau().getZone().equals(mapping.getZone().getIdZone())) {
-                form.recordError("Le bureau " + mapping.getBureau().getNomBureau() + " ne fait pas partie de la région " + mapping.getZone().getNomZone());
+                form.recordError(messages.format("error_office", mapping.getBureau().getNomBureau(), mapping.getZone().getNomZone()));
             }
 
             if (mapping.getCommercial() != null && mapping.getCommercial().getZone() != null && !mapping.getCommercial().getZone().equals(mapping.getZone().getIdZone())) {
-                form.recordError("Le commercial " + mapping.getCommercial().getUidCommercial() + " ne fait pas partie de la région " + mapping.getZone().getNomZone());
+                form.recordError(messages.format("error_commercial", mapping.getCommercial().getUidCommercial(), mapping.getZone().getNomZone()));
             }
 
             if (mapping.getTechnico() != null && mapping.getTechnico().getZone() != null && !mapping.getTechnico().getZone().equals(mapping.getZone().getIdZone())) {
-                form.recordError("Le technico " + mapping.getTechnico().getUidCommercial() + " ne fait pas partie de la région " + mapping.getZone().getNomZone());
+                form.recordError(messages.format("error_technico", mapping.getTechnico().getUidCommercial(), mapping.getZone().getNomZone()));
             }
         }
 

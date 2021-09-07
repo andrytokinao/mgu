@@ -44,20 +44,20 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration == null) {
-                message = "Error when execute LdapPeopleModification: declaration#" + idDeclaration + " not found";
+                message = "Error when executing LdapPeopleModification: declaration#" + idDeclaration + " not found";
                 log.error(getLogMessage());
                 result = false;
                 return;
             }
             if (StringUtils.isEmpty(declaration.getUidUser())) {
-                message = "Error when execute LdapPeopleModification: declaration#" + idDeclaration + " without uid";
+                message = "Error when executing LdapPeopleModification: declaration#" + idDeclaration + " without uid";
                 log.error(getLogMessage());
                 result = false;
                 return;
             }
             People userToUpdate = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (userToUpdate == null) {
-                message = "Error when execute LdapPeopleModification: user " + declaration.getUidUser() + " not found";
+                message = "Error when executing LdapPeopleModification: user " + declaration.getUidUser() + " not found";
                 log.error(getLogMessage());
                 result = false;
                 return;
@@ -114,7 +114,7 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             log.debug(getLogMessage());
             result = true;
         } catch (Exception e) {
-            message = "Error when execute LdapPeopleModification: " + e.getMessage();
+            message = "Error when executing LdapPeopleModification: " + e.getMessage();
             log.error(getLogMessage(), e);
             result = false;
         }

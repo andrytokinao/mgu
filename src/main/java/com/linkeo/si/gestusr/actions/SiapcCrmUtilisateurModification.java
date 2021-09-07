@@ -122,7 +122,7 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                     message = "Execute modify user in siApc - CrmUtilisateur : success";
                     log.info(getLogMessage());
                 } catch (Exception e) {
-                    message = "Error when execute SiapcCrmUtilisateurModification: " + e.getMessage();
+                    message = "Error when executing SiapcCrmUtilisateurModification: " + e.getMessage();
                     log.error(getLogMessage(), e);
                     result = false;
                 }

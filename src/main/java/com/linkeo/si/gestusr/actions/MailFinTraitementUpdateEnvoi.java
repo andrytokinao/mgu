@@ -49,7 +49,7 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                 }
                 People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 if (user == null) {
-                    message = "Send Mail fin Traitement update: uid user " + declaration.getUidUser() + " n'existe pas dans LDAP";
+                    message = "Send Mail end Processing : creator uid" + declaration.getUidUser() + " does not exist in LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;
@@ -58,7 +58,7 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailSupport, String.format(messageModificationEffective.get("subject"), env), messageModificationEffective.get("body"));
 
-                message = "Send Mail fin Traitement update : success";
+                message = "Send Mail end Processing : success";
                 log.info(getLogMessage());
                 result = true;
             } catch (NameNotFoundException e) {

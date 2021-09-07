@@ -121,7 +121,7 @@
                                         t:value="selectedOrganisation" t:encoder="organisationEncoder"
                                         t:blankOption="always"
                                         t:zone="zoneJob"
-                                        t:blankLabel="literal:Sélectionnez une organisation" t:validate="required"
+                                        t:blankLabel="${message:organisation_to_select}" t:validate="required"
                                         t:disabled="${!editFlag}"/>
                             </td>
                         </tr>
@@ -137,7 +137,7 @@
                                                 t:value="selectedJob" t:encoder="jobsEncoder"
                                                 t:blankOption="always"
                                                 t:zone="zoneCDZ"
-                                                t:blankLabel="literal:Sélectionnez un poste" t:validate="required"
+                                                t:blankLabel="${message:job_to_select}" t:validate="required"
                                                 t:disabled="${!editFlag}"/>
                                     </t:zone>
                                 </td>
@@ -155,7 +155,7 @@
                                                         t:value="selectedZone" t:encoder="zoneEncoder"
                                                         t:blankOption="always"
                                                         t:zone="zoneCDZ"
-                                                        t:blankLabel="literal:Sélectionnez une région"
+                                                        t:blankLabel="${message:region_to_select}"
                                                         t:validate="required"/>
                                             </t:zone>
                                             <!-- /t:if -->
@@ -216,7 +216,7 @@
                                                         t:model="bureauModel"
                                                         t:value="selectedBureau" t:encoder="bureauEncoder"
                                                         t:blankOption="always"
-                                                        t:blankLabel="literal:Sélectionnez un bureau"
+                                                        t:blankLabel="${message:office_to_select}"
                                                         t:disabled="${!editFlag}"/>
                                             </p:else>
                                         </t:if>
