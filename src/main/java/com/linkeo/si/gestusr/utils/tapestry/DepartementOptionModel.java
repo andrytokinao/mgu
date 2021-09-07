@@ -34,7 +34,7 @@ public class DepartementOptionModel implements OptionModel
             return StringUtils.EMPTY;
         }
 
-        String returnVal = this.departement.getCodeDepartement() + " / " + this.departement.getNomDepartement();
+        String returnVal = this.departement.getCodeDepartement() + " " + this.departement.getNomDepartement();
 
         return returnVal;
     }
