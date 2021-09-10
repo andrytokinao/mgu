@@ -62,6 +62,7 @@ public class Utils {
     public static final String MAIL_ARRIVAL_PREFIX = "MAIL_ARRIVAL_";
     public static final String MAIL_DEPARTURE_PREFIX = "MAIL_DEPARTURE_";
     public static final String MAIL_REGISTRATION_PREFIX = "MAIL_REGISTRATION_";
+    public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
 
     /**
      * Helper classes cannot be instanciated.
