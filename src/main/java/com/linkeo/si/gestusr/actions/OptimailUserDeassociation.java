@@ -3,6 +3,7 @@ package com.linkeo.si.gestusr.actions;
 import com.linkeo.si.gestusr.hibernate.optimail.dao.UserGroupDao;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -37,7 +38,12 @@ public class OptimailUserDeassociation extends AbstractAction implements UpdateU
                     result = false;
                     return;
                 }
-                userGroupDao.removeUserFromAllGroups(Integer.parseInt(idUser));
+
+                Integer idBureau = Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                // Toujours garder l'ancienne groupe dans le cas où t'utilisateur sera assigée au bureau virtuelle
+                if (idBureau != Utils.OFFICE_VIRTUAL) {
+                    userGroupDao.removeUserFromAllGroups(Integer.parseInt(idUser));
+                }
                 message = "OptimailUserDeassociation: Remove mail " + mailUser + " from all Groups";
                 result = true;
             }

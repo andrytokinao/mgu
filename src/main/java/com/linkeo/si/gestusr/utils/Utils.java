@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapService;
 import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapServiceServiceLocator;
+import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.commons.directory.*;
 import com.linkeo.si.gestusr.actions.*;
 import com.linkeo.si.gestusr.hibernate.apc.dao.*;
@@ -63,6 +64,7 @@ public class Utils {
     public static final String MAIL_DEPARTURE_PREFIX = "MAIL_DEPARTURE_";
     public static final String MAIL_REGISTRATION_PREFIX = "MAIL_REGISTRATION_";
     public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
+    public static final Integer OFFICE_VIRTUAL = Config.getEnvAsInteger("bureau.virtuelle", 25);
 
     /**
      * Helper classes cannot be instanciated.
