@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.actions.DepartUserAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.OrganisationDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Bureau;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
@@ -77,6 +78,9 @@ public class DepartDeclaration extends AbstractPage {
 
     @Inject
     private Messages messages;
+
+    @Inject
+    private PaysDao paysDao;
 
     void setupRender() {
         if (currentUser != null) {
@@ -188,7 +192,8 @@ public class DepartDeclaration extends AbstractPage {
                 sender = GestusrConstants.EMAIL_DEV;
                 receiver = GestusrConstants.EMAIL_DEV;
             }
-            HashMap<String, String> messageDepart = Utils.generateMessageDepartBodyToSupport(declarationDataBean.getPays(), declarationDataBean.getFirstName(), declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
+            String langueCommunication = Utils.getLangueCommunicationPays(paysDao, declarationDataBean.getPays());
+            HashMap<String, String> messageDepart = Utils.generateMessageDepartBodyToSupport(langueCommunication, declarationDataBean.getFirstName(), declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
             Utils.sendEmail(sender, receiver, messageDepart.get("subject"), messageDepart.get("body"));
             if (CoreUtils.isEnvProd()) {
                 Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, messageDepart.get("subject"), messageDepart.get("body"));

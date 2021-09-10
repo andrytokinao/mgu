@@ -9,10 +9,7 @@ import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapService;
 import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapServiceServiceLocator;
 import com.linkeo.si.commons.directory.*;
 import com.linkeo.si.gestusr.actions.*;
-import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
-import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.*;
 import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -23,7 +20,6 @@ import net.sf.json.JSONObject;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.text.StrBuilder;
 import org.apache.log4j.Logger;
 import org.springframework.ldap.NameNotFoundException;
 import org.springframework.ldap.core.AttributesMapper;
@@ -46,7 +42,6 @@ import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
 import javax.xml.rpc.ServiceException;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -498,9 +493,9 @@ public class Utils {
         }
     }
 
-    public static HashMap<String, String> generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, JobService jobService, ZoneDao zoneDao, BureauDao bureauDao) {
+    public static HashMap<String, String> generateMessageArriveeBodyToRH(DeclarationDataBean declarationDataBean, JobService jobService, ZoneDao zoneDao, PaysDao paysDao) {
         HashMap<String, String> messageArriveeRH = new HashMap<String, String>();
-        String langueCommunication = getLangueCommunicationPays(declarationDataBean.getPays());
+        String langueCommunication = getLangueCommunicationPays(paysDao, declarationDataBean.getPays());
         if (StringUtils.isNotEmpty(langueCommunication)) {
             Job job = jobService.findByName(declarationDataBean.getJob());
             Zone zone = zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
@@ -514,9 +509,8 @@ public class Utils {
         return messageArriveeRH;
     }
 
-    public static HashMap<String, String> generateMessageDepartBodyToSupport(String pays, String firstName, String lastName, Date dateDepart) {
+    public static HashMap<String, String> generateMessageDepartBodyToSupport(String langueCommunication, String firstName, String lastName, Date dateDepart) {
         HashMap<String, String> messageDepart = new HashMap<String, String>();
-        String langueCommunication = getLangueCommunicationPays(pays);
         if (StringUtils.isNotEmpty(langueCommunication)) {
             String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, dateDepart);
             messageDepart.put("subject", MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).subject());
@@ -525,9 +519,8 @@ public class Utils {
         return messageDepart;
     }
 
-    public static HashMap<String, String> generateMessageArriveeToManager(String pays, String firstName, String lastName, String uid, String password) {
+    public static HashMap<String, String> generateMessageArriveeToManager(String langueCommunication, String firstName, String lastName, String uid, String password) {
         HashMap<String, String> messageArrivee = new HashMap<String, String>();
-        String langueCommunication = getLangueCommunicationPays(pays);
         if (StringUtils.isNotEmpty(langueCommunication)) {
             String msgBody = String.format(MailTemplate.valueOf(MAIL_ARRIVAL_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, uid, password);
             messageArrivee.put("subject", MailTemplate.valueOf(MAIL_ARRIVAL_PREFIX.concat(langueCommunication)).subject());
@@ -873,10 +866,12 @@ public class Utils {
         return false;
     }
 
-    public static String getLangueCommunicationPays(String pays) {
-        if (StringUtils.isNotEmpty(pays)) {
-            return pays.equalsIgnoreCase("FR") ? "FR" : "EN";
+    public static String getLangueCommunicationPays(PaysDao paysDao, String codeAlpha) {
+        if (StringUtils.isNotEmpty(codeAlpha)) {
+            Pays pays = paysDao.findByCodeAlpha(codeAlpha);
+            return pays.getLangueOfficielle().toUpperCase();
         }
-        return null;
+        // default fr
+        return "FR";
     }
 }

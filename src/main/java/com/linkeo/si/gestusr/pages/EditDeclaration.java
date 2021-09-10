@@ -294,7 +294,7 @@ public class EditDeclaration extends AbstractPage {
                         sender = GestusrConstants.EMAIL_DEV;
                         receiver = GestusrConstants.EMAIL_DEV;
                     }
-                    HashMap<String, String> messageArriveeRH = Utils.generateMessageArriveeBodyToRH(declarationDataBean, jobService, zoneDao, bureauDao);
+                    HashMap<String, String> messageArriveeRH = Utils.generateMessageArriveeBodyToRH(declarationDataBean, jobService, zoneDao, paysDao);
                     Utils.sendEmail(sender, receiver, messageArriveeRH.get("subject"), messageArriveeRH.get("body"));
                     if (CoreUtils.isEnvProd()) {
                         Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, messageArriveeRH.get("subject"), messageArriveeRH.get("body"));

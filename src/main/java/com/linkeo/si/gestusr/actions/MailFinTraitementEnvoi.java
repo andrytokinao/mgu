@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
@@ -37,6 +38,9 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
     private DeclarationService declarationService;
 
     @Autowired
+    private PaysDao paysDao;
+
+    @Autowired
     private PeopleDao peopleDao;
 
     @Override
@@ -65,7 +69,8 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
 
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                 String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
-                HashMap<String, String> mailArrive = Utils.generateMessageArriveeToManager(jsonObject.get(GestusrConstants.declarationDataBeanPays).toString(), user.getFirstName(), user.getLastName(), user.getUid(), password);
+                String langueCommunication = Utils.getLangueCommunicationPays(paysDao, jsonObject.get(GestusrConstants.declarationDataBeanPays).toString());
+                HashMap<String, String> mailArrive = Utils.generateMessageArriveeToManager(langueCommunication, user.getFirstName(), user.getLastName(), user.getUid(), password);
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(mailArrive.get("subject"), env), mailArrive.get("body"));
 
