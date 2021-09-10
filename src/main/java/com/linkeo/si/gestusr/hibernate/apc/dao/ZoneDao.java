@@ -1,12 +1,16 @@
 package com.linkeo.si.gestusr.hibernate.apc.dao;
 
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
+import org.apache.commons.lang.StringUtils;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created by wfarhat on 02/06/2015.
@@ -46,5 +50,19 @@ public class ZoneDao extends GenericDAO<Zone> {
         return (Zone) getSession().createCriteria(Zone.class)
                 .add(Restrictions.eq("intituleZoneCommercial", intituleZone))
                 .setMaxResults(1).uniqueResult();
+    }
+
+    public List<Zone> findByOrganisationsIds(String organisationsId) {
+        List<Zone> zones = new ArrayList<>();
+        if (StringUtils.isNotEmpty(organisationsId)) {
+            String[] ids = StringUtils.split(organisationsId, ",");
+            List<Integer> organisationsIds = new ArrayList<>();
+            for (String id : ids) {
+                organisationsIds.add(Integer.parseInt(id));
+            }
+            zones = getSession().createCriteria(Zone.class)
+                    .add(Restrictions.in("orgznisationId", organisationsIds)).list();
+        }
+        return zones;
     }
 }

@@ -114,14 +114,14 @@
                     <table>
                         <tr>
                             <td>
-                                <t:label for="selectedOrganisation">${message:organisation} *</t:label>
+                                <t:label for="selectedUserGroup">${message:user_group} *</t:label>
                             </td>
                             <td>
-                                <select t:type="select" t:id="selectedOrganisation" t:model="organisationModel"
-                                        t:value="selectedOrganisation" t:encoder="organisationEncoder"
+                                <select t:type="select" t:id="selectedUserGroup" t:model="userGroupModel"
+                                        t:value="selectedUserGroup" t:encoder="userGroupEncoder"
                                         t:blankOption="always"
                                         t:zone="zoneJob"
-                                        t:blankLabel="${message:organisation_to_select}" t:validate="required"
+                                        t:blankLabel="${message:group_to_select}" t:validate="required"
                                         t:disabled="${!editFlag}"/>
                             </td>
                         </tr>

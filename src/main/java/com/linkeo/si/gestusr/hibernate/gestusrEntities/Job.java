@@ -35,20 +35,16 @@ public class Job extends GenericEntity {
     private Long above;
 
     @Basic
-    @Column(name = "id_organisation")
-    private Integer organisation;
-
-    @Basic
     @Column(name = "job_name")
     private String jobName;
 
     @Basic
-    @Column(name = "type_utilisateur")
-    private String typeUtilisateur;
-
-    @Basic
     @Column(name = "id_profil_commerciale")
     private Integer profilCommerciale;
+
+    @Basic
+    @Column(name = "id_user_groupe")
+    private Integer idUserGroupe;
 
     public Long getIdJob() {
         return idJob;
@@ -108,14 +104,6 @@ public class Job extends GenericEntity {
         this.jobName = jobName;
     }
 
-    public String getTypeUtilisateur() {
-        return typeUtilisateur;
-    }
-
-    public void setTypeUtilisateur(String typeUtilisateur) {
-        this.typeUtilisateur = typeUtilisateur;
-    }
-
     public Integer getProfilCommerciale() {
         return profilCommerciale;
     }
@@ -124,11 +112,11 @@ public class Job extends GenericEntity {
         this.profilCommerciale = profilCommerciale;
     }
 
-    public Integer getOrganisation() {
-        return organisation;
+    public Integer getIdUserGroupe() {
+        return idUserGroupe;
     }
 
-    public void setOrganisation(Integer organisation) {
-        this.organisation = organisation;
+    public void setIdUserGroupe(Integer idUserGroupe) {
+        this.idUserGroupe = idUserGroupe;
     }
 }
