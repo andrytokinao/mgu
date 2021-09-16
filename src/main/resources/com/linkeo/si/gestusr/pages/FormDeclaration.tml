@@ -8,6 +8,9 @@
         td {
             text-align: left;
         }
+        DIV.t-palette SELECT {
+            width: 240px!important;
+        }
     </style>
     <div class="tableEspaceCellule">
         <table style="min-width: 60%;">
