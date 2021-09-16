@@ -16,6 +16,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
+
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+
 @Repository
 public class OptimailUserAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
@@ -39,9 +43,9 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
         log.info("begin execution action OptimailUserAssociation");
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-            String mailUser = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
-            String idBureau = jsonObject.getString(GestusrConstants.declarationDataBeanIdBureau);
-            String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
+            String mailUser = getDataBeanLinkeoEmail(jsonObject);
+            int idBureau = getDataBeanIdBureau(jsonObject);
+            String jobName = getDataBeanJob(jsonObject);
             if (StringUtils.isNotEmpty(mailUser) && StringUtils.isNotEmpty(jobName)) {
                 ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                 String idUser = rpcOptimail.getIdUserByEmail(mailUser);
@@ -59,20 +63,21 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                     return;
                 }
 
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString(), "null")) {
+                Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                if (leavingDate != null) {
                     UserGroup userGroup = new UserGroup(Integer.parseInt(idUser), Utils.GROUPS_DEPART_OPTIMAIL);
                     userGroupDao.save(userGroup);
                 } else {
                     userGroupDao.saveUserGroups(Integer.parseInt(idUser), jobUser.getGroupsDefaultIds());
-                    if (StringUtils.isNotBlank(idBureau) && StringUtils.isNumeric(idBureau)) {
+                    if (idBureau > 0) {
                         // groupe pour le bureau
-                        EmailGroups emailGroupsBureau = emailGroupsService.findByBureau(Integer.parseInt(idBureau));
+                        EmailGroups emailGroupsBureau = emailGroupsService.findByBureau(idBureau);
                         if (emailGroupsBureau != null) {
                             userGroupDao.saveUserGroups(Integer.parseInt(idUser), emailGroupsBureau.getEmailGroupsIds());
                         }
 
                         // groupe spécifique pour le job et bureau
-                        EmailGroups emailGroupsJobBureau = emailGroupsService.findByJobAndBureau(jobUser.getIdJob(), Integer.parseInt(idBureau));
+                        EmailGroups emailGroupsJobBureau = emailGroupsService.findByJobAndBureau(jobUser.getIdJob(), idBureau);
                         if (emailGroupsJobBureau != null) {
                             userGroupDao.saveUserGroups(Integer.parseInt(idUser), emailGroupsJobBureau.getEmailGroupsIds());
                         }

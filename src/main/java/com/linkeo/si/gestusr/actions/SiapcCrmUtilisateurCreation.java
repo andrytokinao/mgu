@@ -15,6 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanPays;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -65,26 +68,33 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                 crmUtilisateur.setFirstName(firsName);
                 crmUtilisateur.setPseudoUtilisateur(firsName + " " + lastName);
 
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
-                    crmUtilisateur.setIdZone(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+                int idZone = getDataBeanZone(jsonObject);
+                if (idZone > 0) {
+                    crmUtilisateur.setIdZone(idZone);
                 }
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString())) {
-                    crmUtilisateur.setMobile(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString());
+                String telNumber = getDataBeanTelLinkeo(jsonObject);
+                if (StringUtils.isNotBlank(telNumber)) {
+                    crmUtilisateur.setMobile(telNumber);
                 }
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString())) {
-                    crmUtilisateur.setCodePostal(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString());
+                String zip = getDataBeanZip(jsonObject);
+                if (StringUtils.isNotBlank(zip)) {
+                    crmUtilisateur.setCodePostal(zip);
                 }
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString())) {
-                    crmUtilisateur.setAdresse(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString());
+                String address = getDataBeanAddress(jsonObject);
+                if (StringUtils.isNotBlank(address)) {
+                    crmUtilisateur.setAdresse(address);
                 }
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString())) {
-                    crmUtilisateur.setVille(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString());
+                String city = getDataBeanCity(jsonObject);
+                if (StringUtils.isNotBlank(city)) {
+                    crmUtilisateur.setVille(city);
                 }
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString())) {
-                    crmUtilisateur.setEmail(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                String email = getDataBeanLinkeoEmail(jsonObject);
+                if (StringUtils.isNotBlank(email)) {
+                    crmUtilisateur.setEmail(email);
                 }
-                if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanPays).toString())) {
-                    crmUtilisateur.setPays(jsonObject.get(GestusrConstants.declarationDataBeanPays).toString());
+                String pays = getDataBeanPays(jsonObject);
+                if (StringUtils.isNotBlank(pays)) {
+                    crmUtilisateur.setPays(pays);
                 }
                 crmUtilisateur.setActif((byte) 1);
                 try {

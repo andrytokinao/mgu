@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanUidResponsableOrRemplacant;
+
 /**
  * Created by wfarhat on 15/06/2015.
  */
@@ -62,12 +64,11 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         // départ
                         People peopleResp = null;
                         String emailRedirect = null;
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString(), "null")) {
-                            String uidResp = jsonObject.get(GestusrConstants.declarationUidResponsableOrRemplacant).toString();
-                            if (uidResp != null) {
-                                peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
-                                if (peopleResp != null)
-                                    emailRedirect = peopleResp.getEmail();
+                        String uidResp = getDataBeanUidResponsableOrRemplacant(jsonObject);
+                        if (StringUtils.isNotEmpty(uidResp)) {
+                            peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
+                            if (peopleResp != null) {
+                                emailRedirect = peopleResp.getEmail();
                             }
                         }
                         if (StringUtils.isEmpty(emailRedirect)) {

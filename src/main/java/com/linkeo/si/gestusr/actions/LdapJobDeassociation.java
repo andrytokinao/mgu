@@ -21,6 +21,9 @@ import org.springframework.stereotype.Repository;
 import javax.naming.Name;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanOldJob;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataFieldOrEmpty;
+
 /**
  * Created by wfarhat on 15/06/2015.
  */
@@ -53,7 +56,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
     @Override
     public void execute() {
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-        String jobName = jsonObject.get(GestusrConstants.declarationDataBeanOldJob).toString();
+        String jobName = getDataBeanOldJob(jsonObject);
 
         // deassociate from all actual jobs (in our known list)
         actuallyExecute(jobName);

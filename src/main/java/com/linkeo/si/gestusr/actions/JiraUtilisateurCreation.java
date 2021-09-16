@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -49,10 +51,10 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                 String lastName = people.getLastName();
                 String fullName = firstName + " " + lastName;
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+                String password = getDataBeanDecryptedPassword(jsonObject);
                 JiraService jiraService = new JiraService();
                 JSONObject resultExecuteService = jiraService.createUser(people.getUid(),
-                        jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString(), fullName, password);
+                        getDataBeanJob(jsonObject), fullName, password);
                 String res = resultExecuteService.get("result").toString();
                 if (StringUtils.equalsIgnoreCase(res, "true")) {
                     message = "add User to jira : success";

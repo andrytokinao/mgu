@@ -35,6 +35,8 @@ import org.slf4j.Logger;
 import java.lang.annotation.Annotation;
 import java.util.*;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+
 /**
  * Start page of application testTapestry.
  */
@@ -279,7 +281,7 @@ public class Index {
         JSONObject jsonObject = JSONObject.fromObject(donnees);
         String ret = "";
         if (jsonObject != null) {
-            ret = jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanfirstName)) + " " + jsonObject.get(String.valueOf(GestusrConstants.declarationDataBeanLastName));
+            ret = getDataBeanFullName(jsonObject);
         }
         return ret;
     }

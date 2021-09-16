@@ -60,7 +60,6 @@ public interface GestusrConstants {
     String declarationDataBeanLinkeoMail = "linkeoMail";
     String declarationUidResponsableOrRemplacant = "uidResponsableOrRemplacant";
     String declarationDataBeanLogin = "login";
-    String declarationDataBeanUid = "uid";
 
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 

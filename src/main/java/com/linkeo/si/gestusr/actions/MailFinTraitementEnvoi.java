@@ -16,7 +16,9 @@ import org.springframework.ldap.NameNotFoundException;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
-import java.util.List;
+
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanDecryptedPassword;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanPays;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -68,8 +70,9 @@ public class MailFinTraitementEnvoi extends AbstractAction implements CreateUser
                 }
 
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
-                String langueCommunication = Utils.getLangueCommunicationPays(paysDao, jsonObject.get(GestusrConstants.declarationDataBeanPays).toString());
+                String password = getDataBeanDecryptedPassword(jsonObject);
+                String pays = getDataBeanPays(jsonObject);
+                String langueCommunication = Utils.getLangueCommunicationPays(paysDao, pays);
                 HashMap<String, String> mailArrive = Utils.generateMessageArriveeToManager(langueCommunication, user.getFirstName(), user.getLastName(), user.getUid(), password);
                 String env = (!CoreUtils.isEnvProd() ? "-" + CoreUtils.getExecEnv() : "");
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, emailManager, String.format(mailArrive.get("subject"), env), mailArrive.get("body"));

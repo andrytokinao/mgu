@@ -23,6 +23,8 @@ import org.springframework.stereotype.Repository;
 import java.util.Date;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+
 /**
  * Created by wfarhat on 15/06/2015.
  */
@@ -73,8 +75,8 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                 if (!commercials.isEmpty() && commercials.get(0) != null) {
                     Commercial commercial = commercials.get(0);
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                    String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
-                    if (StringUtils.isNotEmpty(idZone) && StringUtils.isNumeric(idZone)) {
+                    int idZone = getDataBeanZone(jsonObject);
+                    if (idZone > 0) {
 	                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
 
                         Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
@@ -92,13 +94,13 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 	                        commercial.setDateChangementCds(dateChangement);
                         }
 
-                        String idBureau = jsonObject.optString(GestusrConstants.declarationDataBeanIdBureau);
+                        int idBureau = getDataBeanIdBureau(jsonObject);
                         final Integer prevIdBureau = commercial.getBureau();
-	                    if (StringUtils.isBlank(idBureau ) || !StringUtils.isNumeric(idBureau)) {
+	                    if (idBureau == 0) {
                             commercial.setBureau(null);
                             commercial.setCds(null);
                         } else {
-                            commercial.setBureau(Integer.parseInt(idBureau));
+                            commercial.setBureau(idBureau);
                         }
                         if (prevIdBureau != null && !prevIdBureau.equals(commercial.getBureau())) {
                             commercial.setBureauPrecedent(prevIdBureau);
@@ -107,7 +109,7 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 
                         // zone
                         final Integer prevIdZone = commercial.getZone();
-                        commercial.setZone(Integer.parseInt(idZone));
+                        commercial.setZone(idZone);
                         if (prevIdZone != null && !prevIdZone.equals(commercial.getZone())) {
                             commercial.setZonePrecedente(prevIdZone);
                             commercial.setDateChangementZone(dateChangement);
@@ -159,17 +161,10 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                             }
                         }
 
-                        String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
-                        if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
-                            Date date = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
-                            if (date == null) {
-                                // it seems that arrivalDate is not formatted properly. Let's try with predefined formats...
-                                date = DateUtils.parseDate(leavingDate);
-                            }
-                            if (date != null) {
-                                java.sql.Date sqlDate = new java.sql.Date(date.getTime());
-                                commercial.setDateDepart(sqlDate);
-                            }
+                        Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                        if (leavingDate != null) {
+                            java.sql.Date sqlDate = new java.sql.Date(leavingDate.getTime());
+                            commercial.setDateDepart(sqlDate);
                         }
 
                         try {

@@ -13,6 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanLinkeoEmail;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -40,15 +42,8 @@ public class LdapPeopleCreationAddMail extends AbstractAction implements CreateU
     public void execute() {
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-            Object emailObj = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail);
-            if (emailObj == null || !(emailObj instanceof String)) {
-                message = "Error when executing " + this.getClass().getSimpleName() + ": email empty or null";
-                log.error(getLogMessage());
-                result = false;
-                return;
-            }
-            String email = (String) emailObj;
-            if (StringUtils.equalsIgnoreCase(email, "null") || !StringUtils.endsWithIgnoreCase(email, "@linkeo.com")) {
+            String email = getDataBeanLinkeoEmail(jsonObject);
+            if (StringUtils.isBlank(email) || !StringUtils.endsWithIgnoreCase(email, "@linkeo.com")) {
                 message = "Error when executing " + this.getClass().getSimpleName() + ": email null or does not end with @linkeo.com";
                 log.error(getLogMessage());
                 result = false;

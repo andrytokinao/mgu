@@ -21,6 +21,8 @@ import org.springframework.stereotype.Repository;
 import java.util.HashMap;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -71,9 +73,9 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                    String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
-                    String email = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
-                    String login = jsonObject.get(GestusrConstants.declarationDataBeanLogin).toString();
+                    String password = getDataBeanDecryptedPassword(jsonObject);
+                    String email = getDataBeanLinkeoEmail(jsonObject);
+                    String login = getDataBeanLogin(jsonObject);
 
                     //TODO Code Specifique Commercial : il faudra pouvoir trouver les groupes optimail en fonction du job
                     List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", people.getUid());

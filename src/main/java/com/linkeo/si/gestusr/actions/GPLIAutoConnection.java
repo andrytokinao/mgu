@@ -9,7 +9,6 @@ import com.gargoylesoftware.htmlunit.html.HtmlForm;
 import com.gargoylesoftware.htmlunit.html.HtmlPage;
 import com.gargoylesoftware.htmlunit.html.HtmlSubmitInput;
 import com.linkeo.si.commons.configuration.Config;
-import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
@@ -25,6 +24,8 @@ import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
+
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanDecryptedPassword;
 
 /**
  * Created by tvillard on 12/10/2015.
@@ -77,7 +78,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                         throw new IOException();
                     }
                     if (StringUtils.equals(NEW_CAS_TITLE, page.getTitleText()) || StringUtils.equals(CAS_TITLE, page.getTitleText()) || StringUtils.equals(ALT_CAS_TITLE, page.getTitleText()) || StringUtils.equals(OLD_CAS_TITLE, page.getTitleText())) {
-                        String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
+                        String password = getDataBeanDecryptedPassword(jsonObject);
                         loginCAS(page, declaration.getUidUser(), password);
                         result = true;
                     } else {

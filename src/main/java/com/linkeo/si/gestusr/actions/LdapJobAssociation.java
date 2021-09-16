@@ -22,6 +22,8 @@ import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.ModificationItem;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -73,7 +75,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     return;
                 }
 
-                String jobName = jsonObject.get(GestusrConstants.declarationDataBeanJob).toString();
+                String jobName = getDataBeanJob(jsonObject);
                 if (StringUtils.isEmpty(jobName)) {
                     message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " unspecified jobName";
                     log.error(getLogMessage());

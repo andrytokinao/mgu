@@ -19,6 +19,8 @@ import org.springframework.scheduling.quartz.QuartzJobBean;
 import java.util.Date;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanDateLeavingLinkeo;
+
 /**
  * Created by tvillard on 16/09/2015.
  */
@@ -35,38 +37,18 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
                 List<Declaration> declarationEncours = declarationService.getDeclarations(TypeDeclaration.UPDATE, DeclarationState.EN_COURS);
                 for (Declaration declaration : declarationEncours) {
                     JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
-                    String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
-                    if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
-	                    Date dateDepartLinkeo = null;
-	                    // try to parse only date part
-	                    if (StringUtils.equals(StringUtils.mid(StringUtils.left(leavingDate, 10), 4, 1), "-")) {
-		                    dateDepartLinkeo = DateUtils.parseDate(StringUtils.left(leavingDate, 10), "yyyy-MM-dd");
-		                    if (dateDepartLinkeo != null) {
-			                    log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo:" + DateUtils.formatDate(dateDepartLinkeo) + " (parsed from '" + StringUtils.left(leavingDate, 10) + "')");
-		                    }
-	                    }
-	                    if (dateDepartLinkeo == null) {
-		                    dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
-		                    if (dateDepartLinkeo == null) {
-			                    // it seems that the date is not formatted properly. Let's try with predefined formats...
-			                    dateDepartLinkeo = DateUtils.parseDate(leavingDate);
-		                    }
-		                    if (dateDepartLinkeo != null) {
-			                    log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo:" + DateUtils.formatDate(dateDepartLinkeo) + " (parsed from '" + leavingDate + "')");
-		                    }
-	                    }
+                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                    if (leavingDate != null) {
                         // On programme les actions à TO DO à J+1 après la date de départ
-                        if (dateDepartLinkeo != null) {
-	                        dateDepartLinkeo = DateUtils.addDays(dateDepartLinkeo, 1);
-	                        Date currentDate = new Date();
-	                        if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
-		                        log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo <= currentDate ==> actions:DELAYED->TODO");
-		                        //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
-		                        List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
-		                        for (Action action : actions) {
-			                        actionService.updateActionState(action, Actionstate.TODO.toString());
-		                        }
-	                        }
+                        leavingDate = DateUtils.addDays(leavingDate, 1);
+                        Date currentDate = new Date();
+                        if (!leavingDate.after(currentDate)) {
+                            log.debug("[Declaration#" + declaration.getId() + "] dateDepartLinkeo <= currentDate ==> actions:DELAYED->TODO");
+                            //La date de départ est antérieure à la date actuelle, les actions peuvent être lancées
+                            List<Action> actions = actionService.findDelayedActionsOfDeclaration(declaration);
+                            for (Action action : actions) {
+                                actionService.updateActionState(action, Actionstate.TODO.toString());
+                            }
                         }
                     }
                 }

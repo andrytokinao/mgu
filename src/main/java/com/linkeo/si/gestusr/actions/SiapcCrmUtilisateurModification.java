@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 import java.util.Date;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+
 /**
  * Created by wfarhat on 15/06/2015.
  */
@@ -53,15 +55,15 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                 try {
 
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                    String lastName = jsonObject.getString(GestusrConstants.declarationDataBeanLastName);
-                    String firstName = jsonObject.getString(GestusrConstants.declarationDataBeanfirstName);
+                    String lastName = getDataBeanLastName(jsonObject);
+                    String firstName = getDataBeanFirstName(jsonObject);
                     if (StringUtils.isNotBlank(lastName) || (StringUtils.isNotBlank(lastName))) {
                         String fullName = firstName + " " + lastName;
                         crmUtilisateur.setPseudoUtilisateur(fullName.trim());
                     } else {
                         crmUtilisateur.setPseudoUtilisateur(declaration.getUidUser());
                     }
-                    String email = jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString();
+                    String email = getDataBeanLinkeoEmail(jsonObject);
                     if (StringUtils.isNotBlank(email)) {
                         crmUtilisateur.setEmail(email);
                     }
@@ -72,46 +74,41 @@ public class SiapcCrmUtilisateurModification extends AbstractAction implements D
                         crmUtilisateur.setLastName(lastName);
                     }
 
-                    String adress = jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString();
-                    if (StringUtils.isNotBlank(adress)) {
-                        crmUtilisateur.setAdresse(adress);
+                    String address = getDataBeanAddress(jsonObject);
+                    if (StringUtils.isNotBlank(address)) {
+                        crmUtilisateur.setAdresse(address);
                     }
 
-                    String city = jsonObject.get(GestusrConstants.declarationDataBeanCity).toString();
+                    String city = getDataBeanCity(jsonObject);
                     if (StringUtils.isNotBlank(city)) {
                         crmUtilisateur.setVille(city);
                     }
 
-                    String zip = jsonObject.get(GestusrConstants.declarationDataBeanZip).toString();
+                    String zip = getDataBeanZip(jsonObject);
                     if (StringUtils.isNotBlank(zip)) {
                         crmUtilisateur.setCodePostal(zip);
                     }
 
-                    if (StringUtils.isNotBlank(adress) ||StringUtils.isNotBlank(city) || StringUtils.isNotBlank(zip) ) {
+                    if (StringUtils.isNotBlank(address) ||StringUtils.isNotBlank(city) || StringUtils.isNotBlank(zip) ) {
                         //Si l'adresse change, les données de géoloc doivent être réinitialisées. Un job CRM se charge de les remettre à jour
                         crmUtilisateur.setLatitude(null);
                         crmUtilisateur.setLongitude(null);
                     }
 
-                    String telLinkeo = jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString();
-                    if (StringUtils.isNotBlank(telLinkeo)) {
-                        crmUtilisateur.setMobile(telLinkeo);
+                    String telNumber = getDataBeanTelLinkeo(jsonObject);
+                    if (StringUtils.isNotBlank(telNumber)) {
+                        crmUtilisateur.setMobile(telNumber);
                     }
 
-                    String pays = jsonObject.get(GestusrConstants.declarationDataBeanPays).toString();
+                    String pays = getDataBeanPays(jsonObject);
                     if (StringUtils.isNotBlank(pays)) {
                         crmUtilisateur.setPays(pays);
                     }
 
-                    String leavingDate = jsonObject.get(GestusrConstants.declarationDataBeanDateLeavingLinkeo).toString();
-                    if (StringUtils.isNotBlank(leavingDate) && !StringUtils.equalsIgnoreCase(leavingDate, "null")) {
-                        Date dateDepartLinkeo = DateUtils.parseDate(leavingDate, "yyyy-MM-dd'T'HH:mm:ssz");
-                        if (dateDepartLinkeo == null) {
-                            // it seems that the date is not formatted properly. Let's try with predefined formats...
-                            dateDepartLinkeo = DateUtils.parseDate(leavingDate);
-                        }
+                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                    if (leavingDate != null) {
                         Date currentDate = new Date();
-                        if (dateDepartLinkeo.compareTo(currentDate) <= 0) {
+                        if (!leavingDate.after(currentDate)) {
                             //La date de départ est antérieure à la date actuelle, l'utilisateur est rendu inactif
                             crmUtilisateur.setActif((byte) 0);
                         }

@@ -22,6 +22,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanIdBureau;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -73,9 +76,9 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                 Commercial commercial = new Commercial();
                 commercial.setUidCommercial(uid);
                 JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                String idZone = jsonObject.getString(GestusrConstants.declarationDataBeanZone);
-                if (StringUtils.isNotBlank(idZone) && StringUtils.isNumeric(idZone)) {
-                    commercial.setZone(Integer.parseInt(idZone));
+                int idZone = getDataBeanZone(jsonObject);
+                if (idZone > 0) {
+                    commercial.setZone(idZone);
 
                     String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
                     if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
@@ -83,12 +86,12 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                     } else {
                         commercial.setCds(Integer.parseInt(idCDS));
                     }
-                    String idBureau = jsonObject.getString(GestusrConstants.declarationDataBeanIdBureau);
-                    if (idBureau == null || !StringUtils.isNumeric(idBureau)) {
+                    int idBureau = getDataBeanIdBureau(jsonObject);
+                    if (idBureau == 0) {
                         commercial.setBureau(null);
                         commercial.setCds(null);
                     } else {
-                        commercial.setBureau(Integer.parseInt(idBureau));
+                        commercial.setBureau(idBureau);
                     }
 
                     Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));

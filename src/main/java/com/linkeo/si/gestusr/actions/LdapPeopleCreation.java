@@ -15,6 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanCity;
+
 /**
  * Created by wfarhat on 13/05/2015.
  */
@@ -52,73 +55,75 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
         p.setOu(GestusrConstants.ouCommerciaux);
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-            if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()) && StringUtils.isNumeric(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString())) {
-                zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+            int idZone = getDataBeanZone(jsonObject);
+            if (idZone > 0) {
+                zone = zoneDao.findById(idZone);
                 if (zone != null) {
                     p.setEmployeetype(zone.getIntituleZoneCommercial());
-                    String lastName = jsonObject.get(GestusrConstants.declarationDataBeanLastName).toString().trim();
-                    String firstName = jsonObject.get(GestusrConstants.declarationDataBeanfirstName).toString().trim();
-                    if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
-                        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-                        if (declaration == null) {
-                            message = "Error when executing " + this.getClass().getSimpleName() + ": declaration does not exis";
-                            log.error(getLogMessage());
-                            result = false;
-                            return;
-                        }
-                        String uid = declaration.getUidUser().toLowerCase();
-                        if (StringUtils.isEmpty(uid)) {
-                            message = "Error when executing " + this.getClass().getSimpleName() + ": uid declaration empty";
-                            log.error(getLogMessage());
-                            result = false;
-                            return;
-                        }
-                        if (Utils.isUidExistsInLDAP(peopleDao, uid)) {
-                            message = "Error when executing " + this.getClass().getSimpleName() + ": uid already exists in LDAP";
-                            log.error(getLogMessage());
-                            result = false;
-                            return;
-                        }
-                        p.setUid(uid);
-                        p.setDisplayName(firstName + " " + lastName);
-                        p.setLastName(lastName);
-                        p.setFirstName(firstName);
+                }
+            }
 
-                        String password = Utils.decrypt(jsonObject.get(GestusrConstants.declarationDataBeanPassword).toString());
-                        p.setUserpassword(password);
-
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString(), "null")) {
-                            p.setTelephoneNumber(jsonObject.get(GestusrConstants.declarationDataBeanTelLinkeo).toString().trim());
-                        }
-
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString(), "null")) {
-                            p.setPostalCode(jsonObject.get(GestusrConstants.declarationDataBeanZip).toString().trim());
-                        }
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString(), "null")) {
-                            p.setStreet(jsonObject.get(GestusrConstants.declarationDataBeanAddress).toString().trim());
-                        }
-                        if (StringUtils.isNotBlank(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString().trim()) && !StringUtils.equalsIgnoreCase(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString(), "null")) {
-                            p.setCity(jsonObject.get(GestusrConstants.declarationDataBeanCity).toString().trim());
-                        }
-                        peopleDao.addUser(p);
-
-                        message = "Add user to ldap with uid=" + p.getUid();
-                        result = true;
-                        log.debug(getLogMessage());
-                        try {
-                            Thread.sleep(750L); // milliseconds
-                        } catch (InterruptedException ignored) {
-                        }
-                    } else {
-                        message = "Error when executing " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
-                        log.error(getLogMessage());
-                        result = false;
-                    }
-                } else {
-                    message = "Error when executing " + this.getClass().getSimpleName() + ": zone with id " + jsonObject.get(GestusrConstants.declarationDataBeanZone).toString() + " not found";
+            String lastName = getDataBeanLastName(jsonObject);
+            String firstName = getDataBeanFirstName(jsonObject);
+            if (StringUtils.isNotBlank(firstName) || StringUtils.isNotBlank(lastName)) {
+                Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+                if (declaration == null) {
+                    message = "Error when executing " + this.getClass().getSimpleName() + ": declaration does not exis";
                     log.error(getLogMessage());
                     result = false;
+                    return;
                 }
+                String uid = declaration.getUidUser().toLowerCase();
+                if (StringUtils.isEmpty(uid)) {
+                    message = "Error when executing " + this.getClass().getSimpleName() + ": uid declaration empty";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
+                if (Utils.isUidExistsInLDAP(peopleDao, uid)) {
+                    message = "Error when executing " + this.getClass().getSimpleName() + ": uid already exists in LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
+                p.setUid(uid);
+                p.setDisplayName(firstName + " " + lastName);
+                p.setLastName(lastName);
+                p.setFirstName(firstName);
+
+                String password = getDataBeanDecryptedPassword(jsonObject);
+                p.setUserpassword(password);
+
+                String telNumber = getDataBeanTelLinkeo(jsonObject);
+                if (StringUtils.isNotBlank(telNumber)) {
+                    p.setTelephoneNumber(telNumber);
+                }
+
+                String zip = getDataBeanZip(jsonObject);
+                if (StringUtils.isNotBlank(zip)) {
+                    p.setPostalCode(zip);
+                }
+                String address = getDataBeanAddress(jsonObject);
+                if (StringUtils.isNotBlank(address)) {
+                    p.setStreet(address);
+                }
+                String city = getDataBeanCity(jsonObject);
+                if (StringUtils.isNotBlank(city)) {
+                    p.setCity(city);
+                }
+                peopleDao.addUser(p);
+
+                message = "Add user to ldap with uid=" + p.getUid();
+                result = true;
+                log.debug(getLogMessage());
+                try {
+                    Thread.sleep(750L); // milliseconds
+                } catch (InterruptedException ignored) {
+                }
+            } else {
+                message = "Error when executing " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
+                log.error(getLogMessage());
+                result = false;
             }
         } catch (Exception e) {
             message = "Error when executing " + this.getClass().getSimpleName() + ": " + e.getMessage();

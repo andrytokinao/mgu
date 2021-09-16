@@ -26,6 +26,9 @@ import org.springframework.scheduling.quartz.QuartzJobBean;
 import java.util.Date;
 import java.util.List;
 
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanIdBureau;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
+
 /**
  * Created by tvillard on 11/09/2015.
  */
@@ -114,10 +117,15 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                         if (StringUtils.isBlank(declaration.getJiraTicket()) && (declaration.getType().equals(TypeDeclaration.CREATE.toString()) || isDepart)) {
                             //Possible problème lors de la création de la déclaration. On créé le ticket à la volée
                             JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
-                            Zone zone = zoneDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanZone).toString()));
+                            Zone zone = null;
+                            int idZone = getDataBeanZone(jsonObject);
+                            if (idZone > 0) {
+                                zoneDao.findById(idZone);
+                            }
                             Bureau bureau = null;
-                            if (!StringUtils.equals(jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString(),"null")){
-                                bureau = bureauDao.findById(Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString()));
+                            int idBureau = getDataBeanIdBureau(jsonObject);
+                            if (idBureau > 0){
+                                bureau = bureauDao.findById(idBureau);
                             }
                             if (zone != null) {
                                 Organisation orga;
