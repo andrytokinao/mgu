@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class OptimailUserDeassociation extends AbstractAction implements UpdateUserAction, DepartUserAction {
+public class OptimailUserDeassociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
     private final int priority = 35;
 
@@ -39,9 +39,9 @@ public class OptimailUserDeassociation extends AbstractAction implements UpdateU
                     return;
                 }
 
-                Integer idBureau = Integer.parseInt(jsonObject.get(GestusrConstants.declarationDataBeanLinkeoMail).toString());
+                String idBureau = jsonObject.get(GestusrConstants.declarationDataBeanIdBureau).toString();
                 // Toujours garder l'ancienne groupe dans le cas où t'utilisateur sera assigée au bureau virtuelle
-                if (idBureau != Utils.OFFICE_VIRTUAL) {
+                if (idBureau.equalsIgnoreCase("null") || !idBureau.equalsIgnoreCase(Utils.OFFICE_VIRTUAL.toString())) {
                     userGroupDao.removeUserFromAllGroups(Integer.parseInt(idUser));
                 }
                 message = "OptimailUserDeassociation: Remove mail " + mailUser + " from all Groups";

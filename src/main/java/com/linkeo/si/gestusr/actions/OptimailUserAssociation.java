@@ -64,7 +64,7 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                     userGroupDao.save(userGroup);
                 } else {
                     userGroupDao.saveUserGroups(Integer.parseInt(idUser), jobUser.getGroupsDefaultIds());
-                    if (StringUtils.isNotEmpty(idBureau)) {
+                    if (StringUtils.isNotBlank(idBureau) && StringUtils.isNumeric(idBureau)) {
                         // groupe pour le bureau
                         EmailGroups emailGroupsBureau = emailGroupsService.findByBureau(Integer.parseInt(idBureau));
                         if (emailGroupsBureau != null) {
