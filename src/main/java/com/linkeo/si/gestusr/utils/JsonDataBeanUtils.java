@@ -98,11 +98,11 @@ public class JsonDataBeanUtils {
     }
 
     public static String getDataBeanJob(JSONObject jsonObject) {
-        return Utils.decrypt(getDataFieldOrEmpty(jsonObject, declarationDataBeanJob)).trim();
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanJob).trim();
     }
 
     public static String getDataBeanOldJob(JSONObject jsonObject) {
-        return Utils.decrypt(getDataFieldOrEmpty(jsonObject, declarationDataBeanOldJob)).trim();
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanOldJob).trim();
     }
 
     public static String getDataBeanFirstName(JSONObject jsonObject) {
