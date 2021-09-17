@@ -39,10 +39,12 @@ public class UserGroupDao extends GenericDAO<UserGroup> {
     }
 
     public void removeUserFromAllGroups(Integer idUser) {
-        List<UserGroup> userGroups = findByUser(idUser);
-        for (UserGroup userGroup : userGroups) {
-            log.info("Remove " + idUser + " from Groups " + userGroup);
-            delete(userGroup);
+        if (idUser != null) {
+            log.info("Remove " + idUser + " from Groups Optimail");
+            String query = "Delete from User_Group where id_user = :id_user";
+            SQLQuery sqlQuery = getHibernateTemplate().getSessionFactory().getCurrentSession().createSQLQuery(query);
+            sqlQuery.setInteger("id_user", idUser);
+            sqlQuery.executeUpdate();
         }
     }
 
