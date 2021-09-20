@@ -24,6 +24,10 @@ public class EmailGroups extends GenericEntity {
     private Integer idBureau;
 
     @Basic
+    @Column(name = "id_zone")
+    private Integer idZone;
+
+    @Basic
     @Column(name = "email_groups_ids")
     private String emailGroupsIds;
 
@@ -62,5 +66,13 @@ public class EmailGroups extends GenericEntity {
 
     public void setEmailGroupsIds(String emailGroupsIds) {
         this.emailGroupsIds = emailGroupsIds;
+    }
+
+    public Integer getIdZone() {
+        return idZone;
+    }
+
+    public void setIdZone(Integer idZone) {
+        this.idZone = idZone;
     }
 }

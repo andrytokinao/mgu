@@ -20,7 +20,7 @@ public class OptimailUserDeassociation extends AbstractAction implements CreateU
     private final int priority = 35;
 
     private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanIdBureau,
-            GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanJob};
+            GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanZone};
 
     @Autowired
     private UserGroupDao userGroupDao;

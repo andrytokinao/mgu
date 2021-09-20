@@ -52,4 +52,22 @@ public class EmailGroupsService extends GenericDAO<EmailGroups> {
         return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
                 .uniqueResult();
     }
+
+    public EmailGroups findByZone(Integer zoneId) {
+        Session session = getSession();
+        Criterion criteriaJob = Restrictions.sqlRestriction("id_job is null");
+        Criteria criteria = session.createCriteria(EmailGroups.class);
+        Criterion criteriaBureau = Restrictions.eq("idZone", zoneId);
+        return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
+                .uniqueResult();
+    }
+
+    public EmailGroups findByJobAndZone(Long jobId, Integer zoneId) {
+        Session session = getSession();
+        Criteria criteria = session.createCriteria(EmailGroups.class);
+        Criterion criteriaJob = Restrictions.eq("idJob", jobId.intValue());
+        Criterion criteriaBureau = Restrictions.eq("idZone", zoneId);
+        return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
+                .uniqueResult();
+    }
 }
