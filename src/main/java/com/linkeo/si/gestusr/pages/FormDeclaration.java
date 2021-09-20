@@ -452,7 +452,7 @@ public class FormDeclaration {
                 String firstName = user.getFirstName();
                 String linkeoMail = user.getEmail();
                 String linkeoLogin = StringUtils.remove(linkeoMail, "@linkeo.com");
-                String linkeoTel = user.getTelephoneNumber();
+                String linkeoTel = !StringUtils.equalsIgnoreCase(user.getTelephoneNumber(), "null") ? user.getTelephoneNumber() : "";
                 String adress = user.getStreet();
                 String city = user.getCity();
                 String zip = user.getPostalCode();
