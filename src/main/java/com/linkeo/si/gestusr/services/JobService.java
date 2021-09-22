@@ -1,8 +1,11 @@
 package com.linkeo.si.gestusr.services;
 
+import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Restrictions;
@@ -15,6 +18,9 @@ import java.util.List;
 
 @Repository
 public class JobService extends GenericDAO<Job> {
+
+    @Autowired
+    UserGroupService userGroupService;
 
     @Autowired
     public JobService(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
@@ -70,6 +76,39 @@ public class JobService extends GenericDAO<Job> {
         return (Job) getSession().createCriteria(Job.class)
                 .add(Restrictions.like("intituleJobLdap", ldapId, MatchMode.ANYWHERE))
                 .setMaxResults(1).uniqueResult();
+    }
+
+    public Job findByLdapId(String ldapId, String pays) {
+        List<Job> jobList = findAllByLdapId(ldapId);
+        if (CollectionUtils.isNotEmpty(jobList)) {
+            for (Job job : jobList) {
+                UserGroup userGroup = userGroupService.findById(job.getIdUserGroupe());
+                if (StringUtils.equalsIgnoreCase(userGroup.getPays(), pays)) {
+                    log.info("Job found #" + job.getJobName() + " for ldapId " + ldapId + " and country " + pays);
+                    return job;
+                }
+            }
+        }
+        return null;
+    }
+
+    public Job findByLdapIds(List<Jobs> jobs, String pays) {
+        Job jobUser = null;
+        if (CollectionUtils.isNotEmpty(jobs)) {
+            for (Jobs job : jobs) {
+                jobUser = findByLdapId(job.getCn(), pays);
+                if (findByLdapId(job.getCn(), pays) != null) {
+                    break;
+                }
+            }
+        }
+        return jobUser;
+    }
+
+    public List<Job> findAllByLdapId(String ldapId) {
+        return getSession().createCriteria(Job.class)
+                .add(Restrictions.like("intituleJobLdap", ldapId))
+                .list();
     }
 
     public Job findByRole(Integer role) {
