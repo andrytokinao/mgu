@@ -64,7 +64,8 @@ public class Utils {
     public static final String MAIL_DEPARTURE_PREFIX = "MAIL_DEPARTURE_";
     public static final String MAIL_REGISTRATION_PREFIX = "MAIL_REGISTRATION_";
     public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
-    public static final Integer OFFICE_VIRTUAL = Config.getEnvAsInteger("bureau.virtuelle", 25);
+    public static final Integer OFFICE_VIRTUAL = Config.getEnvAsInteger("bureau.virtuelle", 26);
+    public static final String UNDEFINED_WORK = "NON_DEFINI";
 
     /**
      * Helper classes cannot be instanciated.

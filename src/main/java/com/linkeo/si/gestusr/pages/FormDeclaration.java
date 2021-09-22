@@ -466,11 +466,17 @@ public class FormDeclaration {
                         declarationDataBean.setZone(selectedZone.getIdZone().toString());
                     }
                 }
-                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
-                if (CollectionUtils.isNotEmpty(jobsForUser) && jobsForUser.get(0) != null) {
-                    Jobs jobUser = jobsForUser.get(0);
-                    selectedJob = jobService.findByLdapId(jobUser.getCn());
+
+                CrmUtilisateur crmUser = crmDao.findByUidUtilisateur(user.getUid());
+                String paysUser = null;
+                if (crmUser != null) {
+                    paysUser = crmUser.getPays();
+                } else {
+                    paysUser = declarationDataBean.getPays();
                 }
+
+                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
+                selectedJob = jobService.findByLdapIds(jobsForUser, paysUser);
 
                 Commercial commercialUser = commercialDao.findByUidCommercial(userUID);
                 if (commercialUser != null) {
@@ -535,7 +541,12 @@ public class FormDeclaration {
                     declarationDataBean.setOldJob(selectedJob.getJobName());
                     declarationDataBean.setPays(userGroupService.findById(selectedJob.getIdUserGroupe()).getPays());
                     declarationDataBean.setJob(selectedJob.getJobName());
+                } else {
+                    selectedJob = jobService.findByName(Utils.UNDEFINED_WORK);
+                    allJobs = ListUtils.EMPTY_LIST;
+                    this.zones = ListUtils.EMPTY_LIST;
                 }
+
                 if (userIdZone != null && userIdZone != 5 && userIdZone != 3003) {
                     //Pour la zone autre que Ile de France (version Home ou France), on enlève le job Commercial DOM TOM
                     allJobs.remove(jobService.findByName("DOMTOM"));
