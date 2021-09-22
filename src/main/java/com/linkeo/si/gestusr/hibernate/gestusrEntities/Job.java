@@ -50,6 +50,10 @@ public class Job extends GenericEntity {
     @Column(name = "groups_default_ids")
     private String groupsDefaultIds;
 
+    @Basic
+    @Column(name = "job_member_ldap")
+    private String jobMemberLdap;
+
     public Long getIdJob() {
         return idJob;
     }
@@ -130,5 +134,13 @@ public class Job extends GenericEntity {
 
     public void setGroupsDefaultIds(String groupsDefaultIds) {
         this.groupsDefaultIds = groupsDefaultIds;
+    }
+
+    public String getJobMemberLdap() {
+        return jobMemberLdap;
+    }
+
+    public void setJobMemberLdap(String jobMemberLdap) {
+        this.jobMemberLdap = jobMemberLdap;
     }
 }

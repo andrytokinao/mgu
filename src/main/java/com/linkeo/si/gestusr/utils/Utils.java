@@ -802,9 +802,15 @@ public class Utils {
     public static List<Jobs> ldapFindJob(JobsDao jobsDao, Job job) {
         List<Jobs> jobs = new ArrayList<Jobs>();
         try {
-            String[] jobList = job.getIntituleJobLdap().split(",");
-            for (String jb : jobList) {
-                jobs.add(jobsDao.findByPrimaryKey(jb));
+            // Job principal de l'utilisateur
+            jobs.add(jobsDao.findByPrimaryKey(job.getIntituleJobLdap()));
+
+            // Autre jobs associée au job principal
+            if (StringUtils.isNotBlank(job.getJobMemberLdap())) {
+                String[] jobList = job.getJobMemberLdap().split(",");
+                for (String jb : jobList) {
+                    jobs.add(jobsDao.findByPrimaryKey(jb));
+                }
             }
         } catch (NameNotFoundException ne) {
             logger.warn("Error while calling ldapFindJob with JobsList.enum LdapId: " + job.getIntituleJobLdap());
