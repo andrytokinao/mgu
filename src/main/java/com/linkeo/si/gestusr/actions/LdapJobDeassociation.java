@@ -88,7 +88,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
             if (StringUtils.isNotBlank(jobName)) {
                 job = jobService.findByName(jobName);
                 if (job != null) {
-                    jobs = Utils.ldapFindJob(jobsDao, job);
+                    jobs = Utils.getJobsForUser(ldapTemplate, fullDn.toString());
                     message = "LdapJobDeassociation : " + Utils.ldapRemoveMember(ldapTemplate, jobs, fullDn.toString());
                 }
             }
