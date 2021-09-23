@@ -83,7 +83,7 @@ public class JobService extends GenericDAO<Job> {
         if (CollectionUtils.isNotEmpty(jobList)) {
             for (Job job : jobList) {
                 UserGroup userGroup = userGroupService.findById(job.getIdUserGroupe());
-                if (StringUtils.equalsIgnoreCase(userGroup.getPays(), pays)) {
+                if (userGroup != null && StringUtils.equalsIgnoreCase(userGroup.getPays(), pays)) {
                     log.info("Job found #" + job.getJobName() + " for ldapId " + ldapId + " and country " + pays);
                     return job;
                 }
@@ -97,7 +97,7 @@ public class JobService extends GenericDAO<Job> {
         if (CollectionUtils.isNotEmpty(jobs)) {
             for (Jobs job : jobs) {
                 jobUser = findByLdapId(job.getCn(), pays);
-                if (findByLdapId(job.getCn(), pays) != null) {
+                if (jobUser != null) {
                     break;
                 }
             }

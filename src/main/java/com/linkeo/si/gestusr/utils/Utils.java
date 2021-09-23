@@ -803,13 +803,19 @@ public class Utils {
         List<Jobs> jobs = new ArrayList<Jobs>();
         try {
             // Job principal de l'utilisateur
-            jobs.add(jobsDao.findByPrimaryKey(job.getIntituleJobLdap()));
+            Jobs mainJob = jobsDao.findByPrimaryKey(job.getIntituleJobLdap());
+            if (mainJob != null) {
+                jobs.add(mainJob);
+            }
 
             // Autre jobs associée au job principal
             if (StringUtils.isNotBlank(job.getJobMemberLdap())) {
                 String[] jobList = job.getJobMemberLdap().split(",");
                 for (String jb : jobList) {
-                    jobs.add(jobsDao.findByPrimaryKey(jb));
+                    Jobs otherJob = jobsDao.findByPrimaryKey(jb);
+                    if (otherJob != null) {
+                        jobs.add(otherJob);
+                    }
                 }
             }
         } catch (NameNotFoundException ne) {
