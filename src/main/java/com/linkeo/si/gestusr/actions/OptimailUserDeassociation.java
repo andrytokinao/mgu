@@ -11,8 +11,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanIdBureau;
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanLinkeoEmail;
+import java.util.Date;
+
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 
 @Repository
 public class OptimailUserDeassociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction {
@@ -32,23 +33,23 @@ public class OptimailUserDeassociation extends AbstractAction implements CreateU
         try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             String mailUser = getDataBeanLinkeoEmail(jsonObject);
+            Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+
             if (StringUtils.isNotEmpty(mailUser)) {
                 ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                 String idUser = rpcOptimail.getIdUserByEmail(mailUser);
-                if (idUser.isEmpty()) {
-                    message = "OptimailUserDeassociation : failure: adress: " + mailUser + " does not exist in Optimail";
-                    log.error(getLogMessage());
-                    result = false;
-                    return;
+                if (StringUtils.isNotBlank(idUser)) {
+                    int idBureau = getDataBeanIdBureau(jsonObject);
+                    // Toujours garder l'ancienne groupe dans le cas où t'utilisateur sera assigée au bureau virtuelle
+                    if (idBureau == 0 || idBureau != Utils.OFFICE_VIRTUAL) {
+                        userGroupDao.removeUserFromAllGroups(Integer.parseInt(idUser));
+                    }
+                    message = "OptimailUserDeassociation: Remove mail " + mailUser + " from all Groups";
+                    result = true;
+                } else if (StringUtils.isBlank(idUser) && leavingDate != null) {
+                    message = "OptimailUserDeassociation: Skipping. Warning: The Optimail account does not exist for the email address " + mailUser;
+                    result = true;
                 }
-
-                int idBureau = getDataBeanIdBureau(jsonObject);
-                // Toujours garder l'ancienne groupe dans le cas où t'utilisateur sera assigée au bureau virtuelle
-                if (idBureau == 0 || idBureau != Utils.OFFICE_VIRTUAL) {
-                    userGroupDao.removeUserFromAllGroups(Integer.parseInt(idUser));
-                }
-                message = "OptimailUserDeassociation: Remove mail " + mailUser + " from all Groups";
-                result = true;
             }
 
         } catch (Exception e) {
