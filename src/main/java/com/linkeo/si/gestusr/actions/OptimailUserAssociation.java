@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.EmailGroups;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.hibernate.optimail.dao.GroupsDao;
 import com.linkeo.si.gestusr.hibernate.optimail.dao.UserGroupDao;
 import com.linkeo.si.gestusr.hibernate.optimail.entities.UserGroup;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
@@ -38,6 +39,9 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
     @Autowired
     private UserGroupDao userGroupDao;
 
+    @Autowired
+    private GroupsDao groupsDao;
+
     @Override
     public void execute() {
         log.info("begin execution action OptimailUserAssociation");
@@ -46,17 +50,21 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
             String mailUser = getDataBeanLinkeoEmail(jsonObject);
             int idBureau = getDataBeanIdBureau(jsonObject);
             int idZone = getDataBeanZone(jsonObject);
+            Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+
             String jobName = getDataBeanJob(jsonObject);
             if (StringUtils.isNotEmpty(mailUser) && StringUtils.isNotEmpty(jobName)) {
                 ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                String idUser = rpcOptimail.getIdUserByEmail(mailUser);
+                String strIdUser = rpcOptimail.getIdUserByEmail(mailUser);
                 Job jobUser = jobService.findByName(jobName);
-                if (idUser.isEmpty()) {
-                    message = "OptimailUserAssociation : failure: adress: " + mailUser + " does not exist in Optimail";
-                    log.error(getLogMessage());
-                    result = false;
-                    return;
+                StringBuilder groupUser = new StringBuilder();
+                int idUser = 0;
+
+                try {
+                    idUser = Integer.parseInt(strIdUser);
+                } catch (Exception ignored) {
                 }
+
                 if (jobUser == null) {
                     message = "OptimailUserAssociation : failure: jobName: " + jobName + " unknown jobName";
                     log.error(getLogMessage());
@@ -64,42 +72,69 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                     return;
                 }
 
-                Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
-                if (leavingDate != null) {
-                    UserGroup userGroup = new UserGroup(Integer.parseInt(idUser), Utils.GROUPS_DEPART_OPTIMAIL);
-                    userGroupDao.save(userGroup);
-                } else {
-                    userGroupDao.saveUserGroups(Integer.parseInt(idUser), jobUser.getGroupsDefaultIds());
-                    if (idBureau > 0) {
-                        // groupe pour le bureau
-                        EmailGroups emailGroupsBureau = emailGroupsService.findByBureau(idBureau);
-                        if (emailGroupsBureau != null) {
-                            userGroupDao.saveUserGroups(Integer.parseInt(idUser), emailGroupsBureau.getEmailGroupsIds());
+                if (idUser > 0) {
+                    if (leavingDate != null) {
+                        UserGroup userGroup = new UserGroup(idUser, Utils.GROUPS_DEPART_OPTIMAIL);
+                        userGroupDao.save(userGroup);
+                        groupUser.append(Utils.GROUPS_DEPART_OPTIMAIL);
+                    } else {
+                        if (StringUtils.isNotBlank(jobUser.getGroupsDefaultIds())) {
+                            userGroupDao.saveUserGroups(idUser, jobUser.getGroupsDefaultIds());
+                            groupUser.append(jobUser.getGroupsDefaultIds());
+                            groupUser.append(",");
                         }
 
-                        // groupe spécifique pour le job et bureau
-                        EmailGroups emailGroupsJobBureau = emailGroupsService.findByJobAndBureau(jobUser.getIdJob(), idBureau);
-                        if (emailGroupsJobBureau != null) {
-                            userGroupDao.saveUserGroups(Integer.parseInt(idUser), emailGroupsJobBureau.getEmailGroupsIds());
+                        if (idBureau > 0) {
+                            // groupe pour le bureau
+                            EmailGroups emailGroupsBureau = emailGroupsService.findByBureau(idBureau);
+                            if (emailGroupsBureau != null) {
+                                if (StringUtils.isNotBlank(emailGroupsBureau.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsBureau.getEmailGroupsIds());
+                                    groupUser.append(emailGroupsBureau.getEmailGroupsIds());
+                                    groupUser.append(",");
+                                }
+                            }
+
+                            // groupe spécifique pour le job et bureau
+                            EmailGroups emailGroupsJobBureau = emailGroupsService.findByJobAndBureau(jobUser.getIdJob(), idBureau);
+                            if (emailGroupsJobBureau != null) {
+                                if (StringUtils.isNotBlank(emailGroupsJobBureau.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsJobBureau.getEmailGroupsIds());
+                                    groupUser.append(emailGroupsJobBureau.getEmailGroupsIds());
+                                    groupUser.append(",");
+                                }
+                            }
+                        }
+
+                        if (idZone > 0 && idBureau == 0) {
+                            // Dans le cas où il n'y a pas de bureau dans la zone
+                            EmailGroups emailGroupsZone = emailGroupsService.findByZone(idZone);
+                            if (emailGroupsZone != null) {
+                                if (StringUtils.isNotBlank(emailGroupsZone.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsZone.getEmailGroupsIds());
+                                    groupUser.append(emailGroupsZone.getEmailGroupsIds());
+                                    groupUser.append(",");
+                                }
+                            }
+
+                            // groupe spécifique pour le job et zone
+                            EmailGroups emailGroupsJobZone = emailGroupsService.findByJobAndZone(jobUser.getIdJob(), idZone);
+                            if (emailGroupsJobZone != null) {
+                                if (StringUtils.isNotBlank(emailGroupsJobZone.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsJobZone.getEmailGroupsIds());
+                                    groupUser.append(emailGroupsJobZone.getEmailGroupsIds());
+                                    groupUser.append(",");
+                                }
+                            }
                         }
                     }
-
-                    if (idZone > 0 && idBureau == 0) {
-                        // Dans le cas où il n'y a pas de bureau dans la zone
-                        EmailGroups emailGroupsZone = emailGroupsService.findByZone(idZone);
-                        if (emailGroupsZone != null) {
-                            userGroupDao.saveUserGroups(Integer.parseInt(idUser), emailGroupsZone.getEmailGroupsIds());
-                        }
-
-                        // groupe spécifique pour le job et zone
-                        EmailGroups emailGroupsJobZone = emailGroupsService.findByJobAndZone(jobUser.getIdJob(), idZone);
-                        if (emailGroupsJobZone != null) {
-                            userGroupDao.saveUserGroups(Integer.parseInt(idUser), emailGroupsJobZone.getEmailGroupsIds());
-                        }
-                    }
+                    String groupListString = groupsDao.getStringByIds(groupUser.toString());
+                    message = "OptimailUserAssociation: Add mail " + mailUser + " to Optimail groups " + groupListString;
+                    result = true;
+                } else if (idUser == 0 && leavingDate != null) {
+                    message = "OptimailUserAssociation: Skipping. Warning: The Optimail account does not exist for the email address " + mailUser;
+                    result = true;
                 }
-                message = "OptimailUserAssociation: Add mail " + mailUser + " to Optimail groups";
-                result = true;
             }
         } catch (Exception e) {
             message = "Error when executing " + this.getClass().getSimpleName() + ": " + e.getMessage();

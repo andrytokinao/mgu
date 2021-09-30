@@ -68,7 +68,7 @@
                                         <t:actionlink t:id="editToValidateDeclaration" context="declaration.id"><img
                                                 src="${context:images/edit-validate.png}" width="20" height="20"
                                                 title="${message:proceed_to_validation}"/></t:actionlink>
-
+                                        &nbsp;
                                         <t:actionlink t:id="removeDeclaration" context="declaration.id"
                                                       t:mixins="Confirm"
                                                       t:message="${message:delete_declaration}"><img
