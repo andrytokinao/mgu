@@ -37,16 +37,23 @@ public class OptimailUserDeassociation extends AbstractAction implements CreateU
 
             if (StringUtils.isNotEmpty(mailUser)) {
                 ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                String idUser = rpcOptimail.getIdUserByEmail(mailUser);
-                if (StringUtils.isNotBlank(idUser)) {
+                String strIdUser = rpcOptimail.getIdUserByEmail(mailUser);
+                int idUser = 0;
+
+                try {
+                    idUser = Integer.parseInt(strIdUser);
+                } catch (Exception ignored) {
+                }
+
+                if (idUser > 0) {
                     int idBureau = getDataBeanIdBureau(jsonObject);
                     // Toujours garder l'ancienne groupe dans le cas où t'utilisateur sera assigée au bureau virtuelle
                     if (idBureau == 0 || idBureau != Utils.OFFICE_VIRTUAL) {
-                        userGroupDao.removeUserFromAllGroups(Integer.parseInt(idUser));
+                        userGroupDao.removeUserFromAllGroups(idUser);
                     }
                     message = "OptimailUserDeassociation: Remove mail " + mailUser + " from all Groups";
                     result = true;
-                } else if (StringUtils.isBlank(idUser) && leavingDate != null) {
+                } else if (idUser == 0 && leavingDate != null) {
                     message = "OptimailUserDeassociation: Skipping. Warning: The Optimail account does not exist for the email address " + mailUser;
                     result = true;
                 }
