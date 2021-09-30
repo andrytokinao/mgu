@@ -78,8 +78,8 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                         userGroupDao.save(userGroup);
                         groupUser.append(Utils.GROUPS_DEPART_OPTIMAIL);
                     } else {
-                        userGroupDao.saveUserGroups(idUser, jobUser.getGroupsDefaultIds());
                         if (StringUtils.isNotBlank(jobUser.getGroupsDefaultIds())) {
+                            userGroupDao.saveUserGroups(idUser, jobUser.getGroupsDefaultIds());
                             groupUser.append(jobUser.getGroupsDefaultIds());
                             groupUser.append(",");
                         }
@@ -88,8 +88,8 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                             // groupe pour le bureau
                             EmailGroups emailGroupsBureau = emailGroupsService.findByBureau(idBureau);
                             if (emailGroupsBureau != null) {
-                                userGroupDao.saveUserGroups(idUser, emailGroupsBureau.getEmailGroupsIds());
                                 if (StringUtils.isNotBlank(emailGroupsBureau.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsBureau.getEmailGroupsIds());
                                     groupUser.append(emailGroupsBureau.getEmailGroupsIds());
                                     groupUser.append(",");
                                 }
@@ -98,8 +98,8 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                             // groupe spécifique pour le job et bureau
                             EmailGroups emailGroupsJobBureau = emailGroupsService.findByJobAndBureau(jobUser.getIdJob(), idBureau);
                             if (emailGroupsJobBureau != null) {
-                                userGroupDao.saveUserGroups(idUser, emailGroupsJobBureau.getEmailGroupsIds());
                                 if (StringUtils.isNotBlank(emailGroupsJobBureau.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsJobBureau.getEmailGroupsIds());
                                     groupUser.append(emailGroupsJobBureau.getEmailGroupsIds());
                                     groupUser.append(",");
                                 }
@@ -110,8 +110,8 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                             // Dans le cas où il n'y a pas de bureau dans la zone
                             EmailGroups emailGroupsZone = emailGroupsService.findByZone(idZone);
                             if (emailGroupsZone != null) {
-                                userGroupDao.saveUserGroups(idUser, emailGroupsZone.getEmailGroupsIds());
                                 if (StringUtils.isNotBlank(emailGroupsZone.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsZone.getEmailGroupsIds());
                                     groupUser.append(emailGroupsZone.getEmailGroupsIds());
                                     groupUser.append(",");
                                 }
@@ -120,8 +120,8 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                             // groupe spécifique pour le job et zone
                             EmailGroups emailGroupsJobZone = emailGroupsService.findByJobAndZone(jobUser.getIdJob(), idZone);
                             if (emailGroupsJobZone != null) {
-                                userGroupDao.saveUserGroups(idUser, emailGroupsJobZone.getEmailGroupsIds());
                                 if (StringUtils.isNotBlank(emailGroupsJobZone.getEmailGroupsIds())) {
+                                    userGroupDao.saveUserGroups(idUser, emailGroupsJobZone.getEmailGroupsIds());
                                     groupUser.append(emailGroupsJobZone.getEmailGroupsIds());
                                     groupUser.append(",");
                                 }
