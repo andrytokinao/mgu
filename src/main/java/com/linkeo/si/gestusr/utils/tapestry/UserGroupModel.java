@@ -16,7 +16,6 @@ public class UserGroupModel extends AbstractSelectModel {
 
     public UserGroupModel(List<UserGroup> UserGroup) {
         this.userGroups = UserGroup;
-        Collections.sort(userGroups, new BeanComparator("nom"));
     }
 
     @Override

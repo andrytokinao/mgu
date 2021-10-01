@@ -208,6 +208,7 @@ public class FormDeclaration {
         departements = new ArrayList<>(0);
         selectedDepartement = new ArrayList<>(0);
         allUserGroup = getUserGroup();
+        this.zones = new ArrayList<>();
 
         if (!updateFlag) {
             logger.debug("New declaration");
@@ -318,6 +319,14 @@ public class FormDeclaration {
                 findCDSandCDZforZone(selectedZone);
             } else {
                 declarationDataBean = new DeclarationDataBean();
+
+                // Ajouter une valeur par défaut select
+                if (CollectionUtils.isNotEmpty(allUserGroup) && allUserGroup.get(0) != null) {
+                    allJobs = jobService.findJobByUserGroup(allUserGroup.get(0));
+                    this.zones = zoneDao.findByOrganisationsIds(allUserGroup.get(0).getOrganisationIds());
+                    setPays(allUserGroup.get(0).getPays());
+                }
+
                 if (userIdZone != null) {
                     selectedZone = zoneDao.findById(userIdZone);
                 }
@@ -369,8 +378,7 @@ public class FormDeclaration {
 		            }
 	            }
 
-	            this.zones = new ArrayList<>();
-                if (selectedZone != null) {
+	            if (selectedZone != null) {
                     Organisation userOrga = organisationDao.findById(selectedZone.getOrgznisationId());
                     for (Zone zone : zones) {
                         if (zone.getOrgznisationId().equals(userOrga.getIdOrganisation()) ||

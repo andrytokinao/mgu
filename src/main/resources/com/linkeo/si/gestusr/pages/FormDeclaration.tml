@@ -122,7 +122,7 @@
                             <td>
                                 <select t:type="select" t:id="selectedUserGroup" t:model="userGroupModel"
                                         t:value="selectedUserGroup" t:encoder="userGroupEncoder"
-                                        t:blankOption="always"
+                                        t:blankOption="NEVER"
                                         t:zone="zoneJob"
                                         t:blankLabel="${message:group_to_select}" t:validate="required"
                                         t:disabled="${!editFlag}"/>
@@ -138,7 +138,7 @@
                                     <t:zone t:id="zoneJob" t:update="show">
                                         <select t:type="select" t:id="selectedJob" t:model="jobsModel"
                                                 t:value="selectedJob" t:encoder="jobsEncoder"
-                                                t:blankOption="always"
+                                                t:blankOption="NEVER"
                                                 t:zone="zoneCDZ"
                                                 t:blankLabel="${message:job_to_select}" t:validate="required"
                                                 t:disabled="${!editFlag}"/>
