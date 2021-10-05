@@ -52,7 +52,7 @@ public class GroupsDao extends GenericDAO<Groups> {
                     groupList.append(", ");
                 }
             }
-            groupList.setLength(Math.max(groupList.length() - 1, 0));
+            groupList.setLength(Math.max(groupList.length() - 2, 0));
         }
         return groupList.toString();
     }

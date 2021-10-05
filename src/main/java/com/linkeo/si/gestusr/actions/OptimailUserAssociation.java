@@ -77,6 +77,7 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                         UserGroup userGroup = new UserGroup(idUser, Utils.GROUPS_DEPART_OPTIMAIL);
                         userGroupDao.save(userGroup);
                         groupUser.append(Utils.GROUPS_DEPART_OPTIMAIL);
+                        groupUser.append(",");
                     } else {
                         if (StringUtils.isNotBlank(jobUser.getGroupsDefaultIds())) {
                             userGroupDao.saveUserGroups(idUser, jobUser.getGroupsDefaultIds());
