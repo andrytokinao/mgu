@@ -26,6 +26,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
+import org.apache.tapestry5.FieldValidator;
 import org.apache.tapestry5.SelectModel;
 import org.apache.tapestry5.ValueEncoder;
 import org.apache.tapestry5.annotations.Component;
@@ -37,6 +38,7 @@ import org.apache.tapestry5.corelib.components.Form;
 import org.apache.tapestry5.corelib.components.Select;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
+import org.apache.tapestry5.services.FieldValidatorSource;
 import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
 import org.springframework.ldap.core.LdapTemplate;
 
@@ -193,6 +195,11 @@ public class FormDeclaration {
     @Inject
     Messages messages;
 
+    @Inject
+    private FieldValidatorSource fieldValidatorSource;
+
+    private String validationType;
+
 	public static final List<String> OBSOLETE_ZONES = Arrays.asList(Zones.LinkeoCommerceZone2.toString(), Zones.LinkeoCommerceZoneTT.toString(),
 			Zones.IdepAgenceLyon.toString(), Zones.IdepAgenceParis1.toString(), Zones.IdepAgenceParis2.toString(),
             Zones.LinkeoCommercePME.toString(), Zones.StrategieCommunicationMB.toString(), Zones.LinkeoCommerceGC.toString());
@@ -202,6 +209,7 @@ public class FormDeclaration {
             logger.debug("editFlag not set yet => setting value to " + updateFlag);
             editFlag = updateFlag;
         }
+        setValidationType(Utils.NO_VALIDATION_REQUIRED);
         isDepart = departFlag;
         logger.debug("editFlag:" + editFlag + ", updateFlag:" + updateFlag);
         allJobs = new ArrayList<>(0);
@@ -647,6 +655,11 @@ public class FormDeclaration {
             this.selectedZone = selectedZone;
             allCDS = commercialDao.findCDSForZone(selectedZone.getIdZone());
             bureaux = bureauDao.findByProperty("zone", selectedZone.getIdZone());
+            if (CollectionUtils.isNotEmpty(bureaux)) {
+                setValidationType(Utils.VALIDATION_REQUIRED);
+            } else {
+                setValidationType(Utils.NO_VALIDATION_REQUIRED);
+            }
             List<CrmMappingDptZone> crmMappingDptZones = crmMappingDptZoneDao.findByProperty("zone", selectedZone.getIdZone());
             departements = departementDao.findByIds(crmMappingDptZones);
             final List<Commercial> cdzForZone = commercialDao.findCDZForZone(selectedZone.getIdZone());
@@ -691,7 +704,12 @@ public class FormDeclaration {
         }
     }
 
-
+    public FieldValidator getValidator() {
+        if (StringUtils.isBlank(getValidationType())) {
+            setValidationType(Utils.NO_VALIDATION_REQUIRED);
+        }
+        return fieldValidatorSource.createValidator(selectedBureauComponent, getValidationType(), null);
+    }
 
     public void setDonneesDeclaration(String donneesDeclaration) {
         this.donneesDeclaration = donneesDeclaration;
@@ -941,6 +959,14 @@ public class FormDeclaration {
             }
         }
         return userGroups;
+    }
+
+    public String getValidationType() {
+        return validationType;
+    }
+
+    public void setValidationType(String validationType) {
+        this.validationType = validationType;
     }
 }
 

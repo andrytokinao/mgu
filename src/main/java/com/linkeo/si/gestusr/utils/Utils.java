@@ -66,6 +66,8 @@ public class Utils {
     public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
     public static final Integer OFFICE_VIRTUAL = Config.getEnvAsInteger("bureau.virtuelle", 26);
     public static final String UNDEFINED_WORK = "NON_DEFINI";
+    public static final String VALIDATION_REQUIRED = "required";
+    public static final String NO_VALIDATION_REQUIRED = "none";
 
     /**
      * Helper classes cannot be instanciated.

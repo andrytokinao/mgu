@@ -11,6 +11,12 @@
         DIV.t-palette SELECT {
             width: 240px!important;
         }
+
+        label.required:after {
+            content: ' *';
+            color: red;
+        }
+
     </style>
     <div class="tableEspaceCellule">
         <table style="min-width: 60%;">
@@ -32,7 +38,7 @@
 
                         <tr>
                             <td>
-                                <t:label for="lastName">${message:lastName_user} *</t:label>
+                                <t:label for="lastName" class="required">${message:lastName_user}</t:label>
                             </td>
                             <td>
                                 <t:textfield t:id="lastName" t:value="declarationDataBean.lastname" size="50"
@@ -41,7 +47,7 @@
                         </tr>
                         <tr>
                             <td>
-                                <t:label for="firstNameField">${message:firsName_user} *</t:label>
+                                <t:label for="firstNameField" class="required">${message:firsName_user}</t:label>
                             </td>
                             <td>
                                 <t:textfield t:id="firstNameField" t:value="declarationDataBean.firstName" size="50"
@@ -50,7 +56,7 @@
                         </tr>
                         <tr>
                             <td>
-                                <t:label for="adress">${message:adr_user} *</t:label>
+                                <t:label for="adress" class="required">${message:adr_user}</t:label>
                             </td>
                             <td>
                                 <t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50"
@@ -68,7 +74,7 @@
                         </tr>
                         <tr>
                             <td>
-                                <t:label for="city">${message:city} *</t:label>
+                                <t:label for="city" class="required">${message:city}</t:label>
                             </td>
                             <td>
                                 <t:textfield t:id="city" t:value="declarationDataBean.city" size="50"
@@ -78,7 +84,7 @@
                         <t:if test="!updateFlag">
                             <tr>
                                 <td>
-                                    <t:label for="personalTel">${message:personal_tel} *</t:label>
+                                    <t:label for="personalTel" class="required">${message:personal_tel}</t:label>
                                 </td>
                                 <td>
                                     <t:textfield t:id="personalTel" t:value="declarationDataBean.personalTel" size="40"
@@ -89,7 +95,7 @@
                         <t:if test="!updateFlag">
                             <tr>
                                 <td>
-                                    <t:label for="mail">${message:personal_mail} *</t:label>
+                                    <t:label for="mail" class="required">${message:personal_mail}</t:label>
                                 </td>
                                 <td>
                                     <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
@@ -99,7 +105,7 @@
                             </tr>
                             <tr>
                                 <td>
-                                    <t:label for="datebeginLinkeo">${message:date_entree_linkeo} *</t:label>
+                                    <t:label for="datebeginLinkeo" class="required">${message:date_entree_linkeo}</t:label>
                                 </td>
                                 <td>
                                     <t:datefield t:id="datebeginLinkeo" t:value="declarationDataBean.dateBeginLinkeo"
@@ -117,7 +123,7 @@
                     <table>
                         <tr>
                             <td>
-                                <t:label for="selectedUserGroup">${message:user_group} *</t:label>
+                                <t:label for="selectedUserGroup" class="required">${message:user_group}</t:label>
                             </td>
                             <td>
                                 <select t:type="select" t:id="selectedUserGroup" t:model="userGroupModel"
@@ -132,7 +138,7 @@
                         <t:if test="jobFound">
                             <tr>
                                 <td>
-                                    <t:label for="selectedJob">${message:poste_occupe} *</t:label>
+                                    <t:label for="selectedJob" class="required">${message:poste_occupe}</t:label>
                                 </td>
                                 <td>
                                     <t:zone t:id="zoneJob" t:update="show">
@@ -148,7 +154,7 @@
                             <t:if test="zoneFound">
                                 <tr>
                                     <td>
-                                        <t:label for="selectedZone">${message:zone} *</t:label>
+                                        <t:label for="selectedZone" class="required">${message:zone}</t:label>
                                     </td>
                                     <td>
                                         <!--t:if test="!updateFlag" -->
@@ -198,7 +204,7 @@
                             <tr>
                                 <td>
                                     <t:zone t:id="zoneLabelBureau" t:update="show">
-                                        <t:label for="selectedBureau">${message:bureau}</t:label>
+                                        <t:label for="selectedBureau" class="${validationType}">${message:bureau}</t:label>
                                     </t:zone>
                                 </td>
                                 <td>
@@ -220,7 +226,8 @@
                                                         t:value="selectedBureau" t:encoder="bureauEncoder"
                                                         t:blankOption="always"
                                                         t:blankLabel="${message:office_to_select}"
-                                                        t:disabled="${!editFlag}"/>
+                                                        t:disabled="${!editFlag}"
+                                                        validate="prop:validator" />
                                             </p:else>
                                         </t:if>
                                     </t:zone>
