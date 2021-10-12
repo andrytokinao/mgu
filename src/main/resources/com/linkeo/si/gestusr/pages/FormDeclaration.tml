@@ -56,20 +56,20 @@
                         </tr>
                         <tr>
                             <td>
-                                <t:label for="adress" class="required">${message:adr_user}</t:label>
+                                <t:label for="adress">${message:adr_user}</t:label>
                             </td>
                             <td>
                                 <t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50"
-                                            validate="required" disabled="${!editFlag}"/>
+                                            disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
                             <td>
-                                <t:label for="zip">${message:zip} *</t:label>
+                                <t:label for="zip">${message:zip}</t:label>
                             </td>
                             <td>
                                 <t:textfield t:id="zip" t:value="declarationDataBean.zip" size="50"
-                                             validate="required" disabled="${!editFlag}"/>
+                                             disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <tr>
@@ -84,11 +84,11 @@
                         <t:if test="!updateFlag">
                             <tr>
                                 <td>
-                                    <t:label for="personalTel" class="required">${message:personal_tel}</t:label>
+                                    <t:label for="personalTel">${message:personal_tel}</t:label>
                                 </td>
                                 <td>
                                     <t:textfield t:id="personalTel" t:value="declarationDataBean.personalTel" size="40"
-                                                 validate="required" disabled="${!editFlag}"/>
+                                                 disabled="${!editFlag}"/>
                                 </td>
                             </tr>
                         </t:if>
