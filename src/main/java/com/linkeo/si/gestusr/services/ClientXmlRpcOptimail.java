@@ -178,50 +178,6 @@ public class ClientXmlRpcOptimail implements LinkeoServiceClient {
         return null;
     }
 
-    public String optimailUpdateUserForDepart(String email, String emailRedirect, String autoResponse) {
-        if (StringUtils.isEmpty(email))
-            return "Email vide pour l'appel optimailUpdateUserForDepart ";
-        String idUser = getIdUserByEmail(email);
-        if (idUser == null) {
-            return "Le compte Optimail n'existe pas pour l'adresse " + email;
-        }
-        Vector params = new Vector();
-        Hashtable mapping = new Hashtable();
-        Object result = null;
-        try {
-            mapping.clear();
-            params.removeAllElements();
-            params.addElement(SERVER_LOGIN);
-            params.addElement(SERVER_PASSWORD);
-            params.addElement("modify_optimail_user");
-
-            mapping.put("password", "exit-" + Utils.generatePassword());
-            mapping.put("onvacation", "1");
-            mapping.put("vacation_text", autoResponse);
-            params.addElement(idUser);
-            params.addElement(mapping);
-            result = client.execute(DEFAULT_METHOD_NAME, params);
-
-            if (result == null || result instanceof String) {
-                return (result == null ? "Erreur lors de la modification du compte Optimail" : result.toString());
-            }
-
-            //TODO
-            //Redirection, emailRedirect peut etre null
-            if (emailRedirect != null) {
-                log.debug("successfully doing nothing for emailRedirect=" + emailRedirect);
-            }
-            //Retirer des groupes
-            //Mettre dans groupe DEPART
-        } catch (Exception exc) {
-            if (result != null)
-                log.debug("result : " + result);
-            return exc.getMessage();
-        }
-
-        return null;
-    }
-
     public String getIdUserByEmail(String email) {
         return getIdUserByEmail(email, "id_user");
     }

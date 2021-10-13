@@ -17,6 +17,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
+import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
@@ -68,6 +69,10 @@ public class Utils {
     public static final String UNDEFINED_WORK = "NON_DEFINI";
     public static final String VALIDATION_REQUIRED = "required";
     public static final String NO_VALIDATION_REQUIRED = "none";
+    public static final String PWD_DEPARTURE_PREFIX = "Exit";
+    public static final String MAIL_VACATION_WITH_RSP_PREFIX = "MAIL_VACATION_WITH_RSP_";
+    public static final String MAIL_VACATION_WITHOUT_RSP_PREFIX = "MAIL_VACATION_WITHOUT_RSP_";
+    public static final String PHONE_NUMBER_LINKEO = Config.getEnv("phone.linkeo", "09.72.67.01.67");
 
     /**
      * Helper classes cannot be instanciated.
@@ -567,6 +572,22 @@ public class Utils {
         return messageDeclarationsValidation;
     }
 
+    public static String generateMessageVacationForUser(String firstName, String lastName, People responsableUser, String langueCommunication) {
+        String msgBody = "";
+        if (StringUtils.isNotEmpty(langueCommunication)) {
+            msgBody = String.format(MailTemplate.valueOf(MAIL_VACATION_WITHOUT_RSP_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName);
+            if (responsableUser != null && responsableUser.isActive()) {
+                String phoneNumberResp = responsableUser.getTelephoneNumber();
+                if (StringUtils.isBlank(phoneNumberResp) || StringUtils.equalsIgnoreCase(phoneNumberResp, "null")) {
+                    phoneNumberResp = PHONE_NUMBER_LINKEO;
+                }
+                msgBody = String.format(MailTemplate.valueOf(MAIL_VACATION_WITH_RSP_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, responsableUser.getFirstName(),
+                        responsableUser.getLastName(), phoneNumberResp, responsableUser.getEmail());
+            }
+        }
+        return msgBody;
+    }
+
     public static String createTicketArrivee(JiraClientConnector jiraClientConnector, Declaration declaration, Zone zone, Bureau bureau, Organisation organisation, ActionService actionService) {
         Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
         DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
@@ -891,5 +912,15 @@ public class Utils {
         }
         // default fr
         return "FR";
+    }
+
+    public static String generatePasswordFromDeparture() {
+        StringBuilder pwdBuilder = new StringBuilder();
+        pwdBuilder.append(PWD_DEPARTURE_PREFIX);
+        pwdBuilder.append("-");
+        pwdBuilder.append(DateUtils.formatDate(new Date(), "yyyyMMdd"));
+        pwdBuilder.append("-");
+        pwdBuilder.append(generatePassword());
+        return pwdBuilder.toString();
     }
 }

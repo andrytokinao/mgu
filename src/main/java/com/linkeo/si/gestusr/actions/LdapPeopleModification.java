@@ -103,6 +103,7 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
             if (leavingDate != null) {
                 userToUpdate.setIsInactive(true);
+                userToUpdate.setUserpassword(Utils.generatePasswordFromDeparture());
             }
 
             int idZone = getDataBeanZone(jsonObject);

@@ -2,7 +2,10 @@ package com.linkeo.si.gestusr.actions;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.optimail.dao.UserDao;
+import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -14,7 +17,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanUidResponsableOrRemplacant;
+import java.util.Date;
+
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 
 /**
  * Created by wfarhat on 15/06/2015.
@@ -23,7 +28,7 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanUidRespon
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
 
     public String[] getParams() {
         return params;
@@ -34,6 +39,12 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
 
     @Autowired
     private PeopleDao peopleDao;
+
+    @Autowired
+    private PaysDao paysDao;
+
+    @Autowired
+    private UserDao userDao;
 
     @Override
     public void execute() {
@@ -54,10 +65,11 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     String lastName = people.getLastName();
                     String email = people.getEmail();
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                     String msgReturn = "";
-                    if (people.isActive()) {
+                    if (leavingDate == null) {
                         //Modification de données
                         msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
                     } else {
@@ -75,38 +87,36 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                             emailRedirect = "service@linkeo.com";
                         }
                         //Déclaration de départ
-                        StringBuilder builder = new StringBuilder();
-                        builder.append("Bonjour !\n\n");
-                        builder.append(".. et merci pour votre email.\n");
-                        builder.append("Nous vous informons que ");
-                        builder.append(firstName);
-                        builder.append(" ");
-                        builder.append(lastName);
-                        builder.append(" ne fait plus partie de la société Linkeo. ");
-                        builder.append("Afin que votre requête soit traitée dans les meilleurs délais, ");
-                        if (peopleResp != null && peopleResp.isActive()) {
-                            builder.append("nous transférons votre email à son responsable, ");
-                            builder.append(peopleResp.getFirstName());
-                            builder.append(" ");
-                            builder.append(peopleResp.getLastName());
-                            builder.append(". ");
-                            builder.append("Vous pouvez également le contacter quand vous le souhaitez au ");
-                            builder.append(peopleResp.getTelephoneNumber());
-                            builder.append(" ou ");
-                            builder.append(peopleResp.getEmail());
-                            builder.append("\n\n");
+                        String pays = getDataBeanPays(jsonObject);
+                        String langueCommunication = Utils.getLangueCommunicationPays(paysDao, pays);
+                        String messageVacation = Utils.generateMessageVacationForUser(firstName, lastName, peopleResp, langueCommunication);
+                        String strIdUser = rpcOptimail.getIdUserByEmail(email);
+                        long idUser = 0;
+
+                        try {
+                            idUser = Long.parseLong(strIdUser);
+                        } catch (Exception ignored) {
                         }
-                        else {
-                            builder.append("nous transférons votre email au Service Client Linkeo. ");
-                            builder.append("Vous pouvez également les contacter quand vous le souhaitez au 09.72.67.01.67 ou service@linkeo.com\n\n");
+
+                        if (idUser > 0) {
+                            User optimailuser = userDao.findById(idUser);
+                            if (optimailuser != null) {
+                                optimailuser.setVacationText(messageVacation);
+                                optimailuser.setPassword(Utils.generatePasswordFromDeparture());
+                                optimailuser.setOnvacation(1);
+                                userDao.update(optimailuser);
+                            } else {
+                                message = "MailBoxModification: Skipping. Warning: User #" + idUser + " does not exist in optimail";
+                            }
+                        } else {
+                            message = "MailBoxModification: Skipping. Warning: The Optimail account does not exist for the email address " + email;
                         }
-                        builder.append("Très bonne journée à vous,\n");
-                        builder.append("L'équipe Linkeo");
-                        msgReturn = rpcOptimail.optimailUpdateUserForDepart(email, emailRedirect, builder.toString());
                     }
                     if (StringUtils.isNotEmpty(msgReturn)) {
                         message = "MailBoxModification : Skipping. Warning: " + msgReturn;
                         log.info("action : departure => Job: MailBoxModification declaration#" + declaration.getId() + " Success. Mail " + email + " not found => By passing");
+                    } else {
+                        message = "Execute MailBoxModification : success";
                     }
                     result = true;
                 } catch (Exception e) {
