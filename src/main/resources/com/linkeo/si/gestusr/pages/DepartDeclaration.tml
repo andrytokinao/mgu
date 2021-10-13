@@ -80,6 +80,13 @@
                                     <t:FormDeclaration t:id="formDeclaration"/>
                                 </td>
                             </tr>
+                            <tr>
+                                <td style="padding-top: 5em">
+                                    <t:checkbox t:id="mailRedirection"
+                                                style="float: left; margin-right: 10px"/>
+                                    <t:label for="mailRedirection">${message:mail_redirection}</t:label>
+                                </td>
+                            </tr>
                             <tr class="row1">
                                 <td>
                                     <table>

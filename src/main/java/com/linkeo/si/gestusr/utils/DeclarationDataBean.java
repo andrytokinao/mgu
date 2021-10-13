@@ -42,6 +42,7 @@ public class DeclarationDataBean implements Cloneable {
     private String login;
     private String uid;
     private String pays;
+    private Boolean mailRedirection;
 
     public Date getDateLeavingLinkeo() {
         return dateLeavingLinkeo;
@@ -294,6 +295,14 @@ public class DeclarationDataBean implements Cloneable {
                 ", uid='" + uid + '\'' +
                 ", pays='" + pays + '\'' +
                 '}';
+    }
+
+    public Boolean getMailRedirection() {
+        return mailRedirection;
+    }
+
+    public void setMailRedirection(Boolean mailRedirection) {
+        this.mailRedirection = mailRedirection;
     }
 }
 

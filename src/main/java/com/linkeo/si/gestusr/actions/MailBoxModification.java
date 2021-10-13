@@ -5,7 +5,9 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.optimail.dao.UserDao;
+import com.linkeo.si.gestusr.hibernate.optimail.dao.VirtualAliasDao;
 import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
+import com.linkeo.si.gestusr.hibernate.optimail.entities.VirtualAlias;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
@@ -28,7 +30,7 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanMailRedirection};
 
     public String[] getParams() {
         return params;
@@ -45,6 +47,9 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
 
     @Autowired
     private UserDao userDao;
+
+    @Autowired
+    private VirtualAliasDao virtualAliasDao;
 
     @Override
     public void execute() {
@@ -66,9 +71,11 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     String email = people.getEmail();
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                    boolean mailRedirection = getDataMailRedirection(jsonObject);
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
                     String msgReturn = "";
+                    String msgRedirect = "";
                     if (leavingDate == null) {
                         //Modification de données
                         msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
@@ -83,9 +90,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                                 emailRedirect = peopleResp.getEmail();
                             }
                         }
-                        if (StringUtils.isEmpty(emailRedirect)) {
-                            emailRedirect = "service@linkeo.com";
-                        }
+
                         //Déclaration de départ
                         String pays = getDataBeanPays(jsonObject);
                         String langueCommunication = Utils.getLangueCommunicationPays(paysDao, pays);
@@ -105,6 +110,21 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                                 optimailuser.setPassword(Utils.generatePasswordFromDeparture());
                                 optimailuser.setOnvacation(1);
                                 userDao.update(optimailuser);
+
+                                // en cas de redirection du mail de l'utilisateur
+                                if (mailRedirection) {
+                                    if (StringUtils.isNotBlank(emailRedirect)) {
+                                        String strIdUserRedirect = rpcOptimail.getIdUserByEmail(emailRedirect);
+                                        try {
+                                            long idUserRedirect = Long.parseLong(strIdUserRedirect);
+                                            VirtualAlias virtualAlias = new VirtualAlias(email, emailRedirect, idUserRedirect);
+                                            virtualAliasDao.save(virtualAlias);
+                                            msgRedirect = "\\ Mail redirected to his manager " + emailRedirect;
+                                        } catch (Exception ignored) {
+                                            log.error("MailBoxModification: Error when redirecting the user's mails #" + idUser + " => " + strIdUserRedirect);
+                                        }
+                                    }
+                                }
                             } else {
                                 message = "MailBoxModification: Skipping. Warning: User #" + idUser + " does not exist in optimail";
                             }
@@ -116,7 +136,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                         message = "MailBoxModification : Skipping. Warning: " + msgReturn;
                         log.info("action : departure => Job: MailBoxModification declaration#" + declaration.getId() + " Success. Mail " + email + " not found => By passing");
                     } else {
-                        message = "Execute MailBoxModification : success";
+                        message = "Execute MailBoxModification : success " + msgRedirect;
                     }
                     result = true;
                 } catch (Exception e) {

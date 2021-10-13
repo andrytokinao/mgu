@@ -63,6 +63,9 @@ public class DepartDeclaration extends AbstractPage {
     @Property
     private String uidResponsableOrRemplacant;
 
+    @Property
+    private boolean mailRedirection;
+
     @Inject
     protected OrganisationDao organisationDao;
 
@@ -126,6 +129,7 @@ public class DepartDeclaration extends AbstractPage {
             logger.debug("DateLeavingLinkeo set to " + dateDepartLinkeo + " => " + DateUtils.formatDate(dateDepartLinkeo));
             declarationDataBean.setDescription("404");
             declarationDataBean.setPassword(null);
+            declarationDataBean.setMailRedirection(mailRedirection);
             if (uidResponsableOrRemplacant == null) {
                 uidResponsableOrRemplacant = findResponsableUid(currentUser.getUid(), jobService.findByName(declarationDataBean.getJob()));
             }

@@ -113,6 +113,9 @@ public class EditDeclaration extends AbstractPage {
     @Property
     private boolean hasError;
 
+    @Property
+    private boolean mailRedirection;
+
     @Inject
     Messages message;
 
@@ -149,6 +152,7 @@ public class EditDeclaration extends AbstractPage {
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                 DeclarationDataBean declarationDataBean = gson.fromJson(declaration.getDonnees(), DeclarationDataBean.class);
                 dateDepartLinkeo = declarationDataBean.getDateLeavingLinkeo();
+                mailRedirection = declarationDataBean.getMailRedirection() != null ? declarationDataBean.getMailRedirection() : false;
                 uidResponsableOrRemplacant = declarationDataBean.getUidResponsableOrRemplacant();
             } else {
                 throw new IllegalArgumentException("No declaration found for ID " + idDeclaration + ". Unable to proceed !");
