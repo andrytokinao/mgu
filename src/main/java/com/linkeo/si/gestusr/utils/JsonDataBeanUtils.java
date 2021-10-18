@@ -167,7 +167,7 @@ public class JsonDataBeanUtils {
     }
 
     public static boolean getDataMailRedirection(JSONObject jsonObject) {
-        return Boolean.parseBoolean(getDataFieldOrEmpty(jsonObject, declarationDataBeanMailRedirection).trim());
+        return Boolean.parseBoolean(getDataFieldOrDefault(jsonObject, declarationDataBeanMailRedirection, "0").trim());
     }
 
 }
