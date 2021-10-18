@@ -17,17 +17,20 @@ import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.beanutils.BeanComparator;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ComparatorUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.PropertyConduit;
-import org.apache.tapestry5.annotations.Import;
-import org.apache.tapestry5.annotations.InjectPage;
-import org.apache.tapestry5.annotations.Property;
+import org.apache.tapestry5.annotations.*;
 import org.apache.tapestry5.beaneditor.BeanModel;
+import org.apache.tapestry5.corelib.components.Form;
+import org.apache.tapestry5.corelib.components.Submit;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.apache.tapestry5.services.BeanModelSource;
 import org.apache.tapestry5.services.Response;
+import org.apache.tapestry5.services.ajax.AjaxResponseRenderer;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.slf4j.Logger;
@@ -79,6 +82,26 @@ public class Index {
 
     @InjectPage
     private EditDeclaration editDeclaration;
+
+    @Component
+    private Form selectDeclarationForm;
+
+    @Component(id = "selectAllSubmit")
+    private Submit selectAllSubmit;
+
+    @Component(id = "unselectAllSubmit")
+    private Submit unselectAllSubmit;
+
+    @Component(id = "removeAllSelected")
+    private Submit removeAllSelected;
+
+    private HashMap<Long, Boolean> selectedDeclarationMap;
+
+    @InjectComponent
+    private org.apache.tapestry5.corelib.components.Zone gridZone;
+
+    @Inject
+    protected AjaxResponseRenderer ajaxResponseRenderer;
 
     public BeanModel<Declaration> getDeclarationTraitedModel() {
 
@@ -165,7 +188,8 @@ public class Index {
         BeanModel<Declaration> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(Declaration.class, messages);
         gridDataBeanForValidationModel.add(GestusrConstants.userFisrAndLastName, null);
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include(GestusrConstants.declarationUidCreateur,
+        gridDataBeanForValidationModel.add(GestusrConstants.selection, null);
+        gridDataBeanForValidationModel.include(GestusrConstants.selection, GestusrConstants.declarationUidCreateur,
                 GestusrConstants.userFisrAndLastName, GestusrConstants.declarationDateCreation, GestusrConstants.declarationDateTraitement, GestusrConstants.action);
 
         return gridDataBeanForValidationModel;
@@ -324,13 +348,19 @@ public class Index {
         return viewDeclaration(id, true);
     }
 
-    void onActionFromRemoveDeclaration(Long id) {
-        if (id != null) {
-            Declaration declaration = declarationService.findById(id);
-            if (declaration != null) {
-                logger.warn("Deleting " + declaration);
-                declarationService.delete(declaration);
+    @OnEvent(component = "removeAllSelected", value = EventConstants.SELECTED)
+    void removeAllSelectedClicked() {
+        if (!selectedDeclarationMap.isEmpty()) {
+            for (Map.Entry<Long, Boolean> entry : selectedDeclarationMap.entrySet()) {
+                if (entry.getValue() && entry.getKey() != null) {
+                    Declaration declaration = declarationService.findById(entry.getKey());
+                    if (declaration != null) {
+                        logger.warn("Deleting declaration with #id " + declaration.getId());
+                        declarationService.delete(declaration);
+                    }
+                }
             }
+            ajaxResponseRenderer.addRender(gridZone);
         }
     }
 
@@ -363,5 +393,37 @@ public class Index {
                 logger.error("Error with job " + name, e);
             }
         }
+    }
+
+    public boolean isSelectDeclaration() {
+        return declaration != null && !selectedDeclarationMap.isEmpty() && selectedDeclarationMap.get(declaration.getId());
+    }
+
+    public void setSelectDeclaration(boolean select) {
+        selectedDeclarationMap.put(declaration.getId(), select);
+    }
+
+    @OnEvent(component = "unselectAllSubmit", value = EventConstants.SELECTED)
+    void unselectAllSubmitClicked() {
+        selectedDeclarationMap.clear();
+        ajaxResponseRenderer.addRender(gridZone);
+    }
+
+    @OnEvent(component = "selectAllSubmit", value = EventConstants.SELECTED)
+    void selectAllSubmitClicked() {
+        for (Declaration declaration : getListDeclarationForValidation()) {
+            if (declaration != null) {
+                selectedDeclarationMap.put(declaration.getId(), true);
+            }
+        }
+        ajaxResponseRenderer.addRender(gridZone);
+    }
+
+    void onActivate() {
+        selectedDeclarationMap = new HashMap<>();
+    }
+
+    public boolean isDeclarationFound() {
+        return CollectionUtils.isNotEmpty(getListDeclarationForValidation());
     }
 }

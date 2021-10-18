@@ -22,6 +22,7 @@ public interface GestusrConstants {
     String userFisrAndLastName = "userFisrAndLastName";
     String creatorFisrAndLastName = "creatorFisrAndLastName";
     String action = "action";
+    String selection = "selection";
 
     /*
      * Full names package of actions acions
