@@ -350,18 +350,18 @@ public class Index {
 
     @OnEvent(component = "removeAllSelected", value = EventConstants.SELECTED)
     void removeAllSelectedClicked() {
-        if (!selectedDeclarationMap.isEmpty()) {
-            for (Map.Entry<Long, Boolean> entry : selectedDeclarationMap.entrySet()) {
-                if (entry.getValue() && entry.getKey() != null) {
-                    Declaration declaration = declarationService.findById(entry.getKey());
-                    if (declaration != null) {
-                        logger.warn("Deleting declaration with #id " + declaration.getId());
-                        declarationService.delete(declaration);
-                    }
+        if (selectedDeclarationMap.isEmpty())
+            return;
+        for (Map.Entry<Long, Boolean> entry : selectedDeclarationMap.entrySet()) {
+            if (entry.getValue() && entry.getKey() != null) {
+                Declaration declaration = declarationService.findById(entry.getKey());
+                if (declaration != null) {
+                    logger.warn("Deleting declaration with #id " + declaration.getId());
+                    declarationService.delete(declaration);
                 }
             }
-            ajaxResponseRenderer.addRender(gridZone);
         }
+        ajaxResponseRenderer.addRender(gridZone);
     }
 
     private Object viewDeclaration(long id, boolean canEdit) {
@@ -411,6 +411,9 @@ public class Index {
 
     @OnEvent(component = "selectAllSubmit", value = EventConstants.SELECTED)
     void selectAllSubmitClicked() {
+        List<Declaration> listDeclarationForValidation = getListDeclarationForValidation();
+        if (CollectionUtils.isEmpty(listDeclarationForValidation))
+            return;
         for (Declaration declaration : getListDeclarationForValidation()) {
             if (declaration != null) {
                 selectedDeclarationMap.put(declaration.getId(), true);
