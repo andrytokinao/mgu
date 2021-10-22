@@ -15,6 +15,7 @@ import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.tapestry5.annotations.Property;
 import org.apache.tapestry5.beaneditor.BeanModel;
@@ -120,7 +121,8 @@ public abstract class AbstractPage {
         BeanModel<People> gridDataBeanForValidationModel = beanModelSource.createDisplayModel(People.class, messages);
 
         gridDataBeanForValidationModel.add(GestusrConstants.action, null);
-        gridDataBeanForValidationModel.include("UID", "displayName", "email", GestusrConstants.action);
+        gridDataBeanForValidationModel.add(GestusrConstants.declarationDataBeanLogin, null);
+        gridDataBeanForValidationModel.include("UID", "displayName", GestusrConstants.declarationDataBeanLogin, "email", GestusrConstants.action);
         return gridDataBeanForValidationModel;
     }
 
@@ -176,5 +178,11 @@ public abstract class AbstractPage {
 
     public List<People> getFoundUsers() {
         return foundUsers;
+    }
+
+    public String getLogin(String mail) {
+        if (StringUtils.isEmpty(mail))
+            return "";
+        return StringUtils.remove(mail, "@linkeo.com");
     }
 }

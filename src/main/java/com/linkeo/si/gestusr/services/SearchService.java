@@ -4,14 +4,14 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.utils.Utils;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.LdapTemplate;
-import org.springframework.ldap.filter.AndFilter;
-import org.springframework.ldap.filter.EqualsFilter;
-import org.springframework.ldap.filter.LikeFilter;
-import org.springframework.ldap.filter.OrFilter;
+import org.springframework.ldap.filter.*;
 import org.springframework.stereotype.Service;
 
 import javax.naming.Name;
@@ -37,6 +37,8 @@ public class SearchService {
     @Autowired
     private LdapTemplate ldapTemplate;
 
+    private Logger logger = Logger.getLogger(getClass());
+
     public String getSearch() {
         return search;
     }
@@ -55,59 +57,75 @@ public class SearchService {
                 searchResults.add(user);
             else {
                 //La recherche par UID n'a rien donné, on étend la recherche
-                searchResults.addAll(findByOtherCriteria("*" + search + "*"));
-                searchResults.removeAll(Collections.singleton(null));
-                List<People> toRemove = new ArrayList<>();
-                for (People foundUser : searchResults) {
-                    if (!foundUser.isActive()) {
-                        //On retire de la liste les utilisateurs inactifs
-                        toRemove.add(foundUser);
-                    }
+                List<People> peopleList = findByOtherCriteria(search);
+                if (CollectionUtils.isNotEmpty(peopleList)) {
+                    searchResults.addAll(peopleList);
                 }
-                searchResults.removeAll(toRemove);
+                searchResults.removeAll(Collections.singleton(null));
             }
         }
-
-        return new ArrayList<>(searchResults);
+        return searchResults;
     }
 
     private List<People> findByOtherCriteria(String name) {
+        List<People> peopleList = new ArrayList<>();
+        if (StringUtils.isBlank(name)) {
+
+            return ListUtils.EMPTY_LIST;
+        }
+        name = name + "*";
+
+        if (StringUtils.length(name) > 4) {
+            name = "*" + name;
+        }
+
+        OrFilter filter = new OrFilter();
+        AndFilter andFilter = new AndFilter();
 
         AndFilter filter1 = new AndFilter();
         filter1.and(new EqualsFilter("objectclass", "person"));
         filter1.and(new LikeFilter(People.LASTNAME_SCHEMA_ATTRIBUTE, name));
+        filter.or(filter1);
 
         AndFilter filter2 = new AndFilter();
         filter2.and(new EqualsFilter("objectclass", "person"));
         filter2.and(new LikeFilter(People.FIRSTSURNAME_SCHEMA_ATTRIBUTE, name));
+        filter.or(filter2);
 
         AndFilter filter3 = new AndFilter();
         filter3.and(new EqualsFilter("objectclass", "person"));
         filter3.and(new LikeFilter("name", name));
+        filter.or(filter3);
 
         AndFilter filter4 = new AndFilter();
         filter4.and(new EqualsFilter("objectclass", "person"));
         filter4.and(new LikeFilter(People.DISPLAYNAME_SCHEMA_ATTRIBUTE, name));
+        filter.or(filter4);
 
         AndFilter filter5 = new AndFilter();
         filter5.and(new EqualsFilter("objectclass", "uidObject"));
         filter5.and(new LikeFilter("uid", name));
+        filter.or(filter5);
 
         AndFilter filter6 = new AndFilter();
-        filter6.and(new EqualsFilter("objectclass", "lnkExtInfo"));
-        filter6.and(new LikeFilter(People.MAIL, name));
+        if (StringUtils.contains(name, ".")) {
+            filter6.and(new EqualsFilter("objectclass", "lnkExtInfo"));
+            filter6.and(new LikeFilter(People.MAIL, name));
+            filter.or(filter6);
+        }
+        andFilter.and(filter);
 
-        OrFilter filter = new OrFilter();
-        filter.or(filter1);
-        filter.or(filter2);
-        filter.or(filter3);
-        filter.or(filter4);
-        filter.or(filter5);
-        filter.or(filter6);
+        // Ne pas prendre les user inactives
+        andFilter.and(new EqualsFilter("objectclass", "person"));
+        andFilter.and(new NotPresentFilter(People.IS_INACTIVE));
 
-        return ldapTemplate.search("", filter.encode(),
-                new PersonAttributMapper());
-
+        try {
+            peopleList = ldapTemplate.search("", andFilter.encode(),
+                    new PersonAttributMapper());
+        } catch (Exception ignored) {
+            logger.error("Unable to get people from search #" + name, ignored);
+        }
+        return peopleList;
     }
 
     private String getUserJob(People people) {

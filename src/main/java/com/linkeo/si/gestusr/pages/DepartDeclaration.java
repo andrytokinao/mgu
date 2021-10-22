@@ -48,9 +48,6 @@ public class DepartDeclaration extends AbstractPage {
     @Component(id = "updateSubmitType")
     private Submit updateSubmitType;
 
-    @Component(id = "exitSubmitType")
-    private Submit exitSubmitType;
-
     @Component(id = "exitSubmitType2")
     private Submit exitSubmitType2;
 
@@ -211,7 +208,7 @@ public class DepartDeclaration extends AbstractPage {
         return this;
     }
 
-    @OnEvent(component = "exitSubmitType", value = EventConstants.SELECTED)
+    @OnEvent(value = "action", component = "exitSubmitType")
     String exitSubmitTypeClicked() {
         return "Index";
     }

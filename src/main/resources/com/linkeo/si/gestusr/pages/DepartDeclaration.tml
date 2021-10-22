@@ -4,10 +4,23 @@
     <style type="text/css">
         td {
             text-align: left;
+            padding-left: 15px;
         }
 
         tr.row1 td {
             padding-top: 15px;
+        }
+
+        .t-data-grid-pager {
+            text-align: center;
+        }
+
+        table {
+            margin-top: 25px;
+        }
+
+        #searchUser {
+            margin: 0
         }
     </style>
 
@@ -16,21 +29,18 @@
             <div class="section">
                 <form t:id="searchUserForm">
                     <t:errors/>
-                    <table>
+                    <table style="width: 100%">
                         <tr>
-                            <td>
-                                <t:label for="searchUser">${message:search_user} &nbsp;</t:label>
-                            </td>
-                            <td>
-                                <t:textfield t:id="searchUser" t:value="searchText" size="50" t:mixins="autocomplete"/>
-                            </td>
-                            <td style="padding: 2em;">
+                            <td style="text-align: center">
+                                <t:label for="searchUser" style="display: inline">${message:search_user} &nbsp;
+                                </t:label>
+                                <t:textfield t:id="searchUser" t:value="searchText" size="50" t:mixins="autocomplete"/> &nbsp;&nbsp;
                                 <input type="submit" value="${message:button_search}" t:id="searchSubmitType" class="btn-success" style="margin-right: 1em;"/>
                             </td>
                         </tr>
                         <t:if test="userNotFound">
                             <tr>
-                                <td>
+                                <td style="text-align: center; padding: 30px 0">
                                     ${message:user_not_found}
                                 </td>
                             </tr>
@@ -38,16 +48,19 @@
                         <t:if test="multipleUsersFound">
                             <tr>
                                 <td colspan="3">
-                                    <table align="left" t:type="grid" t:id="foundUsersOnSearch"
+                                    <table t:type="grid" t:id="foundUsersOnSearch"
                                            t:source="foundUsers" t:row="people"
-                                           t:model="peopleModel" t:rowsPerPage="10" t:pagerPosition="top"
-                                           t:inplace="true">
+                                           t:useFiltering="true" t:model="peopleModel" t:rowsPerPage="15" t:pagerPosition="bottom" t:inplace="true"
+                                           style="width: 70%">
                                         <p:uidCell>
                                             ${people.uid}
                                         </p:uidCell>
                                         <p:nameCell>
                                             ${people.displayName}
                                         </p:nameCell>
+                                        <p:loginCell>
+                                            ${getLogin(people.email)}
+                                        </p:loginCell>
                                         <p:emailCell>
                                             ${people.email}
                                         </p:emailCell>
@@ -63,9 +76,12 @@
                         </t:if>
                         <t:if test="!userFound">
                             <tr>
-                                <td style="padding: 2em;">
-                                    <input align="center" type="submit" value="${message:button_exit}" class="btn-warning" style="margin-right: 1em;"
-                                           t:id="exitSubmitType"/>
+                                <td colspan="5" style="text-align:center; padding-top: 50px">
+                                    <t:actionlink t:id="exitSubmitType" class="action-link"><img
+                                            src="${context:images/previous_48.png}" alt="Français France"
+                                            title="Français France"/>
+                                        <br/> ${message:button_return}
+                                    </t:actionlink>
                                 </td>
                             </tr>
                         </t:if>
