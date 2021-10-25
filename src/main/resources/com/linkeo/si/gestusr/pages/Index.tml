@@ -60,38 +60,57 @@
                 <div class="tab-content">
                     <t:security.ifuserinrole role="ROLE_CAN_VALIDATE">
                         <div id="tab1" class="tab-pane active">
-                            <div class="eg largfixe">
-                                <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
-                                       t:model="declarationForValidationModel" t:rowsPerPage="20" t:pagerPosition="top"
-                                       t:inplace="true">
-                                    <p:actionCell>
-                                        <t:actionlink t:id="editToValidateDeclaration" context="declaration.id"><img
-                                                src="${context:images/edit-validate.png}" width="20" height="20"
-                                                title="${message:proceed_to_validation}"/></t:actionlink>
-                                        &nbsp;
-                                        <t:actionlink t:id="removeDeclaration" context="declaration.id"
-                                                      t:mixins="Confirm"
-                                                      t:message="${message:delete_declaration}"><img
-                                                src="${context:images/Button-Close-icon.png}" width="20" height="20"
-                                                title="${message:remove_declaration}"/></t:actionlink>
-                                        <br/>
+                            <t:zone t:id="gridZone" id="gridZone" t:update="show">
+                                <div class="eg largfixe">
+                                    <form t:type="form" t:id="selectDeclarationForm" t:zone="^">
+                                        <t:if test="declarationFound">
+                                            <input type="submit" value="${message:button_select_all}"
+                                                   t:id="selectAllSubmit"
+                                                   class="btn btn-secondary btn-small" style="margin-right: 1em;"/>
+                                            <input type="submit" value="${message:button_unselect_all}"
+                                                   t:id="unselectAllSubmit"
+                                                   class="btn btn-secondary btn-small"/>
+                                            <br/><br/>
+                                        </t:if>
+                                        <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
+                                               t:model="declarationForValidationModel" t:rowsPerPage="20"
+                                               t:pagerPosition="top"
+                                               t:inplace="true">
+                                            <p:selectionCell>
+                                                <input t:id="selectDeclaration" t:type="checkbox"
+                                                       value="selectDeclaration"
+                                                       onclick="this.form.fire(Tapestry.FORM_PROCESS_SUBMIT_EVENT);"/>
+                                            </p:selectionCell>
+                                            <p:actionCell>
+                                                <t:actionlink t:id="editToValidateDeclaration" context="declaration.id">
+                                                    <img
+                                                            src="${context:images/edit-validate.png}" width="20"
+                                                            height="20"
+                                                            title="${message:proceed_to_validation}"/></t:actionlink>
+                                                <br/>
 
-                                    </p:actionCell>
+                                            </p:actionCell>
 
-                                    <p:uidCreateurCell>
-                                        <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
-                                    </p:uidCreateurCell>
+                                            <p:uidCreateurCell>
+                                                <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                            </p:uidCreateurCell>
 
-                                    <p:userFisrAndLastNameCell>
-                                        ${getFirstAndLastNameOfUser(declaration.donnees)}
-                                    </p:userFisrAndLastNameCell>
-                                    <p:jiraTicketCell>
-                                        <a href="${getUrlTicket(declaration.jiraTicket)}"
-                                           target="_blank">${declaration.jiraTicket}</a>
-                                    </p:jiraTicketCell>
-
-                                </table>
-                            </div>
+                                            <p:userFisrAndLastNameCell>
+                                                ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                            </p:userFisrAndLastNameCell>
+                                            <p:jiraTicketCell>
+                                                <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                                   target="_blank">${declaration.jiraTicket}</a>
+                                            </p:jiraTicketCell>
+                                        </table>
+                                        <t:if test="declarationFound">
+                                            <br/>
+                                            <input type="submit" value="${message:button_remove}"
+                                                   class="btn btn-danger" t:id="removeAllSelected"/>
+                                        </t:if>
+                                    </form>
+                                </div>
+                            </t:zone>
                         </div>
                     </t:security.ifuserinrole>
 
