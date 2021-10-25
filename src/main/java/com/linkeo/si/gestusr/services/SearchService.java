@@ -48,7 +48,7 @@ public class SearchService {
     }
 
     public List<People> searchPeople(String search) {
-        if (StringUtils.isNotEmpty(search) && !StringUtils.equals(search, this.search)) {
+        if (StringUtils.isNotEmpty(search)) {
             //On refait une recherche si elle est différente de la précédente
             setSearch(search);
             searchResults = new ArrayList<>();
