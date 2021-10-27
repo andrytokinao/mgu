@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.utils;
 
 import com.linkeo.si.utils.date.DateUtils;
+import net.sf.json.JSONNull;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 
@@ -20,7 +21,7 @@ public class JsonDataBeanUtils {
         if (jsonObject == null || !jsonObject.containsKey(fieldName))
             return null;
         Object fieldValue = jsonObject.get(fieldName);
-        if (fieldValue == null)
+        if (fieldValue == null || fieldValue instanceof JSONNull)
             return null;
         if (fieldValue instanceof String) {
             String value = (String) fieldValue;
