@@ -53,7 +53,7 @@ public class OptimailUserDeassociation extends AbstractAction implements CreateU
                     }
                     message = "OptimailUserDeassociation: Remove mail " + mailUser + " from all Groups";
                     result = true;
-                } else if (idUser == 0 && leavingDate != null) {
+                } else if (idUser == 0) {
                     message = "OptimailUserDeassociation: Skipping. Warning: The Optimail account does not exist for the email address " + mailUser;
                     result = true;
                 }

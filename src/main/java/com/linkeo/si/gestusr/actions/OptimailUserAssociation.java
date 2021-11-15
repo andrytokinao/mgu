@@ -132,7 +132,7 @@ public class OptimailUserAssociation extends AbstractAction implements CreateUse
                     String groupListString = groupsDao.getStringByIds(groupUser.toString());
                     message = "OptimailUserAssociation: Add mail " + mailUser + " to Optimail groups " + groupListString;
                     result = true;
-                } else if (idUser == 0 && leavingDate != null) {
+                } else if (idUser == 0) {
                     message = "OptimailUserAssociation: Skipping. Warning: The Optimail account does not exist for the email address " + mailUser;
                     result = true;
                 }
