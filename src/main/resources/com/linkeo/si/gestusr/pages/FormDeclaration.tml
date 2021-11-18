@@ -74,11 +74,11 @@
                         </tr>
                         <tr>
                             <td>
-                                <t:label for="city" class="required">${message:city}</t:label>
+                                <t:label for="city">${message:city}</t:label>
                             </td>
                             <td>
                                 <t:textfield t:id="city" t:value="declarationDataBean.city" size="50"
-                                             validate="required" disabled="${!editFlag}"/>
+                                             disabled="${!editFlag}"/>
                             </td>
                         </tr>
                         <t:if test="!updateFlag">
@@ -99,7 +99,7 @@
                                 </td>
                                 <td>
                                     <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
-                                                 t:validate="email,required"
+                                                 t:validate="email,required,regexp=^[^\s@]+@[^\s@]+\.[^\s@]+$"
                                                  size="40" disabled="${!editFlag}"/>
                                 </td>
                             </tr>
