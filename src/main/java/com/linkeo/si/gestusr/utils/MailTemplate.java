@@ -15,7 +15,90 @@ public enum MailTemplate {
     MAIL_VACATION_WITH_RSP_FR("", "Bonjour !\n\nNous vous informons que %s %s ne fait plus partie de la société Linkeo. Afin que votre requête soit traitée dans les meilleurs délais, nous transférons votre email à son responsable, %s %s. Vous pouvez également le contacter quand vous le souhaitez au %s ou %s. \n\nTrès bonne journée à vous,\nL'équipe Linkeo"),
     MAIL_VACATION_WITHOUT_RSP_FR("", "Bonjour !\n\nNous vous informons que %s %s ne fait plus partie de la société Linkeo. Afin que votre requête soit traitée dans les meilleurs délais, nous transférons votre email au Service Client Linkeo. Vous pouvez également les contacter quand vous le souhaitez au 09.72.67.01.67 ou service@linkeo.com. \n\nTrès bonne journée à vous,\nL'équipe Linkeo"),
     MAIL_VACATION_WITH_RSP_EN("", "Hello !\n\nWe inform you that %s %s is no longer part of the Linkeo company. To ensure that your request is processed as quickly as possible, we forward your email to his manager, %s %s. You can also contact him whenever you want at %s or %s. \n\nHave a great day,\nThe Linkeo Team"),
-    MAIL_VACATION_WITHOUT_RSP_EN("", "Hello !\n\nWe inform you that %s %s is no longer part of the Linkeo company. To ensure that your request is processed as quickly as possible, we forward your email to Linkeo Customer Service. You can also contact them whenever you want at 09.72.67.01.67 or service@linkeo.com. \n\nHave a great day,\nThe Linkeo Team");
+    MAIL_VACATION_WITHOUT_RSP_EN("", "Hello !\n\nWe inform you that %s %s is no longer part of the Linkeo company. To ensure that your request is processed as quickly as possible, we forward your email to Linkeo Customer Service. You can also contact them whenever you want at 09.72.67.01.67 or service@linkeo.com. \n\nHave a great day,\nThe Linkeo Team"),
+    MAIL_SENDING_ACCESS_FR("Support Technique Linkeo : vos identifiants de connexion", "<html>" +
+            "<head>" +
+            "<style type=\"text/css\">table{width: 942pt; border-collapse: collapse;} th{color:white;width: 80pt;border-width: 1pt 1pt 2.25pt;border-style: solid solid double;border-color: windowtext windowtext white;background: rgb(22,101,196);padding: 0cm 3.5pt;height: 27pt;} td{width: 80pt;border-right: 1pt solid windowtext;border-bottom: 1pt solid windowtext;border-left: 1pt solid windowtext;border-top: none;padding: 0cm 3.5pt;height: 27pt;} </style>" +
+            "</head>" +
+            "<body>" +
+            "<p> Bonjour %s %s, </p>" +
+            "<p>C'est avec plaisir que nous vous souhaitons la bienvenue au sein de Linkeo. </p>" +
+            "<p>Vous trouverez ci-dessous des informations importantes pour accéder au système informatique pour bien démarrer : </p>" +
+            "<ul><li>Votre adresse électronique est %s. Vous pouvez accéder à votre courrier électronique lorsque vous êtes hors du bureau en vous connectant à cette URL https://intramail.linkeo.com à l'aide des identifiants de connexion fournies ci-dessous.</li></ul>" +
+            "<p>Voici vos identifiants personnels : </p>" +
+            "<table>" +
+            "<thead>" +
+            "<tr><th>App / Service</th> <th>Lien</th> <th>Login / Nom d'utilisateur</th> <th>Mot de passe</th> <th>Remarques</th> </tr>" +
+            "</thead>" +
+            "<tbody>" +
+            "<tr><td><b>Portail SI</b></td><td>http://si.linkeo.com</td><td>%s</td><td>%s</td><td>Accès aux applis Linkeo (CRM, APC, Wiki, etc)</td></tr>" +
+            "<tr><td><b>Webmail</b></td><td>http://intramail.linkeo.com</td><td>%s</td><td>%s</td><td>Accès courriel via le navigateur</td></tr>" +
+            "%s" +
+            "</tbody>" +
+            "</table>" +
+            "<p><b>Pour des raisons de sécurité : </b></p>" +
+            "<ul>" +
+            "<li>Ne partagez jamais votre mot de passe et ne le laissez pas dans un endroit visible. Si vous pensez que votre mot de passe a été compromis, vous pouvez en demander un nouveau au support informatique.</li>" +
+            "<li>Au bureau, verrouillez toujours votre session avant de laisser votre ordinateur portable sans surveillance. </li>" +
+            "<li>En dehors du bureau, ne laissez jamais votre ordinateur portable dans votre voiture ou n'importe où sans surveillance, à la vue de tous. Il est préférable de prendre l'ordinateur portable avec vous ! </li>" +
+            "</ul>" +
+            "Voici quelques informations que vous devez savoir à propos du Support Technique :" +
+            "<ul>" +
+            "<li>Toutes les demandes faites au support technique doivent faire l'objet d'un ticket. Pour ouvrir un ticket, il suffit d'aller sur le lien https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. Vous devrez créer un compte la première fois. Veuillez svp vous assurer d'utiliser votre adresse courriel Linkeo lorsque vour créer le compte. Les demandes faites par téléphone ou par messagerie instantanée ne seront pas prises en compte s'il n'y a pas de ticket.</li>" +
+            "<li>Le support technique est disponible du lundi au vendredi de 8h30 à 17h30.</li>" +
+            "<li>Les membres de l'équipe du support IT sont principalement hors site. Si une intervention physique est nécessaire, veuillez en informer votre responsable. Nous ferons tout notre possible pour que votre ordinateur ou téléphone portable soit réparé ou remplacé.</li>" +
+            "</ul>" +
+            "Enfin, permettez-moi de vous présenter les membres de l'équipe du département informatique :" +
+            "<ul>" +
+            "<li><b>Fabrice Martin:</b> Chef de projets TI / Administrateur systèmes & réseaux (basé à Montréal, Canada) </li>" +
+            "<li><b>Jean-Bertrand Baijoo (JB):</b> Technicien Helpdesk (basé à l'île Maurice) - Contact principal pour le support technique </li> " +
+            "<li><b>Stéphano Duval:</b> Technicien Helpdesk (basé à l'île Maurice) - Remplaçant en cas d'absence de JB. </li>" +
+            "</ul>" +
+            "<p>N'hésitez pas à nous solliciter si vous avez besoin d'une assistance technique ou si vous avez une question relative à l'informatique.</p>" +
+            "Cordialement, <br> L'équipe support" +
+            "</body></html>"
+    ),
+    MAIL_SENDING_ACCESS_EN("Linkeo Technical Support: your login details", "<html>" +
+            "<head>" +
+            "<style type=\"text/css\">table{width: 942pt; border-collapse: collapse;} th{color:white;width: 80pt;border-width: 1pt 1pt 2.25pt;border-style: solid solid double;border-color: windowtext windowtext white;background: rgb(22,101,196);padding: 0cm 3.5pt;height: 27pt;} td{width: 80pt;border-right: 1pt solid windowtext;border-bottom: 1pt solid windowtext;border-left: 1pt solid windowtext;border-top: none;padding: 0cm 3.5pt;height: 27pt;} </style>" +
+            "</head>" +
+            "<body>" +
+            "<p> Hello %s %s, </p>" +
+            "<p>It is with pleasure that we welcome you to Linkeo. </p>" +
+            "<p>Below you will find important information on how to access the computer system to get started: </p>" +
+            "<ul><li>Your email address is %s. You can access your email when you are out of the office by logging into this URL https://intramail.linkeo.com using the login credentials provided below.</li></ul>" +
+            "<p>Here are your personal identifiers : </p>" +
+            "<table>" +
+            "<thead>" +
+            "<tr><th>App / Service</th> <th>Link</th> <th>Login / User name</th> <th>Password</th> <th>Remarks</th> </tr>" +
+            "</thead>" +
+            "<tbody>" +
+            "<tr><td><b>Portal SI</b></td><td>http://si.linkeo.com</td><td>%s</td><td>%s</td><td>Access to Linkeo applications (CRM, APC, Wiki, etc)</td></tr>" +
+            "<tr><td><b>Webmail</b></td><td>http://intramail.linkeo.com</td><td>%s</td><td>%s</td><td>Email access via the browser</td></tr>" +
+            "%s" +
+            "</tbody>" +
+            "</table>" +
+            "<p><b>For safety reasons : </b></p>" +
+            "<ul>" +
+            "<li>Never share your password or leave it in a visible location. If you think your password has been compromised, you can request a new one from IT support.</li>" +
+            "<li>In the office, always lock your session before leaving your laptop unattended. </li>" +
+            "<li>Outside the office, never leave your laptop in your car or anywhere unattended, in plain sight. It's best to take the laptop with you! </li>" +
+            "</ul>" +
+            "Here is some information you should know about Technical Support: " +
+            "<ul>" +
+            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply go to https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. You will need to create an account the first time. Please be sure to use your Linkeo email address when creating the account. Requests made by phone or instant messaging will not be considered if there is no ticket.</li>" +
+            "<li>Technical support is available Monday to Friday from 8:30am to 5:30pm.</li>" +
+            "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. We will do our best to get your computer or cell phone repaired or replaced.</li>" +
+            "</ul>" +
+            "Finally, let me introduce the members of the IT department team :" +
+            "<ul>" +
+            "<li><b>Fabrice Martin:</b> IT Project Manager / System & Network Administrator (based in Montreal, Canada) </li>" +
+            "<li><b>Jean-Bertrand Baijoo (JB):</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support </li> " +
+            "<li><b>Stéphano Duval:</b> Helpdesk technician (based in Mauritius) - Replacement in case of absence of JB. </li>" +
+            "</ul>" +
+            "<p>Do not hesitate to contact us if you need technical assistance or if you have a computer-related question.</p>" +
+            "Sincerely, <br> The Support Team" +
+            "</body></html>");
     private String subject;
     private String msgBody;
 
