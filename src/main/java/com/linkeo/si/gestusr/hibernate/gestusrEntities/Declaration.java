@@ -130,4 +130,19 @@ public class Declaration extends GenericEntity {
                 ", type='" + type + '\'' +
                 '}';
     }
+
+    public Declaration() {
+    }
+
+    public Declaration(Declaration declaration) {
+        this.setId(declaration.getId());
+        this.setUidUser(declaration.getUidUser());
+        this.setUidCreateur(declaration.getUidCreateur());
+        this.setType(declaration.getType());
+        this.setState(declaration.getState());
+        this.setDateTraitement(declaration.getDateTraitement());
+        this.setDonnees(declaration.getDonnees());
+        this.setJiraTicket(declaration.getJiraTicket());
+    }
+
 }

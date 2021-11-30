@@ -19,7 +19,7 @@ public class ExecuteActionJob extends AbstractExecuteJob implements StatefulJob,
 
     @Override
     protected List<Declaration> getDeclarationsEnCours(DeclarationService declarationService, JobExecutionContext context) {
-        return declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS);
+        return declarationService.getDeclarations(TypeDeclaration.CREATE, DeclarationState.EN_COURS, true);
     }
 
     @Override

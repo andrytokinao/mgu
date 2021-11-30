@@ -51,6 +51,10 @@ public class DeclarationService extends GenericDAO<Declaration> {
                 .uniqueResult();
     }
 
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, boolean declarationSendingAccess) {
+        return getDeclarations(type, state, null, null, declarationSendingAccess);
+    }
+
     public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state) {
         return getDeclarations(type, state, null, null);
     }
@@ -64,6 +68,10 @@ public class DeclarationService extends GenericDAO<Declaration> {
     }
 
     public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, String userID, Date date) {
+        return getDeclarations(type, state, userID, date, false);
+    }
+
+    public List<Declaration> getDeclarations(TypeDeclaration type, DeclarationState state, String userID, Date date, boolean declarationSendingAccess) {
         Session session = getSession();
         Criteria criteria = session.createCriteria(Declaration.class);
         criteria.add(Restrictions.eq(GestusrConstants.declarationState, state.toString()))
@@ -75,6 +83,10 @@ public class DeclarationService extends GenericDAO<Declaration> {
         if (date != null) {
             criteria = criteria
                     .add(Restrictions.ge(GestusrConstants.declarationDateTraitement, date));
+        }
+
+        if (!declarationSendingAccess) {
+            criteria = criteria.add(Restrictions.not(Restrictions.eq(GestusrConstants.declarationId, Utils.ID_DECLARATION_SENDING_ACCESS)));
         }
 
         criteria.addOrder(Order.desc(GestusrConstants.declarationDateCreation));

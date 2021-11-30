@@ -72,7 +72,10 @@ public class Utils {
     public static final String PWD_DEPARTURE_PREFIX = "Exit";
     public static final String MAIL_VACATION_WITH_RSP_PREFIX = "MAIL_VACATION_WITH_RSP_";
     public static final String MAIL_VACATION_WITHOUT_RSP_PREFIX = "MAIL_VACATION_WITHOUT_RSP_";
+    public static final String MAIL_SENDING_ACCESS_PREFIX = "MAIL_SENDING_ACCESS_";
     public static final String PHONE_NUMBER_LINKEO = Config.getEnv("phone.linkeo", "09.72.67.01.67");
+    public static final Integer MAIL_SENDING_ACCESS_PRIORITY = Config.getEnvAsInteger("mail.sending.access.priority", 100);
+    public static final Long ID_DECLARATION_SENDING_ACCESS = Config.getEnvAsLong("declaration.sending.access", Long.valueOf(0));
 
     /**
      * Helper classes cannot be instanciated.

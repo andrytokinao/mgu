@@ -263,7 +263,14 @@ public class EditDeclaration extends AbstractPage {
                                 Method methodgetParams = obj.getClass().getMethod("getParams");
                                 Method methodBuildJsonData = obj.getClass().getMethod("buildJsonData", String[].class, String.class);
                                 Method methodGetPriority = obj.getClass().getMethod("getPriority");
-                                executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
+                                Integer priority = (Integer) methodGetPriority.invoke(obj);
+                                if (priority.equals(Utils.MAIL_SENDING_ACCESS_PRIORITY)) {
+                                    Declaration declarationDuplicate = new Declaration(declaration);
+                                    declarationDuplicate.setId(Utils.ID_DECLARATION_SENDING_ACCESS);
+                                    executeAddActions(obj, declarationDuplicate, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.DELAYED);
+                                } else {
+                                    executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
+                                }
                             } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
                                 logger.error("Exception occurred", e);
                             }

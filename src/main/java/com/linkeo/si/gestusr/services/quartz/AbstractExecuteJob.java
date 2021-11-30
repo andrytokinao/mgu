@@ -149,7 +149,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             Utils.updateDescriptionOfTicket(declaration, actionService, peopleDao, jiraClientConnector);
                         }
 
-                        if (!hasError) {
+                        if (!hasError && declaration.getId() != Utils.ID_DECLARATION_SENDING_ACCESS) {
                             declaration.setState(DeclarationState.TRAITEE.toString());
                             declaration.setDateTraitement(new Date());
                             declarationService.update(declaration);
