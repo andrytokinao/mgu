@@ -15,6 +15,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import com.linkeo.si.utils.date.DateUtils;
@@ -497,7 +498,11 @@ public class Utils {
                 }
             }
             msg.setSubject(subject, "UTF-8");
-            msg.setText(msgBody, "UTF-8");
+            if (msgBody.endsWith("</html>")) {
+                msg.setContent(msgBody, "text/html");
+            } else {
+                msg.setText(msgBody, "UTF-8");
+            }
             Transport.send(msg);
             logger.info("Send Mail: success to " + to + " : Success");
             return true;
@@ -574,6 +579,24 @@ public class Utils {
         messageDeclarationsValidation.put("body", msgBody);
         return messageDeclarationsValidation;
     }
+
+    public static HashMap<String, String> generateMessageAccessListForUser(People ldapUser, User optimailUser, String langueCommunication) {
+        HashMap<String, String> messageAccesList = new HashMap<String, String>();
+        String msgBody = "";
+        String subject = "";
+        if (optimailUser == null || ldapUser == null)
+            return null;
+
+        if (StringUtils.isNotEmpty(langueCommunication)) {
+            subject = MailTemplate.valueOf(MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication)).subject();
+            msgBody = String.format(MailTemplate.valueOf(MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication)).msgBody(), ldapUser.getLastName(),
+                    ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(), optimailUser.getPassword());
+            messageAccesList.put("subject", subject);
+            messageAccesList.put("body", msgBody);
+        }
+        return messageAccesList;
+    }
+
 
     public static String generateMessageVacationForUser(String firstName, String lastName, People responsableUser, String langueCommunication) {
         String msgBody = "";

@@ -62,6 +62,7 @@ public interface GestusrConstants {
     String declarationUidResponsableOrRemplacant = "uidResponsableOrRemplacant";
     String declarationDataBeanLogin = "login";
     String declarationDataBeanMailRedirection = "mailRedirection";
+    String declarationDataBeanUid = "uid";
 
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
 

@@ -171,4 +171,16 @@ public class JsonDataBeanUtils {
         return Boolean.parseBoolean(getDataFieldOrDefault(jsonObject, declarationDataBeanMailRedirection, "0").trim());
     }
 
+    public static String getDataBeanPersonnalEmail(JSONObject jsonObject) {
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanPersonalMail).trim();
+    }
+
+    public static Date getDataBeanDateBeginLinkeo(JSONObject jsonObject) {
+        return getDataFieldAsDate(jsonObject, declarationDataBeanDateBeginLinkeo);
+    }
+
+    public static String getDataBeanUidUser(JSONObject jsonObject) {
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanUid).trim();
+    }
+
 }
