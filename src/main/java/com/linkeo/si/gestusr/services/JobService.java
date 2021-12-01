@@ -55,6 +55,7 @@ public class JobService extends GenericDAO<Job> {
         if (userGroup != null) {
             jobList = getSession().createCriteria(Job.class)
                     .add(Restrictions.eq("idUserGroupe", userGroup.getIduserGroupe()))
+                    .add(Restrictions.eq("jobActif", 1))
                     .list();
         }
         return jobList;
