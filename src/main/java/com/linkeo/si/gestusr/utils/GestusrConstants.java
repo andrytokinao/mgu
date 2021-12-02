@@ -94,4 +94,8 @@ public interface GestusrConstants {
 
     String URl_APP_DEV = "http://si.linkeo.it/mgu/";
     String URl_APP_PROD = "http://si.linkeo.com/mgu/";
+
+    String SEND_MAIL_REPORT_FROM = Config.getEnv("mgu.jobs.error.send_mail_report.from", "mgu@linkeo.com");
+    String SEND_MAIL_REPORT_TO = Config.getEnv("mgu.jobs.error.send_mail_report.to", "franck.rabaliharitovo@linkeo.com");
+static final String EMAIL_SUPPORT_SUBJECT = "MGU: Rapport d'erreurs d'exécution";
 }
