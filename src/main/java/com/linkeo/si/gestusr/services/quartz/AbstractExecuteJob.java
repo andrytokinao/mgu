@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.services.quartz;
 
+import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.actions.AbstractAction;
 import com.linkeo.si.gestusr.hibernate.apc.dao.BureauDao;
@@ -26,8 +27,8 @@ import org.springframework.scheduling.quartz.QuartzJobBean;
 import java.util.Date;
 import java.util.List;
 
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanIdBureau;
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
+import static com.linkeo.si.gestusr.utils.GestusrConstants.*;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 
 /**
  * Created by tvillard on 11/09/2015.
@@ -45,6 +46,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
+        StringBuilder builder = new StringBuilder();
         try {
             ActionService actionService = GestusrContext.getApplicationContext(context).getBean(ActionService.class);
             DeclarationService declarationService = GestusrContext.getApplicationContext(context).getBean(DeclarationService.class);
@@ -66,6 +68,8 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                         int compteur = 0;
                         boolean hasError = false;
                         boolean delayed = false;
+                        String actionName;
+                        String line;
                         for (Action action : actions) {
                             if (action.getEtat().equals(Actionstate.DELAYED.toString())) {
                                 delayed = true;
@@ -77,7 +81,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             if (!delayed && (!hasError || (hasError && action.getPriorite() == minPriority))) {
                                 Class<AbstractAction> act = (Class<AbstractAction>) Class.forName(action.getType());
                                 AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
-                                log.info("Begin action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId());
+                                actionName = actionManager.getClass().getSimpleName();
                                 try {
                                     actionManager.init(declaration.getId(), action.getDonnees());
                                     actionManager.execute();
@@ -88,6 +92,12 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                                         actionService.updateActionState(action, Actionstate.ERROR.toString());
                                         hasError = true;
                                         minPriority = action.getPriorite();
+                                        String type;
+                                        JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
+                                        Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                                        type = StringUtils.equalsIgnoreCase(declaration.getType(), "CREATE") ? "ARRIVEE" : (leavingDate == null ? "MODIF" : "DEPART");
+                                        line = "déclaration#" + declaration.getId() + " | type=" + type + " | action=" + actionName + " | uid=" + declaration.getUidUser() + " | errorMessage=" + action.getMessage() + (!type.equalsIgnoreCase("ARRIVEE") ? "\n" : "");
+                                        builder.append(line);
                                     }
                                 } finally {
                                     log.info("End action " + actionManager.getClass().getSimpleName() + " for declaration#" + declaration.getId() + ": " +
@@ -168,6 +178,10 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
 
         } catch (Exception e) {
             log.error("Exception occurred", e);
+        } finally {
+            if(StringUtils.isNotEmpty(builder.toString())){
+                Utils.sendEmail(SEND_MAIL_REPORT_FROM, SEND_MAIL_REPORT_TO, EMAIL_SUPPORT_SUBJECT, builder.toString());
+            }
         }
     }
 }
