@@ -33,7 +33,6 @@ public enum MailTemplate {
             "<tbody>" +
             "<tr><td><b>Portail SI</b></td><td>http://si.linkeo.com</td><td>%s</td><td>%s</td><td>Accès aux applis Linkeo (CRM, APC, Wiki, etc)</td></tr>" +
             "<tr><td><b>Webmail</b></td><td>http://intramail.linkeo.com</td><td>%s</td><td>%s</td><td>Accès courriel via le navigateur</td></tr>" +
-            "%s" +
             "</tbody>" +
             "</table>" +
             "<p><b>Pour des raisons de sécurité : </b></p>" +
@@ -75,7 +74,6 @@ public enum MailTemplate {
             "<tbody>" +
             "<tr><td><b>Portal SI</b></td><td>http://si.linkeo.com</td><td>%s</td><td>%s</td><td>Access to Linkeo applications (CRM, APC, Wiki, etc)</td></tr>" +
             "<tr><td><b>Webmail</b></td><td>http://intramail.linkeo.com</td><td>%s</td><td>%s</td><td>Email access via the browser</td></tr>" +
-            "%s" +
             "</tbody>" +
             "</table>" +
             "<p><b>For safety reasons : </b></p>" +

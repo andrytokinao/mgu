@@ -179,8 +179,14 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
         } catch (Exception e) {
             log.error("Exception occurred", e);
         } finally {
-            if(StringUtils.isNotEmpty(builder.toString())){
-                Utils.sendEmail(SEND_MAIL_REPORT_FROM, SEND_MAIL_REPORT_TO, EMAIL_SUPPORT_SUBJECT, builder.toString());
+            if (StringUtils.isNotEmpty(builder.toString())) {
+                String receiver;
+                if (CoreUtils.isEnvProd()) {
+                    receiver = GestusrConstants.EMAIL_SUPPORT;
+                } else {
+                    receiver = GestusrConstants.EMAIL_DEV;
+                }
+                Utils.sendEmail(SEND_MAIL_REPORT_FROM, receiver, EMAIL_SUPPORT_SUBJECT, builder.toString());
             }
         }
     }
