@@ -77,6 +77,7 @@ public class Utils {
     public static final String PHONE_NUMBER_LINKEO = Config.getEnv("phone.linkeo", "09.72.67.01.67");
     public static final Integer MAIL_SENDING_ACCESS_PRIORITY = Config.getEnvAsInteger("mail.sending.access.priority", 100);
     public static final Long ID_DECLARATION_SENDING_ACCESS = Config.getEnvAsLong("declaration.sending.access", Long.valueOf(0));
+    public static final String EMPTY_VALUES = "∅";
 
     /**
      * Helper classes cannot be instanciated.
@@ -517,10 +518,16 @@ public class Utils {
         String langueCommunication = getLangueCommunicationPays(paysDao, declarationDataBean.getPays());
         if (StringUtils.isNotEmpty(langueCommunication)) {
             Job job = jobService.findByName(declarationDataBean.getJob());
-            Zone zone = zoneDao.findById(Integer.valueOf(declarationDataBean.getZone()));
+            String zoneUser = EMPTY_VALUES;
+            try {
+                Integer idZone = Integer.valueOf(declarationDataBean.getZone());
+                Zone zone = zoneDao.findById(idZone);
+                zoneUser = zone.getNomZone();
+            } catch (Exception ignored) {
+            }
             SimpleDateFormat formater = new SimpleDateFormat("dd/MM/yy");
             String msgBody = String.format(MailTemplate.valueOf(MAIL_REGISTRATION_PREFIX.concat(langueCommunication)).msgBody(), declarationDataBean.getFirstName(), declarationDataBean.getLastName(), job.getLabelJob(), declarationDataBean.getAddress(),
-                    declarationDataBean.getZip(), declarationDataBean.getCity(), declarationDataBean.getPersonalTel(), declarationDataBean.getPersonalMail(), declarationDataBean.getLinkeoMail(), zone.getNomZone(),
+                    declarationDataBean.getZip(), declarationDataBean.getCity(), declarationDataBean.getPersonalTel(), declarationDataBean.getPersonalMail(), declarationDataBean.getLinkeoMail(), zoneUser,
                     formater.format(declarationDataBean.getDateBeginLinkeo()));
             messageArriveeRH.put("subject", MailTemplate.valueOf(MAIL_REGISTRATION_PREFIX.concat(langueCommunication)).subject());
             messageArriveeRH.put("body", msgBody);

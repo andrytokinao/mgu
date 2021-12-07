@@ -18,6 +18,26 @@
         }
 
     </style>
+    <script type="text/javascript">
+        function displayCommercial(commercial) {
+            var commercialToDisplay = JSON.parse(commercial);
+            if (commercialToDisplay) {
+                jQuery('.commercial-user').show();
+            } else {
+                jQuery('.commercial-user').hide();
+            }
+        }
+
+        Tapestry.onDOMLoaded(function () {
+            displayCommercial("${commercial}");
+        });
+    </script>
+
+    <zone t:id="zoneToRefresh" t:update="show">
+        <script type="text/javascript">
+            displayCommercial("${commercial}");
+        </script>
+    </zone>
     <div class="tableEspaceCellule">
         <table style="min-width: 60%;">
             <tr>
@@ -151,35 +171,33 @@
                                     </t:zone>
                                 </td>
                             </tr>
-                            <t:if test="zoneFound">
-                                <tr>
-                                    <td>
-                                        <t:label for="selectedZone" class="required">${message:zone}</t:label>
-                                    </td>
-                                    <td>
-                                        <!--t:if test="!updateFlag" -->
-                                        <t:if test="zoneEditable">
-                                            <t:zone t:id="zoneRegion" t:update="show">
-                                                <select t:type="select" t:id="selectedZone" t:model="zoneModel"
-                                                        t:value="selectedZone" t:encoder="zoneEncoder"
-                                                        t:blankOption="always"
-                                                        t:zone="zoneCDZ"
-                                                        t:blankLabel="${message:region_to_select}"
-                                                        t:validate="required"/>
-                                            </t:zone>
-                                            <!-- /t:if -->
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:label for="selectedZone" class="required">${message:zone}</t:label>
+                                </td>
+                                <td>
+                                    <!--t:if test="!updateFlag" -->
+                                    <t:if test="zoneEditable">
+                                        <t:zone t:id="zoneRegion" t:update="show">
+                                            <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                                    t:value="selectedZone" t:encoder="zoneEncoder"
+                                                    t:blankOption="always"
+                                                    t:zone="zoneCDZ"
+                                                    t:blankLabel="${message:region_to_select}"
+                                                    t:validate="prop:validatorZone"/>
+                                        </t:zone>
+                                        <!-- /t:if -->
+                                    </t:if>
+                                    <t:if test="!zoneEditable">
+                                        <t:if test="selectedZone">
+                                            <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
+                                                         disabled="true"/>
                                         </t:if>
-                                        <t:if test="!zoneEditable">
-                                            <t:if test="selectedZone">
-                                                <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
-                                                             disabled="true"/>
-                                            </t:if>
-                                        </t:if>
-                                    </td>
-                                </tr>
-                            </t:if>
+                                    </t:if>
+                                </td>
+                            </tr>
 
-                            <tr>
+                            <tr class="commercial-user">
 
                                 <td>
                                     <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
@@ -201,7 +219,7 @@
 
                             </tr>
 
-                            <tr>
+                            <tr class="commercial-user">
                                 <td>
                                     <t:zone t:id="zoneLabelBureau" t:update="show">
                                         <t:label for="selectedBureau" class="${validationType}">${message:bureau}</t:label>
@@ -268,7 +286,7 @@
                             <!--                                        </tr>-->
                         </t:if>
                         <t:if test="!isdepart">
-                            <tr>
+                            <tr class="commercial-user">
                                 <td>
                                     <t:zone t:id="zoneLabelDepartement" t:update="show">
                                         <label>${message:departements} </label>
@@ -292,7 +310,7 @@
                             </tr>
                         </t:if>
                         <t:if test="!updateFlag">
-                            <tr>
+                            <tr class="commercial-user">
                                 <td>
                                     <t:label
                                             for="dateOfarrivalParisTraining">${message:date_arriv_formation_paris}</t:label>
@@ -303,7 +321,7 @@
                                                  disabled="${!editFlag}"/>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr class="commercial-user">
                                 <td>
                                     <t:label for="singleLaunch">${message:Lancement_seul_terrain} </t:label>
                                 </td>
@@ -313,7 +331,7 @@
                                                  disabled="${!editFlag}"/>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr class="commercial-user">
                                 <td>
                                     <t:label for="weekOfRdv">${message:semaine_prise_rdv}</t:label>
                                 </td>

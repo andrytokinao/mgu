@@ -3,8 +3,10 @@ package com.linkeo.si.gestusr.actions;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JiraService;
+import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
@@ -29,7 +31,10 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
     @Autowired
     private PeopleDao peopleDao;
 
-    private String[] params = {GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLinkeoMail};
+    @Autowired
+    private JobService jobService;
+
+    private String[] params = {GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanJob};
 
     public String[] getParams() {
         return params;
@@ -37,6 +42,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
 
     @Override
     public void execute() {
+        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
             try {
@@ -47,25 +53,30 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                     result = false;
                     return;
                 }
-                String firstName = people.getFirstName();
-                String lastName = people.getLastName();
-                String fullName = firstName + " " + lastName;
-                JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                String password = getDataBeanDecryptedPassword(jsonObject);
-                JiraService jiraService = new JiraService();
-                JSONObject resultExecuteService = jiraService.createUser(people.getUid(),
-                        getDataBeanJob(jsonObject), fullName, password);
-                String res = resultExecuteService.get("result").toString();
-                if (StringUtils.equalsIgnoreCase(res, "true")) {
-                    message = "add User to jira : success";
-                    log.info(getLogMessage());
-                    result = true;
+                Job jobByName = jobService.findByName(getDataBeanJob(jsonObject));
+                if (jobByName.isJiraUser()) {
+                    String firstName = people.getFirstName();
+                    String lastName = people.getLastName();
+                    String fullName = firstName + " " + lastName;
+                    String password = getDataBeanDecryptedPassword(jsonObject);
+                    JiraService jiraService = new JiraService();
+                    JSONObject resultExecuteService = jiraService.createUser(people.getUid(),
+                            getDataBeanJob(jsonObject), fullName, password);
+                    String res = resultExecuteService.get("result").toString();
+                    if (StringUtils.equalsIgnoreCase(res, "true")) {
+                        message = "add User to jira : success";
+                        log.info(getLogMessage());
+                        result = true;
+                    } else {
+                        message = "add User to jira : failure: webservice response was 'false'";
+                        log.error(getLogMessage());
+                        result = false;
+                    }
+                    log.info("le resultat d'execution de webservice est " + res);
                 } else {
-                    message = "add User to jira : failure: webservice response was 'false'";
-                    log.error(getLogMessage());
-                    result = false;
+                    message = "JiraUtilisateurCreation : Skipping : uid#" + declaration.getUidUser() + " non-jira user";
+                    result = true;
                 }
-                log.info("le resultat d'execution de webservice est " + res);
             } catch (Exception e) {
                 message = "add User to jira : failure: exception when calling the webservice : " + e.getMessage();
                 log.error(getLogMessage(), e);

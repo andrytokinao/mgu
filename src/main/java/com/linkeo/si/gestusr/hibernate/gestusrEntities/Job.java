@@ -54,6 +54,18 @@ public class Job extends GenericEntity {
     @Column(name = "job_member_ldap")
     private String jobMemberLdap;
 
+    @Basic
+    @Column(name = "is_commercial_user")
+    private Integer isCommercialUser;
+
+    @Basic
+    @Column(name = "is_jira_user")
+    private Integer isJiraUser;
+
+    @Basic
+    @Column(name = "is_crm_user")
+    private Integer isCrmUser;
+
     public Long getIdJob() {
         return idJob;
     }
@@ -142,5 +154,44 @@ public class Job extends GenericEntity {
 
     public void setJobMemberLdap(String jobMemberLdap) {
         this.jobMemberLdap = jobMemberLdap;
+    }
+
+    public Integer getIsCommercialUser() {
+        return isCommercialUser;
+    }
+
+    public void setIsCommercialUser(Integer isCommercialUser) {
+        this.isCommercialUser = isCommercialUser;
+    }
+
+    public Integer getIsJiraUser() {
+        return isJiraUser;
+    }
+
+    public void setIsJiraUser(Integer isJiraUser) {
+        this.isJiraUser = isJiraUser;
+    }
+
+    public Integer getIsCrmUser() {
+        return isCrmUser;
+    }
+
+    public void setIsCrmUser(Integer isCrmUser) {
+        this.isCrmUser = isCrmUser;
+    }
+
+    @Transient
+    public boolean isJiraUser() {
+        return Integer.valueOf(1).equals(this.getIsJiraUser());
+    }
+
+    @Transient
+    public boolean isCommercialUser() {
+        return Integer.valueOf(1).equals(this.getIsCommercialUser());
+    }
+
+    @Transient
+    public boolean isCrmUser() {
+        return Integer.valueOf(1).equals(this.getIsCrmUser());
     }
 }

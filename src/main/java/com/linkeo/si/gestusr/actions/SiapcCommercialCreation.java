@@ -22,8 +22,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanIdBureau;
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -34,7 +33,8 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
 public class SiapcCommercialCreation extends AbstractAction implements CreateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateBeginLinkeo};
+    private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdCDS,
+            GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateBeginLinkeo};
 
     public String[] getParams() {
         return params;
@@ -64,106 +64,109 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
 
     @Override
     public void execute() {
+        JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         String uid;
-        log.info("begin execution  action SiapcCommercialCreation");
+        log.info("Begin execution  action SiapcCommercialCreation");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
             Zone zoneToUpdate = null;
             Bureau bureauToUpdate = null;
-
+            Job jobByName = jobService.findByName(getDataBeanJob(jsonObject));
             uid = declaration.getUidUser();
+
             if (StringUtils.isNotBlank(uid)) {
-                Commercial commercial = new Commercial();
-                commercial.setUidCommercial(uid);
-                JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                int idZone = getDataBeanZone(jsonObject);
-                if (idZone > 0) {
-                    commercial.setZone(idZone);
+                if (jobByName.isCommercialUser()) {
+                    Commercial commercial = new Commercial();
+                    commercial.setUidCommercial(uid);
+                    int idZone = getDataBeanZone(jsonObject);
+                    if (idZone > 0) {
+                        commercial.setZone(idZone);
 
-                    String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
-                    if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
-                        commercial.setCds(null);
-                    } else {
-                        commercial.setCds(Integer.parseInt(idCDS));
-                    }
-                    int idBureau = getDataBeanIdBureau(jsonObject);
-                    if (idBureau == 0) {
-                        commercial.setBureau(null);
-                        commercial.setCds(null);
-                    } else {
-                        commercial.setBureau(idBureau);
-                    }
-
-                    Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
-                    if (jobByName != null && jobByName.getIdRole() != null) {
-                        commercial.setCommercialRole(jobByName.getIdRole());
-                        commercial.setCommercialProfil(jobByName.getProfilCommerciale());
-
-                        if (commercial.getZone() > 0 && Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE")) {
-                            zoneToUpdate = zoneDao.findById(commercial.getZone());
+                        String idCDS = jsonObject.getString(GestusrConstants.declarationDataBeanIdCDS);
+                        if (idCDS == null || !StringUtils.isNumeric(idCDS)) {
+                            commercial.setCds(null);
+                        } else {
+                            commercial.setCds(Integer.parseInt(idCDS));
+                        }
+                        int idBureau = getDataBeanIdBureau(jsonObject);
+                        if (idBureau == 0) {
+                            commercial.setBureau(null);
+                            commercial.setCds(null);
+                        } else {
+                            commercial.setBureau(idBureau);
                         }
 
-                        if (commercial.getBureau() != null) {
-                            Bureau b = bureauDao.findById(commercial.getBureau());
-                            if (b != null) {
-                                if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE", "RB_ADJOINT_FRANCE")) {
-                                    bureauToUpdate = b;
-                                } else {
-                                    commercial.setCds(b.getIdResponsable());
+                        if (jobByName != null && jobByName.getIdRole() != null) {
+                            commercial.setCommercialRole(jobByName.getIdRole());
+                            commercial.setCommercialProfil(jobByName.getProfilCommerciale());
+
+                            if (commercial.getZone() > 0 && Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE")) {
+                                zoneToUpdate = zoneDao.findById(commercial.getZone());
+                            }
+
+                            if (commercial.getBureau() != null) {
+                                Bureau b = bureauDao.findById(commercial.getBureau());
+                                if (b != null) {
+                                    if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE", "RB_ADJOINT_FRANCE")) {
+                                        bureauToUpdate = b;
+                                    } else {
+                                        commercial.setCds(b.getIdResponsable());
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    commercial.setPriorite(4);
+                        commercial.setPriorite(4);
 
-	                Date dateEntree = null;
-	                String dateEntreeAsStr = jsonObject.getString(GestusrConstants.declarationDataBeanDateBeginLinkeo);
-					if (StringUtils.isNotBlank(dateEntreeAsStr)) {
-						dateEntree = DateUtils.parseDate(dateEntreeAsStr);
-					}
-	                if (dateEntree == null) {
-		                dateEntree = declaration.getDateCreation();
-	                }
-	                commercial.setDateArrivee(new java.sql.Date(dateEntree.getTime()));
-                    commercial.setNouvelleRem(new java.sql.Date(DateUtils.getQuarterStart(DateUtils.extractQuarter(dateEntree), DateUtils.extractYear(dateEntree)).getTime()));
-                    try {
-                        commercialDao.save(commercial);
-                        log.debug(getLogPrefix() + " Saved into database " + commercial);
-                        if (bureauToUpdate != null) {
-                            if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE")) {
-                                bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
-                            } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
-                                bureauToUpdate.setIdResponsableAdjoint(commercial.getIdCommercial());
+                        Date dateEntree = null;
+                        String dateEntreeAsStr = jsonObject.getString(GestusrConstants.declarationDataBeanDateBeginLinkeo);
+                        if (StringUtils.isNotBlank(dateEntreeAsStr)) {
+                            dateEntree = DateUtils.parseDate(dateEntreeAsStr);
+                        }
+                        if (dateEntree == null) {
+                            dateEntree = declaration.getDateCreation();
+                        }
+                        commercial.setDateArrivee(new java.sql.Date(dateEntree.getTime()));
+                        commercial.setNouvelleRem(new java.sql.Date(DateUtils.getQuarterStart(DateUtils.extractQuarter(dateEntree), DateUtils.extractYear(dateEntree)).getTime()));
+                        try {
+                            commercialDao.save(commercial);
+                            log.debug(getLogPrefix() + " Saved into database " + commercial);
+                            if (bureauToUpdate != null) {
+                                if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE")) {
+                                    bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
+                                } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
+                                    bureauToUpdate.setIdResponsableAdjoint(commercial.getIdCommercial());
+                                }
+                                bureauDao.save(bureauToUpdate);
+                                log.debug(getLogPrefix() + " Updated " + bureauToUpdate);
                             }
-                            bureauDao.save(bureauToUpdate);
-                            log.debug(getLogPrefix() + " Updated " + bureauToUpdate);
+                            if (zoneToUpdate != null) {
+                                zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
+                                zoneDao.save(zoneToUpdate);
+                                log.debug(getLogPrefix() + " Updated " + zoneToUpdate);
+                            }
+                            result = true;
+                            message = "success add commercial to siapc";
+                        } catch (Exception e) {
+                            message = "Error when executing add commercial: " + e.getMessage();
+                            log.error(getLogMessage(), e);
+                            result = false;
                         }
-                        if (zoneToUpdate != null) {
-                            zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
-                            zoneDao.save(zoneToUpdate);
-                            log.debug(getLogPrefix() + " Updated " + zoneToUpdate);
-                        }
-                        result = true;
-                        message = "success add commercial to siapc";
-                    } catch (Exception e) {
-                        message = "Error when executing add commercial: " + e.getMessage();
-                        log.error(getLogMessage(), e);
+                    } else {
+
+                        message = "Error idZone format when executing " + this.getClass().getName();
+                        log.error(getLogMessage());
                         result = false;
                     }
                 } else {
-
-                    message = "Error idZone format when executing " + this.getClass().getName();
-                    log.error(getLogMessage());
-                    result = false;
+                    message = "SiapcCommercialCreation : Skipping : uid#" + uid + " non-commercial user";
+                    result = true;
                 }
-
             } else {
                 message = "Error uid when executing " + this.getClass().getName();
                 log.error(getLogMessage());
                 result = false;
             }
-
         } else {
             message = "Error getting declaration";
             log.error(getLogMessage());

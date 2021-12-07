@@ -181,6 +181,9 @@ public class FormDeclaration {
     @Component(id = "zoneLabelDepartement")
     private org.apache.tapestry5.corelib.components.Zone zoneLabelDepartement;
 
+    @Component(id = "zoneToRefresh")
+    private org.apache.tapestry5.corelib.components.Zone zoneToRefresh;
+
     private People user;
 
     @Component(id = "dateOfarrivalParisTraining")
@@ -255,7 +258,12 @@ public class FormDeclaration {
                 logger.debug("donneesDeclaration" + donneesDeclaration);
                 Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
                 declarationDataBean = gson.fromJson(donneesDeclaration, DeclarationDataBean.class);
-                selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
+                try {
+                    Integer idZone = Integer.parseInt(declarationDataBean.getZone());
+                    selectedZone = zoneDao.findById(idZone);
+                } catch (Exception ignored) {
+                }
+
                 String[] codesDeps = StringUtils.split(declarationDataBean.getDepartement(), "/");
                 if (codesDeps != null) {
                     for (String codesDep : codesDeps) {
@@ -318,19 +326,26 @@ public class FormDeclaration {
                     selectedBureau = bureauDao.findById(Integer.parseInt(idBureau));
                 }
                 allCDS = commercialDao.findAllCDS();
-                final List<Commercial> cdzForZone = commercialDao.findCDZForZone(selectedZone.getIdZone());
-                if (selectedZone != null && cdzForZone != null && !cdzForZone.isEmpty()) {
-                    selectedCDZ = cdzForZone.get(0);
-                    selectedCDZCrm = crmDao.findByProperty("uidUtilisateur", selectedCDZ.getUidCommercial()).get(0);
+                if (selectedZone != null) {
+                    final List<Commercial> cdzForZone = commercialDao.findCDZForZone(selectedZone.getIdZone());
+                    if (cdzForZone != null && !cdzForZone.isEmpty()) {
+                        selectedCDZ = cdzForZone.get(0);
+                        selectedCDZCrm = crmDao.findByProperty("uidUtilisateur", selectedCDZ.getUidCommercial()).get(0);
+                    }
+                    allCDZ = commercialDao.findAllCDZ();
+                    findCDSandCDZforZone(selectedZone);
                 }
-                allCDZ = commercialDao.findAllCDZ();
-                findCDSandCDZforZone(selectedZone);
             } else {
                 declarationDataBean = new DeclarationDataBean();
 
                 // Ajouter une valeur par défaut select
                 if (CollectionUtils.isNotEmpty(allUserGroup) && allUserGroup.get(0) != null) {
                     allJobs = jobService.findJobByUserGroup(allUserGroup.get(0));
+                    selectedUserGroup = allUserGroup.get(0);
+                    List<Job> jobForUserGroup = jobService.findJobByUserGroup(allUserGroup.get(0));
+                    if (CollectionUtils.isNotEmpty(jobForUserGroup) && jobForUserGroup.get(0) != null) {
+                        selectedJob = jobForUserGroup.get(0);
+                    }
                     this.zones = zoneDao.findByOrganisationsIds(allUserGroup.get(0).getOrganisationIds());
                     setPays(allUserGroup.get(0).getPays());
                 }
@@ -701,6 +716,7 @@ public class FormDeclaration {
                 selectedZone = zoneDao.findById(Integer.parseInt(declarationDataBean.getZone()));
                 findCDSandCDZforZone(this.selectedZone);
             }
+            ajaxResponseRenderer.addRender("zoneToRefresh", zoneToRefresh);
         }
     }
 
@@ -709,6 +725,10 @@ public class FormDeclaration {
             setValidationType(Utils.NO_VALIDATION_REQUIRED);
         }
         return fieldValidatorSource.createValidator(selectedBureauComponent, getValidationType(), null);
+    }
+
+    public FieldValidator getValidatorZone() {
+        return fieldValidatorSource.createValidator(selectedZoneComponent, (isCommercial() ? Utils.VALIDATION_REQUIRED : Utils.NO_VALIDATION_REQUIRED), null);
     }
 
     public void setDonneesDeclaration(String donneesDeclaration) {
@@ -748,8 +768,10 @@ public class FormDeclaration {
     }
 
     public void setSelectedZone(Zone selectedZone) {
-        this.selectedZone = selectedZone;
-        declarationDataBean.setZone(selectedZone.getIdZone().toString());
+        if (selectedZone != null) {
+            this.selectedZone = selectedZone;
+            declarationDataBean.setZone(selectedZone.getIdZone().toString());
+        }
     }
 
     public void setPays(String pays) {
@@ -912,6 +934,10 @@ public class FormDeclaration {
     public boolean isZoneFound() {
         //Dans les autres cas que Update, on affiche les champs du job même si pas trouvé
         return !updateFlag || (updateFlag && selectedZone != null);
+    }
+
+    public boolean isCommercial() {
+        return selectedJob != null && selectedJob.isCommercialUser();
     }
 
     public boolean isCanDisplayTelLinkeo() {
