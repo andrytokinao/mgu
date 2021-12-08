@@ -346,7 +346,6 @@ public class FormDeclaration {
                     if (CollectionUtils.isNotEmpty(jobForUserGroup) && jobForUserGroup.get(0) != null) {
                         selectedJob = jobForUserGroup.get(0);
                     }
-                    this.zones = zoneDao.findByOrganisationsIds(allUserGroup.get(0).getOrganisationIds());
                     setPays(allUserGroup.get(0).getPays());
                 }
 
