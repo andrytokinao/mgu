@@ -697,6 +697,10 @@ public class FormDeclaration {
             allJobs = jobService.findJobByUserGroup(selectedUserGroup);
             setPays(selectedUserGroup.getPays());
             this.zones = zoneDao.findByOrganisationsIds(selectedUserGroup.getOrganisationIds());
+            List<Job> jobForUserGroup = jobService.findJobByUserGroup(selectedUserGroup);
+            if (CollectionUtils.isNotEmpty(jobForUserGroup) && jobForUserGroup.get(0) != null) {
+                selectedJob = jobForUserGroup.get(0);
+            }
         } else {
             this.setSelectedUserGroup(null);
             allJobs = ListUtils.EMPTY_LIST;
@@ -704,7 +708,8 @@ public class FormDeclaration {
         }
         ajaxResponseRenderer
                 .addRender("zoneJob", zoneJob)
-                .addRender("zoneRegion", zoneRegion);
+                .addRender("zoneRegion", zoneRegion)
+                .addRender("zoneToRefresh", zoneToRefresh);
     }
 
     public void onValueChangedFromSelectedJob(Job selectedJob){
