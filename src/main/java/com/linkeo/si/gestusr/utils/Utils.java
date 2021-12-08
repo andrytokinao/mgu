@@ -734,6 +734,19 @@ public class Utils {
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
     }
 
+    public static String getCnForSeveralJobs(List<Jobs> jobs) {
+        StringBuffer cn = new StringBuffer();
+        if (CollectionUtils.isEmpty(jobs))
+            return "";
+
+        for (Jobs job : jobs) {
+            cn.append(job.getCn());
+            cn.append(",");
+        }
+        cn.setLength(cn.length() != 0 ? cn.length() - 1 : 0);
+        return cn.toString();
+    }
+
     public static String ldapRemoveMember(LdapTemplate ldapTemplate, List<Jobs> jobs, String buildFullDn) {
         assert jobs != null;
 

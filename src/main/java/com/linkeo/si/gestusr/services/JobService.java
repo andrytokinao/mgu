@@ -4,6 +4,7 @@ import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
+import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.hibernate.SessionFactory;
@@ -13,8 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Repository
 public class JobService extends GenericDAO<Job> {
@@ -79,31 +79,42 @@ public class JobService extends GenericDAO<Job> {
                 .setMaxResults(1).uniqueResult();
     }
 
-    public Job findByLdapId(String ldapId, String pays) {
+    public List<Job> findByLdapId(String ldapId, String pays) {
         List<Job> jobList = findAllByLdapId(ldapId);
+        List<Job> jobSort = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(jobList)) {
             for (Job job : jobList) {
                 UserGroup userGroup = userGroupService.findById(job.getIdUserGroupe());
                 if (userGroup != null && StringUtils.equalsIgnoreCase(userGroup.getPays(), pays)) {
                     log.info("Job found #" + job.getJobName() + " for ldapId " + ldapId + " and country " + pays);
-                    return job;
+                    jobSort.add(job);
+                }
+            }
+        }
+        return jobSort;
+    }
+
+    public Job findByLdapIds(List<Jobs> jobs, String pays) {
+        if (CollectionUtils.isNotEmpty(jobs)) {
+            for (Jobs job : jobs) {
+                List<Job> jobsUser = findByLdapId(job.getCn(), pays);
+                if (CollectionUtils.isNotEmpty(jobsUser)) {
+                    for (Job jobUser : jobsUser) {
+                        if (jobUser != null) {
+                            List<Jobs> jobsDuplicate = new ArrayList<>(jobs);
+                            jobsDuplicate.remove(job);
+                            String cnForSeveralJobs = Utils.getCnForSeveralJobs(jobsDuplicate);
+                            Set<String> jobMemberLdap = new HashSet<>(Arrays.asList(cnForSeveralJobs.split(",")));
+                            Set<String> jobMemberBdd = new HashSet<>(Arrays.asList(jobUser.getJobMemberLdap().split(",")));
+                            if (jobMemberLdap.equals(jobMemberBdd)) {
+                                return jobUser;
+                            }
+                        }
+                    }
                 }
             }
         }
         return null;
-    }
-
-    public Job findByLdapIds(List<Jobs> jobs, String pays) {
-        Job jobUser = null;
-        if (CollectionUtils.isNotEmpty(jobs)) {
-            for (Jobs job : jobs) {
-                jobUser = findByLdapId(job.getCn(), pays);
-                if (jobUser != null) {
-                    break;
-                }
-            }
-        }
-        return jobUser;
     }
 
     public List<Job> findAllByLdapId(String ldapId) {
