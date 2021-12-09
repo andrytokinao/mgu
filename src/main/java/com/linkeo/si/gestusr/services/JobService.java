@@ -101,13 +101,19 @@ public class JobService extends GenericDAO<Job> {
                 if (CollectionUtils.isNotEmpty(jobsUser)) {
                     for (Job jobUser : jobsUser) {
                         if (jobUser != null) {
-                            List<Jobs> jobsDuplicate = new ArrayList<>(jobs);
-                            jobsDuplicate.remove(job);
-                            String cnForSeveralJobs = Utils.getCnForSeveralJobs(jobsDuplicate);
-                            Set<String> jobMemberLdap = new HashSet<>(Arrays.asList(cnForSeveralJobs.split(",")));
-                            Set<String> jobMemberBdd = new HashSet<>(Arrays.asList(jobUser.getJobMemberLdap().split(",")));
-                            if (jobMemberLdap.equals(jobMemberBdd)) {
+                            if (jobs.size() == 1 && StringUtils.isBlank(jobUser.getJobMemberLdap())) {
                                 return jobUser;
+                            }
+                            try {
+                                List<Jobs> jobsDuplicate = new ArrayList<>(jobs);
+                                jobsDuplicate.remove(job);
+                                String cnForSeveralJobs = Utils.getCnForSeveralJobs(jobsDuplicate);
+                                Set<String> jobMemberLdap = new HashSet<>(Arrays.asList(cnForSeveralJobs.split(",")));
+                                Set<String> jobMemberBdd = new HashSet<>(Arrays.asList(jobUser.getJobMemberLdap().split(",")));
+                                if (jobMemberLdap.equals(jobMemberBdd)) {
+                                    return jobUser;
+                                }
+                            } catch (Exception ignored) {
                             }
                         }
                     }
