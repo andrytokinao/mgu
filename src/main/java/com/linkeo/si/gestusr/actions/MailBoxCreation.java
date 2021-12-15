@@ -7,8 +7,10 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.EmailUser;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.services.EmailUserService;
 import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
@@ -50,6 +52,9 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
     @Autowired
     private ZoneDao zoneDao;
+
+    @Autowired
+    private EmailUserService emailUserService;
 
     public int getPriority() {
         return priority;
@@ -104,6 +109,10 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         }
                         HashMap<String, String> messageArriveeForGroups = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
                         Utils.sendEmail(sender, receiver, messageArriveeForGroups.get("subject"), messageArriveeForGroups.get("body"));
+                        //Save into email user
+                        EmailUser emailUser = new EmailUser(email, login, 0);
+                        emailUserService.save(emailUser);
+                        log.info("Mail : " + email + ", Login: " + login + " saved into database");
                         message = "Email creation successful: " + email;
                         log.info(getLogMessage());
                         result = true;
