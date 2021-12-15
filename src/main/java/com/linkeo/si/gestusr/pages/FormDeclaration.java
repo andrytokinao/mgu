@@ -975,7 +975,7 @@ public class FormDeclaration {
     public List<UserGroup> getUserGroup() {
         List<UserGroup> userGroups = new ArrayList<>();
         if (securityService.isUserInRole("ROLE_ADMIN") || securityService.isUserInRole("ROLE_SUPPORT")) {
-            userGroups = userGroupService.findAll();
+            userGroups = userGroupService.findAllActiveUserGroup();
         } else {
             String uid = securityService.getUserID();
             List<CrmUtilisateur> crmUsers = crmDao.findByProperty("uidUtilisateur", uid);

@@ -5,6 +5,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
 import org.hibernate.Criteria;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -40,7 +41,16 @@ public class UserGroupService extends GenericDAO<UserGroup> {
     public List<UserGroup> findByPays(String pays) {
         Session session = getSession();
         Criteria criteria = session.createCriteria(UserGroup.class);
-        criteria.add(Restrictions.eq("pays", pays));
+        criteria.add(Restrictions.eq("pays", pays))
+                .add(Restrictions.eq("actif", 1))
+                .addOrder(Order.asc("nom"));
         return (List<UserGroup>) criteria.list();
+    }
+
+    public List<UserGroup> findAllActiveUserGroup() {
+        return getSession().createCriteria(UserGroup.class)
+                .add(Restrictions.eq("actif", 1))
+                .addOrder(Order.asc("nom"))
+                .list();
     }
 }

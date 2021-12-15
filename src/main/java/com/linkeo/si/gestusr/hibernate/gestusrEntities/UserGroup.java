@@ -26,6 +26,10 @@ public class UserGroup extends GenericEntity {
     @Column(name = "organisation_ids")
     private String organisationIds;
 
+    @Basic
+    @Column(name = "actif")
+    private Integer actif;
+
     @Override
     public Object getEntityId() {
         return idUserGroupe;
@@ -61,5 +65,13 @@ public class UserGroup extends GenericEntity {
 
     public void setOrganisationIds(String organisationIds) {
         this.organisationIds = organisationIds;
+    }
+
+    public Integer getActif() {
+        return actif;
+    }
+
+    public void setActif(Integer actif) {
+        this.actif = actif;
     }
 }

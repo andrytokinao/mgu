@@ -9,6 +9,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.MatchMode;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -47,6 +48,7 @@ public class JobService extends GenericDAO<Job> {
     public List<Job> findAllActiveJob() {
         return getSession().createCriteria(Job.class)
                 .add(Restrictions.eq("jobActif", 1))
+                .addOrder(Order.asc("labelJob"))
                 .list();
     }
 
@@ -56,6 +58,7 @@ public class JobService extends GenericDAO<Job> {
             jobList = getSession().createCriteria(Job.class)
                     .add(Restrictions.eq("idUserGroupe", userGroup.getIduserGroupe()))
                     .add(Restrictions.eq("jobActif", 1))
+                    .addOrder(Order.asc("labelJob"))
                     .list();
         }
         return jobList;
