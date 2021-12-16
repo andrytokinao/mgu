@@ -587,17 +587,22 @@ public class Utils {
         return messageDeclarationsValidation;
     }
 
-    public static HashMap<String, String> generateMessageAccessListForUser(People ldapUser, User optimailUser, String langueCommunication) {
+    public static HashMap<String, String> generateMessageAccessListForUser(People ldapUser, User optimailUser, PaysDao paysDao, String pays) {
         HashMap<String, String> messageAccesList = new HashMap<String, String>();
         String msgBody = "";
+        String additionnalBody = "";
         String subject = "";
         if (optimailUser == null || ldapUser == null)
             return null;
 
-        if (StringUtils.isNotEmpty(langueCommunication)) {
-            subject = MailTemplate.valueOf(MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication)).subject();
-            msgBody = String.format(MailTemplate.valueOf(MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication)).msgBody(), ldapUser.getLastName(),
-                    ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(), optimailUser.getPassword());
+        if (StringUtils.isNotEmpty(pays)) {
+            String langueCommunication = getLangueCommunicationPays(paysDao, pays);
+            String templateName = MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication);
+            additionnalBody = MailTemplate.valueOf(templateName.concat("_" + pays)).msgBody();
+            subject = MailTemplate.valueOf(templateName).subject();
+            msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
+                    ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(),
+                    optimailUser.getPassword(), additionnalBody);
             messageAccesList.put("subject", subject);
             messageAccesList.put("body", msgBody);
         }
@@ -952,7 +957,7 @@ public class Utils {
     }
 
     public static String getLangueCommunicationPays(PaysDao paysDao, String codeAlpha) {
-        if (StringUtils.isNotEmpty(codeAlpha)) {
+        if (StringUtils.isNotEmpty(codeAlpha) && !StringUtils.equalsIgnoreCase(codeAlpha, "MU")) {
             Pays pays = paysDao.findByCodeAlpha(codeAlpha);
             return pays.getLangueOfficielle().toUpperCase();
         }

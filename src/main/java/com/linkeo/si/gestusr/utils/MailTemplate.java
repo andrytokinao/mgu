@@ -24,7 +24,7 @@ public enum MailTemplate {
             "<p> Bonjour %s %s, </p>" +
             "<p>C'est avec plaisir que nous vous souhaitons la bienvenue au sein de Linkeo. </p>" +
             "<p>Vous trouverez ci-dessous des informations importantes pour accéder au système informatique pour bien démarrer : </p>" +
-            "<ul><li>Votre adresse électronique est %s. Vous pouvez accéder à votre courrier électronique lorsque vous êtes hors du bureau en vous connectant à cette URL https://intramail.linkeo.com à l'aide des identifiants de connexion fournies ci-dessous.</li></ul>" +
+            "<ul><li>Votre adresse électronique est %s. Vous pouvez accéder à votre courrier électronique lorsque vous êtes hors du bureau en vous connectant à cette URL https://mail.linkeo.com à l'aide des identifiants de connexion fournies ci-dessous.</li></ul>" +
             "<p>Voici vos identifiants personnels : </p>" +
             "<table>" +
             "<thead>" +
@@ -32,7 +32,7 @@ public enum MailTemplate {
             "</thead>" +
             "<tbody>" +
             "<tr><td><b>Portail SI</b></td><td>http://si.linkeo.com</td><td>%s</td><td>%s</td><td>Accès aux applis Linkeo (CRM, APC, Wiki, etc)</td></tr>" +
-            "<tr><td><b>Webmail</b></td><td>http://intramail.linkeo.com</td><td>%s</td><td>%s</td><td>Accès courriel via le navigateur</td></tr>" +
+            "<tr><td><b>Webmail</b></td><td>https://mail.linkeo.com</td><td>%s</td><td>%s</td><td>Accès courriel via le navigateur</td></tr>" +
             "</tbody>" +
             "</table>" +
             "<p><b>Pour des raisons de sécurité : </b></p>" +
@@ -41,18 +41,7 @@ public enum MailTemplate {
             "<li>Au bureau, verrouillez toujours votre session avant de laisser votre ordinateur portable sans surveillance. </li>" +
             "<li>En dehors du bureau, ne laissez jamais votre ordinateur portable dans votre voiture ou n'importe où sans surveillance, à la vue de tous. Il est préférable de prendre l'ordinateur portable avec vous ! </li>" +
             "</ul>" +
-            "Voici quelques informations que vous devez savoir à propos du Support Technique :" +
-            "<ul>" +
-            "<li>Toutes les demandes faites au support technique doivent faire l'objet d'un ticket. Pour ouvrir un ticket, il suffit d'aller sur le lien https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. Vous devrez créer un compte la première fois. Veuillez svp vous assurer d'utiliser votre adresse courriel Linkeo lorsque vour créer le compte. Les demandes faites par téléphone ou par messagerie instantanée ne seront pas prises en compte s'il n'y a pas de ticket.</li>" +
-            "<li>Le support technique est disponible du lundi au vendredi de 8h30 à 17h30.</li>" +
-            "<li>Les membres de l'équipe du support IT sont principalement hors site. Si une intervention physique est nécessaire, veuillez en informer votre responsable. Nous ferons tout notre possible pour que votre ordinateur ou téléphone portable soit réparé ou remplacé.</li>" +
-            "</ul>" +
-            "Enfin, permettez-moi de vous présenter les membres de l'équipe du département informatique :" +
-            "<ul>" +
-            "<li><b>Fabrice Martin:</b> Chef de projets TI / Administrateur systèmes & réseaux (basé à Montréal, Canada) </li>" +
-            "<li><b>Jean-Bertrand Baijoo (JB):</b> Technicien Helpdesk (basé à l'île Maurice) - Contact principal pour le support technique </li> " +
-            "<li><b>Stéphano Duval:</b> Technicien Helpdesk (basé à l'île Maurice) - Remplaçant en cas d'absence de JB. </li>" +
-            "</ul>" +
+            "%s" +
             "<p>N'hésitez pas à nous solliciter si vous avez besoin d'une assistance technique ou si vous avez une question relative à l'informatique.</p>" +
             "Cordialement, <br> L'équipe support" +
             "</body></html>"
@@ -65,7 +54,7 @@ public enum MailTemplate {
             "<p> Hello %s %s, </p>" +
             "<p>It is with pleasure that we welcome you to Linkeo. </p>" +
             "<p>Below you will find important information on how to access the computer system to get started: </p>" +
-            "<ul><li>Your email address is %s. You can access your email when you are out of the office by logging into this URL https://intramail.linkeo.com using the login credentials provided below.</li></ul>" +
+            "<ul><li>Your email address is %s. You can access your email when you are out of the office by logging into this URL https://mail.linkeo.com using the login credentials provided below.</li></ul>" +
             "<p>Here are your personal identifiers : </p>" +
             "<table>" +
             "<thead>" +
@@ -73,7 +62,7 @@ public enum MailTemplate {
             "</thead>" +
             "<tbody>" +
             "<tr><td><b>Portal SI</b></td><td>http://si.linkeo.com</td><td>%s</td><td>%s</td><td>Access to Linkeo applications (CRM, APC, Wiki, etc)</td></tr>" +
-            "<tr><td><b>Webmail</b></td><td>http://intramail.linkeo.com</td><td>%s</td><td>%s</td><td>Email access via the browser</td></tr>" +
+            "<tr><td><b>Webmail</b></td><td>https://mail.linkeo.com</td><td>%s</td><td>%s</td><td>Email access via the browser</td></tr>" +
             "</tbody>" +
             "</table>" +
             "<p><b>For safety reasons : </b></p>" +
@@ -82,26 +71,93 @@ public enum MailTemplate {
             "<li>In the office, always lock your session before leaving your laptop unattended. </li>" +
             "<li>Outside the office, never leave your laptop in your car or anywhere unattended, in plain sight. It's best to take the laptop with you! </li>" +
             "</ul>" +
-            "Here is some information you should know about Technical Support: " +
-            "<ul>" +
-            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply go to https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. You will need to create an account the first time. Please be sure to use your Linkeo email address when creating the account. Requests made by phone or instant messaging will not be considered if there is no ticket.</li>" +
-            "<li>Technical support is available Monday to Friday from 8:30am to 5:30pm.</li>" +
-            "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. We will do our best to get your computer or cell phone repaired or replaced.</li>" +
-            "</ul>" +
-            "Finally, let me introduce the members of the IT department team :" +
-            "<ul>" +
-            "<li><b>Fabrice Martin:</b> IT Project Manager / System & Network Administrator (based in Montreal, Canada) </li>" +
-            "<li><b>Jean-Bertrand Baijoo (JB):</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support </li> " +
-            "<li><b>Stéphano Duval:</b> Helpdesk technician (based in Mauritius) - Replacement in case of absence of JB. </li>" +
-            "</ul>" +
+            "%s" +
             "<p>Do not hesitate to contact us if you need technical assistance or if you have a computer-related question.</p>" +
             "Sincerely, <br> The Support Team" +
-            "</body></html>");
+            "</body></html>"),
+    MAIL_SENDING_ACCESS_FR_MU("<p>Voici quelques informations que vous devez savoir à propos du Support Technique :</p>" +
+            "<ul>" +
+            "<li>Pour vos demandes merci de voir avec votre responsable qui fera un mail au service technique.</li>" +
+            "<li>Le support technique est disponible du lundi au vendredi de 5:00 am à 9:00 pm du dernier dimanche d'octobre au dernier dimanche de mars. </li>" +
+            "<li>Le support technique est disponible du lundi au vendredi de 5:00 am à 8:00 pm du dernier dimanche de mars au dernier dimanche d'octobre. </li> " +
+            "</ul>"),
+    MAIL_SENDING_ACCESS_FR_FR("<p>Voici quelques informations que vous devez savoir à propos du Support Technique :</p>" +
+            "<ul>" +
+            "<li>Pour vos demandes merci de voir avec votre responsable qui fera un mail au service technique.</li>" +
+            "<li>Le support technique est disponible du lundi au vendredi de 9:00 am à 18:00 pm.</li>" +
+            "</ul>"),
+    MAIL_SENDING_ACCESS_FR_MG("<p>Voici quelques informations que vous devez savoir à propos du Support Technique :</p>" +
+            "<ul>" +
+            "<li>Pour vos demandes merci de voir avec votre responsable qui fera un mail au service technique. </li>" +
+            "<li>Le support technique est disponible du lundi au vendredi de 8h30 à 17h30. </li> " +
+            "</ul>"),
+    MAIL_SENDING_ACCESS_FR_CA("<p>Voici quelques informations que vous devez savoir à propos du Support Technique :</p>" +
+            "<ul>" +
+            "<li>Toutes les demandes faites au support technique doivent faire l'objet d'un ticket. Pour ouvrir un ticket, il suffit d'aller sur le lien https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. " +
+            "Vous devrez créer un compte pour la première fois. Veuillez svp vous assurer d'utiliser votre adresse courriel Linkeo lorsque vous créer le compte. Les demandes faites par téléphone ou par messagerie instantanée " +
+            "ne seront pas prises en compte s'il n'y a pas de ticket. </li>" +
+            "<li>Le support technique est disponible du lundi au vendredi de 8h30 à 17h30. </li> " +
+            "<li>Les membres de l'équipe du support IT sont principalement hors site. Si une intervention physique est nécessaire, veuillez en informer votre responsable. Nous ferons tout notre possible pour que votre ordinateur ou " +
+            "téléphone portable soit réparé ou remplacé.</li>" +
+            "</ul>" +
+            "<p>Enfin, permettez-moi de vous présenter les membres de l'équipe du département informatique :</p>" +
+            "<ul>" +
+            "<li><b>Fabrice Martin:</b> Chef de projets TI / Administrateur systèmes & réseaux (basé à Montréal, Canada).</li>" +
+            "<li><b>Jean-Bertrand Baijoo (JB):</b> Technicien Helpdesk (basé à l'île Maurice) - Contact principal pour le support technique.</li>" +
+            "<li><b>Stéphano Duval:</b> Technicien Helpdesk (basé à l'île Maurice) - Remplaçant en cas d'absence de JB.</li>" +
+            "</ul>"),
+    MAIL_SENDING_ACCESS_EN_US("<p>Here is some information you should know about Technical Support:</p>" +
+            "<ul>" +
+            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply go to https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. " +
+            "You will need to create an account the first time. Please be sure to use your Linkeo email address when creating the account. Requests made by phone or instant messaging " +
+            "will not be considered if there is no ticket.</li>" +
+            "<li>Technical support is available Monday to Friday from 8:30am to 5:30pm.</li>" +
+            "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. We will do our best to get your computer or cell phone " +
+            "repaired or replaced.</li>" +
+            "</ul>" +
+            "<p>Finally, let me introduce the members of the IT department team :</p>" +
+            "<ul>" +
+            "<li><b>Fabrice Martin:</b> IT Project Manager / System & Network Administrator (based in Montreal, Canada).</li>" +
+            "<li><b>Jean-Bertrand Baijoo (JB):</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support.</li>" +
+            "<li><b>Stéphano Duval:</b> Helpdesk technician (based in Mauritius) - Replacement in case of absence of JB.</li>" +
+            "</ul>"),
+    MAIL_SENDING_ACCESS_EN_CA("<p>Here is some information you should know about Technical Support:</p>" +
+            "<ul>" +
+            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply go to https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. " +
+            "You will need to create an account the first time. Please be sure to use your Linkeo email address when creating the account. Requests made by phone or instant messaging " +
+            "will not be considered if there is no ticket.</li>" +
+            "<li>Technical support is available Monday to Friday from 8:30am to 5:30pm.</li>" +
+            "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. We will do our best to get your computer or cell phone " +
+            "repaired or replaced.</li>" +
+            "</ul>" +
+            "<p>Finally, let me introduce the members of the IT department team :</p>" +
+            "<ul>" +
+            "<li><b>Fabrice Martin:</b> IT Project Manager / System & Network Administrator (based in Montreal, Canada).</li>" +
+            "<li><b>Jean-Bertrand Baijoo (JB):</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support.</li>" +
+            "<li><b>Stéphano Duval:</b> Helpdesk technician (based in Mauritius) - Replacement in case of absence of JB.</li>" +
+            "</ul>"),
+    MAIL_SENDING_ACCESS_EN_AU("<p>Here is some information you should know about Technical Support:</p>" +
+            "<ul>" +
+            "<li>For all your requests, please send an email to the following address: support@linkeo.com.au</li>" +
+            "<li>Do not communicate the technical support address to customers.</li>" +
+            "<li>Technical support is available Monday to Friday from 12:00am to 5:30pm from the first Sunday in October to the first Sunday in April.</li>" +
+            "<li>Technical support is available Monday to Friday from 12:00am to 5:30pm from the first Sunday in April to the first Sunday in October.</li>" +
+            "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. " +
+            "We will do our best to get your computer or cell phone repaired or replaced.</li>" +
+            "</ul>" +
+            "<p>Finally, let me introduce the members of the IT department team :</p>" +
+            "<ul>" +
+            "<li><b>Emmanuel Calisse :</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support.</li>" +
+            "</ul>");
     private String subject;
     private String msgBody;
 
     MailTemplate(String subject, String msgBody) {
         this.subject = subject;
+        this.msgBody = msgBody;
+    }
+
+    MailTemplate(String msgBody) {
         this.msgBody = msgBody;
     }
 
