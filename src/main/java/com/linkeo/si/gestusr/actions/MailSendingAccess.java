@@ -78,8 +78,7 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
                 result = false;
                 return;
             }
-            String langueCommunication = Utils.getLangueCommunicationPays(paysDao, pays);
-            HashMap<String, String> mailSendingAccess = Utils.generateMessageAccessListForUser(ldapUser, optimailuser, langueCommunication);
+            HashMap<String, String> mailSendingAccess = Utils.generateMessageAccessListForUser(ldapUser, optimailuser, paysDao, pays);
             if (mailSendingAccess != null && !mailSendingAccess.isEmpty()) {
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, personalMail, mailSendingAccess.get("subject"), mailSendingAccess.get("body"));
                 message = "Send Mail access : success";
