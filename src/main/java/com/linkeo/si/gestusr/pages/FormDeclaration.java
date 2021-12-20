@@ -278,9 +278,8 @@ public class FormDeclaration {
                     selectedUserGroup = userGroupService.findById(selectedJob.getIdUserGroupe());
                 }
                 List<Zone> zones = new ArrayList<>();
-                //zones = zoneDao.findByProperty("orgznisationId", selectedOrganisation.getIdOrganisation());
-                if (selectedZone != null && !zones.contains(selectedZone)) {
-                    zones.add(selectedZone);
+                if (selectedUserGroup != null) {
+                    zones = zoneDao.findByOrganisationsIds(selectedUserGroup.getOrganisationIds());
                 }
                 this.zones = new ArrayList<>();
                 // Remove obsolete zones, except if it is current user's zone
