@@ -54,6 +54,7 @@
                 <ref bean="executeModifyState"/>
                 <ref bean="executeCheckDelayedActions"/>
                 <ref bean="executeCheckDeclarationsToValidate"/>
+                <ref bean="executeCheckDeclarationsToSkipped"/>
             </list>
         </property>
     </bean>
@@ -96,6 +97,15 @@
 
     <bean name="runCheckDeclarationsToValidate" class="org.springframework.scheduling.quartz.JobDetailBean">
         <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToValidateJob"/>
+    </bean>
+
+    <bean id="executeCheckDeclarationsToSkipped" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runCheckDeclarationsToSkipped"/>
+        <property name="cronExpression" value="0 0 4 ? * MON"/>
+    </bean>
+
+    <bean name="runCheckDeclarationsToSkipped" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToSkipped"/>
     </bean>
 
     <bean id="executeSendMailsForDeparts" class="org.springframework.scheduling.quartz.CronTriggerBean">
