@@ -78,6 +78,7 @@ public class Utils {
     public static final Integer MAIL_SENDING_ACCESS_PRIORITY = Config.getEnvAsInteger("mail.sending.access.priority", 100);
     public static final Long ID_DECLARATION_SENDING_ACCESS = Config.getEnvAsLong("declaration.sending.access", Long.valueOf(0));
     public static final String EMPTY_VALUES = "∅";
+    public static final Integer SKIP_MONTH_TREATMENT = Config.getEnvAsInteger("skip.month.treatment", 3);
 
     /**
      * Helper classes cannot be instanciated.
