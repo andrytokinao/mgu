@@ -59,9 +59,9 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
                     log.info(getLogMessage());
                     result = true;
                 } else {
-                    message = "update User in jira : failure: webservice response was 'false'";
-                    log.error(getLogMessage());
-                    result = false;
+                    message = "Skipping : uid#" + declaration.getUidUser() + " non-jira user";
+                    log.info(getLogMessage());
+                    result = true;
                 }
                 log.info("le resultat d'execution de webservice est " + res);
             } catch (Exception e) {
