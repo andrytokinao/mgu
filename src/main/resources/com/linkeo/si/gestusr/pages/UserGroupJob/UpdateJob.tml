@@ -1,0 +1,73 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="${message:title}">
+    <div class="main">
+        <div class="section">
+            <div class="eg">
+                <t:form t:id="form" class="form-inline" style="margin-left:auto; margin-right:auto; width:60%;">
+                    <t:errors/>
+                    <t:beaneditor object="job" exclude="idUserGroupe">
+                        <p:jobActif>
+                            <div class="form-group">
+                                <label>${message:jobActif-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.jobActif" min="0"
+                                             max="1"/>
+                            </div>
+                        </p:jobActif>
+                        <p:idRole>
+                            <div class="form-group">
+                                <label>${message:idRole-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.idRole"/>
+                            </div>
+                        </p:idRole>
+                        <p:above>
+                            <div class="form-group">
+                                <label>${message:above-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.above"/>
+                            </div>
+                        </p:above>
+                        <p:jobMemberLdap>
+                            <div class="form-group">
+                                <label>${message:jobMemberLdap-label}</label>
+                                <t:TextArea t:value="job.jobMemberLdap" size="50" rows="6"/>
+                            </div>
+                        </p:jobMemberLdap>
+                        <p:profilCommerciale>
+                            <div class="form-group">
+                                <label>${message:profilCommercial-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.profilCommerciale"/>
+                            </div>
+                        </p:profilCommerciale>
+                        <p:isCommercialUser>
+                            <div class="form-group">
+                                <label>${message:isCommercialUser-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.isCommercialUser" min="0"
+                                             max="1"/>
+                            </div>
+                        </p:isCommercialUser>
+                        <p:isJiraUser>
+                            <div class="form-group">
+                                <label>${message:isJiraUser-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.isJiraUser" min="0"
+                                             max="1"/>
+                            </div>
+                        </p:isJiraUser>
+                        <p:isCrmUser>
+                            <div class="form-group">
+                                <label>${message:isCrmUser-label}</label>
+                                <t:textfield type="number" class="form-control" value="job.isCrmUser" min="0"
+                                             max="1"/>
+                            </div>
+                        </p:isCrmUser>
+                    </t:beaneditor>
+                    <input type="submit" value="${message:button_save}" class="btn btn-success"
+                           style="margin-top: 2em;"/>
+                    <br/><br/>
+                    <t:pagelink page="UserGroupJob/CrudJob" context="job.idUserGroupe" style="margin-right:1em;">
+                        <img src="${context:images/previous_48.png}"/>
+                        <br/> ${message:button_return}
+                    </t:pagelink>
+                </t:form>
+            </div>
+        </div>
+    </div>
+</t:layoutBasic>

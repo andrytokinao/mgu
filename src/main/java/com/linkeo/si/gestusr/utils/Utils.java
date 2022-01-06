@@ -874,6 +874,20 @@ public class Utils {
         return ldapFindJob(jobsDao, job);
     }
 
+    public static boolean jobExistInLDAP(JobsDao jobsDao, String jobTitle) {
+        if (StringUtils.isBlank(jobTitle))
+            return false;
+        try {
+            Jobs jobFound = jobsDao.findByPrimaryKey(jobTitle);
+            if (jobFound != null) {
+                return true;
+            }
+        } catch (NameNotFoundException ne) {
+            logger.warn("The job cannot be found in LDAP: " + jobTitle);
+        }
+        return false;
+    }
+
     public static List<Jobs> ldapFindJob(JobsDao jobsDao, Job job) {
         List<Jobs> jobs = new ArrayList<Jobs>();
         try {

@@ -1,0 +1,31 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="${message:title}">
+    <div class="main">
+        <div class="section">
+            <div class="eg">
+
+                <t:pagelink page="UserGroupJob/CreateJob" context="idUserGroup"><img src="${context:images/Button-Add-icon.png}"
+                                                               width="20" height="20"
+                                                               alt="Add"/>  ${message:add_line_label}</t:pagelink>
+                <br/><br/>
+
+                <table t:type="grid" t:source="jobList" t:row="job"
+                       t:model="jobListModel"
+                       t:rowsPerPage="20" t:pagerPosition="top"
+                       t:inplace="true">
+                    <p:actionCell>
+                        <t:pagelink page="UserGroupJob/UpdateJob" context="job.idJob"
+                                    style="margin-right:1em;">
+                            <img src="${context:images/edit.png}" width="16" height="16" alt="Edit"
+                                 title=""/>
+                        </t:pagelink>
+                    </p:actionCell>
+                </table>
+                <t:pagelink page="UserGroupJob/CrudUserGroup" style="margin-right:1em;">
+                    <img src="${context:images/previous_48.png}"/>
+                    <br/> ${message:button_return}
+                </t:pagelink>
+            </div>
+        </div>
+    </div>
+</t:layoutBasic>
