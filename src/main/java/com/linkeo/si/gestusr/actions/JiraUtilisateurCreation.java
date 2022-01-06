@@ -61,7 +61,7 @@ public class JiraUtilisateurCreation extends AbstractAction implements CreateUse
                     String password = getDataBeanDecryptedPassword(jsonObject);
                     JiraService jiraService = new JiraService();
                     JSONObject resultExecuteService = jiraService.createUser(people.getUid(),
-                            getDataBeanJob(jsonObject), fullName, password);
+                            getDataBeanLinkeoEmail(jsonObject), fullName, password);
                     String res = resultExecuteService.get("result").toString();
                     if (StringUtils.equalsIgnoreCase(res, "true")) {
                         message = "add User to jira : success";
