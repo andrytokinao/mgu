@@ -26,6 +26,12 @@
                         height="20"/> ${message:mapping_dpt_zone_crud}</t:pagelink>
                 </t:security.ifuserinrole>
 
+                <t:security.ifuserinrole any="ROLE_ADMIN">
+                    <t:pagelink page="UserGroupJob/CrudUserGroup" style="margin-left:1em; margin-right:1em;"><img
+                            src="${context:images/edit-table.png}" width="20"
+                            height="20"/> ${message:usergroup_job_crud}</t:pagelink>
+                </t:security.ifuserinrole>
+
                 <t:security.ifuserinrole role="ROLE_ADMIN">
                     <t:eventLink t:event="fireJobsNow" style="margin-left:1em; margin-right:1em;"><img src="${context:images/stopwatch_run_16.png}" width="16"
                         height="16"/> ${message:launch_job}</t:eventLink>
