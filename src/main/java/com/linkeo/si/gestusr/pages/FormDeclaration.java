@@ -268,13 +268,19 @@ public class FormDeclaration {
                 if (codesDeps != null) {
                     for (String codesDep : codesDeps) {
                         String codeDepartement = StringUtils.trim(codesDep);
-                        selectedDepartement.add(departementDao.findByCodeDepartement(codeDepartement));
+                        Departement departementFound = departementDao.findByCodeDepartement(codeDepartement);
+                        if (departementFound != null && selectedZone != null && departementFound.getIdZone() == selectedZone.getIdZone()) {
+                            selectedDepartement.add(departementFound);
+                        }
                     }
                 }
 
                 String job = declarationDataBean.getJob();
                 if (job != null && !job.isEmpty()) {
                     selectedJob = jobService.findByName(job);
+                    if (selectedJob == null) {
+                        selectedJob = jobService.findByName(Utils.UNDEFINED_WORK);
+                    }
                     selectedUserGroup = userGroupService.findById(selectedJob.getIdUserGroupe());
                 }
                 List<Zone> zones = new ArrayList<>();
@@ -607,7 +613,7 @@ public class FormDeclaration {
     }
 
     public SelectModel getDepartementModel() {
-        if (departements==null){
+        if (departements == null) {
             departements = new ArrayList<>();
         }
         return (new DepartementModel(new ArrayList<>(departements)));
