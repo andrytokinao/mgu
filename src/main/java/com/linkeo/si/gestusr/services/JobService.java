@@ -88,9 +88,15 @@ public class JobService extends GenericDAO<Job> {
         if (CollectionUtils.isNotEmpty(jobList)) {
             for (Job job : jobList) {
                 UserGroup userGroup = userGroupService.findById(job.getIdUserGroupe());
-                if (userGroup != null && StringUtils.equalsIgnoreCase(userGroup.getPays(), pays)) {
-                    log.info("Job found #" + job.getJobName() + " for ldapId " + ldapId + " and country " + pays);
-                    jobSort.add(job);
+                if (userGroup != null) {
+                    if (StringUtils.isBlank(pays)) {
+                        // si le pays est null, prendre le premier job similaire à son job
+                        jobSort.add(job);
+                    } else if (StringUtils.isNotBlank(pays) && StringUtils.equalsIgnoreCase(userGroup.getPays(), pays)) {
+                        log.info("Job found #" + job.getJobName() + " for ldapId " + ldapId + " and country " + pays);
+                        jobSort.add(job);
+                    }
+
                 }
             }
         }
