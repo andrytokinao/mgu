@@ -42,13 +42,13 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 
     @Autowired
     private CommercialDao commercialDao;
-    
+
     @Autowired
     private ZoneDao zoneDao;
 
     @Autowired
     private BureauDao bureauDao;
-    
+
     @Autowired
     private DeclarationService declarationService;
 
@@ -76,113 +76,107 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                     Commercial commercial = commercials.get(0);
                     JSONObject jsonObject = JSONObject.fromObject(donneesAction);
                     int idZone = getDataBeanZone(jsonObject);
-                    if (idZone > 0) {
-	                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
+                    final java.sql.Date dateChangement = new java.sql.Date(declaration.getDateTraitement() != null ? declaration.getDateTraitement().getTime() : new Date().getTime());
 
-                        Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
+                    Job jobByName = jobService.findByName(jsonObject.getString(GestusrConstants.declarationDataBeanJob));
 
-	                    // cds
-	                    String idCDS = jsonObject.optString(GestusrConstants.declarationDataBeanIdCDS);
-                        final Integer prevIdCds = commercial.getCds();
-	                    if (StringUtils.isBlank(idCDS) || !StringUtils.isNumeric(idCDS)) {
-                            commercial.setCds(null);
-                        } else {
-                            commercial.setCds(Integer.parseInt(idCDS));
-                        }
-                        if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
-	                        commercial.setCdsPrecedent(prevIdCds);
-	                        commercial.setDateChangementCds(dateChangement);
+                    // cds
+                    String idCDS = jsonObject.optString(GestusrConstants.declarationDataBeanIdCDS);
+                    final Integer prevIdCds = commercial.getCds();
+                    if (StringUtils.isBlank(idCDS) || !StringUtils.isNumeric(idCDS)) {
+                        commercial.setCds(null);
+                    } else {
+                        commercial.setCds(Integer.parseInt(idCDS));
+                    }
+                    if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
+                        commercial.setCdsPrecedent(prevIdCds);
+                        commercial.setDateChangementCds(dateChangement);
+                    }
+
+                    int idBureau = getDataBeanIdBureau(jsonObject);
+                    final Integer prevIdBureau = commercial.getBureau();
+                    if (idBureau == 0) {
+                        commercial.setBureau(null);
+                        commercial.setCds(null);
+                    } else {
+                        commercial.setBureau(idBureau);
+                    }
+                    if (prevIdBureau != null && !prevIdBureau.equals(commercial.getBureau())) {
+                        commercial.setBureauPrecedent(prevIdBureau);
+                        commercial.setDateChangementBureau(dateChangement);
+                    }
+
+                    // zone
+                    final Integer prevIdZone = commercial.getZone();
+                    commercial.setZone(idZone);
+                    if (prevIdZone != null && !prevIdZone.equals(commercial.getZone())) {
+                        commercial.setZonePrecedente(prevIdZone);
+                        commercial.setDateChangementZone(dateChangement);
+                    }
+
+                    if (jobByName != null && jobByName.getIdRole() != null) {
+                        // role
+                        final Integer prevIdRole = commercial.getCommercialRole();
+                        commercial.setCommercialRole(jobByName.getIdRole());
+                        if (prevIdRole != null && !prevIdRole.equals(commercial.getCommercialRole())) {
+                            commercial.setRolePrecedent(prevIdRole);
+                            commercial.setDateChangementRole(dateChangement);
                         }
 
-                        int idBureau = getDataBeanIdBureau(jsonObject);
-                        final Integer prevIdBureau = commercial.getBureau();
-	                    if (idBureau == 0) {
-                            commercial.setBureau(null);
-                            commercial.setCds(null);
-                        } else {
-                            commercial.setBureau(idBureau);
-                        }
-                        if (prevIdBureau != null && !prevIdBureau.equals(commercial.getBureau())) {
-                            commercial.setBureauPrecedent(prevIdBureau);
-                            commercial.setDateChangementBureau(dateChangement);
+                        final Integer prevIdProfil = commercial.getCommercialProfil();
+                        commercial.setCommercialProfil(jobByName.getProfilCommerciale());
+                        if (prevIdProfil != null && !prevIdProfil.equals(commercial.getCommercialProfil())) {
+                            commercial.setProfilPrecedent(prevIdProfil);
                         }
 
-                        // zone
-                        final Integer prevIdZone = commercial.getZone();
-                        commercial.setZone(idZone);
-                        if (prevIdZone != null && !prevIdZone.equals(commercial.getZone())) {
-                            commercial.setZonePrecedente(prevIdZone);
-                            commercial.setDateChangementZone(dateChangement);
-                        }
-
-                        if (jobByName != null && jobByName.getIdRole() != null) {
-                            // role
-                            final Integer prevIdRole = commercial.getCommercialRole();
-                            commercial.setCommercialRole(jobByName.getIdRole());
-                            if (prevIdRole != null && !prevIdRole.equals(commercial.getCommercialRole())) {
-                                commercial.setRolePrecedent(prevIdRole);
-                                commercial.setDateChangementRole(dateChangement);
+                        if (commercial.getZone() > 0 && jobByName.equals(jobService.findByName("DR_FRANCE"))) {
+                            Zone zoneToUpdate = zoneDao.findById(commercial.getZone());
+                            if (zoneToUpdate != null) {
+                                zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
+                                zoneDao.save(zoneToUpdate);
+                                log.debug(getLogPrefix() + " Updated " + zoneToUpdate);
                             }
+                        }
 
-                            final Integer prevIdProfil = commercial.getCommercialProfil();
-                            commercial.setCommercialProfil(jobByName.getProfilCommerciale());
-                            if (prevIdProfil != null && !prevIdProfil.equals(commercial.getCommercialProfil())) {
-                                commercial.setProfilPrecedent(prevIdProfil);
-                            }
-
-                            if (commercial.getZone() > 0 && jobByName.equals(jobService.findByName("DR_FRANCE"))) {
-                                Zone zoneToUpdate = zoneDao.findById(commercial.getZone());
-                                if (zoneToUpdate != null) {
-                                    zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
-                                    zoneDao.save(zoneToUpdate);
-                                    log.debug(getLogPrefix() + " Updated " + zoneToUpdate);
-                                }
-                            }
-
-                            if (commercial.getBureau() != null) {
-                                Bureau b = bureauDao.findById(commercial.getBureau());
-                                if (b != null) {
-                                    if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE","RB_FRANCE")) {
-                                        b.setIdResponsable(commercial.getIdCommercial());
-                                        bureauDao.save(b);
-                                        log.debug(getLogPrefix() + " Updated " + b);
-                                    } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
-                                        b.setIdResponsableAdjoint(commercial.getIdCommercial());
-                                        bureauDao.save(b);
-                                        log.debug(getLogPrefix() + " Updated " + b);
-                                    } else {
-                                        commercial.setCds(b.getIdResponsable());
-                                        if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
-                                            commercial.setCdsPrecedent(prevIdCds);
-                                            commercial.setDateChangementCds(dateChangement);
-                                        }
+                        if (commercial.getBureau() != null) {
+                            Bureau b = bureauDao.findById(commercial.getBureau());
+                            if (b != null) {
+                                if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE")) {
+                                    b.setIdResponsable(commercial.getIdCommercial());
+                                    bureauDao.save(b);
+                                    log.debug(getLogPrefix() + " Updated " + b);
+                                } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
+                                    b.setIdResponsableAdjoint(commercial.getIdCommercial());
+                                    bureauDao.save(b);
+                                    log.debug(getLogPrefix() + " Updated " + b);
+                                } else {
+                                    commercial.setCds(b.getIdResponsable());
+                                    if (prevIdCds != null && !prevIdCds.equals(commercial.getCds())) {
+                                        commercial.setCdsPrecedent(prevIdCds);
+                                        commercial.setDateChangementCds(dateChangement);
                                     }
                                 }
                             }
                         }
+                    }
 
-                        Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
-                        if (leavingDate != null) {
-                            java.sql.Date sqlDate = new java.sql.Date(leavingDate.getTime());
-                            commercial.setDateDepart(sqlDate);
-                        }
+                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                    if (leavingDate != null) {
+                        java.sql.Date sqlDate = new java.sql.Date(leavingDate.getTime());
+                        commercial.setDateDepart(sqlDate);
+                    }
 
-                        try {
-                            commercialDao.update(commercial);
-                            result = true;
-                            message = "success modify commercial to siApc";
-                            log.info(getLogMessage());
-                        } catch (Exception e) {
-                            message = "Error when executing modify commercial: " + e.getMessage();
-                            log.error(getLogMessage(), e);
-                            result = false;
-                        }
-                    } else {
-
-                        message = "Error idZone format when executing " + this.getClass().getName();
-                        log.error(getLogMessage());
+                    try {
+                        commercialDao.update(commercial);
+                        result = true;
+                        message = "success modify commercial to siApc";
+                        log.info(getLogMessage());
+                    } catch (Exception e) {
+                        message = "Error when executing modify commercial: " + e.getMessage();
+                        log.error(getLogMessage(), e);
                         result = false;
                     }
+
                 } else {
                     result = true;
                     message = "no commercial to modify to siApc";
