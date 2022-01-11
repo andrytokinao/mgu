@@ -115,11 +115,11 @@
                         <t:if test="!updateFlag">
                             <tr>
                                 <td>
-                                    <t:label for="mail" class="required">${message:personal_mail}</t:label>
+                                    <t:label for="mail">${message:personal_mail}</t:label>
                                 </td>
                                 <td>
                                     <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
-                                                 t:validate="email,required,regexp=^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                                                 t:validate="email,regexp=^[^\s@]+@[^\s@]+\.[^\s@]+$"
                                                  size="40" disabled="${!editFlag}"/>
                                 </td>
                             </tr>

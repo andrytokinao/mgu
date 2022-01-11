@@ -53,7 +53,13 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
         String uidUser = getDataBeanUidUser(jsonObject);
         String pays = getDataBeanPays(jsonObject);
 
-        if (StringUtils.isBlank(personalMail) || StringUtils.isBlank(linkeoMail) || dateBeginLinkeo == null) {
+        if (StringUtils.isBlank(personalMail)) {
+            log.info("MailSendingAccess: Skipping. Info: No personal email");
+            result = true;
+            return;
+        }
+
+        if (StringUtils.isBlank(linkeoMail) || dateBeginLinkeo == null) {
             log.error("Error when executing " + this.getClass().getSimpleName() + ": email or dateBeginLinkeo null");
             result = false;
             return;
