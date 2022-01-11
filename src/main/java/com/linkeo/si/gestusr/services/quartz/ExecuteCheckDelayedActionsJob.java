@@ -60,7 +60,9 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
                     Date dateBeginLinkeo = getDataBeanDateBeginLinkeo(jsonObject);
                     if (dateBeginLinkeo != null && dateBeginLinkeo.before(currentDate)) {
                         log.debug("[Action#" + declaration.getId() + "] dateBeginLinkeo => currentDate ==> actions:DELAYED->TODO");
-                        actionService.updateActionState(action, Actionstate.TODO.toString());
+                        action.setEtat(Actionstate.TODO.toString());
+                        action.setPriorite(0);
+                        actionService.update(action);
                     }
                 }
             } else {
