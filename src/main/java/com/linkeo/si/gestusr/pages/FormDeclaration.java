@@ -20,6 +20,7 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.UserGroupService;
 import com.linkeo.si.gestusr.services.security.SecurityService;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.si.gestusr.utils.tapestry.*;
 import org.apache.commons.collections.CollectionUtils;
@@ -890,7 +891,7 @@ public class FormDeclaration {
         }
         declarationDataBean.setDepartement(stringBuffer != null ? stringBuffer.toString() : null);
 
-        if (selectedJob != null && selectedBureau == null && Utils.isAnyOf(selectedJob.getJobName(), "COM_FRANCE", "DOMTOM_FRANCE", "RB_ADJOINT_FRANCE", "RB_FRANCE")) {
+        if (selectedJob != null && selectedBureau == null && Utils.isAnyOf(selectedJob.getTypeResponsable(), GestusrConstants.COMMERCIAL, GestusrConstants.RESPONSABLE_BUREAU_ADJOINT, GestusrConstants.RESPONSABLE_BUREAU)) {
             if (declarationDataBean.getDateOfarrivalParisTraining() != null) {
                 if (declarationDataBean.getDateOfarrivalParisTraining().compareTo(declarationDataBean.getDateBeginLinkeo()) < 0) {
                     form.recordError(dateOfarrivalParisTraining, messages.get("error_date_arrival_formation"));

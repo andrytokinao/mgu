@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.hibernate.gestusrEntities;
 
 import com.linkeo.si.gestusr.hibernate.GenericEntity;
+import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.beaneditor.NonVisual;
 
 import javax.persistence.*;
@@ -65,6 +66,10 @@ public class Job extends GenericEntity {
     @Basic
     @Column(name = "is_crm_user")
     private Integer isCrmUser;
+
+    @Basic
+    @Column(name = "type_responsable")
+    private String typeResponsable;
 
     public Long getIdJob() {
         return idJob;
@@ -193,5 +198,15 @@ public class Job extends GenericEntity {
     @Transient
     public boolean isCrmUser() {
         return Integer.valueOf(1).equals(this.getIsCrmUser());
+    }
+
+    public String getTypeResponsable() {
+        if (StringUtils.isBlank(typeResponsable))
+            return StringUtils.EMPTY;
+        return typeResponsable;
+    }
+
+    public void setTypeResponsable(String typeResponsable) {
+        this.typeResponsable = typeResponsable;
     }
 }

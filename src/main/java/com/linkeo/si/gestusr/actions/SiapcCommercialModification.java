@@ -129,7 +129,8 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                             commercial.setProfilPrecedent(prevIdProfil);
                         }
 
-                        if (commercial.getZone() > 0 && jobByName.equals(jobService.findByName("DR_FRANCE"))) {
+                        String typeResponsable = jobByName.getTypeResponsable();
+                        if (commercial.getZone() > 0 && StringUtils.equalsIgnoreCase(typeResponsable, GestusrConstants.DIRECTEUR_REGIONAL)) {
                             Zone zoneToUpdate = zoneDao.findById(commercial.getZone());
                             if (zoneToUpdate != null) {
                                 zoneToUpdate.setIdResponsable(commercial.getIdCommercial());
@@ -141,11 +142,11 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
                         if (commercial.getBureau() != null) {
                             Bureau b = bureauDao.findById(commercial.getBureau());
                             if (b != null) {
-                                if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE")) {
+                                if (Utils.isAnyOf(typeResponsable, GestusrConstants.RESPONSABLE_BUREAU, GestusrConstants.DIRECTEUR_REGIONAL)) {
                                     b.setIdResponsable(commercial.getIdCommercial());
                                     bureauDao.save(b);
                                     log.debug(getLogPrefix() + " Updated " + b);
-                                } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
+                                } else if (Utils.isAnyOf(typeResponsable, GestusrConstants.RESPONSABLE_BUREAU_ADJOINT)) {
                                     b.setIdResponsableAdjoint(commercial.getIdCommercial());
                                     bureauDao.save(b);
                                     log.debug(getLogPrefix() + " Updated " + b);

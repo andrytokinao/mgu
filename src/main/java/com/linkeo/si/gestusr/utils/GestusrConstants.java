@@ -98,4 +98,9 @@ public interface GestusrConstants {
     String SEND_MAIL_REPORT_FROM = Config.getEnv("mgu.jobs.error.send_mail_report.from", "mgu@linkeo.com");
     String SEND_MAIL_REPORT_TO = Config.getEnv("mgu.jobs.error.send_mail_report.to", "franck.rabaliharitovo@linkeo.com");
     static final String EMAIL_SUPPORT_SUBJECT = "MGU: Rapport d'erreurs d'exécution";
+
+    String RESPONSABLE_BUREAU = "RESP_BUREAU";
+    String RESPONSABLE_BUREAU_ADJOINT = "RESP_ADJOIND_BUREAU";
+    String DIRECTEUR_REGIONAL = "DIR_REGION";
+    String COMMERCIAL = "COMMERCIAL";
 }

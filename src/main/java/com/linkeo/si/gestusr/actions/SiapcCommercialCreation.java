@@ -66,6 +66,7 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
     public void execute() {
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         String uid;
+        String typeResponsable;
         log.info("Begin execution  action SiapcCommercialCreation");
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null) {
@@ -75,7 +76,11 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
             uid = declaration.getUidUser();
 
             if (StringUtils.isNotBlank(uid)) {
+                if (jobByName == null)
+                    return;
+
                 if (jobByName.isCommercialUser()) {
+                    typeResponsable = jobByName.getTypeResponsable();
                     Commercial commercial = new Commercial();
                     commercial.setUidCommercial(uid);
                     int idZone = getDataBeanZone(jsonObject);
@@ -96,18 +101,18 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                             commercial.setBureau(idBureau);
                         }
 
-                        if (jobByName != null && jobByName.getIdRole() != null) {
+                        if (jobByName.getIdRole() != null) {
                             commercial.setCommercialRole(jobByName.getIdRole());
                             commercial.setCommercialProfil(jobByName.getProfilCommerciale());
 
-                            if (commercial.getZone() > 0 && Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE")) {
+                            if (commercial.getZone() > 0 && StringUtils.equalsIgnoreCase(typeResponsable, GestusrConstants.DIRECTEUR_REGIONAL)) {
                                 zoneToUpdate = zoneDao.findById(commercial.getZone());
                             }
 
                             if (commercial.getBureau() != null) {
                                 Bureau b = bureauDao.findById(commercial.getBureau());
                                 if (b != null) {
-                                    if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE", "RB_ADJOINT_FRANCE")) {
+                                    if (Utils.isAnyOf(typeResponsable, GestusrConstants.DIRECTEUR_REGIONAL, GestusrConstants.RESPONSABLE_BUREAU, GestusrConstants.RESPONSABLE_BUREAU_ADJOINT)) {
                                         bureauToUpdate = b;
                                     } else {
                                         commercial.setCds(b.getIdResponsable());
@@ -132,9 +137,9 @@ public class SiapcCommercialCreation extends AbstractAction implements CreateUse
                             commercialDao.save(commercial);
                             log.debug(getLogPrefix() + " Saved into database " + commercial);
                             if (bureauToUpdate != null) {
-                                if (Utils.isAnyOf(jobByName.getJobName(), "DR_FRANCE", "RB_FRANCE")) {
+                                if (Utils.isAnyOf(typeResponsable, GestusrConstants.DIRECTEUR_REGIONAL, GestusrConstants.RESPONSABLE_BUREAU)) {
                                     bureauToUpdate.setIdResponsable(commercial.getIdCommercial());
-                                } else if (Utils.isAnyOf(jobByName.getJobName(), "RB_ADJOINT_FRANCE")) {
+                                } else if (Utils.isAnyOf(typeResponsable, GestusrConstants.RESPONSABLE_BUREAU_ADJOINT)) {
                                     bureauToUpdate.setIdResponsableAdjoint(commercial.getIdCommercial());
                                 }
                                 bureauDao.save(bureauToUpdate);
