@@ -495,14 +495,6 @@ public class FormDeclaration {
                 String intitule_zone = user.getEmployeetype();
                 Name name = peopleDao.buildFullDn(userUID);
 
-                if (StringUtils.isNotEmpty(intitule_zone)) {
-                    selectedZone = zoneDao.findByIntituleZone(intitule_zone);
-                    if (selectedZone != null) {
-                        findCDSandCDZforZone(selectedZone);
-                        declarationDataBean.setZone(selectedZone.getIdZone().toString());
-                    }
-                }
-
                 CrmUtilisateur crmUser = crmDao.findByUidUtilisateur(user.getUid());
                 String paysUser = null;
                 if (crmUser != null) {
@@ -516,6 +508,9 @@ public class FormDeclaration {
 
                 Commercial commercialUser = commercialDao.findByUidCommercial(userUID);
                 if (commercialUser != null) {
+                    if (commercialUser.getZone() != null) {
+                        selectedZone = zoneDao.findById(commercialUser.getZone());
+                    }
                     if (commercialUser.getBureau() != null) {
                         selectedBureau = bureauDao.findById(commercialUser.getBureau());
                     }
@@ -558,6 +553,15 @@ public class FormDeclaration {
                     if (toRemoveCDZ != null) {
                         allCDZ.remove(toRemoveCDZ);
                     }
+                }
+
+                if (selectedZone == null && StringUtils.isNotEmpty(intitule_zone)) {
+                    selectedZone = zoneDao.findByIntituleZone(intitule_zone);
+                }
+
+                if (selectedZone != null) {
+                    findCDSandCDZforZone(selectedZone);
+                    declarationDataBean.setZone(selectedZone.getIdZone().toString());
                 }
 
                 declarationDataBean.setLastName(lastName);
