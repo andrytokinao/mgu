@@ -145,7 +145,7 @@ public class JobService extends GenericDAO<Job> {
     }
 
     public Job getJobAbove(Job job) {
-        Long idJobAbove = job.getIdJob();
+        Long idJobAbove = job.getAbove();
         return this.findById(idJobAbove);
     }
 
