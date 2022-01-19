@@ -88,6 +88,13 @@ public class CommercialDao extends GenericDAO<Commercial> {
         return res;
     }
 
+    public Commercial findOfficeManagerForZone(Integer zoneID) {
+        return (Commercial) getSession().createCriteria(Commercial.class)
+                .add(Restrictions.eq("commercialRole", 5))
+                .add(Restrictions.eq("zone", zoneID))
+                .setMaxResults(1).uniqueResult();
+    }
+
     public List<Commercial> findAllCDS() {
         List<Commercial> res = getHibernateTemplate().getSessionFactory().getCurrentSession()
                 .createQuery("select distinct c from Bureau b , Commercial c where b.idResponsable = c.idCommercial or c.commercialRole in (3,7) ")

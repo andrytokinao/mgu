@@ -28,6 +28,16 @@
             }
         }
 
+        function displayOfficeManager(officeManager) {
+            if (Object.keys(officeManager).length !== 0) {
+                jQuery('.office-manager').show();
+                jQuery('.zone-manager').hide();
+            } else {
+                jQuery('.office-manager').hide();
+                jQuery('.zone-manager').show();
+            }
+        }
+
         Tapestry.onDOMLoaded(function () {
             displayCommercial("${commercial}");
         });
@@ -198,18 +208,19 @@
                             </tr>
 
                             <tr class="commercial-user">
-
-                                <td>
+                                <td class="zone-manager">
                                     <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
                                 </td>
-                                <td>
+                                <td class="zone-manager">
                                     <t:zone t:id="zoneCDZ" t:update="show">
                                         <t:if test="selectedCDZCrm">
 
-                                            <t:textfield t:id="selectedCDZ" t:value="selectedCDZCrm.pseudoUtilisateur"
+                                            <t:textfield t:id="selectedCDZ"
+                                                         t:value="selectedCDZCrm.pseudoUtilisateur"
                                                          disabled="true"/>
                                             <p:else>
-                                                <t:textfield t:id="selectedCDZ2" t:value="${message:aucun_chef_de_zone}"
+                                                <t:textfield t:id="selectedCDZ2"
+                                                             t:value="${message:aucun_chef_de_zone}"
                                                              disabled="true"/>
                                             </p:else>
 
@@ -217,6 +228,29 @@
                                     </t:zone>
                                 </td>
 
+                            </tr>
+
+                            <tr class="commercial-user">
+                                <td class="office-manager">
+                                    <t:label for="selectedRB">${message:responsable_de_bureau}</t:label>
+                                </td>
+                                <td class="office-manager">
+                                    <t:zone t:id="zoneRB" t:update="show">
+                                        <script>
+                                            displayOfficeManager("${selectedRBCrm}");
+                                        </script>
+                                        <t:if test="selectedRBCrm">
+                                            <t:textfield t:id="selectedRB" t:value="selectedRBCrm.pseudoUtilisateur"
+                                                         disabled="true"/>
+                                            <p:else>
+                                                <t:textfield t:id="selectedRB2"
+                                                             t:value="${message:aucun_responsable_de_bureau}"
+                                                             disabled="true"/>
+                                            </p:else>
+
+                                        </t:if>
+                                    </t:zone>
+                                </td>
                             </tr>
 
                             <tr class="commercial-user">

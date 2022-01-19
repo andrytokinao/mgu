@@ -148,6 +148,10 @@ public class FormDeclaration {
 
     private CrmUtilisateur selectedCDZCrm;
 
+    private Commercial selectedRB;
+
+    private CrmUtilisateur selectedRBCrm;
+
     private List<Commercial> allCDS;
 
     private List<Commercial> allCDZ;
@@ -163,6 +167,9 @@ public class FormDeclaration {
 
     @Component(id = "zoneCDZ")
     private org.apache.tapestry5.corelib.components.Zone zoneCDZ;
+
+    @Component(id = "zoneRB")
+    private org.apache.tapestry5.corelib.components.Zone zoneRB;
 
     @Component(id = "zoneBureau")
     private org.apache.tapestry5.corelib.components.Zone zoneBureau;
@@ -337,6 +344,9 @@ public class FormDeclaration {
                     if (cdzForZone != null && !cdzForZone.isEmpty()) {
                         selectedCDZ = cdzForZone.get(0);
                         selectedCDZCrm = crmDao.findByProperty("uidUtilisateur", selectedCDZ.getUidCommercial()).get(0);
+                    } else {
+                        Commercial officeManager = commercialDao.findOfficeManagerForZone(selectedZone.getIdZone());
+                        setSelectedRB(officeManager);
                     }
                     allCDZ = commercialDao.findAllCDZ();
                     findCDSandCDZforZone(selectedZone);
@@ -520,6 +530,9 @@ public class FormDeclaration {
                     final List<Commercial> cdzForZone = commercialDao.findCDZForZone(commercialUser.getZone());
                     if (commercialUser.getZone() != null && cdzForZone != null && !cdzForZone.isEmpty()) {
                         setSelectedCDZ(cdzForZone.get(0));
+                    } else {
+                        Commercial officeManager = commercialDao.findOfficeManagerForZone(commercialUser.getZone());
+                        setSelectedRB(officeManager);
                     }
                     Integer idCDS = commercialUser.getCds();
                     if (idCDS != null) {
@@ -669,9 +682,10 @@ public class FormDeclaration {
             setSelectedZone(selectedZone);
             findCDSandCDZforZone(selectedZone);
         }
-            ajaxResponseRenderer.addRender("zoneCDZ", zoneCDZ)
-                    .addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau)
-                    .addRender("zoneDepartement", zoneDepartement).addRender("zoneLabelDepartement", zoneLabelDepartement);
+        ajaxResponseRenderer.addRender("zoneCDZ", zoneCDZ)
+                .addRender("zoneBureau", zoneBureau).addRender("zoneLabelBureau", zoneLabelBureau)
+                .addRender("zoneDepartement", zoneDepartement).addRender("zoneLabelDepartement", zoneLabelDepartement)
+                .addRender("zoneRB", zoneRB);
     }
 
     private void findCDSandCDZforZone(Zone selectedZone) {
@@ -691,6 +705,8 @@ public class FormDeclaration {
                 setSelectedCDZ(cdzForZone.get(0));
             } else {
                 setSelectedCDZ(null);
+                Commercial officeManager = commercialDao.findOfficeManagerForZone(selectedZone.getIdZone());
+                setSelectedRB(officeManager);
             }
         } else {
             this.selectedZone = null;
@@ -1007,6 +1023,31 @@ public class FormDeclaration {
 
     public void setValidationType(String validationType) {
         this.validationType = validationType;
+    }
+
+    public Commercial getSelectedRB() {
+        return selectedRB;
+    }
+
+    public void setSelectedRB(Commercial selectedRB) {
+        if (selectedRB == null || StringUtils.isBlank(selectedRB.getUidCommercial())) {
+            this.selectedRB = selectedRB;
+            setSelectedRBCrm(null);
+        } else {
+            this.selectedRB = selectedRB;
+            CrmUtilisateur officeManager = crmDao.findByUidUtilisateur(selectedRB.getUidCommercial());
+            if (officeManager != null) {
+                setSelectedRBCrm(officeManager);
+            }
+        }
+    }
+
+    public CrmUtilisateur getSelectedRBCrm() {
+        return selectedRBCrm;
+    }
+
+    public void setSelectedRBCrm(CrmUtilisateur selectedRBCrm) {
+        this.selectedRBCrm = selectedRBCrm;
     }
 }
 
