@@ -54,20 +54,20 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
         String pays = getDataBeanPays(jsonObject);
 
         if (StringUtils.isBlank(personalMail)) {
-            log.info("MailSendingAccess: Skipping. Info: No personal email");
+            message = "MailSendingAccess: Skipping. Info: No personal email";
             result = true;
             return;
         }
 
         if (StringUtils.isBlank(linkeoMail) || dateBeginLinkeo == null) {
-            log.error("Error when executing " + this.getClass().getSimpleName() + ": email or dateBeginLinkeo null");
+            message = "Error when executing " + this.getClass().getSimpleName() + ": email or dateBeginLinkeo null";
             result = false;
             return;
         }
         try {
             People ldapUser = Utils.ldapGetPeopleByUid(peopleDao, uidUser);
             if (ldapUser == null) {
-                log.error("Error when executing: uid " + uidUser + " does not exist in LDAP");
+                message = "Error when executing: uid " + uidUser + " does not exist in LDAP";
                 result = false;
                 return;
             }
@@ -80,7 +80,7 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
             }
             User optimailuser = userDao.findById(idUser);
             if (optimailuser == null) {
-                log.error("Error when executing: user with mail " + linkeoMail + " does not exist in OPTIMAIL");
+                message = "Error when executing: user with mail " + linkeoMail + " does not exist in OPTIMAIL";
                 result = false;
                 return;
             }
