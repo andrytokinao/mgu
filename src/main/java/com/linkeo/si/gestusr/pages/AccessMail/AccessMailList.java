@@ -48,7 +48,7 @@ public class AccessMailList {
         if (CollectionUtils.isEmpty(actionList)) {
             actionList = ListUtils.EMPTY_LIST;
         }
-        Collections.sort(actionList, ComparatorUtils.reversedComparator(new BeanComparator("dateDebut")));
+        Collections.sort(actionList, ComparatorUtils.reversedComparator(new BeanComparator("id")));
     }
 
     public BeanModel<Action> getActionModel() {
