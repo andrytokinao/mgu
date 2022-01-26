@@ -61,10 +61,15 @@ public class ActionService extends GenericDAO<Action> {
     }
 
     public List<Action> findAllActionsOfDeclaration(Declaration declaration) {
-        final List<String> states = new ArrayList<>();
         return getSession().createCriteria(Action.class)
                 .add(Restrictions.eq("idDeclaration", declaration.getId()))
-                .addOrder(Order.asc("priorite"))
+                .list();
+    }
+
+    public List<Action> findAllActionsOfDeclaration(Long IdDeclaration) {
+        final List<String> states = new ArrayList<>();
+        return getSession().createCriteria(Action.class)
+                .add(Restrictions.eq("idDeclaration", IdDeclaration))
                 .list();
     }
 

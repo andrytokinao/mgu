@@ -79,6 +79,7 @@ public class Utils {
     public static final Long ID_DECLARATION_SENDING_ACCESS = Config.getEnvAsLong("declaration.sending.access", Long.valueOf(0));
     public static final String EMPTY_VALUES = "∅";
     public static final Integer SKIP_MONTH_TREATMENT = Config.getEnvAsInteger("skip.month.treatment", 3);
+    public static final String FORMAT_DATE = "dd MMM yyyy";
 
     /**
      * Helper classes cannot be instanciated.
