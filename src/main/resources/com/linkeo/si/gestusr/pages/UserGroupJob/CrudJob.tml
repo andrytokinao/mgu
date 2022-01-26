@@ -11,8 +11,7 @@
 
                 <table t:type="grid" t:source="jobList" t:row="job"
                        t:model="jobListModel"
-                       t:rowsPerPage="20" t:pagerPosition="top"
-                       t:inplace="true">
+                       t:rowsPerPage="20" t:pagerPosition="top">
                     <p:actionCell>
                         <t:pagelink page="UserGroupJob/UpdateJob" context="job.idJob"
                                     style="margin-right:1em;">
