@@ -1,0 +1,37 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="${message:title}">
+    <div class="main">
+        <div class="section">
+            <div class="eg">
+                <table t:type="grid" t:source="actionList" t:row="action"
+                       t:model="actionModel"
+                       t:rowsPerPage="15" t:pagerPosition="top">
+                    <p:uidCell>
+                        ${getDeclarationDataBean(action).getUid()}
+                    </p:uidCell>
+                    <p:personalMailCell>
+                        ${getDeclarationDataBean(action).getPersonalMail()}
+                    </p:personalMailCell>
+                    <p:dateBeginLinkeoCell>
+                        <t:output format="format" value="getDeclarationDataBean(action).getdateBeginLinkeo()"/>
+                    </p:dateBeginLinkeoCell>
+                    <p:actionCell>
+                        <t:if test="!actionIsDoneOrSkipped(action)">
+                            <t:actionlink context="action.id" t:id="skipAction">
+                                <img src="${context:images/next_blue_16.png}" width="20" height="20"
+                                     title="${message:skip-label}"
+                                     alt="${message:skip-label}"/>
+                            </t:actionlink>
+                        </t:if>
+                    </p:actionCell>
+                </table>
+                <br/>
+                <br/>
+                <t:pagelink page="Index" style="margin-right:1em;">
+                    <img src="${context:images/previous_48.png}"/>
+                    <br/> ${message:button_return}
+                </t:pagelink>
+            </div>
+        </div>
+    </div>
+</t:layoutBasic>
