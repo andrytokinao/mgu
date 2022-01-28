@@ -15,6 +15,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.LdapMembers;
 import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
@@ -866,13 +867,13 @@ public class Utils {
         return null;
     }
 
-    public static List<Jobs> ldapFindJob(JobsDao jobsDao, JobService jobService, String jobName) {
+    public static List<Jobs> ldapFindJob(JobsDao jobsDao, JobService jobService, LdapMembersService ldapMembersService, String jobName, int idZone) {
         Job job = jobService.findByName(jobName);
         if (job == null) {
             logger.error("execute ldapFindJob job " + jobName + " not in JobsList");
             return null;
         }
-        return ldapFindJob(jobsDao, job);
+        return ldapFindJob(jobsDao, ldapMembersService, job, idZone);
     }
 
     public static boolean jobExistInLDAP(JobsDao jobsDao, String jobTitle) {
@@ -889,7 +890,7 @@ public class Utils {
         return false;
     }
 
-    public static List<Jobs> ldapFindJob(JobsDao jobsDao, Job job) {
+    public static List<Jobs> ldapFindJob(JobsDao jobsDao, LdapMembersService ldapMembersService, Job job, int idZone) {
         List<Jobs> jobs = new ArrayList<Jobs>();
         try {
             // Job principal de l'utilisateur
@@ -899,8 +900,20 @@ public class Utils {
             }
 
             // Autre jobs associée au job principal
+            StringBuilder ldapMemberList = new StringBuilder();
             if (StringUtils.isNotBlank(job.getJobMemberLdap())) {
-                String[] jobList = job.getJobMemberLdap().split(",");
+                ldapMemberList.append(job.getJobMemberLdap());
+                ldapMemberList.append(",");
+            }
+            if (idZone > 0) {
+                LdapMembers ldapMembers = ldapMembersService.findByJobAndZone(job.getIdJob(), idZone);
+                if (ldapMembers != null && StringUtils.isNotBlank(ldapMembers.getJobMemberLdap())) {
+                    ldapMemberList.append(ldapMembers.getJobMemberLdap());
+                }
+            }
+            String ldapMember = ldapMemberList.toString();
+            if (StringUtils.isNotBlank(ldapMember)) {
+                String[] jobList = ldapMember.split(",");
                 for (String jb : jobList) {
                     Jobs otherJob = jobsDao.findByPrimaryKey(jb);
                     if (otherJob != null) {

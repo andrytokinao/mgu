@@ -513,9 +513,6 @@ public class FormDeclaration {
                     paysUser = declarationDataBean.getPays();
                 }
 
-                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
-                selectedJob = jobService.findByLdapIds(jobsForUser, paysUser);
-
                 Commercial commercialUser = commercialDao.findByUidCommercial(userUID);
                 if (commercialUser != null) {
                     if (commercialUser.getZone() != null) {
@@ -586,6 +583,9 @@ public class FormDeclaration {
                 declarationDataBean.setZip(zip);
                 declarationDataBean.setLogin(linkeoLogin);
                 declarationDataBean.setUid(userUID);
+
+                List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
+                selectedJob = jobService.findByLdapIds(jobsForUser, paysUser, selectedZone);
 
                 if (selectedJob != null) {
                     selectedUserGroup = userGroupService.findById(selectedJob.getIdUserGroupe());

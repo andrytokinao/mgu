@@ -7,6 +7,7 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JobService;
+import com.linkeo.si.gestusr.services.LdapMembersService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
@@ -18,11 +19,10 @@ import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.stereotype.Repository;
 
 import javax.naming.Name;
-import javax.naming.directory.BasicAttribute;
-import javax.naming.directory.ModificationItem;
 import java.util.List;
 
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -31,7 +31,7 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
 public class LdapJobAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
     private final static int priority = 30;
-    private String[] params = {GestusrConstants.declarationDataBeanJob};
+    private String[] params = {GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanZone};
 
     @Autowired
     private JobsDao jobsDao;
@@ -47,6 +47,9 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
 
     @Autowired
     private LdapTemplate ldapTemplate;
+
+    @Autowired
+    LdapMembersService ldapMembersService;
 
     public String[] getParams() {
         return params;
@@ -83,7 +86,8 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     return;
                 }
                 log.debug("JobName: " + jobName);
-                jobs = Utils.ldapFindJob(jobsDao, jobService, jobName);
+                int idZone = getDataBeanZone(jsonObject);
+                jobs = Utils.ldapFindJob(jobsDao, jobService, ldapMembersService, jobName, idZone);
                 if (jobs == null && jobs.isEmpty()) {
                     message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " unknown job in Ldap: " + jobName;
                     log.error(getLogMessage());

@@ -2,7 +2,9 @@ package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.gestusr.hibernate.apc.dao.GenericDAO;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.LdapMembers;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.collections.CollectionUtils;
@@ -22,6 +24,9 @@ public class JobService extends GenericDAO<Job> {
 
     @Autowired
     UserGroupService userGroupService;
+
+    @Autowired
+    LdapMembersService ldapMembersService;
 
     @Autowired
     public JobService(@Qualifier("sessionFactory") SessionFactory sessionFactory) {
@@ -103,7 +108,7 @@ public class JobService extends GenericDAO<Job> {
         return jobSort;
     }
 
-    public Job findByLdapIds(List<Jobs> jobs, String pays) {
+    public Job findByLdapIds(List<Jobs> jobs, String pays, Zone zone) {
         if (CollectionUtils.isNotEmpty(jobs)) {
             for (Jobs job : jobs) {
                 List<Job> jobsUser = findByLdapId(job.getCn(), pays);
@@ -118,7 +123,16 @@ public class JobService extends GenericDAO<Job> {
                                 jobsDuplicate.remove(job);
                                 String cnForSeveralJobs = Utils.getCnForSeveralJobs(jobsDuplicate);
                                 Set<String> jobMemberLdap = new HashSet<>(Arrays.asList(cnForSeveralJobs.split(",")));
-                                Set<String> jobMemberBdd = new HashSet<>(Arrays.asList(jobUser.getJobMemberLdap().split(",")));
+                                Set<String> jobMemberBdd = new HashSet<>();
+                                if (StringUtils.isNotBlank(jobUser.getJobMemberLdap())) {
+                                    jobMemberBdd.addAll(Arrays.asList(jobUser.getJobMemberLdap().split(",")));
+                                }
+                                if (zone != null && zone.getIdZone() != null) {
+                                    LdapMembers ldapMembers = ldapMembersService.findByJobAndZone(jobUser.getIdJob(), zone.getIdZone());
+                                    if (ldapMembers != null && StringUtils.isNotBlank(ldapMembers.getJobMemberLdap())) {
+                                        jobMemberBdd.addAll(Arrays.asList(ldapMembers.getJobMemberLdap().split(",")));
+                                    }
+                                }
                                 if (jobMemberLdap.equals(jobMemberBdd)) {
                                     return jobUser;
                                 }
