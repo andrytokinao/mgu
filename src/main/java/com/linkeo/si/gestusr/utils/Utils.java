@@ -792,13 +792,12 @@ public class Utils {
                 Name dn = buildDnForJobs(job.getCn());
                 // enlever espace car le test if ci-dessous ne marcherait pas
                 String buildFullDn = StringUtils.replace(fullDn.toString(), " ", "");
-                if (!job.getMembers().contains(buildFullDn)) {
+                try {
                     ModificationItem[] member = new ModificationItem[]{new ModificationItem(DirContext.ADD_ATTRIBUTE, new BasicAttribute("member", "" + buildFullDn))};
                     ldapTemplate.modifyAttributes(dn, member);
                     reportMessage.append(" - success / add as member of job " + job.getCn());
-                } else {
+                } catch (Exception ignored) {
                     logger.info(fullDn + "Executing ldapAddMember: is already member of Ldap job " + job.getCn());
-                    continue;
                 }
                 reportMessage.append("\n");
             }
