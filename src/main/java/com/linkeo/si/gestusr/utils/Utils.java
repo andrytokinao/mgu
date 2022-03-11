@@ -81,6 +81,7 @@ public class Utils {
     public static final String EMPTY_VALUES = "∅";
     public static final Integer SKIP_MONTH_TREATMENT = Config.getEnvAsInteger("skip.month.treatment", 3);
     public static final String FORMAT_DATE = "dd MMM yyyy";
+    public static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssz");
 
     /**
      * Helper classes cannot be instanciated.

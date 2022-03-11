@@ -13,7 +13,9 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.utils.*;
+import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
 import org.apache.tapestry5.PersistenceConstants;
@@ -25,12 +27,19 @@ import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
+import org.springframework.scheduling.quartz.SchedulerAccessor;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
-@Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js"})
+import static com.linkeo.si.gestusr.utils.GestusrConstants.declarationDataBeanDateLeavingLinkeo;
+import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanDateLeavingLinkeo;
+
+@Import(stylesheet = {"context:css/js.css", "context:mybootstrap/css/bootstrap.css", "context:mybootstrap/css/bootstrap-responsive.css"}, library = {"context:mybootstrap/js/bootstrap.js", "context:js/moment.min.js"})
 public class EditDeclaration extends AbstractPage {
 
     private static final String saveSubmitTypeAction = "saveSubmitType";
@@ -53,6 +62,9 @@ public class EditDeclaration extends AbstractPage {
 
     @Component(id = "removeSubmitType")
     private Submit removeSubmitType;
+
+    @Component(id = "updateDepartureDate")
+    private Submit updateDepartureDate;
 
     @Component(id = "editDeclarationsform")
     private Form form;
@@ -118,6 +130,10 @@ public class EditDeclaration extends AbstractPage {
 
     @Inject
     Messages message;
+
+    @Persist
+    @Property
+    private Date dateDepartLinkeoNew;
 
     private final static String LDAP_URLBASE = Config.getEnv("ldap.urlBase", "http://si-play1.linkeo.com:9000/people?uid=%s");
     private final static String JIRA_URL_PROFILE = Config.getEnv("jira.urlProfile", "http://jira.linkeo.com/secure/ViewProfile.jspa?name=%s");
@@ -476,6 +492,7 @@ public class EditDeclaration extends AbstractPage {
         uidLinkeo = null;
         loginLinkeo = null;
         hasError = false;
+        dateDepartLinkeoNew = null;
     }
 
     public boolean isServiceDeclaration(String service) {
@@ -505,4 +522,41 @@ public class EditDeclaration extends AbstractPage {
         }
         return urlToRedirect;
     }
+
+    @OnEvent(component = "updateDepartureDate", value = EventConstants.SELECTED)
+    public void updateDepartureDateCliked() {
+        Declaration declarationToUpdate = getDeclaration();
+        if (dateDepartLinkeoNew == null || declarationToUpdate == null || declarationToUpdate.getId() == null
+                || !StringUtils.equalsIgnoreCase(declarationToUpdate.getState(), DeclarationState.EN_COURS.toString()))
+            return;
+        logger.info("Update date of departure linkeo of declaration #" + declarationToUpdate.getId() + " => " + dateDepartLinkeoNew);
+        DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
+        if (declarationDataBean == null)
+            return;
+        try {
+            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd'T'HH:mm:ssz").create();
+            List<Action> actions = actionService.findAllActionsOfDeclaration(declaration);
+            declarationDataBean.setDateLeavingLinkeo(dateDepartLinkeoNew);
+            for (Action action : actions) {
+                if (action.getEtat().equals(Actionstate.DONE))
+                    return;
+                JSONObject jsonObject = JSONObject.fromObject(action.getDonnees());
+                Date dateLeavingLinkeo = getDataBeanDateLeavingLinkeo(jsonObject);
+                if (dateLeavingLinkeo != null) {
+                    jsonObject.remove(declarationDataBeanDateLeavingLinkeo);
+                    jsonObject.put(declarationDataBeanDateLeavingLinkeo, Utils.DATE_FMT.format(dateDepartLinkeoNew));
+                    action.setDonnees(jsonObject.toString());
+                }
+                action.setEtat(Actionstate.DELAYED.toString());
+            }
+            String jsonDecDataBean = gson.toJson(declarationDataBean);
+            declaration.setDonnees(jsonDecDataBean);
+            declarationService.save(declaration);
+            actionService.saveOrUpdateAll(actions);
+            logger.info("Departure date has been updated");
+        } catch (Exception exc) {
+            logger.error("Error when updating the departure date ", exc);
+        }
+    }
+
 }
