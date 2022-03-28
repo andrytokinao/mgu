@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.LdapMembers;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
 import com.linkeo.si.gestusr.utils.Utils;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang.StringUtils;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.MatchMode;
@@ -110,6 +111,7 @@ public class JobService extends GenericDAO<Job> {
 
     public Job findByLdapIds(List<Jobs> jobs, String pays, Zone zone) {
         if (CollectionUtils.isNotEmpty(jobs)) {
+            HashMap<Integer, Job> similarJobList = new HashMap<>();
             for (Jobs job : jobs) {
                 List<Job> jobsUser = findByLdapId(job.getCn(), pays);
                 if (CollectionUtils.isNotEmpty(jobsUser)) {
@@ -135,12 +137,25 @@ public class JobService extends GenericDAO<Job> {
                                 }
                                 if (jobMemberLdap.equals(jobMemberBdd)) {
                                     return jobUser;
+                                } else {
+                                    ArrayList<String> allJob = new ArrayList<>();
+                                    allJob.addAll(jobMemberLdap);
+                                    allJob.addAll(jobMemberBdd);
+                                    HashSet<String> allJobFilter = new HashSet<>();
+                                    allJobFilter.addAll(allJob);
+                                    int totalSimilar = allJob.size() - allJobFilter.size() + 1;
+                                    similarJobList.put(totalSimilar, jobUser);
                                 }
                             } catch (Exception ignored) {
                             }
                         }
                     }
                 }
+            }
+            // Retourner le job le plus similaire du job LDAP
+            if (MapUtils.isNotEmpty(similarJobList)) {
+                int maxSimilarJobKey = Collections.max(similarJobList.keySet());
+                return similarJobList.get(maxSimilarJobKey);
             }
         }
         return null;
