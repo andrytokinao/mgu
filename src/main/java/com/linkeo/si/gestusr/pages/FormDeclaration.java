@@ -486,7 +486,10 @@ public class FormDeclaration {
                     if (codesDeps != null) {
                         for (String codesDep : codesDeps) {
                             String codeDepartement = StringUtils.trim(codesDep);
-                            selectedDepartement.add(departementDao.findByCodeDepartement(codeDepartement));
+                            Departement departement = departementDao.findByCodeDepartement(codeDepartement);
+                            if (departement != null && departement.getIdZone() != null) {
+                                selectedDepartement.add(departement);
+                            }
                         }
                     }
                 } else {
