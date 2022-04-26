@@ -103,4 +103,7 @@ public interface GestusrConstants {
     String RESPONSABLE_BUREAU_ADJOINT = "RESP_ADJOIND_BUREAU";
     String DIRECTEUR_REGIONAL = "DIR_REGION";
     String COMMERCIAL = "COMMERCIAL";
+
+    String HELO_MAIL_IT = Config.getEnv("mgu.host.mail.it", "si-mgu.linkeo.it");
+    String HELO_MAIL_PROD = Config.getEnv("mgu.host.mail.prod", "si-mgu.linkeo.intra");
 }

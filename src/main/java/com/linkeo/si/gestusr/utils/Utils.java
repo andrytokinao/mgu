@@ -491,6 +491,9 @@ public class Utils {
     public static boolean sendEmail(String from, String to, List<String> ccList, String subject, String msgBody) {
         Properties props = new Properties();
         props.setProperty("mail.smtp.host", "smtp.linkeo.com");
+        String heloMail = CoreUtils.isEnvProd() ? GestusrConstants.HELO_MAIL_PROD : GestusrConstants.HELO_MAIL_IT;
+        to = !CoreUtils.isEnvProd() ? GestusrConstants.EMAIL_DEV : to;
+        props.setProperty("mail.smtp.localhost", heloMail);
         Session session = Session.getDefaultInstance(props, null);
         MimeMessage msg;
         try {
