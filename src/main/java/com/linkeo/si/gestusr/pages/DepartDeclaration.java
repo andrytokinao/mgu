@@ -180,7 +180,7 @@ public class DepartDeclaration extends AbstractPage {
             String sender;
             String receiver;
             if (CoreUtils.isEnvProd()) {
-                sender = GestusrConstants.EMAIL_RH;
+                sender = GestusrConstants.EMAIL_SUPPORT;
                 receiver = GestusrConstants.EMAIL_SUPPORT;
                 if (StringUtils.equalsIgnoreCase(declarationDataBean.getPays(), "ca")) {
                     receiver = GestusrConstants.EMAIL_DEPART_COM_CA;
