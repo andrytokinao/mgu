@@ -79,8 +79,6 @@ public interface GestusrConstants {
     String EMAIL_ARRIVE_COM_US = Config.getEnv("mgu.arrivee.com.us.email", "arrivee-us@linkeo.com");
     String EMAIL_DEPART_COM_US = Config.getEnv("mgu.depart.com.us.email", " departure-us@linkeo.com");
 
-
-    String EMAIL_RH = Config.getEnv("mgu.rh.email", "rh@linkeo.com");
     String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
 
     String EMAIL_DEV = Config.getEnv("mgu.dev.email", "nantenaina.randrianandrasana@linkeo.com");
