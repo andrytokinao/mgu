@@ -81,7 +81,7 @@ public interface GestusrConstants {
 
     String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
 
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "nantenaina.randrianandrasana@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "mariano.randriamanjaka@linkeo.com");
 
 
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";

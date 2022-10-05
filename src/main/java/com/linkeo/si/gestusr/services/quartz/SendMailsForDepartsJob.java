@@ -59,6 +59,7 @@ public class SendMailsForDepartsJob extends QuartzJobBean implements StatefulJob
                     builder.append("\n\n");
                 }
                 builder.append("Cordialement,\n\n");
+//                i didn't modify it because the mail sender is disabled
                 builder.append("L'équipe RH");
                 Date currentDate = new Date();
                 java.util.Calendar cal1 = java.util.Calendar.getInstance();

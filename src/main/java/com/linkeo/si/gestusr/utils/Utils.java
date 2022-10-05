@@ -543,9 +543,10 @@ public class Utils {
     }
 
     public static HashMap<String, String> generateMessageDepartBodyToSupport(String langueCommunication, String firstName, String lastName, Date dateDepart) {
+        String formattedDate = DateUtils.formatDate(dateDepart);
         HashMap<String, String> messageDepart = new HashMap<String, String>();
         if (StringUtils.isNotEmpty(langueCommunication)) {
-            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, dateDepart);
+            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, formattedDate);
             messageDepart.put("subject", MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).subject());
             messageDepart.put("body", msgBody);
         }
