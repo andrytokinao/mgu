@@ -542,11 +542,11 @@ public class Utils {
         return messageArriveeRH;
     }
 
-    public static HashMap<String, String> generateMessageDepartBodyToSupport(String langueCommunication, String firstName, String lastName, Date dateDepart) {
+    public static HashMap<String, String> generateMessageDepartBodyToSupport(String langueCommunication, String firstName, String lastName,String agenceCommercial,  Date dateDepart) {
         String formattedDate = DateUtils.formatDate(dateDepart);
         HashMap<String, String> messageDepart = new HashMap<String, String>();
         if (StringUtils.isNotEmpty(langueCommunication)) {
-            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, formattedDate);
+            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName,agenceCommercial, formattedDate);
             messageDepart.put("subject", MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).subject());
             messageDepart.put("body", msgBody);
         }

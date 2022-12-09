@@ -194,7 +194,12 @@ public class DepartDeclaration extends AbstractPage {
                 receiver = GestusrConstants.EMAIL_DEV;
             }
             String langueCommunication = Utils.getLangueCommunicationPays(paysDao, declarationDataBean.getPays());
-            HashMap<String, String> messageDepart = Utils.generateMessageDepartBodyToSupport(langueCommunication, declarationDataBean.getFirstName(), declarationDataBean.getLastName(), declarationDataBean.getDateLeavingLinkeo());
+            String infoCommercial =  StringUtils.equalsIgnoreCase("FR",langueCommunication)?"(Télévendeur(euse))":"(Telemarketer)";
+            Commercial commercial = commercialDao.findByUidCommercial(currentUser.getUid());
+            Bureau selectBureau = (commercial!=null)?bureauDao.findById(commercial.getBureau()):selectedBureau;
+            String bureau = (selectBureau!=null)?selectBureau.getNomBureau():infoCommercial;
+            String infoMessage = (commercial!=null)?StringUtils.equalsIgnoreCase("FR",langueCommunication)?" rattaché à l'agence "+bureau:" attached to the agency "+bureau:"";
+            HashMap<String, String> messageDepart = Utils.generateMessageDepartBodyToSupport(langueCommunication, declarationDataBean.getFirstName(), declarationDataBean.getLastName(),infoMessage, declarationDataBean.getDateLeavingLinkeo());
             Utils.sendEmail(sender, receiver, messageDepart.get("subject"), messageDepart.get("body"));
             if (CoreUtils.isEnvProd()) {
                 Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, messageDepart.get("subject"), messageDepart.get("body"));
