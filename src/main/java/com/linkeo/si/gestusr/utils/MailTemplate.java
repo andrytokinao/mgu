@@ -93,48 +93,44 @@ public enum MailTemplate {
             "</ul>"),
     MAIL_SENDING_ACCESS_FR_CA("<p>Voici quelques informations que vous devez savoir à propos du Support Technique :</p>" +
             "<ul>" +
-            "<li>Toutes les demandes faites au support technique doivent faire l'objet d'un ticket. Pour ouvrir un ticket, il suffit d'aller sur le lien https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. " +
-            "Vous devrez créer un compte pour la première fois. Veuillez svp vous assurer d'utiliser votre adresse courriel Linkeo lorsque vous créer le compte. Les demandes faites par téléphone ou par messagerie instantanée " +
-            "ne seront pas prises en compte s'il n'y a pas de ticket. </li>" +
+            "<li>Toutes les demandes adressées au support technique doivent être enregistrées dans un ticket. Pour ouvrir un ticket, il vous suffit d'envoyer un e-mail à support@linkeo.com. " +
+            "Les demandes faites par téléphone ou messagerie instantanée ne seront pas prises en compte s'il n'y a pas de ticket.</li>" +
             "<li>Le support technique est disponible du lundi au vendredi de 8h30 à 17h30. </li> " +
             "<li>Les membres de l'équipe du support IT sont principalement hors site. Si une intervention physique est nécessaire, veuillez en informer votre responsable. Nous ferons tout notre possible pour que votre ordinateur ou " +
             "téléphone portable soit réparé ou remplacé.</li>" +
             "</ul>" +
             "<p>Enfin, permettez-moi de vous présenter les membres de l'équipe du département informatique :</p>" +
             "<ul>" +
-            "<li><b>Fabrice Martin:</b> Chef de projets TI / Administrateur systèmes & réseaux (basé à Montréal, Canada).</li>" +
-            "<li><b>Jean-Bertrand Baijoo (JB):</b> Technicien Helpdesk (basé à l'île Maurice) - Contact principal pour le support technique.</li>" +
-            "<li><b>Stéphano Duval:</b> Technicien Helpdesk (basé à l'île Maurice) - Remplaçant en cas d'absence de JB.</li>" +
+            "<li><b>Shahil Abdoolla :</b> Technicien Helpdesk (basé à Maurice) - Principal contact pour le support technique.</li>" +
+            "<li><b>Jeremy Carriare :</b> Technicien Helpdesk (basé à Maurice) - Principal contact pour le support technique.</li>" +
             "</ul>"),
     MAIL_SENDING_ACCESS_EN_US("<p>Here is some information you should know about Technical Support:</p>" +
             "<ul>" +
-            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply go to https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. " +
-            "You will need to create an account the first time. Please be sure to use your Linkeo email address when creating the account. Requests made by phone or instant messaging " +
-            "will not be considered if there is no ticket.</li>" +
+            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply send an email to support@linkeo.com. " +
+            "Requests made by phone  or instant messaging will not be considered if there is no ticket.</li>" +
             "<li>Technical support is available Monday to Friday from 8:30am to 5:30pm.</li>" +
             "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. We will do our best to get your computer or cell phone " +
             "repaired or replaced.</li>" +
             "</ul>" +
             "<p>Finally, let me introduce the members of the IT department team :</p>" +
             "<ul>" +
-            "<li><b>Fabrice Martin:</b> IT Project Manager / System & Network Administrator (based in Montreal, Canada).</li>" +
-            "<li><b>Jean-Bertrand Baijoo (JB):</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support.</li>" +
-            "<li><b>Stéphano Duval:</b> Helpdesk technician (based in Mauritius) - Replacement in case of absence of JB.</li>" +
+            "<li><b>Shahil Abdoolla:</b>  Helpdesk\n" +
+            "Technician  (based in Mauritius) - Main contact for technical support.</li>" +
+            "<li><b>Jeremy Carriare:</b> Helpdesk Technician (based in Mauritius) - Main contact  for technical support.</li>" +
             "</ul>"),
     MAIL_SENDING_ACCESS_EN_CA("<p>Here is some information you should know about Technical Support:</p>" +
             "<ul>" +
-            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply go to https://linkeo-gc.atlassian.net/servicedesk/customer/portal/14. " +
-            "You will need to create an account the first time. Please be sure to use your Linkeo email address when creating the account. Requests made by phone or instant messaging " +
-            "will not be considered if there is no ticket.</li>" +
+            "<li>All requests made to technical support must be logged in a ticket. To open a ticket, simply send an email to support@linkeo.com. \" +\n" +
+            "Requests made by phone  or instant messaging will not be considered if there is no ticket.</li>" +
             "<li>Technical support is available Monday to Friday from 8:30am to 5:30pm.</li>" +
             "<li>IT support team members are primarily off-site. If physical intervention is required, please inform your manager. We will do our best to get your computer or cell phone " +
             "repaired or replaced.</li>" +
             "</ul>" +
             "<p>Finally, let me introduce the members of the IT department team :</p>" +
             "<ul>" +
-            "<li><b>Fabrice Martin:</b> IT Project Manager / System & Network Administrator (based in Montreal, Canada).</li>" +
-            "<li><b>Jean-Bertrand Baijoo (JB):</b> Helpdesk Technician (based in Mauritius) - Main contact for technical support.</li>" +
-            "<li><b>Stéphano Duval:</b> Helpdesk technician (based in Mauritius) - Replacement in case of absence of JB.</li>" +
+            "<li><b>Shahil Abdoolla:</b>  Helpdesk\n" +
+            "Technician  (based in Mauritius) - Main contact for technical support.</li>" +
+            "<li><b>Jeremy Carriare:</b> Helpdesk Technician (based in Mauritius) - Main contact  for technical support.</li>" +
             "</ul>"),
     MAIL_SENDING_ACCESS_EN_AU("<p>Here is some information you should know about Technical Support:</p>" +
             "<ul>" +
