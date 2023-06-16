@@ -648,6 +648,13 @@
         </dependency>
         <!-- END JavaMelody -->
 
+        <!-- client cas -->
+        <dependency>
+            <groupId>com.linkeo.si</groupId>
+            <artifactId>si-client-cas</artifactId>
+            <version>1.6.1</version>
+        </dependency>
+
     </dependencies>
 
     <reporting/>
