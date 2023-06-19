@@ -4,7 +4,7 @@ import com.linkeo.si.gestusr.hibernate.GenericEntity;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.sql.Date;
+import java.util.Date;
 import java.util.Objects;
 
 /**
