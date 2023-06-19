@@ -13,7 +13,6 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -27,13 +26,9 @@ import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
-import org.springframework.scheduling.quartz.SchedulerAccessor;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static com.linkeo.si.gestusr.utils.GestusrConstants.declarationDataBeanDateLeavingLinkeo;
@@ -441,7 +436,6 @@ public class EditDeclaration extends AbstractPage {
 
         return this;
     }
-
 
     public boolean isEditFlag() {
         return editFlag;

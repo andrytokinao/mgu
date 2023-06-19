@@ -33,7 +33,7 @@ public abstract class AbstractAction {
         this.result = false;
     }
 
-    public abstract void execute();
+    public abstract void execute() throws Exception;
 
     public boolean getExecutionResult() {
         return result;

@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.pages;
 
 /**
  * Created by tvillard on 02/09/2015.
+ * Edited by Gino on 16/06/2023
  */
 
 import com.google.gson.Gson;
@@ -215,6 +216,7 @@ public class FormDeclaration {
 			Zones.IdepAgenceLyon.toString(), Zones.IdepAgenceParis1.toString(), Zones.IdepAgenceParis2.toString(),
             Zones.LinkeoCommercePME.toString(), Zones.StrategieCommunicationMB.toString(), Zones.LinkeoCommerceGC.toString());
 
+    // point d'entree enregistrer declaration
     void setupRender() {
         if (!editFlagExists) {
             logger.debug("editFlag not set yet => setting value to " + updateFlag);
@@ -230,9 +232,16 @@ public class FormDeclaration {
         this.zones = new ArrayList<>();
 
         if (!updateFlag) {
+            /*
+            * Si ajouter nouveau
+            * */
             logger.debug("New declaration");
             People currentUser = securityService.getPeopleFromUserID();
             //On va chercher la zone au niveau des commerciaux
+            /*
+            * on va cherche les informations de l'utilisateur connecter et son information commercial
+            * pour soutirrer les (zone et bureau) du nouveau utilisateur
+            * */
             List<Commercial> commerciaux = commercialDao.findByProperty("uidCommercial", currentUser.getUid());
             Commercial comUser = null;
             if (!commerciaux.isEmpty()) {
@@ -240,10 +249,17 @@ public class FormDeclaration {
                 comUser = commerciaux.get(0);
             }
 
+            /*
+            * get job du nouveau utilisateur selon le role du commercial qui l'a ajouteé
+            * */
             Job userJob = null;
             if (comUser != null) {
                 userIdZone = comUser.getZone();
                 userIdBureau = comUser.getBureau();
+                /*
+                * tsy azoko ;
+                * role commercial 1 mety manana job service bdb anefa donc pourquoi Job ray no alaina ?
+                * */
                 userJob = jobService.findByRole((comUser.getCommercialRole()));
             }
 
@@ -470,6 +486,9 @@ public class FormDeclaration {
             }
 
         } else {
+            /*
+            si update
+            * */
             declarationDataBean = new DeclarationDataBean();
             if (user != null) {
                 Declaration declaration = null;
@@ -640,6 +659,9 @@ public class FormDeclaration {
         return (new DepartementModel(new ArrayList<>(departements)));
     }
 
+    /*
+    * utiliser dans on success de DepartDeclation.java
+    * */
     public DeclarationDataBean getDeclarationDataBean() {
         return declarationDataBean;
     }

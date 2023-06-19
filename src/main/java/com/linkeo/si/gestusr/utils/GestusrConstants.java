@@ -74,7 +74,7 @@ public interface GestusrConstants {
     String EMAIL_ARRIVE_COM_US = Config.getEnv("mgu.arrivee.com.us.email", "arrivee-us@linkeo.com");
     String EMAIL_DEPART_COM_US = Config.getEnv("mgu.depart.com.us.email", " departure-us@linkeo.com");
     String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "brian.rakotoarisoa@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "gino.rasoanaivo@linkeo.com");
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
     String MESSAGE_SUBJECT_DEPART = "Départ d'un collaborateur";
     String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT_PATTERN = "[MGU%s] Déclarations d'arrivée à valider";
@@ -82,7 +82,7 @@ public interface GestusrConstants {
     String URl_APP_DEV = "http://si.linkeo.it/mgu/";
     String URl_APP_PROD = "http://si.linkeo.com/mgu/";
     String SEND_MAIL_REPORT_FROM = Config.getEnv("mgu.jobs.error.send_mail_report.from", "mgu@linkeo.com");
-    String SEND_MAIL_REPORT_TO = Config.getEnv("mgu.jobs.error.send_mail_report.to", "brian.rakotoarisoa@linkeo.com");
+    String SEND_MAIL_REPORT_TO = Config.getEnv("mgu.jobs.error.send_mail_report.to", "franck.rabaliharitovo@linkeo.com");
     static final String EMAIL_SUPPORT_SUBJECT = "MGU: Rapport d'erreurs d'exécution";
 
     String RESPONSABLE_BUREAU = "RESP_BUREAU";

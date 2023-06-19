@@ -12,7 +12,6 @@ import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JobService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
-import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -54,7 +53,6 @@ public class SiapcCommercialModification extends AbstractAction implements Depar
 
     @Autowired
     private JobService jobService;
-
 
     public CommercialDao getCommercialDao() {
         return commercialDao;
