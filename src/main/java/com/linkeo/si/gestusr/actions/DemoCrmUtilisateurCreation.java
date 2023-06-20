@@ -18,7 +18,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -62,37 +61,24 @@ public class DemoCrmUtilisateurCreation extends AbstractAction implements Create
                 log.error(getLogMessage());
                 result = false;
             }
-
             if (StringUtils.isBlank(declaration.getUidUser())) {
                 throw new IllegalArgumentException("Declaration#" + declaration.getId() + " cannot have empty uidUser value");
             }
-
             Job jobByName = jobService.findByName(getDataBeanJob(jsonObject));
             if(!jobByName.isCrmUser()){
                 message = "SiapcCrmUtilisateurCreation : Skipping : uid#" + declaration.getUidUser() + " non-crm user";
                 log.error(getLogMessage());
                 result = true;
             }
-
             CrmUtilisateur crmUtilisateur = crmUtilisateurDao.findByUidUtilisateur(declaration.getUidUser()); //on recherche l'utilisateur dans table crmutilisateur
-
             if(crmUtilisateur ==null){ //si non trouvé, erreur
                 throw new Exception("Error when getting crmUser : crmUser "+crmUtilisateur.getUidUtilisateur()+" does not exist");
             }
-
-
             //Appel de l'api
             String wsurl = "http://localhost:8083/crm/ws/InsertUtilisateur";
-
-
-            RestTemplate restTemplate = new RestTemplate();
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-
-//            String t = "{\"uidUtilisateur\":\"grasoanaivo\",\"pseudoUtilisateur\": \"brian\"}";
             String serializedJsonCrmUtilisateur = JSONObject.fromObject(crmUtilisateur).toString();
-
-            //ResponseEntity responseEntity = RestCasClientService.executeGetUrl(wsurl, this.getLogPrefix());
             ResponseEntity responseEntity = RestCasClientService.executePostUrl(wsurl, serializedJsonCrmUtilisateur,this.getLogPrefix());
             log.info("resobse body " ,responseEntity.getBody().toString());
         }catch(Exception ex){
