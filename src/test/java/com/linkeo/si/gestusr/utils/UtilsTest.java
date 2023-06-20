@@ -2,9 +2,13 @@ package com.linkeo.si.gestusr.utils;
 
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.utils.date.DateUtils;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.ContextConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +19,21 @@ import static org.junit.Assert.assertTrue;
 /**
  * Created by François on 11/09/2015.
  */
+@ContextConfiguration(locations = {"classpath:applicationContext-dao.xml", "classpath:applicationContext.xml" })
+
 public class UtilsTest {
+
+	@Autowired
+	CrmUtilisateurDao crmUtilisateurDao;
+
+	@Autowired
+	PeopleDao peopleDao;
+	@Test
+	public void testBe(){
+		//peopleDao.findByUid("trelol");
+		CrmUtilisateur crmUtilisateur = crmUtilisateurDao.findByUidUtilisateur("test22");
+		System.out.println("------------- test be ");
+	}
 
 	@Test
 	public void testGenerateUid() throws Exception {

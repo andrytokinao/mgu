@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+
+						http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd">
+
+    <!--
+        Activates various annotations to be detected in bean classes:
+        Spring's @Required and @Autowired, as well as JSR 250's @Resource.
+    -->
+    <context:annotation-config/>
+
+    <context:component-scan base-package="com.linkeo.si.gestusr"/>
+
+
+    <bean id="LinkeoDirectoryContextSource" class="org.springframework.ldap.core.support.LdapContextSource">
+        <property name="url" value="${linkeo.ldap.url}"/>
+        <property name="userDn" value="${linkeo.ldap.manager.dn}"/>
+        <property name="password" value="${linkeo.ldap.manager.password}"/>
+        <property name="base" value="dc=linkeo,dc=com"/>
+    </bean>
+
+    <bean id="LdapTemplate" class="org.springframework.ldap.core.LdapTemplate">
+        <constructor-arg ref="LinkeoDirectoryContextSource"/>
+    </bean>
+
+    <bean id="PeopleDao" class="com.linkeo.si.commons.directory.PeopleDao">
+        <property name="ldapTemplate" ref="LdapTemplate"/>
+    </bean>
+
+    <bean id="JobsDao" class="com.linkeo.si.commons.directory.JobsDao">
+        <property name="ldapTemplate" ref="LdapTemplate"/>
+    </bean>
+
+    <!-- ==== Quartz ==== -->
+
+    <bean id="quartzScheduler" class="org.springframework.scheduling.quartz.SchedulerFactoryBean" lazy-init="false"
+          scope="singleton">
+        <property name="exposeSchedulerInRepository" value="true"/>
+        <property name="configLocation" value="classpath:quartz.properties"/>
+        <property name="startupDelay" value="60"/>
+        <property name="autoStartup" value="true"/>
+        <property name="applicationContextSchedulerContextKey" value="applicationContext"/>
+        <property name="waitForJobsToCompleteOnShutdown" value="false"/>
+        <property name="schedulerListeners">
+            <list>
+                <ref bean="quartzSchedulerListener"/>
+            </list>
+        </property>
+        <property name="triggers">
+            <list>
+                <ref bean="executeActions"/>
+                <ref bean="executeModifyState"/>
+                <ref bean="executeCheckDelayedActions"/>
+                <ref bean="executeCheckDeclarationsToValidate"/>
+                <ref bean="executeCheckDeclarationsToSkipped"/>
+            </list>
+        </property>
+    </bean>
+
+    <bean id="executeActions" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runExecuteAction"/>
+        <!-- every hour, between 7 and 20, at HH:00, from monday to saturday -->
+        <property name="cronExpression" value="0 0 7-20 ? * MON-SAT"/>
+    </bean>
+
+    <bean name="runExecuteAction" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteActionJob"/>
+    </bean>
+
+    <bean id="executeModifyState" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runModifyState"/>
+        <!-- every hour, between 6 and 19, at HH:50, from monday to saturday -->
+        <property name="cronExpression" value="0 50 6-19 ? * MON-SAT"/>
+    </bean>
+
+    <bean name="runModifyState" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteModifyStateAction"/>
+    </bean>
+
+    <bean id="executeCheckDelayedActions" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runCheckDelayedActions"/>
+        <!-- every hour, between 6 and 19, at HH:30, from monday to saturday  -->
+        <property name="cronExpression" value="0 30 6-19 ? * MON-SAT"/>
+    </bean>
+
+    <bean name="runCheckDelayedActions" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDelayedActionsJob"/>
+    </bean>
+
+    <bean id="executeCheckDeclarationsToValidate" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runCheckDeclarationsToValidate"/>
+        <!-- every day, at 5:00, from monday to friday -->
+        <property name="cronExpression" value="0 0 5 ? * MON-FRI"/>
+    </bean>
+
+    <bean name="runCheckDeclarationsToValidate" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToValidateJob"/>
+    </bean>
+
+    <bean id="executeCheckDeclarationsToSkipped" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runCheckDeclarationsToSkipped"/>
+        <property name="cronExpression" value="0 0 4 ? * MON"/>
+    </bean>
+
+    <bean name="runCheckDeclarationsToSkipped" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.ExecuteCheckDeclarationsToSkipped"/>
+    </bean>
+
+    <bean id="executeSendMailsForDeparts" class="org.springframework.scheduling.quartz.CronTriggerBean">
+        <property name="jobDetail" ref="runSendMailsForDeparts"/>
+        <!-- the last day of every month at 18:00 -->
+        <property name="cronExpression" value="0 0 18 L * ?"/>
+    </bean>
+
+    <bean name="runSendMailsForDeparts" class="org.springframework.scheduling.quartz.JobDetailBean">
+        <property name="jobClass" value="com.linkeo.si.gestusr.services.quartz.SendMailsForDepartsJob"/>
+    </bean>
+
+    <bean id="quartzSchedulerListener" class="com.linkeo.si.gestusr.utils.SchedulerListener" scope="singleton"/>
+
+    <bean id="JiraClientConnector" class="com.linkeo.si.jiraClientConnector.JiraClientConnector">
+        <constructor-arg index="0" value="${jira.user}"/>
+        <constructor-arg index="1" value="${jira.pwd}"/>
+        <constructor-arg index="2" value="${jira.project.supint}"/>
+    </bean>
+</beans>

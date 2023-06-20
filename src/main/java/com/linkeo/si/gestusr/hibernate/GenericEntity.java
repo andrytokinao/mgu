@@ -1,5 +1,7 @@
 package com.linkeo.si.gestusr.hibernate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import javax.persistence.Transient;
 
 /**
@@ -12,6 +14,9 @@ public abstract class GenericEntity {
      *
      * @return the entity name
      */
+
+
+    @JsonIgnore
     @Transient
     public String getEntityName() {
         return this.getClass().getSimpleName();
@@ -22,6 +27,8 @@ public abstract class GenericEntity {
      *
      * @return the entity id
      */
+
+    @JsonIgnore
     @Transient
     public abstract Object getEntityId();
 

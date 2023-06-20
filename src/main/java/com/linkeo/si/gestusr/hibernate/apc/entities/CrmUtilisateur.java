@@ -4,6 +4,7 @@ import com.linkeo.si.gestusr.hibernate.GenericEntity;
 
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
 
 
@@ -14,7 +15,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "crm_utilisateur", schema = "", catalog = "siapc")
-public class CrmUtilisateur extends GenericEntity{
+public class CrmUtilisateur extends GenericEntity implements Serializable {
     private Integer idUtilisateur;
 
     @Id
