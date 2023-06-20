@@ -10,23 +10,17 @@ import com.linkeo.si.gestusr.services.RestCasClientService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
-import org.apache.http.client.CookieStore;
-import org.apache.http.config.Lookup;
-import org.apache.http.cookie.CookieSpecProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
 
 @Repository
 public class DemoCrmUtilisateurCreation extends AbstractAction implements CreateUserAction{
-
+    private String wsUrl= "http://localhost:8083/crm/ws/InsertUtilisateur";
     private final int priority = 80;
 
     @Autowired
@@ -35,12 +29,8 @@ public class DemoCrmUtilisateurCreation extends AbstractAction implements Create
     @Autowired
     private DeclarationService declarationService;
 
-
     @Autowired
     private JobService jobService;
-
-    private Map<String, Lookup<CookieSpecProvider>> cookieSpecProviders = new HashMap<String, Lookup<CookieSpecProvider>>();
-    private Map<String, CookieStore> cookieStores = new HashMap<String, CookieStore>();
 
     private String[] params = {GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity,
@@ -66,21 +56,24 @@ public class DemoCrmUtilisateurCreation extends AbstractAction implements Create
             }
             Job jobByName = jobService.findByName(getDataBeanJob(jsonObject));
             if(!jobByName.isCrmUser()){
-                message = "SiapcCrmUtilisateurCreation : Skipping : uid#" + declaration.getUidUser() + " non-crm user";
+                message = "DemoCrmUtilisateurCreation : Skipping : uid#" + declaration.getUidUser() + " non-crm user";
                 log.error(getLogMessage());
                 result = true;
             }
-            CrmUtilisateur crmUtilisateur = crmUtilisateurDao.findByUidUtilisateur(declaration.getUidUser()); //on recherche l'utilisateur dans table crmutilisateur
-            if(crmUtilisateur ==null){ //si non trouvé, erreur
-                throw new Exception("Error when getting crmUser : crmUser "+crmUtilisateur.getUidUtilisateur()+" does not exist");
+            CrmUtilisateur crmUtilisateur = crmUtilisateurDao.findByUidUtilisateur(declaration.getUidUser());
+            if(crmUtilisateur ==null){
+                message = "Error when getting crmUser : crmUser#"+crmUtilisateur.getUidUtilisateur()+" does not exist";
+                log.error(getLogMessage());
+                result = false;
             }
-            //Appel de l'api
-            String wsurl = "http://localhost:8083/crm/ws/InsertUtilisateur";
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             String serializedJsonCrmUtilisateur = JSONObject.fromObject(crmUtilisateur).toString();
-            ResponseEntity responseEntity = RestCasClientService.executePostUrl(wsurl, serializedJsonCrmUtilisateur,this.getLogPrefix());
-            log.info("resobse body " ,responseEntity.getBody().toString());
+            ResponseEntity responseEntity = RestCasClientService.executePostUrl(wsUrl, serializedJsonCrmUtilisateur,this.getLogPrefix());
+
+            message = "Demo crm user creation: success:";
+            log.error(getLogMessage());
+            result = true;
         }catch(Exception ex){
             message = "Error when creating demo-crm-user: " + ex.getMessage();
             log.error(getLogMessage(), ex);
@@ -88,6 +81,4 @@ public class DemoCrmUtilisateurCreation extends AbstractAction implements Create
         }
 
     }
-
-
 }
