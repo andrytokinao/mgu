@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -19,10 +20,10 @@ import org.springframework.stereotype.Repository;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
 
 @Repository
-public class DemoCrmUtilisateurCreation extends AbstractAction implements CreateUserAction{
-    private String wsUrl= "http://localhost:8083/crm/ws/InsertUtilisateur";
+public class DemoCrmUtilisateurCreation extends AbstractAction implements CreateUserAction {
+    private String wsUrlBase = Config.getEnv("crm.demo.urlBase","http://si-demo.linkeo.com/crm");
+    private String wsUrl = "/ws/InsertUtilisateur";
     private final int priority = 80;
-
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
 
@@ -40,44 +41,57 @@ public class DemoCrmUtilisateurCreation extends AbstractAction implements Create
         return params;
     }
 
+    @Override
+    public int getPriority() {
+        return this.priority;
+    }
 
     @Override
     public void execute() {
-        try{
+        result = false;
+        try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            if (declaration == null){
+            if (declaration == null) {
                 message = "Error getting declaration";
                 log.error(getLogMessage());
-                result = false;
+                return;
             }
             if (StringUtils.isBlank(declaration.getUidUser())) {
                 throw new IllegalArgumentException("Declaration#" + declaration.getId() + " cannot have empty uidUser value");
             }
             Job jobByName = jobService.findByName(getDataBeanJob(jsonObject));
-            if(!jobByName.isCrmUser()){
+            if (!jobByName.isCrmUser()) {
                 message = "DemoCrmUtilisateurCreation : Skipping : uid#" + declaration.getUidUser() + " non-crm user";
                 log.error(getLogMessage());
                 result = true;
+                return;
             }
             CrmUtilisateur crmUtilisateur = crmUtilisateurDao.findByUidUtilisateur(declaration.getUidUser());
-            if(crmUtilisateur ==null){
-                message = "Error when getting crmUser : crmUser#"+crmUtilisateur.getUidUtilisateur()+" does not exist";
+            if (crmUtilisateur == null) {
+                message = "Error when getting crmUser : crmUser#" + crmUtilisateur.getUidUtilisateur() + " does not exist";
                 log.error(getLogMessage());
-                result = false;
+                return;
             }
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             String serializedJsonCrmUtilisateur = JSONObject.fromObject(crmUtilisateur).toString();
-            ResponseEntity responseEntity = RestCasClientService.executePostUrl(wsUrl, serializedJsonCrmUtilisateur,this.getLogPrefix());
-
-            message = "Demo crm user creation: success:";
+            ResponseEntity responseEntity = RestCasClientService.executePostUrl(wsUrlBase+wsUrl, serializedJsonCrmUtilisateur, this.getLogPrefix());
+            if (responseEntity.hasBody()) {
+                JSONObject jsonBody = JSONObject.fromObject(responseEntity.getBody());
+                String status = jsonBody.get("status").toString();
+                if (status.equals("ko")) {
+                    message = jsonBody.get("message").toString();
+                    log.error(getLogMessage());
+                    return;
+                }
+            }
+            message = "Demo crm user creation: success";
             log.error(getLogMessage());
             result = true;
-        }catch(Exception ex){
+        } catch (Exception ex) {
             message = "Error when creating demo-crm-user: " + ex.getMessage();
             log.error(getLogMessage(), ex);
-            result = false;
         }
 
     }
