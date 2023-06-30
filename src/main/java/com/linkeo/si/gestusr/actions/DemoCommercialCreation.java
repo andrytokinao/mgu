@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.actions;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -24,9 +25,10 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
 @Repository
 public class DemoCommercialCreation extends AbstractAction implements CreateUserAction {
 
-    private String wsurl = "http://localhost:8083/crm/ws/InsertCommercial";
+    private final String wsUrl = Config.getEnv("crm.demo.urlBase", "http://si-demo.linkeo.com/crm");
+//    private String wsurl = "http://localhost:8083/crm/ws/InsertCommercial";
 
-    private final int priority = 80;
+    private final int priority = 81;
 
     @Override
     public int getPriority() {
@@ -94,7 +96,7 @@ public class DemoCommercialCreation extends AbstractAction implements CreateUser
             headers.setContentType(MediaType.APPLICATION_JSON);
             ObjectMapper objectMapper = new ObjectMapper();
             String serializationMapperCommercial = objectMapper.writeValueAsString(commercial);
-            ResponseEntity responseEntity = RestCasClientService.executePostUrl(this.wsurl, serializationMapperCommercial, this.getLogPrefix());
+            ResponseEntity responseEntity = RestCasClientService.executePostUrl(this.wsUrl+"/ws/InsertCommercial", serializationMapperCommercial, this.getLogPrefix());
             message = "#SUCESS Call CRM-WS to save Commercial #" + commercial.getUidCommercial() + " ----- " + responseEntity.getBody().toString();
             log.error(getLogMessage());
             result = true;
