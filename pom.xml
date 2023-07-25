@@ -63,7 +63,7 @@
         <maven.buildTimestamp>${maven.build.timestamp}</maven.buildTimestamp>
         <maven.application.version>${project.version}</maven.application.version>
         <maven.application.scm.revision>${buildNumber}</maven.application.scm.revision>
-        <maven.application.scm.branch>${scmBranch}</maven.application.scm.branch>
+        <maven.application.scm.branch>develop</maven.application.scm.branch>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <deploiementManagement.sitedeploy.root>scp://archiva.linkeo.com/var/www/projects/mgu/</deploiementManagement.sitedeploy.root>
@@ -658,24 +658,11 @@
             <groupId>com.linkeo.si</groupId>
             <artifactId>si-client-cas</artifactId>
             <version>1.6.2</version>
-            <version>1.6.2</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>RELEASE</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>RELEASE</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>RELEASE</version>
+            <version>1.18.22</version>
             <scope>compile</scope>
         </dependency>
 
