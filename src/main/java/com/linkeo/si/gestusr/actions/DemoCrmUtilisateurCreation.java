@@ -1,6 +1,5 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -21,8 +20,7 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
 
 @Repository
 public class DemoCrmUtilisateurCreation extends AbstractAction implements CreateUserAction {
-    private String wsUrlBase = Config.getEnv("crm.demo.urlBase","http://si-demo.linkeo.com/crm");
-    private String wsUrl = "/ws/InsertUtilisateur";
+    private static final String WS_INSERT_UTILISATEUR = "/ws/InsertUtilisateur";
     private final int priority = 80;
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
@@ -76,18 +74,14 @@ public class DemoCrmUtilisateurCreation extends AbstractAction implements Create
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             String serializedJsonCrmUtilisateur = JSONObject.fromObject(crmUtilisateur).toString();
-            ResponseEntity responseEntity = RestCasClientService.executePostUrl(wsUrlBase+wsUrl, serializedJsonCrmUtilisateur, this.getLogPrefix());
-            if (responseEntity.hasBody()) {
-                JSONObject jsonBody = JSONObject.fromObject(responseEntity.getBody());
-                String status = jsonBody.get("status").toString();
-                if (status.equals("ko")) {
-                    message = jsonBody.get("message").toString();
-                    log.error(getLogMessage());
-                    return;
-                }
+            ResponseEntity response = RestCasClientService.executePostUrl(WS_CRM_DEMO_URL + WS_INSERT_UTILISATEUR, serializedJsonCrmUtilisateur, this.getLogPrefix());
+            if (response.getStatusCode().value() != 200 && response.getStatusCode().value() != 202) {
+                showError("#DemoCommercialCreation declaration by Id create " + idDeclaration + " error:" + response.getBody());
+            } else {
+                message = "Demo crm user creation: success";
+                log.info(getLogMessage());
             }
-            message = "Demo crm user creation: success";
-            log.error(getLogMessage());
+            // non bloquant
             result = true;
         } catch (Exception ex) {
             message = "Error when creating demo-crm-user: " + ex.getMessage();

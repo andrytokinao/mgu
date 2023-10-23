@@ -49,7 +49,7 @@ public interface GestusrConstants {
     String declarationDataBeanSingleLaunch = "singleLaunch";
     String declarationDataBeanZone = "zone";
     String declarationDataBeanDepartement = "departement";
-    String declarationDataBeanDateOfarrivalParisTraing = "dateOfarrivalParisTraing";
+    String declarationDataBeanDateOfarrivalParisTraing = "dateOfarrivalParisTraining";
     String declarationDataBeanTelLinkeo = "telLinkeo";
     String declarationDataBeanJob = "job";
     String declarationDataBeanOldJob = "oldJob";

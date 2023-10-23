@@ -1,7 +1,7 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.linkeo.si.commons.configuration.Config;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -25,8 +25,8 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanJob;
 @Repository
 public class DemoCommercialCreation extends AbstractAction implements CreateUserAction {
 
-    private final String wsUrl = Config.getEnv("crm.demo.urlBase", "http://si-demo.linkeo.com/crm");
-//    private String wsurl = "http://localhost:8083/crm/ws/InsertCommercial";
+
+    private final static String WS_INSERT_COMMERCIAL = "/ws/InsertCommercial";
 
     private final int priority = 81;
 
@@ -61,12 +61,6 @@ public class DemoCommercialCreation extends AbstractAction implements CreateUser
         this.commercialDao = commercialDao;
     }
 
-    private void showError(String message) {
-        this.message = message;
-        log.error(getLogMessage());
-        result = false;
-    }
-
     @Override
     public void execute() throws Exception {
         try {
@@ -78,7 +72,7 @@ public class DemoCommercialCreation extends AbstractAction implements CreateUser
                 return;
             }
             if (StringUtils.isBlank(declaration.getUidUser())) {
-                showError("#DemoCommercialCreation : uidUser is blank non-commercial user");
+                showError("#DemoCommercialCreation : uidUser is blank");
                 return;
             }
             Job jobByName = jobService.findByName(getDataBeanJob(jsonObject));
@@ -86,24 +80,31 @@ public class DemoCommercialCreation extends AbstractAction implements CreateUser
                 message = "#DemoCommercialCreation : Skipping : uid#" + declaration.getUidUser() + " non-commercial user";
                 log.error(getLogMessage());
                 result = true;
+                return;
             }
             Commercial commercial = commercialDao.findByUidCommercial(declaration.getUidUser());
             if (commercial == null) {
-                showError("Create demo crm-commercial : failure: uid " + declaration.getUidUser() + " does not exist");
+                message = "Create demo crm-commercial : failure: uid " + declaration.getUidUser() + " does not exist in commercial siapc table";
+                log.error(getLogMessage());
+                result = true;
                 return;
             }
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            ObjectMapper objectMapper = new ObjectMapper();
-            String serializationMapperCommercial = objectMapper.writeValueAsString(commercial);
-            ResponseEntity responseEntity = RestCasClientService.executePostUrl(this.wsUrl+"/ws/InsertCommercial", serializationMapperCommercial, this.getLogPrefix());
-            message = "#SUCESS Call CRM-WS to save Commercial #" + commercial.getUidCommercial() + " ----- " + responseEntity.getBody().toString();
-            log.error(getLogMessage());
+            Gson gson = new GsonBuilder().serializeNulls().setDateFormat("yyyy-MM-dd").create();
+            String serializationMapperCommercial = gson.toJson(commercial);
+            ResponseEntity response = RestCasClientService.executePostUrl(WS_CRM_DEMO_URL + WS_INSERT_COMMERCIAL, serializationMapperCommercial, this.getLogPrefix());
+            if (response.getStatusCode().value() != 200 && response.getStatusCode().value() != 202) {
+                showError("#DemoCommercialCreation declaration by Id create " + idDeclaration + " error:" + response.getBody());
+            } else {
+                message = "#SUCESS Call CRM-WS to save Commercial #" + commercial.getUidCommercial() + " ----- " + response.getBody().toString();
+                log.info(getLogMessage());
+            }
+            // non bloquant
             result = true;
         } catch (Exception ex) {
             ex.printStackTrace();
             showError("#DemoCommercialCreation error when creating demo-crm-commercial: " + ex.getMessage());
-            return;
         }
     }
 

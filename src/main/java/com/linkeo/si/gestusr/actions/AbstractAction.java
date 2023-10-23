@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.configuration.Config;
 import net.sf.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,8 @@ import java.util.Map;
 
 @Repository
 public abstract class AbstractAction {
+
+    protected final static String WS_CRM_DEMO_URL = Config.getEnv("crm.demo.urlBase","http://si-demo.linkeo.com/crm");
     protected Logger log = LoggerFactory.getLogger(this.getClass());
     protected String message;
     protected boolean result;
@@ -66,5 +69,10 @@ public abstract class AbstractAction {
 
     protected String getLogMessage() {
         return getLogPrefix() + " " + message;
+    }
+
+    protected void showError(String message) {
+        this.message = message;
+        log.error(getLogMessage());
     }
 }
