@@ -33,7 +33,7 @@ public class CreationRdvDemo  extends AbstractAction implements CreateUserAction
 
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationDataBeanUid, GestusrConstants.declarationDataBeanDateOfarrivalParisTraing, GestusrConstants.declarationDataBeanJob};
+    private String[] params = {GestusrConstants.declarationDataBeanUid, GestusrConstants.declarationDataBeanDateOfarrivalParisTraing, GestusrConstants.declarationDataBeanDateBeginLinkeo, GestusrConstants.declarationDataBeanJob};
 
     public String[] getParams() {
         return params;
