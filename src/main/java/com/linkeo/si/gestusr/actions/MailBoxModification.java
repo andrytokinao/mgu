@@ -7,12 +7,13 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.optimail.dao.UserDao;
 import com.linkeo.si.gestusr.hibernate.optimail.dao.VirtualAliasDao;
-import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
-import com.linkeo.si.gestusr.hibernate.optimail.entities.VirtualAlias;
-import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
+import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.services.DeclarationService;
+import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.zimbra.entity.ClassOfService;
+import com.linkeo.zimbra.entity.ZimbraAccount;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
+import java.util.Hashtable;
 
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 
@@ -31,7 +33,7 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 public class MailBoxModification extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
-    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanMailRedirection};
+    private String[] params = {GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanLogin, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanMailRedirection, GestusrConstants.declarationDataBeanJob};
 
     public String[] getParams() {
         return params;
@@ -48,12 +50,8 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
 
     @Autowired
     private PaysDao paysDao;
-
     @Autowired
-    private UserDao userDao;
-
-    @Autowired
-    private VirtualAliasDao virtualAliasDao;
+    private ClientZimbraService clientZimbraService;
 
     @Override
     public void execute() {
@@ -77,76 +75,52 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     }
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
-                    String email = people.getEmail();
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                    DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
 
-                    boolean mailRedirection = getDataMailRedirection(jsonObject);
-
-                    ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                    String msgReturn = "";
-                    String msgRedirect = "";
                     if (leavingDate == null) {
-                        //Modification de données
-                        msgReturn = rpcOptimail.optimailUpdateUser(email, lastName, firstName);
+                        //Modification de données s'il y a un changement après enregistrement: email, lastName, firstName
+                        ClassOfService newCos = clientZimbraService.cosUser(beanDeclaration.getJob());
+                        boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(newCos, beanDeclaration);
+                        if(isDeclarationUpdated){
+                            log.debug("Information user is updated: {}", beanDeclaration);
+                        }
                     } else {
-                        // départ
-                        People peopleResp = null;
-                        String emailRedirect = null;
-                        String uidResp = getDataBeanUidResponsableOrRemplacant(jsonObject);
-                        if (StringUtils.isNotEmpty(uidResp)) {
-                            peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
-                            if (peopleResp != null) {
-                                emailRedirect = peopleResp.getEmail();
-                            }
-                        }
+                        boolean isSendMessageVacation = false;
+                        boolean isAccountUpdated = false;
+                        ZimbraAccount accountDeparture = clientZimbraService.findAccountZimbraByUidUser(beanDeclaration.getUid());
+                        if (accountDeparture != null) {
+                            Hashtable<String, String> infoUser = new Hashtable<>();
+                            infoUser.put("password_account", ClientZimbraService.generateRandomPassword(10));
+                            infoUser.put("quota_bytes_storage_account", "0");
 
-                        //Déclaration de départ
-                        String pays = getDataBeanPays(jsonObject);
-                        String langueCommunication = Utils.getLangueCommunicationPays(paysDao, pays);
-                        String messageVacation = Utils.generateMessageVacationForUser(firstName, lastName, peopleResp, langueCommunication);
-                        String strIdUser = rpcOptimail.getIdUserByEmail(email);
-                        long idUser = 0;
-
-                        try {
-                            idUser = Long.parseLong(strIdUser);
-                        } catch (Exception ignored) {
-                        }
-
-                        if (idUser > 0) {
-                            User optimailuser = userDao.findById(idUser);
-                            if (optimailuser != null) {
-                                optimailuser.setVacationText(messageVacation);
-                                optimailuser.setPassword(Utils.generatePasswordFromDeparture());
-                                optimailuser.setOnvacation(1);
-                                userDao.update(optimailuser);
-
-                                // en cas de redirection du mail de l'utilisateur
-                                if (mailRedirection) {
-                                    if (StringUtils.isNotBlank(emailRedirect)) {
-                                        String strIdUserRedirect = rpcOptimail.getIdUserByEmail(emailRedirect);
-                                        try {
-                                            long idUserRedirect = Long.parseLong(strIdUserRedirect);
-                                            VirtualAlias virtualAlias = new VirtualAlias(email, emailRedirect, idUserRedirect);
-                                            virtualAliasDao.save(virtualAlias);
-                                            msgRedirect = "\\ Mail redirected to his manager " + emailRedirect;
-                                        } catch (Exception ignored) {
-                                            log.error("MailBoxModification: Error when redirecting the user's mails #" + idUser + " => " + strIdUserRedirect);
-                                        }
-                                    }
+                            People peopleResp = null;
+                            String uidResp = getDataBeanUidResponsableOrRemplacant(jsonObject);
+                            if (StringUtils.isNotEmpty(uidResp)) {
+                                peopleResp = Utils.ldapGetPeopleByUid(peopleDao, uidResp);
+                                if (peopleResp != null) {
+                                    String emailRedirect = peopleResp.getEmail();
+                                    infoUser.put("mail_redirect_account", emailRedirect);
                                 }
-                            } else {
-                                message = "MailBoxModification: Skipping. Warning: User #" + idUser + " does not exist in optimail";
                             }
+
+                            String pays = getDataBeanPays(jsonObject);
+                            String langueCommunication = Utils.getLangueCommunicationPays(paysDao, pays);
+                            // Paramètrage du message d'absence ou départ zimbra
+                            String messageVacation = Utils.generateMessageVacationForUser(firstName, lastName, peopleResp, langueCommunication);
+                            isSendMessageVacation = clientZimbraService.sendMailZimbra(people.getEmail(), people.getUserpassword(), peopleResp.getEmail(), messageVacation, ("FR".equalsIgnoreCase(langueCommunication)) ? "Départ" : "Departure");
+                            isAccountUpdated = clientZimbraService.updateAccountZimbraOfDeparture(beanDeclaration.getUid(), infoUser);
+                        }
+                        if (isSendMessageVacation && isAccountUpdated) {
+                            message = "Update account zimbra by #emailAccount: " + accountDeparture.getEmail();
+                            log.info("action : departure => {}", message);
+                            result = true;
                         } else {
-                            message = "MailBoxModification: Skipping. Warning: The Optimail account does not exist for the email address " + email;
+                            message = "Process to updated account to account by #id is failed: " + accountDeparture.getId();
+                            log.info("action : departure => {}", message);
                         }
                     }
-                    if (StringUtils.isNotEmpty(msgReturn)) {
-                        message = "MailBoxModification : Skipping. Warning: " + msgReturn;
-                        log.info("action : departure => Job: MailBoxModification declaration#" + declaration.getId() + " Success. Mail " + email + " not found => By passing");
-                    } else {
-                        message = "Execute MailBoxModification : success " + msgRedirect;
-                    }
-                    result = true;
                 } catch (Exception e) {
                     message = "Error while executing MailBox Modification: exception when calling the webservice : " + e.getMessage();
                     log.error(getLogMessage(), e);
@@ -158,9 +132,6 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                 log.error(getLogMessage());
                 result = false;
             }
-        /*} else {
-            result = true;
-        }*/
     }
 
 }
