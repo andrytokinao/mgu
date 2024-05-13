@@ -1,0 +1,92 @@
+package com.linkeo.si.gestusr.actions;
+
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.ClientZimbraService;
+import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.zimbra.entity.ClassOfService;
+import net.sf.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import java.util.Hashtable;
+
+
+@Repository
+public class ZimbraUserAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction{
+    @Autowired
+    private ClientZimbraService clientZimbraService;
+    @Autowired
+    private PeopleDao peopleDao;
+
+    private String[] params = {GestusrConstants.declarationDataBeanId, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanMailRedirection, GestusrConstants.declarationUidResponsableOrRemplacant};
+    private final int priority = 45;
+    // Gestion des utilisateurs et politique de stockage via Class-of-Service (CoS)
+    // Le regroupement de comptes dans un COS spécifique vous permet de mettre à jour ou de modifier les fonctionnalités(fonctionnalité de messagerie, le quota de boîte aux lettres, purge les messages tous les 60 jours, etc.) du compte en masse.
+
+    /*      Dans MGU, je connais le groupe où il appartient le nouveau utilisateur déclaré sur MGU:
+id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au moment de la déclaration soit arrivé soit départ.
+            1	France: Equipe Commerciale	FR	12,14	1
+            2	Canada: Equipe Commerciale	CA	7	1
+            6	Mada: Equipe technique	MG		1
+            3	US: Commercial Team	US	9	1
+            7	Maurice: Equipe CDA	MU	13	1
+            8	Canada: Equipe CDA	CA	7	1
+            9	Maurice: Equipe RH	MU	13	1
+            10	Maurice: Equipe Support Technique	MU	13	1
+            11	Maurice: Equipe Prod	MU	13	1
+            12	Maurice: Equipe Comptable	MU	13	1
+            13	Maurice: Equipe Digital marketing	MU	13	1
+            14	Canada: Traducteur	CA	7	1
+            15	Canada: Equipe Prod	CA	7	1
+            17	Canada: Equipe RH	CA	7	1
+            18	Mada: Equipe CDA	MG		1
+            19	Mada: Equipe rédacteur	MG		1
+            20	Mada: Direction	MG		1
+            21	Australie: Equipe commercial	AU	8	1
+            22	Australie: Equipe CDA	AU	8	1
+            23	Tunisia : Teleop	CA	7	1 */
+
+    @Override
+    public void execute() throws Exception {
+        try{
+            JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+            DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
+            Declaration declaration = clientZimbraService.getDeclaration(beanDeclaration.getId());
+            People user = peopleDao.findByUid(beanDeclaration.getUid());
+            if(Utils.isAddDeclaration(declaration)){
+                clientZimbraService.zimbraInscription(beanDeclaration);
+            }else{
+                if(Utils.isDepartDeclaration(declaration) && beanDeclaration.getMailRedirection()){
+                    Hashtable<String, String> infoUsers = new Hashtable<>();
+                    String emailRedirection = clientZimbraService.findEmailRedirectAccount(beanDeclaration.getUidResponsableOrRemplacant(), declaration.getUidUser());
+                    infoUsers.put("password_account", user.getUserpassword());
+                    infoUsers.put("quota_bytes_storage_account", "0");
+                    if (beanDeclaration.getMailRedirection()) {
+                        infoUsers.put("mail_redirect_account", emailRedirection);
+                    }
+                    boolean isProcessSuccess = clientZimbraService.updateAccountZimbraOfDeparture(declaration.getUidUser(), infoUsers);
+                    log.debug(isProcessSuccess ? "Process to update account is success" : "Process to update account is failed");
+                } else {
+                    ClassOfService newCos = clientZimbraService.cosUser(beanDeclaration.getJob());
+                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(newCos, beanDeclaration);
+                    if (isDeclarationUpdated) {
+                        log.debug("Information user is updated: {}", beanDeclaration);
+                    }
+                }
+            }
+        }catch(Exception exception){
+            log.error("Process to create/update/delete action account zimbra is failed: {}", exception.getMessage());
+        }
+    }
+
+    public String[] getParams() {
+        return params;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+}

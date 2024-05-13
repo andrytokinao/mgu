@@ -1,0 +1,381 @@
+package com.linkeo.si.gestusr.services;
+
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
+import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
+import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
+import com.linkeo.si.gestusr.utils.DeclarationDataBean;
+import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.zimbra.entity.ClassOfService;
+import com.linkeo.zimbra.entity.ZimbraAccount;
+import com.linkeo.zimbra.service.ZimbraAdminService;
+import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.mail.*;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeMessage;
+import java.security.SecureRandom;
+import java.util.*;
+
+@Service
+public class ClientZimbraService {
+    /*
+     *  Etapes de création d'un compte utilisateur Zimbra sont:
+     *  1. Configuration COS(Le CosId (ID de Classe de Service: IdCos => Random: chaine de caractère aléatoire, Nom, Description, Commentaire) dans Zimbra est important car il définit les paramètres de configuration et les fonctionnalités associées à un compte utilisateur.)
+     *  2. Configuration du nom de domaine. Par défaut "linkeo.it"(Inutile lors de la déclaration)
+     *  3. Création d'un compte de l'utilisateur
+     *  */
+
+    private static final Log log = LogFactory.getLog(ClientZimbraService.class);
+    public static final String HOST_SMTP = "zim.testlinkeo.com";
+    public static final int PORT_HOST = 465;
+
+    @Autowired
+    private UserGroupService userGroupService;
+    @Autowired
+    private JobService jobService;
+    @Autowired
+    private DeclarationService declarationService;
+    @Autowired
+    private CommercialDao commercialDao;
+    @Autowired
+    private PeopleDao peopleDao;
+    @Autowired
+    private CrmUtilisateurDao crmUtilisateurDao;
+
+    private static ZimbraAdminService zimbraAdmin = null;
+
+
+    public static synchronized ZimbraAdminService getZimbraAdminInstance(){
+        try {
+            if(zimbraAdmin == null) {
+                zimbraAdmin = new ZimbraAdminService(Utils.TARGET_URL, Utils.TARGET_PORT, Utils.SERVER_LOGIN, Utils.SERVER_PASSWORD);
+            }
+        } catch (Exception e) {
+            log.error("Error to connect zimbra server", e);
+        }
+        return zimbraAdmin;
+    }
+
+    public Declaration getDeclaration(Long idDeclaration){
+        return declarationService.findById(idDeclaration);
+    }
+
+    public UserGroup findUserGroup(String jobName){
+        UserGroup groupUser = null;
+        // Test
+        if(jobService == null){
+            groupUser = new UserGroup();
+            groupUser.setIduserGroupe(6);
+            groupUser.setActif(1);
+            groupUser.setNom("Mada: Equipe technique");
+            groupUser.setPays("MG");
+            return groupUser;
+        }
+        Job jobLdap = jobService.findByName(jobName);
+        if(jobLdap != null){
+            groupUser = userGroupService.findById(jobLdap.getIdUserGroupe());
+        }
+        return groupUser;
+    }
+
+    public ClassOfService cosUser(String jobName){
+        ClassOfService classOfService = null;
+        String cosName = Utils.COS_DECLARATION; // Utiliser tout au log du test mais il faut changer par DEFAULT_COS lors de la mise en production.
+        UserGroup groupUser = findUserGroup(jobName);
+        if(groupUser != null){
+            String groupNameUser = groupUser.getNom();
+            cosName = StringUtils.isNotEmpty(groupNameUser) ? groupNameUser.toLowerCase().replace(" ", "_").replace(":", "") : Utils.DEFAULT_COS;
+        }
+        for(ClassOfService c: findAllCos()){
+            // || COS_DECLARATION.equalsIgnoreCase(c.getName()) pour le test
+            if(cosName.equalsIgnoreCase(c.getName()) || Utils.COS_DECLARATION.equalsIgnoreCase(c.getName())){
+                classOfService = c;
+                break;
+            }
+        }
+        return classOfService;
+    }
+
+    public ClassOfService findIdClassServiceZimbra(String cos) {
+        ClassOfService classOfService = null;
+        try {
+            for (ClassOfService c : getZimbraAdminInstance().getAllCos()) {
+                if (c.getName().equals(cos)) {
+                    classOfService = c;
+                    break;
+                }
+            }
+        } catch (Exception exception) {
+            log.error("Process to find cos is failed: {}", exception);
+        }
+        return classOfService;
+    }
+
+    public String findEmailRedirectAccount(String uidResponsableOrRemplacant, String uidUser) {
+        CrmUtilisateur commercialCrm;
+        Commercial commercial;
+        if (StringUtils.isNotEmpty(uidResponsableOrRemplacant)) {
+            People userResp = Utils.ldapGetPeopleByUid(peopleDao, uidResponsableOrRemplacant);
+            if (userResp != null) {
+                return userResp.getEmail();
+            }
+        } else {
+            commercial = commercialDao.findByUidCommercial(uidUser);
+            if (commercial != null) {
+                if (commercial.getZone() > 0) {
+                    commercial = commercialDao.findOfficeManagerForZone(commercial.getZone());
+                    if (commercial != null && StringUtils.isNotEmpty(commercial.getUidCommercial())) {
+                        commercialCrm = crmUtilisateurDao.findByUidUtilisateur(commercial.getUidCommercial());
+                        if (commercialCrm != null && StringUtils.isNotEmpty(commercialCrm.getEmail())) {
+                            return commercialCrm.getEmail();
+                        }
+                    }
+                } else {
+                    commercial = commercialDao.findOfficeManagerForZone(commercial.getBureau());
+                    if (commercial != null && StringUtils.isNotEmpty(commercial.getUidCommercial())) {
+                        commercialCrm = crmUtilisateurDao.findByUidUtilisateur(commercial.getUidCommercial());
+                        if (commercialCrm != null && StringUtils.isNotEmpty(commercialCrm.getEmail())) {
+                            return commercialCrm.getEmail();
+                        }
+                    }
+                }
+            }
+        }
+        return Utils.DEFAULT_EMAIL_REDIRECT;
+    }
+
+    public HashMap zimbraInscription(DeclarationDataBean declarationDataBean) {
+        String emailUser = declarationDataBean.getPersonalMail();
+        String passwordUser = declarationDataBean.getPassword();
+        String uidUserDeclared = declarationDataBean.getUid();
+        String fullName = (declarationDataBean.getFirstName()).concat(declarationDataBean.getLastName());
+        HashMap inscriptionZimbra = new HashMap();
+        try {
+            String cosIdDeclaration = cosUser(declarationDataBean.getJob()).getId();
+
+            String uidUser = StringUtils.isNotEmpty(uidUserDeclared) ? uidUserDeclared : emailUser.substring(0, emailUser.indexOf("@"));
+            ZimbraAccount account = new ZimbraAccount(declarationDataBean.getFirstName(), fullName, declarationDataBean.getLastName(), uidUser, emailUser, cosIdDeclaration, ZimbraAccount.Status.active, Utils.DEFAULT_QUOTA_ACCOUNT);
+            account = getZimbraAdminInstance().createOrGetAccount(account, emailUser, StringUtils.isNotEmpty(passwordUser) ? passwordUser : generateRandomPassword(10));
+
+            Pair<String, String> idUsers = Pair.of(emailUser, account.getId());
+            Pair<String, String> passwords = Pair.of(emailUser, account.getPassword());
+
+            inscriptionZimbra.put("idUsers", idUsers);
+            inscriptionZimbra.put("passwords", passwords);
+            log.debug("Process to create account zimbra is success[idAccount: " + account.getId() + " Email: " + account.getEmail() + "  Password: " + account.getPassword() + " Quota: " + account.getQuota() + "]");
+            return inscriptionZimbra;
+        } catch (Exception e) {
+            log.error("Process to create account zimbra is failed: {}", e);
+            inscriptionZimbra.put("error", e.getMessage());
+        }
+        return inscriptionZimbra;
+    }
+
+    public boolean updateAccountZimbraOfDeparture(String uidUser, Hashtable<String, String> infoUser) {
+        try {
+            ZimbraAccount account = findAccountZimbraByUidUser(uidUser);
+            if (StringUtils.isNotEmpty(infoUser.get("password_account"))) {
+                getZimbraAdminInstance().setPasswordAccount(account, infoUser.get("password_account"));
+            }
+            if (StringUtils.isNotEmpty(infoUser.get("quota_bytes_storage_account"))) {
+                account.setQuota(infoUser.get("quota_bytes_storage_account"));
+            }
+            if(StringUtils.isNotEmpty(infoUser.get("mail_redirect_account"))){
+                account.setRedirections(Arrays.asList(infoUser.get("mail_redirect_account")));
+            }
+            ClassOfService cosDeparture = findIdClassServiceZimbra(Utils.COS_DECLARATION_DEPARTURE);
+            account.setCosId(cosDeparture.getId());
+            getZimbraAdminInstance().modifyAccount(account);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+
+    public boolean updateAccountZimbra(ClassOfService newCos, DeclarationDataBean declarationDataBean){
+        try{
+            String uidUser = declarationDataBean.getUid();
+            People user = peopleDao.findByUid(uidUser);
+            String fullName = (user.getFirstName()).concat(user.getLastName());
+            ZimbraAccount accountUpdated = findAccountZimbraByIdUser(uidUser);
+            if(accountUpdated != null && user != null){
+                ZimbraAccount account = new ZimbraAccount(declarationDataBean.getFirstName(), fullName, declarationDataBean.getLastName(), uidUser, user.getEmail(), newCos.getId(), ZimbraAccount.Status.active, accountUpdated.getQuota());
+                account = getZimbraAdminInstance().createOrGetAccount(account, user.getEmail(), StringUtils.isNotEmpty(user.getUserpassword()) ? user.getUserpassword() : generateRandomPassword(10));
+                getZimbraAdminInstance().modifyAccount(account);
+                return true;
+            }
+            return false;
+        }catch(Exception exception){
+            log.error("Update account if change information user: {}", exception);
+            return false;
+        }
+    }
+
+    public List<ClassOfService> findAllCos(){
+        try {
+            return getZimbraAdminInstance().getAllCos();
+        }catch(Exception exception){
+            log.error("Error to find Class Of Service zimbra: {}", exception);
+        }
+        return Arrays.asList(null);
+    }
+
+    public ZimbraAccount findAccountZimbraByIdUser(String idUserZimbra) {
+        try {
+            // 5a9b5360-549c-4b9e-a1e3-67e6d4856c6e
+            ZimbraAccount account = getZimbraAdminInstance().getAccount(ZimbraAccount.By.id, idUserZimbra);
+            return account;
+        } catch (Exception e) {
+            log.error("Process to find account user by #id: " + idUserZimbra + " is failed");
+        }
+        return null;
+    }
+
+    public ZimbraAccount findAccountZimbraByUidUser(String uidUser) {
+        ZimbraAccount account = null;
+        try {
+            account = getZimbraAdminInstance().getAccount(ZimbraAccount.By.name, uidUser);
+        } catch (Exception e) {
+            log.error("Process to find account user by #id: " + uidUser + " is failed");
+        }
+        return account;
+    }
+
+    public ClassOfService findCosAccountZimbra(ZimbraAccount zimbraAccount) {
+        ClassOfService cosTarget = null;
+        try {
+            for (ClassOfService cos : getZimbraAdminInstance().getAllCos()) {
+                if (StringUtils.equalsIgnoreCase(cos.getId(), zimbraAccount.getCosId())) {
+                    cosTarget = cos;
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            log.error("Error to find cos user: {}", e);
+        }
+        return cosTarget;
+    }
+
+    public String updatePasswordAccountZimbra(String uidUser, String passwordUser) {
+        try {
+            ZimbraAccount accountUser = findAccountZimbraByUidUser(uidUser);
+            if (StringUtils.isNotEmpty(passwordUser)) {
+                getZimbraAdminInstance().setPasswordAccount(accountUser, passwordUser);
+            }
+            getZimbraAdminInstance().modifyAccount(accountUser);
+        }catch(Exception exception){
+            log.error("Process to updated password account is failed: {}", exception);
+        }
+        return passwordUser;
+    }
+
+    // Utiliser en cas de départ
+    public boolean deleteAccountZimbra(String idUser) {
+        try {
+            getZimbraAdminInstance().deleteAccount(idUser);
+            return true;
+        } catch (Exception e) {
+            log.error("Process to delete account zimbra is failde: {}", e);
+            return false;
+        }
+    }
+
+    public Properties getPropertiesProtocol(){
+        Properties props = new Properties();
+        props.put("mail.smtp.ssl.protocols","TLSv1.2 TLSv1.3");// Contactez l'administrateur système du serveur SMTP: configuration SSL/TLS du serveur SMTP
+        props.put("mail.smtp.auth", "true");
+        // props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.host", HOST_SMTP);
+        props.put("mail.smtp.port", PORT_HOST);
+        return props;
+    }
+
+    public Session sessionSendMailZimbra(final String login, final String passwordAccount) {
+        return Session.getInstance(getPropertiesProtocol(),
+                new javax.mail.Authenticator() {
+                    protected PasswordAuthentication getPasswordAuthentication() {
+                        return new PasswordAuthentication(login, passwordAccount);
+                    }
+                });
+    }
+
+    public boolean sendMailZimbra(final String login, final String passwordAccount, String addressEmailRecepteur, String emailContent, String emailSubject){
+        String emetteur = login;
+        String recepteur = addressEmailRecepteur;
+        String coordonnesMail = "Message de la part de M. " + login + "à Toi M. " + recepteur;
+        try {
+
+            Session session = sessionSendMailZimbra(login, passwordAccount);
+            Message message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(login));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(addressEmailRecepteur));
+            message.setSubject(emailSubject);
+            message.setText(emailContent);
+
+            Transport.send(message);
+            log.debug("Message bien envoyé: [" + coordonnesMail + "]");
+            return true;
+        } catch (MessagingException e) {
+            log.error("Process to send mail is failed: {}", e);
+        }
+        return false;
+    }
+
+    public static String generateRandomPassword(int len) {
+        // Gamme ASCII – alphanumérique (0-9, a-z, A-Z)
+        final String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < len; i++) {
+            int randomIndex = random.nextInt(chars.length());
+            sb.append(chars.charAt(randomIndex));
+        }
+        return sb.toString();
+    }
+
+    // Reste à faire: modifyListDiffusion(ListDiffusion ldd): Créer une liste de diffusion par mail ou d’un groupe de contacts
+
+    public static void main(String[] args) {
+        ClientZimbraService clientZimbra = new ClientZimbraService();
+        // http://wpad.linkeo.mg
+
+        // User 1: hdivanne@testlinkeo.com => ea74xhAxg7899
+        // User 2: mgracia@testlinkeo.com => ea74xhAxg1992
+
+        DeclarationDataBean newUser = new DeclarationDataBean();
+        newUser.setFirstName("Manantsoa");
+        newUser.setLastName("Fanorenana Fitia");
+        newUser.setUid("mffitia");
+        newUser.setPassword("ea74xhAxg1990");
+        newUser.setPersonalMail("mffitia@testlinkeo.com");
+        newUser.setJob("Mada: Equipe technique");
+
+
+        // HashMap userCreate = clientZimbra.zimbraInscription(newUser);
+
+        // ZimbraAccount  accountUser1 =  clientZimbra.findAccountByIdUser("5a9b5360-549c-4b9e-a1e3-67e6d4856c6e");
+        // String newPassword = clientZimbra.updatePasswordAccountZimbra("hdivanne", "ea74xhAxg7899");
+
+        // ZimbraAccount accountUser2 = clientZimbra.findAccountZimbraByUidUser("mffitia");
+        // ClassOfService cosUser = clientZimbra.findCosAccountZimbra(accountUser2);
+
+        /* Envoi email via un compte zimbra*/
+        boolean isSendMailSuccess = clientZimbra.sendMailZimbra(Utils.SERVER_LOGIN, Utils.SERVER_PASSWORD,"mgracia@testlinkeo.com", "Je souhaite la bienvenue", "Arrivée");
+
+        log.debug("Benirina");
+
+        log.debug("Benirina");
+    }
+}
