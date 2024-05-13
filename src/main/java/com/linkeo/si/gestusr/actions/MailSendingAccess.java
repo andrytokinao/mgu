@@ -6,8 +6,10 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
 import com.linkeo.si.gestusr.hibernate.optimail.dao.UserDao;
 import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
+import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.zimbra.entity.ZimbraAccount;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -43,6 +45,8 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
 
     @Autowired
     private UserDao userDao;
+    @Autowired
+    private ClientZimbraService clientZimbraService;
 
     @Override
     public void execute() {
@@ -71,20 +75,13 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
                 result = false;
                 return;
             }
-            ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-            String strIdUser = rpcOptimail.getIdUserByEmail(linkeoMail);
-            long idUser = 0;
-            try {
-                idUser = Long.parseLong(strIdUser);
-            } catch (Exception ignored) {
-            }
-            User optimailuser = userDao.findById(idUser);
-            if (optimailuser == null) {
-                message = "Error when executing: user with mail " + linkeoMail + " does not exist in OPTIMAIL";
+            ZimbraAccount accountUser = clientZimbraService.findAccountZimbraByUidUser(uidUser);
+            if (accountUser == null) {
+                message = "Account zimbra the user by #idUser " + uidUser+ " does not exist";
                 result = false;
                 return;
             }
-            HashMap<String, String> mailSendingAccess = Utils.generateMessageAccessListForUser(ldapUser, optimailuser, paysDao, pays);
+            HashMap<String, String> mailSendingAccess = Utils.generateMessageAccessListForUser(ldapUser, null, paysDao, pays);
             if (mailSendingAccess != null && !mailSendingAccess.isEmpty()) {
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, personalMail, mailSendingAccess.get("subject"), mailSendingAccess.get("body"));
                 message = "Send Mail access : success";

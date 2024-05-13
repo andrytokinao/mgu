@@ -24,6 +24,8 @@ import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import com.linkeo.si.utils.date.DateUtils;
+import com.linkeo.zimbra.entity.ZimbraAccount;
+import com.sun.xml.internal.ws.policy.privateutil.PolicyUtils;
 import net.sf.json.JSONObject;
 import net.sf.json.util.JSONUtils;
 import org.apache.axis.encoding.Base64;
@@ -53,6 +55,7 @@ import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
 import javax.xml.bind.DatatypeConverter;
 import javax.xml.rpc.ServiceException;
+import java.io.IOException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -99,6 +102,18 @@ public class Utils {
     public static final String FORMAT_DATE = "dd MMM yyyy";
     public static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssz");
 
+    public static final String SERVER_LOGIN = "admin@testlinkeo.com";
+    public static final String SERVER_PASSWORD = "D4CnaT49m";
+    public static final String TARGET_URL = "zim.testlinkeo.com";
+    public static final String TARGET_PORT = "7071";
+
+    public static final String COS_DECLARATION = "declaration_arrive_5gb";
+    public static final String COS_DECLARATION_DEPARTURE = "declaration_leaving_0gb";
+    public static final String DEFAULT_COS = "default";
+    public static final String DEFAULT_EMAIL_REDIRECT = "antoine.rabenirina@linkeo.com";
+
+    public static final String DEFAULT_QUOTA_ACCOUNT = "0";// Octets
+
     /**
      * Helper classes cannot be instanciated.
      */
@@ -107,7 +122,7 @@ public class Utils {
 
     public static String generatePassword() {
 
-        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11);
+        char[] pswd = RandomPasswordGenerator.generatePswd(8, 8, 2, 3, 0);
         return new String(pswd);
     }
 
@@ -647,26 +662,33 @@ public class Utils {
 
     public static HashMap<String, String> generateMessageAccessListForUser(People ldapUser, User optimailUser, PaysDao paysDao, String pays) {
         HashMap<String, String> messageAccesList = new HashMap<String, String>();
-        String msgBody = "";
-        String additionnalBody = "";
-        String subject = "";
-        if (optimailUser == null || ldapUser == null)
+        if (ldapUser == null)
             return null;
-
+        return getMessageAccessList(ldapUser, optimailUser, paysDao, pays, messageAccesList);
+    }
+    public static HashMap<String, String> getMessageAccessList(People ldapUser, User optimailUser, PaysDao paysDao, String pays, HashMap<String, String> messageAccesList) {
+        String subject;
+        String additionnalBody;
+        String msgBody;
         if (StringUtils.isNotEmpty(pays)) {
             String langueCommunication = getLangueCommunicationPays(paysDao, pays);
             String templateName = MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication);
             additionnalBody = MailTemplate.valueOf(templateName.concat("_" + pays)).msgBody();
             subject = MailTemplate.valueOf(templateName).subject();
-            msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
-                    ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(),
-                    optimailUser.getPassword(), additionnalBody);
+            if(optimailUser != null) {
+                msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
+                        ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(),
+                        optimailUser.getPassword(), additionnalBody);
+            }else{
+                msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
+                        ldapUser.getFirstName(), null, ldapUser.getUid(), ldapUser.getUserpassword(), ldapUser.getEmail(),
+                        ldapUser.getUserpassword(), additionnalBody);
+            }
             messageAccesList.put("subject", subject);
             messageAccesList.put("body", msgBody);
         }
         return messageAccesList;
     }
-
 
     public static String generateMessageVacationForUser(String firstName, String lastName, People responsableUser, String langueCommunication) {
         String msgBody = "";

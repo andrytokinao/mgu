@@ -9,12 +9,12 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.EmailUser;
 import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
+import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.EmailUserService;
-import com.linkeo.si.gestusr.utils.CoreUtils;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +55,8 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
     @Autowired
     private EmailUserService emailUserService;
+    @Autowired
+    private ClientZimbraService clientZimbraService;
 
     public int getPriority() {
         return priority;
@@ -66,6 +68,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
         //if (CoreUtils.isEnvProd()) {
             //Création du compte mail uniquement en prod
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+            DeclarationDataBean declarationDataBean = new DeclarationDataBean();
             if (declaration != null && declaration.getUidUser() != null) {
                 try {
                     People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
@@ -82,22 +85,15 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     String email = getDataBeanLinkeoEmail(jsonObject);
                     String login = getDataBeanLogin(jsonObject);
 
-                    //TODO Code Specifique Commercial : il faudra pouvoir trouver les groupes optimail en fonction du job
-                    List<Commercial> commercials = commercialDao.findByProperty("uidCommercial", people.getUid());
-                    Zone zone = null;
-                    String organisation = null;
-                    if (commercials.size() == 1) {
-                        Commercial commercial = commercials.get(0);
-                        zone = zoneDao.findById(commercial.getZone());
-                        organisation = zone.getOrganisation();
-                        //TODO
-                        // pour le groupe a ajouter dans optimail
-                    }
+                    declarationDataBean.setFirstName(firstName);
+                    declarationDataBean.setLastName(lastName);
+                    declarationDataBean.setUid(people.getUid());
+                    declarationDataBean.setPassword(password);
+                    declarationDataBean.setPersonalMail(email);
 
-                    ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                    String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password, login);
-                    if (msgReturn == null) {
-                        //TODO supprimer l'envoi du mail quand le service d'ajout aux groupes sera en place dans Optimail
+
+                    HashMap zimbraInscription = clientZimbraService.zimbraInscription(declarationDataBean);
+                    if (zimbraInscription != null && StringUtils.isEmpty(zimbraInscription.get("error").toString())) {
                         String sender;
                         String receiver;
                         if (CoreUtils.isEnvProd()) {
@@ -109,26 +105,24 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         }
                         HashMap<String, String> messageArriveeForGroups = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
                         Utils.sendEmail(sender, receiver, messageArriveeForGroups.get("subject"), messageArriveeForGroups.get("body"));
-                        //Save into email user
-                        EmailUser emailUser = new EmailUser(email, login, 0);
+                        EmailUser emailUser = new EmailUser(email, login, 0);// On sauvegarde les données d'un compte e_mail d'un utilisatur dans la base de données MGU.
                         emailUserService.save(emailUser);
                         log.info("Mail : " + email + ", Login: " + login + " saved into database");
                         message = "Email creation successful: " + email;
                         log.info(getLogMessage());
                         result = true;
                     } else {
-                        message = "Error while executing MailBox Creation: " + msgReturn;
+                        message = "Error to call service zimbra: " + zimbraInscription.get("error").toString();
                         log.error(getLogMessage());
                         result = false;
                     }
                 } catch (Exception e) {
-                    message = "Error while executing MailBox Creation: exception when calling the webservice : " + e.getMessage();
+                    message = "Process to create account zimbra is failed : " + e.getMessage();
                     log.error(getLogMessage(), e);
                     result = false;
                 }
-
             } else {
-                message = "Error while executing MailBox Creation: declaration#" + declaration.getId() + " not found";
+                message = "Declaration by #idDeclaration" + declaration.getId() + " not found";
                 log.error(getLogMessage());
                 result = false;
             }
