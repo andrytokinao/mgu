@@ -58,6 +58,7 @@ public class Utils {
      */
     protected static final Logger logger = Logger.getLogger(Utils.class);
     public static final String SERVICE_LDAP = "ldap";
+    public static final String SERVICE_LDAP_FORMER = "former_people";
     public static final String SERVICE_JIRA = "jira";
     public static final String SERVICE_DECLARATION = "declaration";
     public static final String SERVICE_CRM_USER = "user";
@@ -123,6 +124,21 @@ public class Utils {
 
         String uid = String.format("%s%s", (StringUtils.isNotEmpty(firstName) ? firstName.charAt(0) : ""), lastName);
         return uid;
+    }
+
+    public static boolean isUidExistsInFormerLDAP(FormerPeopleDao peopleDao, String uid) {
+        return ldapGetFormerPeopleByUid(peopleDao, uid) != null;
+    }
+
+    public static People ldapGetFormerPeopleByUid(FormerPeopleDao peopleDao, String uid) {
+        if (StringUtils.isEmpty(uid) || peopleDao == null)
+            return null;
+        try {
+            return peopleDao.findByUid(uid);
+        } catch (Exception ignored) {
+            // we don't care
+        }
+        return null;
     }
 
     public static boolean isUidExistsInLDAP(PeopleDao peopleDao, String uid) {
@@ -219,15 +235,18 @@ public class Utils {
 
     /**
      * Tests if uid exists in different services: ldap, jira OR pending declaration
+     *
      * @param declarationService
      * @param peopleDao
+     * @param formerPeopleDao
      * @param uid
      * @return
      */
     public static boolean uidExists(DeclarationService declarationService, PeopleDao peopleDao,
                                     CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao,
-                                    String uid) {
-        return isUidExistsInLDAP(peopleDao, uid)
+                                    FormerPeopleDao formerPeopleDao, String uid) {
+        return isUidExistsInFormerLDAP(formerPeopleDao, uid)
+                || isUidExistsInLDAP(peopleDao, uid)
                 || isUidExistsInPendingDeclaration(declarationService, uid)
                 || isUidExistsInJira(uid) || isUidExistsInCrmUtilisateur(crmUtilisateurDao, uid)
                 || isUidExistsInCommercial(commercialDao, uid);
@@ -266,7 +285,7 @@ public class Utils {
 
     public static String generateUIDLinkeo(DeclarationService declarationService, PeopleDao peopleDao,
                                            CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao,
-                                           String rawFirstName, String rawLastName) {
+                                           String rawFirstName, String rawLastName, FormerPeopleDao formerPeopleDao) {
         boolean existUID = true;
         String firstName = cleanUp(rawFirstName);
         String lastName = cleanUp(rawLastName);
@@ -276,7 +295,7 @@ public class Utils {
         int index = 2;
         while (existUID && index <= firstName.length()) {
             uid = String.format("%s%s", firstName.substring(0, index), lastName);
-            existUID = uidExists(declarationService, peopleDao, crmUtilisateurDao, commercialDao, uid);
+            existUID = uidExists(declarationService, peopleDao, crmUtilisateurDao, commercialDao, formerPeopleDao, uid);
             index++;
         }
 
@@ -284,7 +303,7 @@ public class Utils {
         int cmp = 2;
         while (existUID) {
             uid = String.format("%s%s%d", (!firstName.isEmpty() ? firstName.charAt(0) : ""), lastName, cmp);
-            existUID = uidExists(declarationService, peopleDao, crmUtilisateurDao, commercialDao, uid);
+            existUID = uidExists(declarationService, peopleDao, crmUtilisateurDao, commercialDao, formerPeopleDao, uid);
             cmp++;
         }
         return uid;
@@ -842,14 +861,18 @@ public class Utils {
     /**
      * Vérifie si l'uid existe au moins dans un des services cités Ldap, Jira, CrmUtilisateur, CrmCommercial
      * si oui renvoyer le nom du service
+     *
      * @param uid
      * @param declarationService
      * @param peopleDao
      * @param crmUtilisateurDao
      * @param commercialDao
+     * @param formerPeopleDao
      * @return
      */
-    public static String uidExistsInService(String uid, DeclarationService declarationService, PeopleDao peopleDao, CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao) {
+    public static String uidExistsInService(String uid, DeclarationService declarationService, PeopleDao peopleDao, CrmUtilisateurDao crmUtilisateurDao, CommercialDao commercialDao, FormerPeopleDao formerPeopleDao) {
+        if (isUidExistsInFormerLDAP(formerPeopleDao, uid))
+            return SERVICE_LDAP_FORMER;
         if (isUidExistsInLDAP(peopleDao, uid))
             return SERVICE_LDAP;
         if (isUidExistsInJira(uid))

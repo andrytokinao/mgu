@@ -2,6 +2,7 @@ package com.linkeo.si.gestusr.pages;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.linkeo.si.commons.directory.FormerPeopleDao;
 import com.linkeo.si.commons.directory.Jobs;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
@@ -49,6 +50,9 @@ public abstract class AbstractPage {
 
     @Inject
     protected PeopleDao peopleDao;
+
+    @Inject
+    protected FormerPeopleDao formerPeopleDao;
 
     @Inject
     private LdapTemplate ldapTemplate;

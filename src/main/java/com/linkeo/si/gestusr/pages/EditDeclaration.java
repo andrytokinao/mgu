@@ -13,7 +13,6 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Organisation;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
-import com.linkeo.si.gestusr.services.ActionService;
 import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -27,13 +26,9 @@ import org.apache.tapestry5.hibernate.annotations.CommitAfter;
 import org.apache.tapestry5.ioc.Messages;
 import org.apache.tapestry5.ioc.annotations.Inject;
 import org.reflections.Reflections;
-import org.springframework.scheduling.quartz.SchedulerAccessor;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static com.linkeo.si.gestusr.utils.GestusrConstants.declarationDataBeanDateLeavingLinkeo;
@@ -243,7 +238,7 @@ public class EditDeclaration extends AbstractPage {
                 emailWithLoginExistsInService = Utils.emailWithLoginExistsInService(declarationDataBean.getLogin(), declarationService);
                 loginExists = StringUtils.isNotEmpty(emailWithLoginExistsInService);
                 uidExistsInService = Utils.uidExistsInService(declarationDataBean.getUid(), declarationService,
-                        peopleDao, crmUtilisateurDao, commercialDao);
+                        peopleDao, crmUtilisateurDao, commercialDao, formerPeopleDao);
                 uidExists = StringUtils.isNotEmpty(uidExistsInService);
 
                 // faire des propositions
@@ -255,7 +250,7 @@ public class EditDeclaration extends AbstractPage {
                 if (uidExists) {
                     // générer un uid inexistant partout !!!!!! ca prend du temps
                     uidLinkeo = Utils.generateUIDLinkeo(declarationService, peopleDao, crmUtilisateurDao, commercialDao,
-                            declarationDataBean.getFirstName(), declarationDataBean.getLastName());
+                            declarationDataBean.getFirstName(), declarationDataBean.getLastName(), formerPeopleDao);
                 }
 
                 hasError = loginExists || uidExists;
@@ -504,6 +499,7 @@ public class EditDeclaration extends AbstractPage {
         if (!service.isEmpty() && !value.isEmpty()) {
             switch (service.toLowerCase()) {
                 case Utils.SERVICE_LDAP:
+                case Utils.SERVICE_LDAP_FORMER:
                     urlToRedirect = String.format(LDAP_URLBASE, value);
                     break;
                 case Utils.SERVICE_JIRA:
