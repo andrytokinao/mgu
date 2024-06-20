@@ -33,6 +33,10 @@
         <property name="ldapTemplate" ref="LdapTemplate"/>
     </bean>
 
+    <bean id="FormerPeopleDao" class="com.linkeo.si.commons.directory.FormerPeopleDao">
+        <property name="ldapTemplate" ref="LdapTemplate"/>
+    </bean>
+
     <!-- ==== Quartz ==== -->
 
     <bean id="quartzScheduler" class="org.springframework.scheduling.quartz.SchedulerFactoryBean" lazy-init="false"
