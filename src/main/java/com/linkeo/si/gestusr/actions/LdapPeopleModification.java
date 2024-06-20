@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.directory.FormerPeopleDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Date;
 
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanLinkeoEmail;
 
 /**
  * Created by tvillard on 11/09/2015.
@@ -36,6 +36,9 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
 
     @Autowired
     private PeopleDao peopleDao;
+
+    @Autowired
+    private FormerPeopleDao formerPeopleDao;
 
     @Autowired
     private DeclarationService declarationService;
@@ -67,6 +70,10 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                 result = false;
                 return;
             }
+            Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+            if (leavingDate != null)
+                peopleDao.removeUser(userToUpdate);
+
             String lastName = getDataBeanLastName(jsonObject);
             String firstName = getDataBeanFirstName(jsonObject);
             userToUpdate.setLastName(lastName);
@@ -100,11 +107,6 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             if (StringUtils.isNotBlank(city)) {
                 userToUpdate.setCity(city);
             }
-            Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
-            if (leavingDate != null) {
-                userToUpdate.setIsInactive(true);
-                userToUpdate.setUserpassword(Utils.generatePasswordFromDeparture());
-            }
 
             int idZone = getDataBeanZone(jsonObject);
             if (idZone > 0) {
@@ -114,7 +116,18 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                 }
             }
 
-            peopleDao.updateUser(userToUpdate);
+            if (leavingDate != null) {
+                userToUpdate.setIsInactive(true);
+                userToUpdate.setUserpassword(Utils.generatePasswordFromDeparture());
+                // Toujours vérifier dans former si l'user est déjà créé dedans
+                People userFormer = Utils.ldapGetFormerPeopleByUid(formerPeopleDao, declaration.getUidUser());
+                if (userFormer == null)
+                    formerPeopleDao.addUser(userToUpdate);
+                else
+                    peopleDao.updateUser(userToUpdate);
+            } else
+                peopleDao.updateUser(userToUpdate);
+
             message = "Update user in ldap with uid=" + userToUpdate.getUid();
             log.debug(getLogMessage());
             result = true;
