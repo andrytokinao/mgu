@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.directory.FormerPeopleDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -37,6 +38,9 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
     @Autowired
     private PeopleDao peopleDao;
 
+    @Autowired
+    private FormerPeopleDao formerPeopleDao;
+
     @Override
     public void execute() {
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
@@ -48,6 +52,9 @@ public class MailFinTraitementUpdateEnvoi extends AbstractAction implements Upda
                     emailSupport = GestusrConstants.EMAIL_DEV;
                 }
                 People user = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (user == null) {
+                    user = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+                }
                 if (user == null) {
                     message = "Send Mail end Processing : creator uid" + declaration.getUidUser() + " does not exist in LDAP";
                     log.error(getLogMessage());

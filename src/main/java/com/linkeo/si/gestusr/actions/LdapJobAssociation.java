@@ -1,9 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.commons.directory.JobsDao;
-import com.linkeo.si.commons.directory.People;
-import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.commons.directory.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JobService;
@@ -40,6 +37,9 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
     private PeopleDao peopleDao;
 
     @Autowired
+    private FormerPeopleDao formerPeopleDao;
+
+    @Autowired
     private DeclarationService declarationService;
 
     @Autowired
@@ -58,19 +58,24 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
     @Override
     public void execute() {
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+        boolean isFormer = false;
         List<Jobs> jobs;
         if (StringUtils.isNotBlank(jsonObject.optString(GestusrConstants.declarationDataBeanJob))) {
             try {
 
                 Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
                 People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if( p == null){
+                    p = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+                    isFormer = true;
+                }
                 if (p == null) {
                     message = "execute LdapJobAssociation : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                     log.error(getLogMessage());
                     result = false;
                     return;
                 }
-                Name fullDn = peopleDao.buildFullDn(p.getUid());
+                Name fullDn = isFormer ? formerPeopleDao.buildFullDn(p.getUid()) :  peopleDao.buildFullDn(p.getUid());
                 if (fullDn == null) {
                     message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " can't create fullDn";
                     log.error(getLogMessage());

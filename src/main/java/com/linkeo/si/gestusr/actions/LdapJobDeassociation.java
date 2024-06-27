@@ -1,9 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.linkeo.si.commons.directory.Jobs;
-import com.linkeo.si.commons.directory.JobsDao;
-import com.linkeo.si.commons.directory.People;
-import com.linkeo.si.commons.directory.PeopleDao;
+import com.linkeo.si.commons.directory.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
@@ -41,6 +38,9 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
     private PeopleDao peopleDao;
 
     @Autowired
+    private FormerPeopleDao formerPeopleDao;
+
+    @Autowired
     private JobsDao jobsDao;
 
     @Autowired
@@ -66,17 +66,22 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
         People p = null;
         Name fullDn = null;
         List<Jobs> jobs;
-
+        boolean isFormer = true;
         try {
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+            p = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+            if (p == null ){
+                p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                isFormer = false;
+            }
             if (p == null) {
                 message = "execute LdapJobDeassociation : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                 log.error(getLogMessage());
                 result = false;
                 return;
             }
-            fullDn = peopleDao.buildFullDn(p.getUid());
+            fullDn = isFormer ? formerPeopleDao.buildFullDn(p.getUid()) : peopleDao.buildFullDn(p.getUid());
+
             if (fullDn == null) {
                 message = "execute LdapJobDeassociation : failure: uid" + declaration.getUidUser() + " can't create fullDn";
                 log.error(getLogMessage());
