@@ -155,6 +155,17 @@ public class Utils {
         }
         return null;
     }
+    //formerPeopleDAO
+    public static People ldapGetPeopleByUid(FormerPeopleDao formerPeopleDao, String uid) {
+        if (StringUtils.isEmpty(uid) || formerPeopleDao == null)
+            return null;
+        try {
+            return formerPeopleDao.findByUid(uid);
+        } catch (Exception ignored) {
+            // we don't care
+        }
+        return null;
+    }
 
     /**
      * Generate login firstname.lastname for the given parameters

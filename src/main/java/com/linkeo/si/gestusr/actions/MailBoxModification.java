@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.directory.FormerPeopleDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
@@ -43,6 +44,9 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
     private PeopleDao peopleDao;
 
     @Autowired
+    private FormerPeopleDao formerPeopleDao;
+
+    @Autowired
     private PaysDao paysDao;
 
     @Autowired
@@ -56,10 +60,15 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
 
         //if (CoreUtils.isEnvProd()) {
             //Modification du compte mail uniquement en prod
+
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
             if (declaration != null && declaration.getUidUser() != null) {
                 try {
-                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+
+                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+                    People people = leavingDate == null ? Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser()) :  Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+
                     if (people == null) {
                         message = "Error while executing MailBox Modification: uid " + declaration.getUidUser() + " does not exist in LDAP";
                         log.error(getLogMessage());
@@ -69,8 +78,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                     String firstName = people.getFirstName();
                     String lastName = people.getLastName();
                     String email = people.getEmail();
-                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                    Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
+
                     boolean mailRedirection = getDataMailRedirection(jsonObject);
 
                     ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
