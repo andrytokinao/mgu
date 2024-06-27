@@ -26,7 +26,7 @@ import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanLinkeoEma
 @Repository
 public class LdapPeopleModification extends AbstractAction implements DepartUserAction, UpdateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private final int priority = 5;
+    private final int priority = 10;
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanTelLinkeo,

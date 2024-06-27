@@ -1,6 +1,9 @@
 package com.linkeo.si.gestusr.actions;
 
-import com.linkeo.si.commons.directory.*;
+import com.linkeo.si.commons.directory.Jobs;
+import com.linkeo.si.commons.directory.JobsDao;
+import com.linkeo.si.commons.directory.People;
+import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
@@ -38,9 +41,6 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
     private PeopleDao peopleDao;
 
     @Autowired
-    private FormerPeopleDao formerPeopleDao;
-
-    @Autowired
     private JobsDao jobsDao;
 
     @Autowired
@@ -69,7 +69,7 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
 
         try {
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            p = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+            p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (p == null) {
                 message = "execute LdapJobDeassociation : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                 log.error(getLogMessage());
