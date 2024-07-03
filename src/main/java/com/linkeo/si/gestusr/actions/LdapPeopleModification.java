@@ -23,7 +23,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
-import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanZone;
 
 /**
  * Created by tvillard on 11/09/2015.
@@ -96,60 +95,59 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                         log.debug("Task: Add in FormerPeople DONE");
                     } catch (Exception e) {
                         e.printStackTrace();
-                        message = "Error - Cannot add in LDAP";
                     } finally {
                         //Achèvement de la tache
                         executor.shutdown();
                     }
                 } else
-                    formerPeopleDao.updateUser(userToUpdate);
-            } else {
-                String lastName = getDataBeanLastName(jsonObject);
-                String firstName = getDataBeanFirstName(jsonObject);
-                userToUpdate.setLastName(lastName);
-                userToUpdate.setFirstName(firstName);
-                userToUpdate.setDisplayName(firstName + " " + lastName);
-
-                String email = getDataBeanLinkeoEmail(jsonObject);
-                if (StringUtils.isNotBlank(email)) {
-                    userToUpdate.setEmail(email);
-                }
-
-                String telNumber = getDataBeanTelLinkeo(jsonObject);
-                if (StringUtils.isNotBlank(telNumber)) {
-                    userToUpdate.setTelephoneNumber(telNumber);
-                }
-
-                String description = getDataBeanDescription(jsonObject);
-                if (StringUtils.isNotBlank(description)) {
-                    userToUpdate.setDescription(description);
-                }
-
-                String zip = getDataBeanZip(jsonObject);
-                if (StringUtils.isNotBlank(zip)) {
-                    userToUpdate.setPostalCode(zip);
-                }
-                String address = getDataBeanAddress(jsonObject);
-                if (StringUtils.isNotBlank(address)) {
-                    userToUpdate.setStreet(address);
-                }
-                String city = getDataBeanCity(jsonObject);
-                if (StringUtils.isNotBlank(city)) {
-                    userToUpdate.setCity(city);
-                }
-
-                int idZone = getDataBeanZone(jsonObject);
-                if (idZone > 0) {
-                    Zone zone = zoneDao.findById(idZone);
-                    if (zone != null) {
-                        userToUpdate.setEmployeetype(zone.getIntituleZoneCommercial());
-                    }
-                }
-
-                message = "Update user in ldap with uid=" + userToUpdate.getUid();
+                    peopleDao.updateUser(userToUpdate);
+            } else
                 peopleDao.updateUser(userToUpdate);
+
+
+            String lastName = getDataBeanLastName(jsonObject);
+            String firstName = getDataBeanFirstName(jsonObject);
+            userToUpdate.setLastName(lastName);
+            userToUpdate.setFirstName(firstName);
+            userToUpdate.setDisplayName(firstName + " " + lastName);
+
+            String email = getDataBeanLinkeoEmail(jsonObject);
+            if (StringUtils.isNotBlank(email)) {
+                userToUpdate.setEmail(email);
             }
 
+            String telNumber = getDataBeanTelLinkeo(jsonObject);
+            if (StringUtils.isNotBlank(telNumber)) {
+                userToUpdate.setTelephoneNumber(telNumber);
+            }
+
+            String description = getDataBeanDescription(jsonObject);
+            if (StringUtils.isNotBlank(description)) {
+                userToUpdate.setDescription(description);
+            }
+
+            String zip = getDataBeanZip(jsonObject);
+            if (StringUtils.isNotBlank(zip)) {
+                userToUpdate.setPostalCode(zip);
+            }
+            String address = getDataBeanAddress(jsonObject);
+            if (StringUtils.isNotBlank(address)) {
+                userToUpdate.setStreet(address);
+            }
+            String city = getDataBeanCity(jsonObject);
+            if (StringUtils.isNotBlank(city)) {
+                userToUpdate.setCity(city);
+            }
+
+            int idZone = getDataBeanZone(jsonObject);
+            if (idZone > 0) {
+                Zone zone = zoneDao.findById(idZone);
+                if (zone != null) {
+                    userToUpdate.setEmployeetype(zone.getIntituleZoneCommercial());
+                }
+            }
+
+            message = "Update user in ldap with uid=" + userToUpdate.getUid();
             log.debug(getLogMessage());
             result = true;
         } catch (Exception e) {
