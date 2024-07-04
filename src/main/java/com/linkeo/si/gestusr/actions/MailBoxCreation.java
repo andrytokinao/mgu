@@ -66,66 +66,72 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
     public void execute() {
 
         //if (CoreUtils.isEnvProd()) {
-            //Création du compte mail uniquement en prod
-            Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            DeclarationDataBean declarationDataBean = new DeclarationDataBean();
-            if (declaration != null && declaration.getUidUser() != null) {
-                try {
-                    People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
-                    if (people == null) {
-                        message = "Error while executing MailBox Creation: uid " + declaration.getUidUser() + " does not exist in LDAP";
-                        log.error(getLogMessage());
-                        result = false;
-                        return;
-                    }
-                    String firstName = people.getFirstName();
-                    String lastName = people.getLastName();
-                    JSONObject jsonObject = JSONObject.fromObject(donneesAction);
-                    String password = getDataBeanDecryptedPassword(jsonObject);
-                    String email = getDataBeanLinkeoEmail(jsonObject);
-                    String login = getDataBeanLogin(jsonObject);
+        //Création du compte mail uniquement en prod
+        Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+        DeclarationDataBean declarationDataBean = new DeclarationDataBean();
+        if (declaration != null && declaration.getUidUser() != null) {
+            try {
+                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                if (people == null) {
+                    message = "Error while executing MailBox Creation: uid " + declaration.getUidUser() + " does not exist in LDAP";
+                    log.error(getLogMessage());
+                    result = false;
+                    return;
+                }
+                String firstName = people.getFirstName();
+                String lastName = people.getLastName();
+                JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+                String password = getDataBeanDecryptedPassword(jsonObject);
+                String email = getDataBeanLinkeoEmail(jsonObject);
+                String login = getDataBeanLogin(jsonObject);
 
-                    declarationDataBean.setFirstName(firstName);
-                    declarationDataBean.setLastName(lastName);
-                    declarationDataBean.setUid(people.getUid());
-                    declarationDataBean.setPassword(password);
-                    declarationDataBean.setPersonalMail(email);
+                //mail de test
+                if (email.contains("@linkeo.com")) {
+                    email = email.replace("@linkeo.com", "@testlinkeo.com");
+                }
+
+                declarationDataBean.setFirstName(firstName);
+                declarationDataBean.setLastName(lastName);
+                declarationDataBean.setUid(people.getUid());
+                declarationDataBean.setPassword(password);
+                declarationDataBean.setLinkeoMail(email);
 
 
-                    HashMap zimbraInscription = clientZimbraService.zimbraInscription(declarationDataBean);
-                    if (zimbraInscription != null && StringUtils.isEmpty(zimbraInscription.get("error").toString())) {
-                        String sender;
-                        String receiver;
-                        if (CoreUtils.isEnvProd()) {
-                            sender = GestusrConstants.EMAIL_SUPPORT;
-                            receiver = GestusrConstants.EMAIL_SUPPORT;
-                        } else {
-                            sender = GestusrConstants.EMAIL_DEV;
-                            receiver = GestusrConstants.EMAIL_DEV;
-                        }
-                        HashMap<String, String> messageArriveeForGroups = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
-                        Utils.sendEmail(sender, receiver, messageArriveeForGroups.get("subject"), messageArriveeForGroups.get("body"));
-                        EmailUser emailUser = new EmailUser(email, login, 0);// On sauvegarde les données d'un compte e_mail d'un utilisatur dans la base de données MGU.
-                        emailUserService.save(emailUser);
-                        log.info("Mail : " + email + ", Login: " + login + " saved into database");
-                        message = "Email creation successful: " + email;
-                        log.info(getLogMessage());
-                        result = true;
+                HashMap zimbraInscription = clientZimbraService.zimbraInscription(declarationDataBean);
+                if (zimbraInscription != null) {
+                    String sender;
+                    String receiver;
+                    if (CoreUtils.isEnvProd()) {
+                        sender = GestusrConstants.EMAIL_SUPPORT;
+                        receiver = GestusrConstants.EMAIL_SUPPORT;
                     } else {
-                        message = "Error to call service zimbra: " + zimbraInscription.get("error").toString();
-                        log.error(getLogMessage());
-                        result = false;
+                        sender = GestusrConstants.EMAIL_DE_TEST;
+                        receiver = GestusrConstants.EMAIL_DE_TEST;
                     }
-                } catch (Exception e) {
-                    message = "Process to create account zimbra is failed : " + e.getMessage();
-                    log.error(getLogMessage(), e);
+                    HashMap<String, String> messageArriveeForGroups = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
+                    Utils.sendEmail(sender, receiver, messageArriveeForGroups.get("subject"), messageArriveeForGroups.get("body"));
+
+                    EmailUser emailUser = new EmailUser(email, login, 0);// On sauvegarde les données d'un compte e_mail d'un utilisatur dans la base de données MGU.
+                    emailUserService.save(emailUser);
+                    log.info("Mail : " + email + ", Login: " + login + " saved into database");
+                    message = "Email creation successful: " + email;
+                    log.info(getLogMessage());
+                    result = true;
+                } else {
+                    message = "Error to call service zimbra: " + zimbraInscription.get("error").toString();
+                    log.error(getLogMessage());
                     result = false;
                 }
-            } else {
-                message = "Declaration by #idDeclaration" + declaration.getId() + " not found";
-                log.error(getLogMessage());
+            } catch (Exception e) {
+                message = "Process to create account zimbra is failed : " + e.getMessage();
+                log.error(getLogMessage(), e);
                 result = false;
             }
+        } else {
+            message = "Declaration by #idDeclaration" + declaration.getId() + " not found";
+            log.error(getLogMessage());
+            result = false;
+        }
         /*} else {
             result = true;
         }*/

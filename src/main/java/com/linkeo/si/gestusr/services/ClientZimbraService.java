@@ -156,7 +156,7 @@ public class ClientZimbraService {
     }
 
     public HashMap zimbraInscription(DeclarationDataBean declarationDataBean) {
-        String emailUser = declarationDataBean.getPersonalMail();
+        String emailUser = declarationDataBean.getLinkeoMail();
         String passwordUser = declarationDataBean.getPassword();
         String uidUserDeclared = declarationDataBean.getUid();
         String fullName = (declarationDataBean.getFirstName()).concat(declarationDataBean.getLastName());
