@@ -9,6 +9,7 @@ import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.zimbra.entity.ClassOfService;
 import net.sf.json.JSONObject;
+import org.apache.bcel.generic.NEW;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import java.util.Hashtable;
@@ -21,7 +22,7 @@ public class ZimbraUserAssociation extends AbstractAction implements CreateUserA
     @Autowired
     private PeopleDao peopleDao;
 
-    private String[] params = {GestusrConstants.declarationDataBeanId, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanMailRedirection, GestusrConstants.declarationUidResponsableOrRemplacant};
+    private String[] params = {GestusrConstants.declarationDataBeanId, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanMailRedirection, GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanUid};
     private final int priority = 45;
     // Gestion des utilisateurs et politique de stockage via Class-of-Service (CoS)
     // Le regroupement de comptes dans un COS spécifique vous permet de mettre à jour ou de modifier les fonctionnalités(fonctionnalité de messagerie, le quota de boîte aux lettres, purge les messages tous les 60 jours, etc.) du compte en masse.
@@ -54,10 +55,29 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
         try{
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
             DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
-            Declaration declaration = clientZimbraService.getDeclaration(beanDeclaration.getId());
-            People user = peopleDao.findByUid(beanDeclaration.getUid());
+            Declaration declaration = clientZimbraService.getDeclaration(this.idDeclaration);
+            People user = peopleDao.findByUid(declaration.getUidUser());
+
+            String firstName = user.getFirstName();
+            String lastName = user.getLastName();
+            String uidDeclared = declaration.getUidUser();
+            String password = user.getUserpassword();
+            String email= beanDeclaration.getLinkeoMail();
+
+            //mail pour le test
+            if (email.contains("@linkeo.com")) {
+                email = email.replace("@linkeo.com", "@testlinkeo.com");
+            }
+
+            beanDeclaration.setFirstName(firstName);
+            beanDeclaration.setLastName(lastName);
+            beanDeclaration.setUid(uidDeclared);
+            beanDeclaration.setPassword(password);
+            beanDeclaration.setLinkeoMail(email);
+
             if(Utils.isAddDeclaration(declaration)){
                 clientZimbraService.zimbraInscription(beanDeclaration);
+                result = true;
             }else{
                 if(Utils.isDepartDeclaration(declaration) && beanDeclaration.getMailRedirection()){
                     Hashtable<String, String> infoUsers = new Hashtable<>();

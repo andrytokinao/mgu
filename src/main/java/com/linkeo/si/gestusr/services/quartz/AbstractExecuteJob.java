@@ -83,9 +83,9 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                                 AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
                                 actionName = actionManager.getClass().getSimpleName();
                                 try {
-                                    String donnees = action.getDonnees();
-                                    if (donnees.contains("\"uid\":null"))
-                                        donnees = donnees.replace("\"uid\":null","\"uid\":"+ declaration.getUidUser());
+                                    String donnees= action.getDonnees();
+                                    if(donnees.contains("\"uid\":null"))
+                                        donnees = donnees.replace("\"uid\":null", declaration.getUidUser());
                                     actionManager.init(declaration.getId(), donnees);
                                     log.info("Executing Action#" + action.getId());
                                     actionManager.execute();
@@ -139,7 +139,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             }
                             Bureau bureau = null;
                             int idBureau = getDataBeanIdBureau(jsonObject);
-                            if (idBureau > 0) {
+                            if (idBureau > 0){
                                 bureau = bureauDao.findById(idBureau);
                             }
                             if (zone != null) {
@@ -157,7 +157,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             }
                         }
 
-                        /*
+                         /*
                          * update Ticket if we enter  to the loop
                          */
                         if (compteur > 0 && declaration.getJiraTicket() != null) {
