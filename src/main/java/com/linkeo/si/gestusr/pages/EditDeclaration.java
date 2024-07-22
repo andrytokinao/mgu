@@ -214,14 +214,14 @@ public class EditDeclaration extends AbstractPage {
                 String login = StringUtils.isNotEmpty(loginLinkeo)
                         ? loginLinkeo
                         : (StringUtils.isNotEmpty(declarationDataBean.getLogin())
-                        ?  declarationDataBean.getLogin()
+                        ? declarationDataBean.getLogin()
                         : Utils.generateLogin(declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
                 String email = Utils.generateEmail(login);
 
                 String uid = StringUtils.isNotEmpty(uidLinkeo)
                         ? uidLinkeo
                         : (StringUtils.isNotEmpty(declarationDataBean.getUid())
-                        ?  declarationDataBean.getUid()
+                        ? declarationDataBean.getUid()
                         : Utils.generateUid(declarationDataBean.getFirstName(), declarationDataBean.getLastName()));
 
                 // save data
@@ -242,10 +242,6 @@ public class EditDeclaration extends AbstractPage {
                 uidExists = StringUtils.isNotEmpty(uidExistsInService);
 
                 // faire des propositions
-                if (loginExists) {
-                    // générer un login/email inexistant
-                    loginLinkeo = Utils.generateValidLogin(declarationService, declarationDataBean.getFirstName(), declarationDataBean.getLastName());
-                }
 
                 if (uidExists) {
                     // générer un uid inexistant partout !!!!!! ca prend du temps
@@ -282,7 +278,8 @@ public class EditDeclaration extends AbstractPage {
                                 } else {
                                     executeAddActions(obj, declaration, methodBuildJsonData, methodGetPriority, methodgetParams, Actionstate.TODO);
                                 }
-                            } catch (InstantiationException | NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
+                            } catch (InstantiationException | NoSuchMethodException | InvocationTargetException |
+                                     IllegalAccessException | NoSuchFieldException e) {
                                 logger.error("Exception occurred", e);
                             }
                         }
@@ -313,7 +310,7 @@ public class EditDeclaration extends AbstractPage {
                             receiver = GestusrConstants.EMAIL_ARRIVE_COM_US;
                         }
                     } else {
-                        sender = GestusrConstants.EMAIL_DEV;
+                        sender = GestusrConstants.EMAIL_SUPPORT;
                         receiver = GestusrConstants.EMAIL_DEV;
                     }
                     HashMap<String, String> messageArriveeRH = Utils.generateMessageArriveeBodyToRH(declarationDataBean, jobService, zoneDao, paysDao);
@@ -504,9 +501,6 @@ public class EditDeclaration extends AbstractPage {
                     break;
                 case Utils.SERVICE_JIRA:
                     urlToRedirect = String.format(JIRA_URL_PROFILE, value);
-                    break;
-                case Utils.SERVICE_OPTIMAIL:
-                    urlToRedirect = String.format(OPTIMAIL_URLBASE, value);
                     break;
                 case Utils.SERVICE_CRM_COMMERCIAL:
                     urlToRedirect = String.format(COMMERCIAL_USER_PAGE, value);

@@ -81,6 +81,7 @@ public class GPLIAutoConnection extends AbstractAction implements CreateUserActi
                         String password = getDataBeanDecryptedPassword(jsonObject);
                         loginCAS(page, declaration.getUidUser(), password);
                         result = true;
+                        message = "GPLIAutoConnection: Success";
                     } else {
                         log.debug("Unexpected page title : '" + page.getTitleText() + "'");
                     }

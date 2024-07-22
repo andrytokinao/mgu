@@ -10,7 +10,6 @@ import com.linkeo.si.gestusr.actions.MailFinTraitementUpdateEnvoi;
 import com.linkeo.si.gestusr.actions.UpdateUserAction;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
-import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.utils.*;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.EventConstants;
@@ -87,7 +86,6 @@ public class UpdateUser extends AbstractPage {
 
         DeclarationDataBean declarationDataBean = formDeclaration.getDeclarationDataBean();
         DeclarationDataBean oldDeclarationDataBean = formDeclaration.getOldDeclarationDataBean();
-        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
         Boolean updateLoginMailLinkeo = false;
 
         List<String> updatedParameters = new ArrayList<>();

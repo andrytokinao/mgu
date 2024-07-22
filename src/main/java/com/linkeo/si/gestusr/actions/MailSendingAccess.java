@@ -3,9 +3,6 @@ package com.linkeo.si.gestusr.actions;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
-import com.linkeo.si.gestusr.hibernate.optimail.dao.UserDao;
-import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
-import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
@@ -43,8 +40,6 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
     @Autowired
     private PeopleDao peopleDao;
 
-    @Autowired
-    private UserDao userDao;
     @Autowired
     private ClientZimbraService clientZimbraService;
 

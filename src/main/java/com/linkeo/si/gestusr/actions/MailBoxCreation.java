@@ -8,7 +8,6 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.EmailUser;
-import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.EmailUserService;
@@ -89,9 +88,10 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 String login = getDataBeanLogin(jsonObject);
 
                 //mail de test
-                if (email.contains("@linkeo.com")) {
-                    email = email.replace("@linkeo.com", "@testlinkeo.com");
-                }
+                if (!CoreUtils.isEnvProd())
+                    if (email.contains("@linkeo.com")) {
+                        email = email.replace("@linkeo.com", "@testlinkeo.com");
+                    }
 
                 declarationDataBean.setFirstName(firstName);
                 declarationDataBean.setLastName(lastName);
@@ -108,8 +108,8 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                         sender = GestusrConstants.EMAIL_SUPPORT;
                         receiver = GestusrConstants.EMAIL_SUPPORT;
                     } else {
-                        sender = GestusrConstants.EMAIL_DE_TEST;
-                        receiver = GestusrConstants.EMAIL_DE_TEST;
+                        sender = GestusrConstants.SEND_MAIL_REPORT_FROM;
+                        receiver = GestusrConstants.SEND_MAIL_REPORT_TO;
                     }
                     HashMap<String, String> messageArriveeForGroups = Utils.generateMessageArriveeBodyToSupportForGroups(firstName, lastName, email);
                     Utils.sendEmail(sender, receiver, messageArriveeForGroups.get("subject"), messageArriveeForGroups.get("body"));
@@ -135,8 +135,5 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
             log.error(getLogMessage());
             result = false;
         }
-        /*} else {
-            result = true;
-        }*/
     }
 }

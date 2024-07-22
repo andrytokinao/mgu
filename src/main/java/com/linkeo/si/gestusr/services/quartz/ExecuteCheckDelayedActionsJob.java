@@ -50,7 +50,7 @@ public class ExecuteCheckDelayedActionsJob extends QuartzJobBean implements Stat
                     }
                 }
 
-                }
+            }
             // Déclaration pour l'envoie des accès par mails
             Declaration declaration = declarationService.findById(Utils.ID_DECLARATION_SENDING_ACCESS);
             if (declaration != null) {

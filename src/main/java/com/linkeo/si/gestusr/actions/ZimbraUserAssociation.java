@@ -4,6 +4,7 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.ClientZimbraService;
+import com.linkeo.si.gestusr.utils.CoreUtils;
 import com.linkeo.si.gestusr.utils.DeclarationDataBean;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
@@ -12,11 +13,14 @@ import net.sf.json.JSONObject;
 import org.apache.bcel.generic.NEW;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+
 import java.util.Hashtable;
+
+import static com.linkeo.si.gestusr.utils.Utils.getNameFromMail;
 
 
 @Repository
-public class ZimbraUserAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction{
+public class ZimbraUserAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction {
     @Autowired
     private ClientZimbraService clientZimbraService;
     @Autowired
@@ -49,11 +53,11 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             21	Australie: Equipe commercial	AU	8	1
             22	Australie: Equipe CDA	AU	8	1
             23	Tunisia : Teleop	CA	7	1 */
-
     @Override
     public void execute() throws Exception {
-        try{
+        try {
             JSONObject jsonObject = JSONObject.fromObject(donneesAction);
+            jsonObject = Utils.changeDateFormat(jsonObject);
             DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
             Declaration declaration = clientZimbraService.getDeclaration(this.idDeclaration);
             People user = peopleDao.findByUid(declaration.getUidUser());
@@ -62,42 +66,52 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             String lastName = user.getLastName();
             String uidDeclared = declaration.getUidUser();
             String password = user.getUserpassword();
-            String email= beanDeclaration.getLinkeoMail();
+            String email = beanDeclaration.getLinkeoMail();
 
-            //mail pour le test
-            if (email.contains("@linkeo.com")) {
-                email = email.replace("@linkeo.com", "@testlinkeo.com");
-            }
-
+            //mail pour le test zim.testlinkeo.com
+            if (!CoreUtils.isEnvProd())
+                if (email.contains("@linkeo.com")) {
+                    email = email.replace("@linkeo.com", "@testlinkeo.com");
+                }
             beanDeclaration.setFirstName(firstName);
             beanDeclaration.setLastName(lastName);
             beanDeclaration.setUid(uidDeclared);
             beanDeclaration.setPassword(password);
             beanDeclaration.setLinkeoMail(email);
 
-            if(Utils.isAddDeclaration(declaration)){
+            if (Utils.isAddDeclaration(declaration)) {
                 clientZimbraService.zimbraInscription(beanDeclaration);
-                result = true;
-            }else{
-                if(Utils.isDepartDeclaration(declaration) && beanDeclaration.getMailRedirection()){
+                if (clientZimbraService.zimbraInscription(beanDeclaration).get("error") == null) {
+                    result = true;
+                }
+            } else {
+                if (Utils.isDepartDeclaration(declaration)) {
                     Hashtable<String, String> infoUsers = new Hashtable<>();
                     String emailRedirection = clientZimbraService.findEmailRedirectAccount(beanDeclaration.getUidResponsableOrRemplacant(), declaration.getUidUser());
                     infoUsers.put("password_account", user.getUserpassword());
                     infoUsers.put("quota_bytes_storage_account", "0");
-                    if (beanDeclaration.getMailRedirection()) {
+                    if (emailRedirection != null) {
                         infoUsers.put("mail_redirect_account", emailRedirection);
                     }
-                    boolean isProcessSuccess = clientZimbraService.updateAccountZimbraOfDeparture(declaration.getUidUser(), infoUsers);
+                    String uidZimbraUser = getNameFromMail(email);
+                    boolean isProcessSuccess = clientZimbraService.updateAccountZimbraOfDeparture(uidZimbraUser, infoUsers);
                     log.debug(isProcessSuccess ? "Process to update account is success" : "Process to update account is failed");
+                    if (isProcessSuccess) {
+                        message = "Process to update account is success";
+                        result = true;
+                    }
+
                 } else {
                     ClassOfService newCos = clientZimbraService.cosUser(beanDeclaration.getJob());
-                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(newCos, beanDeclaration);
+                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(newCos, beanDeclaration, email);
                     if (isDeclarationUpdated) {
                         log.debug("Information user is updated: {}", beanDeclaration);
+                        message = "Information user is updated";
+                        result = true;
                     }
                 }
             }
-        }catch(Exception exception){
+        } catch (Exception exception) {
             log.error("Process to create/update/delete action account zimbra is failed: {}", exception.getMessage());
         }
     }

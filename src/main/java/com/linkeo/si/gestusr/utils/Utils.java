@@ -24,8 +24,6 @@ import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import com.linkeo.si.utils.date.DateUtils;
-import com.linkeo.zimbra.entity.ZimbraAccount;
-import com.sun.xml.internal.ws.policy.privateutil.PolicyUtils;
 import net.sf.json.JSONObject;
 import net.sf.json.util.JSONUtils;
 import org.apache.axis.encoding.Base64;
@@ -102,17 +100,17 @@ public class Utils {
     public static final String FORMAT_DATE = "dd MMM yyyy";
     public static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssz");
 
-    public static final String SERVER_LOGIN = "admin@testlinkeo.com";
-    public static final String SERVER_PASSWORD = "D4CnaT49m";
-    public static final String TARGET_URL = "zim.testlinkeo.com";
-    public static final String TARGET_PORT = "7071";
+    public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login","admin@testlinkeo.com");
+    public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd","D4CnaT49m");
+    public static final String TARGET_URL = Config.getEnv("zim.test.host","zim.testlinkeo.com");
+    public static final String TARGET_PORT = Config.getEnv("zim.test.port","7071");
 
-    public static final String COS_DECLARATION = "declaration_arrive_5gb";
-    public static final String COS_DECLARATION_DEPARTURE = "declaration_leaving_0gb";
-    public static final String DEFAULT_COS = "default";
-    public static final String DEFAULT_EMAIL_REDIRECT = "antoine.rabenirina@linkeo.com";
+    public static final String COS_DECLARATION = Config.getEnv("mgu.arrivee.cos","declaration_arrive_5gb");
+    public static final String COS_DECLARATION_DEPARTURE = Config.getEnv("mgu.depart.cos","declaration_leaving_0gb");
+    public static final String DEFAULT_COS = Config.getEnv("mgu.default.cos","default");
+    public static final String DEFAULT_EMAIL_REDIRECT = Config.getEnv("mgu.dev.email","miara.ramanitriniaina@linkeo.com");
 
-    public static final String DEFAULT_QUOTA_ACCOUNT = "0";// Octets
+    public static final String DEFAULT_QUOTA_ACCOUNT = Config.getEnv("mgu.default.quota","0");// Octets
 
     /**
      * Helper classes cannot be instanciated.
@@ -675,11 +673,11 @@ public class Utils {
             String templateName = MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication);
             additionnalBody = MailTemplate.valueOf(templateName.concat("_" + pays)).msgBody();
             subject = MailTemplate.valueOf(templateName).subject();
-            if(optimailUser != null) {
+            if (optimailUser != null) {
                 msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
                         ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(),
                         optimailUser.getPassword(), additionnalBody);
-            }else{
+            } else {
                 msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
                         ldapUser.getFirstName(), null, ldapUser.getUid(), ldapUser.getUserpassword(), ldapUser.getEmail(),
                         ldapUser.getUserpassword(), additionnalBody);
@@ -940,8 +938,6 @@ public class Utils {
     }
 
     public static String emailWithLoginExistsInService(String login, DeclarationService declarationService) {
-        if (isEmailWithLoginExistsInOptimail(login))
-            return SERVICE_OPTIMAIL;
         if (isEmailWithLoginExistsInPendingDeclaration(declarationService, login))
             return SERVICE_DECLARATION;
         return null;
@@ -1289,5 +1285,34 @@ public class Utils {
                 return false;
         }
         return true;
+    }
+
+    public static String getNameFromMail(String emailToGetUid) {
+        try {
+            int atIndex = emailToGetUid.indexOf('@');
+            if (atIndex != -1) {
+                emailToGetUid = emailToGetUid.substring(0, atIndex);
+            }
+            return emailToGetUid;
+        } catch (Exception e) {
+            logger.info("Cannot getZimbraUid from " + emailToGetUid);
+            return null;
+        }
+    }
+
+    public static JSONObject changeDateFormat(JSONObject jsonObject) {
+        //Pour changer le format des dates car getDataBeanDate ne peut accepter EAT(par exemple)
+        String jsonToString = jsonObject.toString();
+        if (jsonToString.contains(":00EAT"))
+            jsonToString = jsonToString.replace("EAT", "+0300");
+        else if (jsonToString.contains(":00CET"))
+            jsonToString = jsonToString.replace("CET", "+00100");
+        else if (jsonToString.contains(":00EST"))
+            jsonToString = jsonToString.replace("EST", "-0500");
+        else if (jsonToString.contains(":00MUT"))
+            jsonToString = jsonToString.replace("MUT", "+0400");
+        else if (jsonToString.contains(":00AEST"))
+            jsonToString = jsonToString.replace("AEST", "+1000");
+        return JSONObject.fromObject(jsonToString);
     }
 }

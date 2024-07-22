@@ -190,7 +190,7 @@ public class DepartDeclaration extends AbstractPage {
                     receiver = GestusrConstants.EMAIL_DEPART_COM_US;
                 }
             } else {
-                sender = GestusrConstants.EMAIL_DEV;
+                sender = GestusrConstants.EMAIL_SUPPORT;
                 receiver = GestusrConstants.EMAIL_DEV;
             }
             String langueCommunication = Utils.getLangueCommunicationPays(paysDao, declarationDataBean.getPays());
