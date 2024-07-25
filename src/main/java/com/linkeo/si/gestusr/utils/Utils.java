@@ -389,6 +389,7 @@ public class Utils {
                 break;
             }
         }
+
         descrption.append("\n" + " \\\\ \n" + "\n" + "|| Optimail-LNK  ||_____Fait_____||\n" + "| Boite perso ").append(declarationDataBean.getLinkeoMail()).append(" |  " + done + "  |\n").append("| Liste service-site |   (x)  |\n").append("\n").append(" \\\\ ");
 
         if (StringUtils.isNotBlank(declaration.getUidUser())) {
@@ -1305,13 +1306,17 @@ public class Utils {
         if (jsonToString.contains(":00EAT"))
             jsonToString = jsonToString.replace("EAT", "+0300");
         else if (jsonToString.contains(":00CET"))
-            jsonToString = jsonToString.replace("CET", "+00100");
+            jsonToString = jsonToString.replace("CET", "+0100");
         else if (jsonToString.contains(":00EST"))
             jsonToString = jsonToString.replace("EST", "-0500");
         else if (jsonToString.contains(":00MUT"))
             jsonToString = jsonToString.replace("MUT", "+0400");
         else if (jsonToString.contains(":00AEST"))
             jsonToString = jsonToString.replace("AEST", "+1000");
+        else if (jsonToString.contains(":00UTC"))
+            jsonToString = jsonToString.replace("UTC", "+0000");
+        else
+            jsonToString = jsonToString.replaceAll("(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?![+-]\\d{4}|Z)", "$1+0000");
         return JSONObject.fromObject(jsonToString);
     }
 }
