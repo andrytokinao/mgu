@@ -20,7 +20,6 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.LdapMembers;
-import com.linkeo.si.gestusr.hibernate.optimail.entities.User;
 import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import com.linkeo.si.utils.date.DateUtils;
@@ -71,7 +70,6 @@ public class Utils {
     /**
      * The logger.
      */
-
     protected static final Logger logger = Logger.getLogger(Utils.class);
     public static final String SERVICE_LDAP = "ldap";
     public static final String SERVICE_LDAP_FORMER = "former_people";
@@ -108,8 +106,7 @@ public class Utils {
     public static final String COS_DECLARATION = Config.getEnv("mgu.arrivee.cos","declaration_arrive_5gb");
     public static final String COS_DECLARATION_DEPARTURE = Config.getEnv("mgu.depart.cos","declaration_leaving_0gb");
     public static final String DEFAULT_COS = Config.getEnv("mgu.default.cos","default");
-    public static final String DEFAULT_EMAIL_REDIRECT = Config.getEnv("mgu.dev.email","miara.ramanitriniaina@linkeo.com");
-
+    public static final String DEFAULT_EMAIL_REDIRECT = Config.getEnv("mgu.default.email.redirect","miara.ramanitriniaina@linkeo.com");
     public static final String DEFAULT_QUOTA_ACCOUNT = Config.getEnv("mgu.default.quota","0");// Octets
 
     /**
@@ -183,7 +180,6 @@ public class Utils {
         }
         return null;
     }
-
     //formerPeopleDAO
     public static People ldapGetPeopleByUid(FormerPeopleDao formerPeopleDao, String uid) {
         if (StringUtils.isEmpty(uid) || formerPeopleDao == null)
@@ -262,10 +258,13 @@ public class Utils {
                 || isEmailWithLoginExistsInPendingDeclaration(declarationService, login);
     }
 
-    public static boolean isEmailWithLoginExistsInOptimail(String login) {
-        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-        String mailLinkeo = generateEmail(login);
-        return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || rpcOptimail.getIdUserByLogin(login) != null);
+    public static Boolean emailExistsWithLogin(DeclarationService declarationService, ClientZimbraService clientZimbraService, String login) {
+        return isEmailWithLoginExistsInOptimail(login, clientZimbraService)
+                || isEmailWithLoginExistsInPendingDeclaration(declarationService, login);
+    }
+
+    public static boolean isEmailWithLoginExistsInOptimail(String login, ClientZimbraService clientZimbraService) {
+        return clientZimbraService.findAccountZimbraByIdUser(login) != null;
     }
 
     public static boolean isEmailWithLoginExistsInPendingDeclaration(DeclarationService declarationService, String login) {

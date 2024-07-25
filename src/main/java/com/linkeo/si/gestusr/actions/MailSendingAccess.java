@@ -51,6 +51,8 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
         String linkeoMail = getDataBeanLinkeoEmail(jsonObject);
         String uidUser = getDataBeanUidUser(jsonObject);
         String pays = getDataBeanPays(jsonObject);
+        String password = getDataBeanDecryptedPassword(jsonObject);
+        String login = getDataBeanLogin(jsonObject);
 
         if (StringUtils.isBlank(personalMail)) {
             message = "MailSendingAccess: Skipping. Info: No personal email";
@@ -76,7 +78,8 @@ public class MailSendingAccess extends AbstractAction implements CreateUserActio
                 result = false;
                 return;
             }
-            HashMap<String, String> mailSendingAccess = Utils.generateMessageAccessListForUser(ldapUser, null, paysDao, pays);
+            // envoyer un email a l'utilisateur pour lui transmettre ses accès login/user à différents services
+            HashMap<String, String> mailSendingAccess = Utils.generateMessageAccessListForUser(ldapUser, linkeoMail, login, password, paysDao, pays);
             if (mailSendingAccess != null && !mailSendingAccess.isEmpty()) {
                 Utils.sendEmail(GestusrConstants.EMAIL_SUPPORT, personalMail, mailSendingAccess.get("subject"), mailSendingAccess.get("body"));
                 message = "Send Mail access : success";

@@ -242,6 +242,10 @@ public class EditDeclaration extends AbstractPage {
                 uidExists = StringUtils.isNotEmpty(uidExistsInService);
 
                 // faire des propositions
+                if (loginExists) {
+                    // générer un login/email inexistant
+                    loginLinkeo = Utils.generateValidLogin(declarationService, clientZimbraService, declarationDataBean.getFirstName(), declarationDataBean.getLastName());
+                }
 
                 if (uidExists) {
                     // générer un uid inexistant partout !!!!!! ca prend du temps

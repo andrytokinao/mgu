@@ -49,6 +49,9 @@ public abstract class AbstractPage {
     protected DeclarationService declarationService;
 
     @Inject
+    protected ClientZimbraService clientZimbraService;
+
+    @Inject
     protected PeopleDao peopleDao;
 
     @Inject

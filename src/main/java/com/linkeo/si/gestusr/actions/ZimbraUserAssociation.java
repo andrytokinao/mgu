@@ -1,5 +1,6 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.directory.FormerPeopleDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -10,7 +11,6 @@ import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import com.linkeo.zimbra.entity.ClassOfService;
 import net.sf.json.JSONObject;
-import org.apache.bcel.generic.NEW;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -25,6 +25,9 @@ public class ZimbraUserAssociation extends AbstractAction implements CreateUserA
     private ClientZimbraService clientZimbraService;
     @Autowired
     private PeopleDao peopleDao;
+
+    @Autowired
+    private FormerPeopleDao formerPeopleDao;
 
     private String[] params = {GestusrConstants.declarationDataBeanId, GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanJob, GestusrConstants.declarationDataBeanIdBureau, GestusrConstants.declarationDataBeanDateLeavingLinkeo, GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanMailRedirection, GestusrConstants.declarationUidResponsableOrRemplacant, GestusrConstants.declarationDataBeanUid};
     private final int priority = 45;
@@ -60,7 +63,9 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             jsonObject = Utils.changeDateFormat(jsonObject);
             DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
             Declaration declaration = clientZimbraService.getDeclaration(this.idDeclaration);
-            People user = peopleDao.findByUid(declaration.getUidUser());
+            People user = Utils.isDepartDeclaration(declaration)
+                            ? formerPeopleDao.findByUid(declaration.getUidUser())
+                            :   peopleDao.findByUid(declaration.getUidUser());
 
             String firstName = user.getFirstName();
             String lastName = user.getLastName();
