@@ -83,9 +83,14 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                                 AbstractAction actionManager = GestusrContext.getApplicationContext(context).getBean(act);
                                 actionName = actionManager.getClass().getSimpleName();
                                 try {
-                                    actionManager.init(declaration.getId(), action.getDonnees());
+                                    String donnees = action.getDonnees();
+                                    if (donnees.contains("\"uid\":null"))
+                                        donnees = donnees.replace("\"uid\":null","\"uid\":"+ declaration.getUidUser());
+                                    actionManager.init(declaration.getId(), donnees);
+                                    log.info("Executing Action#" + action.getId());
                                     actionManager.execute();
                                     action.setMessage(actionManager.getExecutionMessage());
+                                    log.info(String.valueOf(actionManager.getExecutionResult()));
                                     if (actionManager.getExecutionResult()) {
                                         actionService.updateActionState(action, Actionstate.DONE.toString());
                                     } else {
@@ -134,7 +139,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             }
                             Bureau bureau = null;
                             int idBureau = getDataBeanIdBureau(jsonObject);
-                            if (idBureau > 0){
+                            if (idBureau > 0) {
                                 bureau = bureauDao.findById(idBureau);
                             }
                             if (zone != null) {
@@ -152,7 +157,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                             }
                         }
 
-                         /*
+                        /*
                          * update Ticket if we enter  to the loop
                          */
                         if (compteur > 0 && declaration.getJiraTicket() != null) {
