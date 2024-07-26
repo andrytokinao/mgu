@@ -85,7 +85,7 @@ public abstract class AbstractExecuteJob extends QuartzJobBean implements Statef
                                 try {
                                     String donnees = action.getDonnees();
                                     if (donnees.contains("\"uid\":null"))
-                                        donnees = donnees.replace("\"uid\":null", declaration.getUidUser());
+                                        donnees = donnees.replace("\"uid\":null","\"uid\":"+ declaration.getUidUser());
                                     actionManager.init(declaration.getId(), donnees);
                                     log.info("Executing Action#" + action.getId());
                                     actionManager.execute();
