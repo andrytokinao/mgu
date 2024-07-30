@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.services;
 
 import com.linkeo.si.commons.configuration.Config;
+import com.linkeo.si.commons.directory.FormerPeopleDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
@@ -22,6 +23,7 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.joda.time.Instant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -70,7 +72,7 @@ public class ClientZimbraService {
     @Autowired
     private CommercialDao commercialDao;
     @Autowired
-    private PeopleDao peopleDao;
+    private static PeopleDao peopleDao;
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
 
@@ -187,7 +189,7 @@ public class ClientZimbraService {
 
             String uidUser = StringUtils.isNotEmpty(uidUserDeclared) ? uidUserDeclared : emailUser.substring(0, emailUser.indexOf("@"));
             ZimbraAccount account = new ZimbraAccount(declarationDataBean.getFirstName(), fullName, declarationDataBean.getLastName(), uidUser, emailUser, cosIdDeclaration, ZimbraAccount.Status.active, Utils.DEFAULT_QUOTA_ACCOUNT);
-            account = getZimbraAdminInstance().createOrGetAccount(account, emailUser, StringUtils.isNotEmpty(passwordUser) ? passwordUser : generateRandomPassword(10));
+            account = getZimbraAdminInstance().createOrGetAccount(account, emailUser, (passwordUser.length()>=10) ? passwordUser : generateRandomPassword(10));
 
             Pair<String, String> idUsers = Pair.of(emailUser, account.getId());
             Pair<String, String> passwords = Pair.of(emailUser, account.getPassword());
@@ -384,7 +386,7 @@ public class ClientZimbraService {
     // Reste à faire: modifyListDiffusion(ListDiffusion ldd): Créer une liste de diffusion par mail ou d’un groupe de contacts
 
     public static void main(String[] args) {
-        ClientZimbraService clientZimbra = new ClientZimbraService();
+//        ClientZimbraService clientZimbra = new ClientZimbraService();
         System.out.println("start");
         // http://wpad.linkeo.mg
 
@@ -395,12 +397,11 @@ public class ClientZimbraService {
 //        newUser.setFirstName("Manantsoa");
 //        newUser.setLastName("Fanorenana Fitia");
 //        newUser.setUid("mffitia");
-//        newUser.setPassword("ea74xhAxg1990");
+//        newUser.setPassword("ea74xh");// ea74xhAxg1990
 //        newUser.setPersonalMail("mffitia@testlinkeo.com");
 //        newUser.setJob("Mada: Equipe technique");
-
-
-        // HashMap userCreate = clientZimbra.zimbraInscription(newUser);
+//
+//         HashMap userCreate = clientZimbra.zimbraInscription(newUser);
 
 //         ZimbraAccount  accountUser1 =  clientZimbra.findAccountZimbraByIdUser("5a9b5360-549c-4b9e-a1e3-67e6d4856c6e");
 //         System.out.println(accountUser1.toString());
@@ -411,15 +412,38 @@ public class ClientZimbraService {
         // ZimbraAccount accountUser2 = clientZimbra.findAccountZimbraByUidUser("mffitia");
         // ClassOfService cosUser = clientZimbra.findCosAccountZimbra(accountUser2);
 
-        Hashtable<String, String> infoUsers = new Hashtable<>();
-        String email = "user.linkeo286@linkeo.com";
-        infoUsers.put("password_account", "cjdurythgn");
-        infoUsers.put("quota_bytes_storage_account", "0");
-        infoUsers.put("mail_redirect_account", email);
-        String uidZimbraUser = getNameFromMail(email);
-        boolean isProcessSuccess = clientZimbra.updateAccountZimbraOfDeparture(uidZimbraUser, infoUsers);
-        System.out.println("isProcessSuccess: "+isProcessSuccess);
+//        Hashtable<String, String> infoUsers = new Hashtable<>();
+//        String email = "user.linkeo286@linkeo.com";
+//        infoUsers.put("password_account", "cjdurythgn");
+//        infoUsers.put("quota_bytes_storage_account", "0");
+//        infoUsers.put("mail_redirect_account", email);
+//        String uidZimbraUser = getNameFromMail(email);
+//        boolean isProcessSuccess = clientZimbra.updateAccountZimbraOfDeparture(uidZimbraUser, infoUsers);
+//        System.out.println("isProcessSuccess: "+isProcessSuccess);
 
+//        p.setDescription("test creation of  User");
+//        p.setUid("dupon24");
+//        p.setEmployeetype("Si");
+//        p.setOu("si");
+//        p.setFirstName("dupon2024");
+//        p.setLastName("dupon2024");
+//        p.setEmail("dupon24@linkeo.com");
+//        p.setEmployerNumber("1234");
+//        p.setDisplayName("dupon dupon");
+
+//        sambaSID -> SID server + UID user SID for domain SMB-QG is
+//        p.setSambaSID("S-1-5-21-3827710982-351117071-1632620213");
+//        p.setSambaAcctFlags("U"); // U User / D Disabled
+//        p.setSambaDomainName("SMB-QG");
+//        p.setSambaNTPassword("324C707471D3967E11A3A04749244356"); // hash à baser sur le userPassword ldap
+//        p.setSambaPrimaryGroupSID("qg_rd");
+//        p.setSambaPwdLastSet("1542190373"); // timestamp linux
+//
+//        peopleDao.addUser(p);
+
+//        People foundPeople = pDao.findByUid("dupon24");
+
+//        System.out.println(foundPeople.toString());
 
     }
 

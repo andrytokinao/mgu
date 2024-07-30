@@ -20,6 +20,7 @@ import org.springframework.stereotype.Repository;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanCity;
 import static com.linkeo.si.gestusr.utils.Utils.*;
+import static com.linkeo.si.gestusr.utils.Utils.hashPassword;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -170,7 +171,10 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                 }
 
                 log.debug(getLogMessage());
-
+                try {
+                    Thread.sleep(750L); // milliseconds
+                } catch (InterruptedException ignored) {
+                }
             } else {
                 message = "Error when executing " + this.getClass().getSimpleName() + ": firstName and lastName should be mentioned";
                 log.error(getLogMessage());
