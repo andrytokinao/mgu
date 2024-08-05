@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.hibernate.gestusrEntities;
 
 import com.linkeo.si.gestusr.hibernate.GenericEntity;
+import com.linkeo.si.gestusr.utils.GestusrConstants;
 import org.apache.commons.lang.StringUtils;
 import org.apache.tapestry5.beaneditor.NonVisual;
 
@@ -70,6 +71,10 @@ public class Job extends GenericEntity {
     @Basic
     @Column(name = "type_responsable")
     private String typeResponsable;
+
+    @Basic
+    @Column(name="samba_primary_group_sid")
+    private String sambaPrimaryGroupSID;
 
     public Long getIdJob() {
         return idJob;
@@ -183,6 +188,18 @@ public class Job extends GenericEntity {
 
     public void setIsCrmUser(Integer isCrmUser) {
         this.isCrmUser = isCrmUser;
+    }
+
+    // SambaPrimaryGroupSID
+    public String getSambaPrimaryGroupSID() {
+        if(StringUtils.isBlank(sambaPrimaryGroupSID)){
+            return GestusrConstants.DEFAULT_SAMBA_PRIMARY_GROUP_SID;
+        }
+        return sambaPrimaryGroupSID;
+    }
+
+    public void setSambaPrimaryGroupSID(String sambaPrimaryGroupSID) {
+        this.sambaPrimaryGroupSID = sambaPrimaryGroupSID;
     }
 
     @Transient

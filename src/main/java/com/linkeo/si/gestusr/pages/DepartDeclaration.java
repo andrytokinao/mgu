@@ -203,6 +203,8 @@ public class DepartDeclaration extends AbstractPage {
             Utils.sendEmail(sender, receiver, messageDepart.get("subject"), messageDepart.get("body"));
             if (CoreUtils.isEnvProd()) {
                 Utils.sendEmail(sender, GestusrConstants.EMAIL_CDA, messageDepart.get("subject"), messageDepart.get("body"));
+            } else {
+                Utils.sendEmail(sender, GestusrConstants.EMAIL_DEV, messageDepart.get("subject"), messageDepart.get("body"));
             }
         }
         return "Index";

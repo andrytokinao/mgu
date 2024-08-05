@@ -45,8 +45,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.*;
 
-import static com.linkeo.si.gestusr.utils.Utils.getNameFromMail;
-import static com.linkeo.si.gestusr.utils.Utils.sendEmail;
+import static com.linkeo.si.gestusr.utils.Utils.*;
 import static java.util.List.*;
 import static org.apache.tapestry5.beaneditor.DataTypeConstants.PASSWORD;
 
@@ -231,7 +230,6 @@ public class ClientZimbraService {
         }
         return false;
     }
-
 
     public boolean updateAccountZimbra(ClassOfService newCos, DeclarationDataBean declarationDataBean, String linkeoMail) {
         try {
@@ -421,6 +419,9 @@ public class ClientZimbraService {
 //        boolean isProcessSuccess = clientZimbra.updateAccountZimbraOfDeparture(uidZimbraUser, infoUsers);
 //        System.out.println("isProcessSuccess: "+isProcessSuccess);
 
+
+//        People p = new People();
+//
 //        p.setDescription("test creation of  User");
 //        p.setUid("dupon24");
 //        p.setEmployeetype("Si");
@@ -430,20 +431,22 @@ public class ClientZimbraService {
 //        p.setEmail("dupon24@linkeo.com");
 //        p.setEmployerNumber("1234");
 //        p.setDisplayName("dupon dupon");
-
-//        sambaSID -> SID server + UID user SID for domain SMB-QG is
+//
+////        sambaSID -> SID server + UID user SID for domain SMB-QG is
 //        p.setSambaSID("S-1-5-21-3827710982-351117071-1632620213");
 //        p.setSambaAcctFlags("U"); // U User / D Disabled
 //        p.setSambaDomainName("SMB-QG");
 //        p.setSambaNTPassword("324C707471D3967E11A3A04749244356"); // hash à baser sur le userPassword ldap
 //        p.setSambaPrimaryGroupSID("qg_rd");
 //        p.setSambaPwdLastSet("1542190373"); // timestamp linux
-//
+
 //        peopleDao.addUser(p);
 
 //        People foundPeople = pDao.findByUid("dupon24");
 
-//        System.out.println(foundPeople.toString());
+        Job job = new Job();
+        job.getIdJob();
+        System.out.println();
 
     }
 

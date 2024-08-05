@@ -105,7 +105,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                     String sender;
                     String receiver;
                     if (CoreUtils.isEnvProd()) {
-                        sender = GestusrConstants.EMAIL_SUPPORT;
+                        sender = GestusrConstants.SEND_MAIL_REPORT_FROM;
                         receiver = GestusrConstants.EMAIL_SUPPORT;
                     } else {
                         sender = GestusrConstants.SEND_MAIL_REPORT_FROM;

@@ -117,7 +117,7 @@ public class Utils {
 
     public static String generatePassword() {
 
-        char[] pswd = RandomPasswordGenerator.generatePswd(8, 8, 2, 3, 0);
+        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11, 2, 3, 0);
         return new String(pswd);
     }
 
