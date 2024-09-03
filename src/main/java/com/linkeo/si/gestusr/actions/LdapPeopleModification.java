@@ -8,6 +8,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
+import com.linkeo.si.gestusr.utils.SambaAccountFlags;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -38,7 +39,8 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanTelLinkeo,
             GestusrConstants.declarationDataBeanPassword, GestusrConstants.declarationDataBeanDescription,
             GestusrConstants.declarationDataBeanZip, GestusrConstants.declarationDataBeanAddress, GestusrConstants.declarationDataBeanCity,
-            GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanDateLeavingLinkeo};
+            GestusrConstants.declarationDataBeanZone, GestusrConstants.declarationDataBeanDateLeavingLinkeo,
+            GestusrConstants.declarationDataBeanUidNumber, GestusrConstants.declarationDataBeanGidNumber, GestusrConstants.declarationDataBeanHomeDirectory};
 
     @Autowired
     private PeopleDao peopleDao;

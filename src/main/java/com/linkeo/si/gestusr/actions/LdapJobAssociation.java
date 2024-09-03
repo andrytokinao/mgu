@@ -59,13 +59,14 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
     public void execute() {
         JSONObject jsonObject = JSONObject.fromObject(donneesAction);
         boolean isFormer = false;
+
         List<Jobs> jobs;
         if (StringUtils.isNotBlank(jsonObject.optString(GestusrConstants.declarationDataBeanJob))) {
             try {
 
                 Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
                 People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
-                if( p == null){
+                if (p == null) {
                     p = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
                     isFormer = true;
                 }
@@ -75,7 +76,7 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     result = false;
                     return;
                 }
-                Name fullDn = isFormer ? formerPeopleDao.buildFullDn(p.getUid()) :  peopleDao.buildFullDn(p.getUid());
+                Name fullDn = isFormer ? formerPeopleDao.buildFullDn(p.getUid()) : peopleDao.buildFullDn(p.getUid());
                 if (fullDn == null) {
                     message = "execute LdapJobAssociation : failure: uid" + declaration.getUidUser() + " can't create fullDn";
                     log.error(getLogMessage());
@@ -90,7 +91,6 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
                     result = false;
                     return;
                 }
-                log.debug("JobName: " + jobName);
                 int idZone = getDataBeanZone(jsonObject);
                 jobs = Utils.ldapFindJob(jobsDao, jobService, ldapMembersService, jobName, idZone);
                 if (jobs == null && jobs.isEmpty()) {

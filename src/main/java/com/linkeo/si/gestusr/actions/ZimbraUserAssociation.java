@@ -64,8 +64,8 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
             Declaration declaration = clientZimbraService.getDeclaration(this.idDeclaration);
             People user = Utils.isDepartDeclaration(declaration)
-                            ? formerPeopleDao.findByUid(declaration.getUidUser())
-                            :   peopleDao.findByUid(declaration.getUidUser());
+                    ? formerPeopleDao.findByUid(declaration.getUidUser())
+                    : peopleDao.findByUid(declaration.getUidUser());
 
             String firstName = user.getFirstName();
             String lastName = user.getLastName();
@@ -85,8 +85,10 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             beanDeclaration.setLinkeoMail(email);
 
             if (Utils.isAddDeclaration(declaration)) {
-                clientZimbraService.zimbraInscription(beanDeclaration);
-                if (clientZimbraService.zimbraInscription(beanDeclaration).get("error") == null) {
+                ClassOfService cos = clientZimbraService.cosUser(beanDeclaration.getJob());
+                clientZimbraService.updateAccountZimbra(peopleDao, cos, beanDeclaration, beanDeclaration.getLinkeoMail());
+                if (clientZimbraService.updateAccountZimbra(peopleDao, cos, beanDeclaration, beanDeclaration.getLinkeoMail())) {
+                    message = "Success";
                     result = true;
                 }
             } else {
@@ -108,7 +110,7 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
 
                 } else {
                     ClassOfService newCos = clientZimbraService.cosUser(beanDeclaration.getJob());
-                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(newCos, beanDeclaration, email);
+                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(peopleDao, newCos, beanDeclaration, email);
                     if (isDeclarationUpdated) {
                         log.debug("Information user is updated: {}", beanDeclaration);
                         message = "Information user is updated";

@@ -73,8 +73,8 @@ public class Job extends GenericEntity {
     private String typeResponsable;
 
     @Basic
-    @Column(name="samba_primary_group_sid")
-    private String sambaPrimaryGroupSID;
+    @Column(name = "samba_sid")
+    private String sambaSID;
 
     public Long getIdJob() {
         return idJob;
@@ -191,15 +191,15 @@ public class Job extends GenericEntity {
     }
 
     // SambaPrimaryGroupSID
-    public String getSambaPrimaryGroupSID() {
-        if(StringUtils.isBlank(sambaPrimaryGroupSID)){
+    public String getSambaSID() {
+        if (StringUtils.isBlank(sambaSID) || sambaSID == null) {
             return GestusrConstants.DEFAULT_SAMBA_PRIMARY_GROUP_SID;
         }
-        return sambaPrimaryGroupSID;
+        return sambaSID;
     }
 
-    public void setSambaPrimaryGroupSID(String sambaPrimaryGroupSID) {
-        this.sambaPrimaryGroupSID = sambaPrimaryGroupSID;
+    public void setSambaSID(String sambaPrimaryGroupSID) {
+        this.sambaSID = sambaPrimaryGroupSID;
     }
 
     @Transient

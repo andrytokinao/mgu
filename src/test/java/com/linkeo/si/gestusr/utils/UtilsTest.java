@@ -5,6 +5,8 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
+import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.utils.date.DateUtils;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Test;
@@ -29,6 +31,11 @@ public class UtilsTest {
 
     @Autowired
     static PeopleDao peopleDao;
+
+    @Autowired
+    static DeclarationService declarationService;
+
+    static Declaration declaration;
 
     @Test
     public void testBe() {
@@ -100,31 +107,6 @@ public class UtilsTest {
     }
 
     public static void main(String[] args) {
-        People p = new People();
-
-        p.setDescription("test creation of  User");
-        p.setUid("dupon24");
-        p.setEmployeetype("Si");
-        p.setOu("si");
-        p.setFirstName("dupon2024");
-        p.setLastName("dupon2024");
-        p.setEmail("dupon24@linkeo.com");
-        p.setEmployerNumber("1234");
-        p.setDisplayName("dupon dupon");
-        p.setSambaSID("S-1-5-21-3827710982-351117071-1632620213");
-        p.setSambaAcctFlags("U");
-        p.setSambaDomainName("FICHIERSLINKEO");
-        p.setSambaNTPassword("324C707471D3967E11A3A04749244356");
-        p.setSambaPrimaryGroupSID("S-1-5-21-3827710982-351117071-1632620213-3203");
-        p.setSambaPwdLastSet("1542190373");
-
-        PeopleDao pDao = new PeopleDao();
-        pDao.addUser(p);
-
-        People foundPeople = new People();
-        foundPeople = pDao.findByUid("dupon24");
-
-        System.out.println(foundPeople.toString());
 
     }
 }

@@ -83,7 +83,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
 
                 if (leavingDate == null) {
                     ClassOfService newCos = clientZimbraService.cosUser(beanDeclaration.getJob());
-                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(newCos, beanDeclaration, beanDeclaration.getLinkeoMail());
+                    boolean isDeclarationUpdated = clientZimbraService.updateAccountZimbra(peopleDao, newCos, beanDeclaration, beanDeclaration.getLinkeoMail());
                     if (isDeclarationUpdated) {
                         log.debug("Information user is updated: {}", beanDeclaration);
                     }

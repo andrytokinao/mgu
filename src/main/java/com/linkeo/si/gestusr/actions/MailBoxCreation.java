@@ -88,10 +88,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 String login = getDataBeanLogin(jsonObject);
 
                 //mail de test
-                if (!CoreUtils.isEnvProd())
-                    if (email.contains("@linkeo.com")) {
-                        email = email.replace("@linkeo.com", "@testlinkeo.com");
-                    }
+                email = Utils.makeDomainFromEnv(CoreUtils.isEnvProd(),email);
 
                 declarationDataBean.setFirstName(firstName);
                 declarationDataBean.setLastName(lastName);

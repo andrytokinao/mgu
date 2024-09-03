@@ -243,5 +243,6 @@
                 </div>
             </div>
         </div>
+        <t:pagelink page="Search" style="margin-left:1em; margin-right:1em;">Search User</t:pagelink>
     </div>
 </t:layoutBasic>

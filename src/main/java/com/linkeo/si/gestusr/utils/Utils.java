@@ -628,16 +628,16 @@ public class Utils {
 
     public static HashMap<String, String> generateMessageArriveeBodyToSupportForGroups(String firstName, String lastName, String email) {
         HashMap<String, String> messageArriveeForGroups = new HashMap<String, String>();
-        String msgBody = String.format(MailTemplate.MAIL_GROUP_OPTIMAIL_ASSOC.msgBody(), firstName, lastName, email);
-        messageArriveeForGroups.put("subject", MailTemplate.MAIL_GROUP_OPTIMAIL_ASSOC.subject());
+        String msgBody = String.format(MailTemplate.MAIL_GROUP_ZIMBRA_ASSOC.msgBody(), firstName, lastName, email);
+        messageArriveeForGroups.put("subject", MailTemplate.MAIL_GROUP_ZIMBRA_ASSOC.subject());
         messageArriveeForGroups.put("body", msgBody);
         return messageArriveeForGroups;
     }
 
     public static HashMap<String, String> generateMessageDepartBodyToSupportForGroups(String firstName, String lastName, String email) {
         HashMap<String, String> messageDepartGroups = new HashMap<String, String>();
-        String msgBody = String.format(MailTemplate.MAIL_GROUP_OPTIMAIL_DESASSOC.msgBody(), firstName, lastName);
-        messageDepartGroups.put("subject", MailTemplate.MAIL_GROUP_OPTIMAIL_DESASSOC.subject());
+        String msgBody = String.format(MailTemplate.MAIL_GROUP_ZIMBRA_DESASSOC.msgBody(), firstName, lastName);
+        messageDepartGroups.put("subject", MailTemplate.MAIL_GROUP_ZIMBRA_DESASSOC.subject());
         messageDepartGroups.put("body", msgBody);
         return messageDepartGroups;
     }
@@ -1301,22 +1301,239 @@ public class Utils {
     }
 
     public static JSONObject changeDateFormat(JSONObject jsonObject) {
-        //Pour changer le format des dates car getDataBeanDate ne peut accepter EAT(par exemple)
         String jsonToString = jsonObject.toString();
-        if (jsonToString.contains(":00EAT"))
-            jsonToString = jsonToString.replace("EAT", "+0300");
-        else if (jsonToString.contains(":00CET"))
-            jsonToString = jsonToString.replace("CET", "+0100");
-        else if (jsonToString.contains(":00EST"))
-            jsonToString = jsonToString.replace("EST", "-0500");
-        else if (jsonToString.contains(":00MUT"))
-            jsonToString = jsonToString.replace("MUT", "+0400");
-        else if (jsonToString.contains(":00AEST"))
-            jsonToString = jsonToString.replace("AEST", "+1000");
-        else if (jsonToString.contains(":00UTC"))
-            jsonToString = jsonToString.replace("UTC", "+0000");
-        else
-            jsonToString = jsonToString.replaceAll("(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?![+-]\\d{4}|Z)", "$1+0000");
+
+        Map<String, String> timeZoneMap = new HashMap<>();
+        // EAT (East Africa Time)
+        timeZoneMap.put("EAT", "+0300");
+
+        //CET (Central European Time) pour l'Europe et la Tunisie
+        timeZoneMap.put("CET", "+0100");
+        timeZoneMap.put("CEST", "+0200"); // Central European Summer Time (Europe)
+
+        //Tunisie (généralement CET sans DST)
+        timeZoneMap.put("TNT", "+0100"); // Tunisia Time (custom)
+
+        //États-Unis et le Canada
+        timeZoneMap.put("EST", "-0500"); // Eastern Standard Time
+        timeZoneMap.put("EDT", "-0400"); // Eastern Daylight Time
+        timeZoneMap.put("CST", "-0600"); // Central Standard Time
+        timeZoneMap.put("CDT", "-0500"); // Central Daylight Time
+        timeZoneMap.put("MST", "-0700"); // Mountain Standard Time
+        timeZoneMap.put("MDT", "-0600"); // Mountain Daylight Time
+        timeZoneMap.put("PST", "-0800"); // Pacific Standard Time
+        timeZoneMap.put("PDT", "-0700"); // Pacific Daylight Time
+        timeZoneMap.put("AKST", "-0900"); // Alaska Standard Time
+        timeZoneMap.put("AKDT", "-0800"); // Alaska Daylight Time
+        timeZoneMap.put("HST", "-1000"); // Hawaii Standard Time (pas d'heure d'été)
+
+        //MUT (Mauritius Time)
+        timeZoneMap.put("MUT", "+0400");
+
+        // AEST (Australian Eastern Standard Time)
+        timeZoneMap.put("AEST", "+1000");
+        timeZoneMap.put("AEDT", "+1100"); // Australian Eastern Daylight Time
+
+        // UTC (Coordinated Universal Time)
+        timeZoneMap.put("UTC", "+0000");
+        timeZoneMap.put("GMT", "+0000"); // Greenwich Mean Time
+        timeZoneMap.put("BST", "+0100"); // British Summer Time
+
+        for (Map.Entry<String, String> entry : timeZoneMap.entrySet()) {
+            if (jsonToString.contains(":00" + entry.getKey())) {
+                jsonToString = jsonToString.replace(entry.getKey(), entry.getValue());
+                break;
+            }
+        }
+
+        jsonToString = jsonToString.replaceAll("(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?![+-]\\d{4}|Z)", "$1+0000");
+
         return JSONObject.fromObject(jsonToString);
+    }
+
+    public static String hashPassword(String password) {
+        MessageDigest messageDigest = null;
+        try {
+            messageDigest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+        byte[] hashedBytes = messageDigest.digest(password.getBytes());
+        String base64Hashed = Base64.encode(hashedBytes).toUpperCase();
+        StringBuilder alphanumericHashed = new StringBuilder();
+        for (char c : base64Hashed.toCharArray()) {
+            if (Character.isLetterOrDigit(c)) {
+                alphanumericHashed.append(c);
+            }
+            if (alphanumericHashed.length() == 32) {
+                break;
+            }
+        }
+        while (alphanumericHashed.length() < 32) {
+            alphanumericHashed.append('0');
+        }
+        return alphanumericHashed.toString().trim();
+    }
+
+    public static String findSambaPrimaryGroupSID(DeclarationService declarationService, People people, FormerPeopleDao formerPeopleDao, String jobName) {
+        final long START_ID = 3200L;
+        final long END_ID = 3500L;
+        String sambaPrimaryGroupSID = "";
+
+        for (Long idDeclaration = START_ID; idDeclaration < END_ID; idDeclaration++) {
+            Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+            if (declaration == null) {
+                logger.info("Declaration with id " + idDeclaration + " not found.");
+                continue;
+            }
+
+            JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
+            String jobFromDataBean = JsonDataBeanUtils.getDataBeanJob(jsonObject);
+
+            if (!jobFromDataBean.equals(jobName)) {
+                continue;
+            }
+
+            People foundPeople = ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+
+            if (foundPeople == null) {
+                continue;
+            }
+
+            sambaPrimaryGroupSID = foundPeople.getSambaPrimaryGroupSID();
+
+            logger.info("Found people: " + foundPeople + ", sambaPrimaryGroupSID: " + sambaPrimaryGroupSID);
+
+            if (StringUtils.isNotBlank(sambaPrimaryGroupSID)) {
+                people.setSambaPrimaryGroupSID(sambaPrimaryGroupSID);
+                logger.info("sambaPrimaryGroupSID added");
+                break;
+            }
+        }
+
+        return sambaPrimaryGroupSID;
+    }
+
+    public String SearchPwd(String donnees) {
+
+        JSONObject jsonObject = new JSONObject();
+        JSONObject jsonObj = JSONObject.fromObject(donnees);
+        String decryptedPwd = jsonObj.getString("password");
+        if (StringUtils.isBlank(decryptedPwd) || decryptedPwd == null)
+            return null;
+        decryptedPwd = Utils.decrypt(decryptedPwd.trim());
+
+        return decryptedPwd;
+    }
+
+    public static String makeUidNumberFromLdap(PeopleDao peopleDao) {
+        long max = 0;
+        long uidNumber = 0;
+        List<People> peopleList = peopleDao.getAllPersons().subList(7200, 7240);
+        for (People p : peopleList) {
+            if (p == null) continue;
+            if (p.getUidNumber() == null) continue;
+            uidNumber = Long.parseLong(p.getUidNumber());
+            if (uidNumber > max) {
+                max = uidNumber;
+            }
+        }
+        uidNumber = max++;
+        return Long.toString(uidNumber);
+    }
+
+    public static String makeSambaSID(String sidServer, String uidNumber) {
+        if (StringUtils.isBlank(sidServer) && StringUtils.isBlank(uidNumber.trim()))
+            return null;
+        long uidNumberLong = (Long.parseLong(uidNumber) * 2) + 1000;
+        return (sidServer + Long.toString(uidNumberLong)).trim();
+    }
+
+    public static String makeSambaPrimaryGroupSID(String sidServer, String gidNumber) {
+        if (StringUtils.isBlank(sidServer) && StringUtils.isBlank(gidNumber.trim()))
+            return null;
+        long gidNumberLong = (Long.parseLong(gidNumber) * 2) + 1001;
+        return (sidServer + Long.toString(gidNumberLong)).trim();
+    }
+
+    public static String addAttributDonnees(String donnees, String key, String value) {
+        JSONObject jsonObject = addAttribute(JSONObject.fromObject(donnees), key, value);
+        return jsonObject.toString();
+    }
+
+    public static JSONObject addAttribute(JSONObject jsonObject, String key, Object value) {
+        jsonObject.put(key, value);
+        return jsonObject;
+    }
+
+    public static String uidNumberFromRecentPeople(PeopleDao pdao,
+                                                   DeclarationService declarationService,
+                                                   Declaration declaration,
+                                                   long idDeclaration) {
+        String uidNumber = "";
+        int i = 1;
+        while (StringUtils.isBlank(uidNumber) || uidNumber == null) {
+            long idDeclarationDec = idDeclaration - i;
+            declaration = declarationService.findDeclarationByIdCreate(idDeclarationDec);
+            if (declaration == null || declaration.getUidUser() == null) {
+                i++;
+                continue;
+            }
+            People people;
+            try {
+                people = pdao.findByUid(declaration.getUidUser());
+            } catch (Exception e) {
+                i++;
+                continue;
+            }
+            if (people == null || StringUtils.isBlank(people.getUidNumber()) || people.getUidNumber() == null || "0".equals(people.getUidNumber())) {
+                i++;
+                continue;
+            }
+            uidNumber = Long.toString((Long.parseLong(people.getUidNumber())) + 1);
+            logger.info("uidNumberFromLdap:" + uidNumber);
+            return uidNumber;
+        }
+        return "0";
+    }
+
+    public static String getCrmRolesFromJobs(List<Jobs> jobs) {
+        List<String> roles = new ArrayList<>();
+        for (Jobs job : jobs) {
+//          logger.info("JobOu="+job.getOu().toString());
+            if (!job.getOu().toString().contains("CRM")) {
+                continue;
+            }
+            roles.add(job.getOu().toString());
+        }
+        StringBuilder crmRoles = new StringBuilder();
+        Pattern pattern = Pattern.compile("CRM_[A-Z_]+");
+        Matcher matcher = pattern.matcher(roles.toString());
+        while (matcher.find()) {
+            if (crmRoles.length() > 0) {
+                crmRoles.append(", ");
+            }
+            crmRoles.append(matcher.group());
+        }
+        return crmRoles.toString();
+    }
+
+    public String getSambaGrpSID(String jobName) {
+        JobService jobService = null;
+        Job job = jobService.findByName(jobName);
+        if (job == null || StringUtils.isBlank(job.getSambaSID()))
+            return null;
+        return job.getSambaSID();
+    }
+
+    public static String makeDomainFromEnv(boolean isEnvPrd,String w){
+        if(!isEnvPrd){
+            if (w.contains("@linkeo.com")) {
+                w = w.replace("@linkeo.com", Utils.EMAIL_DOMAIN_TEST);
+            } else {
+                w = w.concat(Utils.EMAIL_DOMAIN_TEST);
+            }
+        }
+        return w;
     }
 }
