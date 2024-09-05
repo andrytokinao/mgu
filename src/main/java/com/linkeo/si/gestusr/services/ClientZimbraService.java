@@ -18,6 +18,8 @@ import com.linkeo.zimbra.entity.ListDiffusion;
 import com.linkeo.zimbra.entity.ZimbraAccount;
 import com.linkeo.zimbra.exception.ZimbraErrorException;
 import com.linkeo.zimbra.service.ZimbraAdminService;
+import com.linkeo.zimbra.service.ZimbraRequest;
+import com.linkeo.zimbra.xml.XMLElement;
 import com.sun.mail.smtp.SMTPTransport;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -41,6 +43,7 @@ import javax.net.ssl.X509TrustManager;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.InetSocketAddress;
+import java.net.MalformedURLException;
 import java.net.Socket;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
@@ -69,11 +72,11 @@ public class ClientZimbraService {
     @Autowired
     private JobService jobService;
     @Autowired
-    private static DeclarationService declarationService;
+    private DeclarationService declarationService;
     @Autowired
     private CommercialDao commercialDao;
     @Autowired
-    private static PeopleDao peopleDao;
+    private PeopleDao peopleDao;
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
 
@@ -90,6 +93,7 @@ public class ClientZimbraService {
         }
         return zimbraAdmin;
     }
+
 
     public Declaration getDeclaration(Long idDeclaration) {
         return declarationService.findById(idDeclaration);
@@ -115,15 +119,14 @@ public class ClientZimbraService {
 
     public ClassOfService cosUser(String jobName) {
         ClassOfService classOfService = null;
-        String cosName = (CoreUtils.isEnvProd()) ? Utils.DEFAULT_COS : Utils.COS_DECLARATION; // Utiliser tout au log du test mais il faut changer par DEFAULT_COS lors de la mise en production.
+        String cosName = (CoreUtils.isEnvProd()) ? DEFAULT_COS : COS_DECLARATION; // Utiliser tout au log du test mais il faut changer par DEFAULT_COS lors de la mise en production.
         UserGroup groupUser = findUserGroup(jobName);
         if (groupUser != null) {
             String groupNameUser = groupUser.getNom();
-            cosName = StringUtils.isNotEmpty(groupNameUser) ? groupNameUser.toLowerCase().replace(" ", "_").replace(":", "") : Utils.DEFAULT_COS;
+            cosName = StringUtils.isNotEmpty(groupNameUser) ? groupNameUser.toLowerCase().replace(" ", "_").replace(":", "") : DEFAULT_COS;
         }
         for (ClassOfService c : findAllCos()) {
-            // || COS_DECLARATION.equalsIgnoreCase(c.getName()) pour le test
-            if (cosName.equalsIgnoreCase(c.getName()) || Utils.COS_DECLARATION.equalsIgnoreCase(c.getName())) {
+            if (cosName.equalsIgnoreCase(c.getName()) || COS_DECLARATION.equalsIgnoreCase(c.getName())) {
                 classOfService = c;
                 break;
             }
@@ -150,7 +153,7 @@ public class ClientZimbraService {
         CrmUtilisateur commercialCrm;
         Commercial commercial;
         if (StringUtils.isNotEmpty(uidResponsableOrRemplacant)) {
-            People userResp = Utils.ldapGetPeopleByUid(peopleDao, uidResponsableOrRemplacant);
+            People userResp = ldapGetPeopleByUid(peopleDao, uidResponsableOrRemplacant);
             if (userResp != null) {
                 return userResp.getEmail();
             }
@@ -179,7 +182,7 @@ public class ClientZimbraService {
         return DEFAULT_EMAIL_REDIRECT;
     }
 
-    public HashMap zimbraInscription(DeclarationDataBean declarationDataBean) {
+    public HashMap zimbraInscription(DeclarationDataBean declarationDataBean) throws Exception {
         String emailUser = declarationDataBean.getLinkeoMail();
         String passwordUser = declarationDataBean.getPassword();
         String uidUserDeclared = declarationDataBean.getUid();
@@ -191,8 +194,9 @@ public class ClientZimbraService {
             String uidUser = StringUtils.isNotEmpty(uidUserDeclared) ? uidUserDeclared : emailUser.substring(0, emailUser.indexOf("@"));
             ZimbraAccount account = new ZimbraAccount(
                     declarationDataBean.getFirstName(),
-                    fullName, declarationDataBean.getLastName(),
-                    uidUser,
+                    fullName,
+                    declarationDataBean.getLastName(),
+                    declarationDataBean.getFirstName()+" "+declarationDataBean.getLastName(),
                     emailUser,
                     cosIdDeclaration,
                     ZimbraAccount.Status.active,
@@ -202,18 +206,6 @@ public class ClientZimbraService {
                     account,
                     emailUser,
                     (passwordUser.length() >= 10) ? passwordUser : generateRandomPassword(10));
-
-            //  TODO : à tester
-            ListDiffusion listDiffusion = new ListDiffusion(
-                    "78979047",
-                    "linkeo.diffusion@testlinkeo.com",// ceci doit toujours être une nouvelle adresse mail
-                    "Linkeo Mada",
-                    "Liste de diffusion Linkeo Mada");
-            List<String> members = listDiffusion.getMembers();
-            members.add(declarationDataBean.getLinkeoMail());
-            listDiffusion.setMembers(members);
-            getZimbraAdminInstance().modifyListDiffusion(listDiffusion);
-
             Pair<String, String> idUsers = Pair.of(emailUser, account.getId());
             Pair<String, String> passwords = Pair.of(emailUser, account.getPassword());
 
@@ -221,14 +213,12 @@ public class ClientZimbraService {
             inscriptionZimbra.put("passwords", passwords);
             log.debug(
                     "Process to create account zimbra is success[idAccount: " + account.getId()
-                        + " Email: " + account.getEmail()
-                        + "  Password: " + account.getPassword() + " Quota: " + account.getQuota() + "]");
+                            + " Email: " + account.getEmail()
+                            + "  Password: " + account.getPassword() + " Quota: " + account.getQuota() + "]");
             return inscriptionZimbra;
         } catch (Exception e) {
-            log.error("Process to create account zimbra is failed: {}", e);
-            inscriptionZimbra.put("error", e.getMessage());
+            throw new RuntimeException(e);
         }
-        return inscriptionZimbra;
     }
 
     public boolean updateAccountZimbraOfDeparture(String uidZimbraUser, Hashtable<String, String> infoUser) {
@@ -275,6 +265,9 @@ public class ClientZimbraService {
             if (accountUpdated != null && user != null) {
                 ZimbraAccount account = new ZimbraAccount(declarationDataBean.getFirstName(), fullName, declarationDataBean.getLastName(), uidUser, linkeoMail, newCos.getId(), ZimbraAccount.Status.active, accountUpdated.getQuota());
                 account = getZimbraAdminInstance().createOrGetAccount(account, user.getEmail(), StringUtils.isNotEmpty(user.getUserpassword()) ? user.getUserpassword() : generateRandomPassword(10));
+                account.setFirstName(declarationDataBean.getFirstName());
+                account.setLastName(declarationDataBean.getLastName());
+                account.setDisplayName(declarationDataBean.getFirstName() + " " +declarationDataBean.getLastName());
                 getZimbraAdminInstance().modifyAccount(account);
                 return true;
             }
@@ -414,11 +407,28 @@ public class ClientZimbraService {
         return sb.toString();
     }
 
+
+    public static void updateListDiffusion(String domain, String MemberMail) {
+        if (StringUtils.isBlank(domain) | !verifyMail(MemberMail)) {
+            return;
+        }
+        try {
+            List<ListDiffusion> listDiffusions = getZimbraAdminInstance().searchListDiffusions(0, 1000, domain.trim());
+            for (ListDiffusion l : listDiffusions) {
+                l.getMembers().remove(MemberMail);
+                getZimbraAdminInstance().modifyListDiffusion(l);
+            }
+            log.info("---Updated mailing list---");
+        } catch (ZimbraErrorException | AuthenticationException | IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     // Reste à faire: modifyListDiffusion(ListDiffusion ldd): Créer une liste de diffusion par mail ou d’un groupe de contacts
 
     public static void main(String[] args) {
 //        ClientZimbraService clientZimbra = new ClientZimbraService();
-        System.out.println("start");
+        System.out.println("main() START");
         // http://wpad.linkeo.mg
 
         // User 1: hdivanne@testlinkeo.com => ea74xhAxg7899
@@ -443,44 +453,14 @@ public class ClientZimbraService {
         // ZimbraAccount accountUser2 = clientZimbra.findAccountZimbraByUidUser("mffitia");
         // ClassOfService cosUser = clientZimbra.findCosAccountZimbra(accountUser2);
 
-//        Hashtable<String, String> infoUsers = new Hashtable<>();
-//        String email = "user.linkeo286@linkeo.com";
-//        infoUsers.put("password_account", "cjdurythgn");
-//        infoUsers.put("quota_bytes_storage_account", "0");
-//        infoUsers.put("mail_redirect_account", email);
-//        String uidZimbraUser = getNameFromMail(email);
-//        boolean isProcessSuccess = clientZimbra.updateAccountZimbraOfDeparture(uidZimbraUser, infoUsers);
-//        System.out.println("isProcessSuccess: "+isProcessSuccess);
-
-
-//        People p = new People();
-//
-//        p.setDescription("test creation of  User");
-//        p.setUid("dupon24");
-//        p.setEmployeetype("Si");
-//        p.setOu("si");
-//        p.setFirstName("dupon2024");
-//        p.setLastName("dupon2024");
-//        p.setEmail("dupon24@linkeo.com");
-//        p.setEmployerNumber("1234");
-//        p.setDisplayName("dupon dupon");
-//
-////        sambaSID -> SID server + UID user SID for domain SMB-QG is
-//        p.setSambaSID("S-1-5-21-3827710982-351117071-1632620213");
-//        p.setSambaAcctFlags("U"); // U User / D Disabled
-//        p.setSambaDomainName("SMB-QG");
-//        p.setSambaNTPassword("324C707471D3967E11A3A04749244356"); // hash à baser sur le userPassword ldap
-//        p.setSambaPrimaryGroupSID("qg_rd");
-//        p.setSambaPwdLastSet("1542190373"); // timestamp linux
-
 
         //TODO : Test search mdp
-        JSONObject jsonObject = new JSONObject();
-        String jsonString = "{\"password\":\"j\u0004S[X\u0004f\u0002\"}";
-        JSONObject jsonObj = JSONObject.fromObject(jsonString);
-        String decryptedPwd = jsonObj.getString("password");
-        decryptedPwd = Utils.decrypt(decryptedPwd.trim());
-        System.out.println(decryptedPwd);
+//        JSONObject jsonObject = new JSONObject();
+//        String jsonString = "{\"password\":\"j\u0004S[X\u0004f\u0002\"}";
+//        JSONObject jsonObj = JSONObject.fromObject(jsonString);
+//        String decryptedPwd = jsonObj.getString("password");
+//        decryptedPwd = Utils.decrypt(decryptedPwd.trim());
+//        System.out.println(decryptedPwd);
 
 //        ListDiffusion listDiffusion = new ListDiffusion(
 //                "78979047",
@@ -498,5 +478,6 @@ public class ClientZimbraService {
 //        }
 
     }
+
 
 }

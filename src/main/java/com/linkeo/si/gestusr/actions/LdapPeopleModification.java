@@ -6,10 +6,10 @@ import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
+import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.services.DeclarationService;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.SambaAccountFlags;
-import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.gestusr.utils.*;
+import com.linkeo.zimbra.entity.ClassOfService;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -53,6 +53,9 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
 
     @Autowired
     private ZoneDao zoneDao;
+
+    @Autowired
+    private ClientZimbraService clientZimbraService;
 
     @Override
     public void execute() {
@@ -197,6 +200,12 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                     userToUpdate.setSambaPwdLastSet(sambaPwdLastSet);
                 }
                 peopleDao.updateUser(userToUpdate);
+
+                DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
+                beanDeclaration.setUid(userToUpdate.getUid());
+                email = Utils.makeDomainFromEnv(CoreUtils.isEnvProd(), email);
+                ClassOfService newCos = clientZimbraService.cosUser(beanDeclaration.getJob());
+                clientZimbraService.updateAccountZimbra(peopleDao, newCos, beanDeclaration, email);
             }
             message = "Update user in ldap with uid=" + userToUpdate.getUid();
             result = true;

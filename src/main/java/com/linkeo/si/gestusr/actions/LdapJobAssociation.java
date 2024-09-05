@@ -63,7 +63,6 @@ public class LdapJobAssociation extends AbstractAction implements CreateUserActi
         List<Jobs> jobs;
         if (StringUtils.isNotBlank(jsonObject.optString(GestusrConstants.declarationDataBeanJob))) {
             try {
-
                 Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
                 People p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
                 if (p == null) {

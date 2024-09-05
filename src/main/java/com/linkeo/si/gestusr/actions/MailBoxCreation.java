@@ -4,28 +4,23 @@ import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Commercial;
-import com.linkeo.si.gestusr.hibernate.apc.entities.Zone;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.EmailUser;
 import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.EmailUserService;
-import com.linkeo.si.gestusr.utils.CoreUtils;
-import com.linkeo.si.gestusr.utils.DeclarationDataBean;
-import com.linkeo.si.gestusr.utils.GestusrConstants;
-import com.linkeo.si.gestusr.utils.Utils;
+import com.linkeo.si.gestusr.utils.*;
 import net.sf.json.JSONObject;
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
-import java.util.List;
 
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
+import static com.linkeo.si.gestusr.utils.Utils.MAIL_TEST_LIST_DIFFUSION;
+import static com.linkeo.si.gestusr.utils.Utils.ZIMBRA_DOMAIN_TEST;
 
 /**
  * Created by wfarhat on 13/05/2015.

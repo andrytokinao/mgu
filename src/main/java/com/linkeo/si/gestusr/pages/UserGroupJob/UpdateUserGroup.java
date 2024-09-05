@@ -58,7 +58,7 @@ public class UpdateUserGroup {
 
     @Transactional
     @SetupRender
-    void setupRender() {
+    public void setupRender() {
         this.pays = paysDao.findAll();
         if (CollectionUtils.isEmpty(pays)) {
             this.pays = ListUtils.EMPTY_LIST;

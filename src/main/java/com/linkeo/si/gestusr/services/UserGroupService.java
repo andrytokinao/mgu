@@ -53,4 +53,5 @@ public class UserGroupService extends GenericDAO<UserGroup> {
                 .addOrder(Order.asc("nom"))
                 .list();
     }
+
 }

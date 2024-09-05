@@ -102,6 +102,13 @@ public class Utils {
     public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd","D4CnaT49m");
     public static final String TARGET_URL = Config.getEnv("zim.test.host","zim.testlinkeo.com");
     public static final String TARGET_PORT = Config.getEnv("zim.test.port","7071");
+    // ZIMBRA
+    public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login", "admin@testlinkeo.com");
+    public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd", "D4CnaT49m");
+    public static final String TARGET_URL = Config.getEnv("zim.test.host", "zim.testlinkeo.com");
+    public static final String TARGET_PORT = Config.getEnv("zim.test.port", "7071");
+    public static final String ZIMBRA_DOMAIN_TEST = Config.getEnv("zim.test.email.domain","testlinkeo.com");
+    public static final String MAIL_TEST_LIST_DIFFUSION = "linkeo.diffusion@testlinkeo.com";
 
     public static final String COS_DECLARATION = Config.getEnv("mgu.arrivee.cos","declaration_arrive_5gb");
     public static final String COS_DECLARATION_DEPARTURE = Config.getEnv("mgu.depart.cos","declaration_leaving_0gb");
@@ -1529,11 +1536,19 @@ public class Utils {
     public static String makeDomainFromEnv(boolean isEnvPrd,String w){
         if(!isEnvPrd){
             if (w.contains("@linkeo.com")) {
-                w = w.replace("@linkeo.com", Utils.EMAIL_DOMAIN_TEST);
+                w = w.replace("@linkeo.com", "@testlinkeo.com");
             } else {
-                w = w.concat(Utils.EMAIL_DOMAIN_TEST);
+                w = w.concat("@testlinkeo.com");
             }
         }
         return w;
+    }
+
+    public static boolean verifyMail(String... mail){
+        for(String m : mail){
+            if(StringUtils.isBlank(m) | !m.contains("@"))
+                return false;
+        }
+        return true;
     }
 }
