@@ -43,6 +43,7 @@ public class DeclarationDataBean implements Cloneable {
     private String uid;
     private String pays;
     private Boolean mailRedirection;
+    private String uidNumber;
 
     public Date getDateLeavingLinkeo() {
         return dateLeavingLinkeo;
@@ -264,10 +265,19 @@ public class DeclarationDataBean implements Cloneable {
         this.pays = pays;
     }
 
+    public String getUidNumber() {
+        return uidNumber;
+    }
+
+    public void setUidNumber(String uidNumber) {
+        this.uidNumber = uidNumber;
+    }
+
     @Override
     public String toString() {
         return "DeclarationDataBean{" +
                 "id=" + id +
+                ", uidNumber='" + uidNumber + '\'' +
                 ", firstName='" + firstName + '\'' +
                 ", lastName='" + lastName + '\'' +
                 ", address='" + address + '\'' +

@@ -1,6 +1,7 @@
 package com.linkeo.si.gestusr.utils;
 
 import com.linkeo.si.utils.date.DateUtils;
+import net.sf.json.JSON;
 import net.sf.json.JSONNull;
 import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
@@ -183,4 +184,39 @@ public class JsonDataBeanUtils {
         return getDataFieldOrEmpty(jsonObject, declarationDataBeanUid).trim();
     }
 
+    // SAMBA
+    public static String getDataBeanSambaSID(JSONObject jsonObject) {
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanSambaSID).trim();
+    }
+
+    public static String getDataBeanSambaAcctFlags(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanSambaAcctFlags).trim();
+    }
+
+    public static String getDataBeanSambaDomainName(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanSambaDomainName).trim();
+    }
+
+    public static String getDataBeanSambaNTPassword(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanSambaNTPassword).trim();
+    }
+
+    public static String getDataBeanSambaPrimaryGroupSID(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanSambaPrimaryGroupSID).trim();
+    }
+
+    public static String getDataBeanSambaPwdLastSet(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanSambaPwdLastSet).trim();
+    }
+
+    public static String getDataBeanUidNumber(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanUidNumber).trim();
+    }
+
+    public static String getDataBeanGidNumber(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject, declarationDataBeanGidNumber).trim();
+    }
+    public static String getDataBeanHomeDirectory(JSONObject jsonObject){
+        return getDataFieldOrEmpty(jsonObject,declarationDataBeanHomeDirectory).trim();
+    }
 }

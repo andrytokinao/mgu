@@ -3,6 +3,7 @@ package com.linkeo.si.gestusr.utils;
 import com.atlassian.jira.rpc.exception.RemoteAuthenticationException;
 import com.atlassian.jira.rpc.exception.RemoteException;
 import com.atlassian.jira.rpc.exception.RemotePermissionException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapService;
@@ -10,7 +11,10 @@ import com.linkeo.jira.rpc.soap.jirasoapservice_v2.JiraSoapServiceServiceLocator
 import com.linkeo.si.commons.configuration.Config;
 import com.linkeo.si.commons.directory.*;
 import com.linkeo.si.gestusr.actions.*;
-import com.linkeo.si.gestusr.hibernate.apc.dao.*;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.PaysDao;
+import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.apc.entities.*;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Action;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
@@ -21,6 +25,8 @@ import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
+import net.sf.json.util.JSONUtils;
+import org.apache.axis.encoding.Base64;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
 import org.apache.commons.lang.StringUtils;
@@ -46,8 +52,14 @@ import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
 import javax.xml.rpc.ServiceException;
+import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 
 /**
  * Created by wfarhat on 04/06/2015.
@@ -56,6 +68,7 @@ public class Utils {
     /**
      * The logger.
      */
+
     protected static final Logger logger = Logger.getLogger(Utils.class);
     public static final String SERVICE_LDAP = "ldap";
     public static final String SERVICE_LDAP_FORMER = "former_people";
@@ -92,7 +105,7 @@ public class Utils {
 
     public static String generatePassword() {
 
-        char[] pswd = RandomPasswordGenerator.generatePswd(8, 8, 2, 3, 0);
+        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11, 2, 3, 0);
         return new String(pswd);
     }
 
@@ -155,6 +168,7 @@ public class Utils {
         }
         return null;
     }
+
     //formerPeopleDAO
     public static People ldapGetPeopleByUid(FormerPeopleDao formerPeopleDao, String uid) {
         if (StringUtils.isEmpty(uid) || formerPeopleDao == null)
@@ -169,8 +183,9 @@ public class Utils {
 
     /**
      * Generate login firstname.lastname for the given parameters
-     * @param rawFirstName  (can be null or empty)
-     * @param rawLastName (cannot be null nor empty
+     *
+     * @param rawFirstName (can be null or empty)
+     * @param rawLastName  (cannot be null nor empty
      * @return
      * @throws IllegalArgumentException
      */
@@ -190,6 +205,7 @@ public class Utils {
 
     /**
      * Generate email from parameters and verify
+     *
      * @param declarationService
      * @param rawFirstName
      * @param rawLastName
@@ -208,6 +224,7 @@ public class Utils {
 
     /**
      * Generate a linkeo email from login
+     *
      * @param login
      * @return
      * @throws IllegalArgumentException
@@ -220,6 +237,7 @@ public class Utils {
 
     /**
      * Verify if login (email) exists in Optimail
+     *
      * @param declarationService
      * @param login
      * @return
@@ -572,11 +590,11 @@ public class Utils {
         return messageArriveeRH;
     }
 
-    public static HashMap<String, String> generateMessageDepartBodyToSupport(String langueCommunication, String firstName, String lastName,String agenceCommercial,  Date dateDepart) {
+    public static HashMap<String, String> generateMessageDepartBodyToSupport(String langueCommunication, String firstName, String lastName, String agenceCommercial, Date dateDepart) {
         String formattedDate = DateUtils.formatDate(dateDepart);
         HashMap<String, String> messageDepart = new HashMap<String, String>();
         if (StringUtils.isNotEmpty(langueCommunication)) {
-            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName,agenceCommercial, formattedDate);
+            String msgBody = String.format(MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).msgBody(), firstName, lastName, agenceCommercial, formattedDate);
             messageDepart.put("subject", MailTemplate.valueOf(MAIL_DEPARTURE_PREFIX.concat(langueCommunication)).subject());
             messageDepart.put("body", msgBody);
         }
@@ -1040,5 +1058,205 @@ public class Utils {
         pwdBuilder.append("-");
         pwdBuilder.append(generatePassword());
         return pwdBuilder.toString();
+    }
+
+    public static DeclarationDataBean convertToDeclarationBean(JSONObject actionDataDeclaration) {
+        ObjectMapper mapper = new ObjectMapper();
+        DeclarationDataBean declarationDataBean = null;
+        try {
+            declarationDataBean = mapper.readValue(actionDataDeclaration.toString(), DeclarationDataBean.class);
+        } catch (IOException exception) {
+            logger.error("Process to convert Json data to object => DeclarationDataBean is failed: " + exception.getMessage());
+        }
+        return declarationDataBean;
+    }
+
+    public static String hashPassword(String password) {
+        MessageDigest messageDigest = null;
+        try {
+            messageDigest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+        byte[] hashedBytes = messageDigest.digest(password.getBytes());
+        String base64Hashed = Base64.encode(hashedBytes).toUpperCase();
+        StringBuilder alphanumericHashed = new StringBuilder();
+        for (char c : base64Hashed.toCharArray()) {
+            if (Character.isLetterOrDigit(c)) {
+                alphanumericHashed.append(c);
+            }
+            if (alphanumericHashed.length() == 32) {
+                break;
+            }
+        }
+        while (alphanumericHashed.length() < 32) {
+            alphanumericHashed.append('0');
+        }
+        return alphanumericHashed.toString().trim();
+    }
+
+    public static String findSambaPrimaryGroupSID(DeclarationService declarationService, People people, FormerPeopleDao formerPeopleDao, String jobName) {
+        final long START_ID = 3200L;
+        final long END_ID = 3500L;
+        String sambaPrimaryGroupSID = "";
+
+        for (Long idDeclaration = START_ID; idDeclaration < END_ID; idDeclaration++) {
+            Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
+            if (declaration == null) {
+                logger.info("Declaration with id " + idDeclaration + " not found.");
+                continue;
+            }
+
+            JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
+            String jobFromDataBean = JsonDataBeanUtils.getDataBeanJob(jsonObject);
+
+            if (!jobFromDataBean.equals(jobName)) {
+                continue;
+            }
+
+            People foundPeople = ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+
+            if (foundPeople == null) {
+                continue;
+            }
+
+            sambaPrimaryGroupSID = foundPeople.getSambaPrimaryGroupSID();
+
+            logger.info("Found people: " + foundPeople + ", sambaPrimaryGroupSID: " + sambaPrimaryGroupSID);
+
+            if (StringUtils.isNotBlank(sambaPrimaryGroupSID)) {
+                people.setSambaPrimaryGroupSID(sambaPrimaryGroupSID);
+                logger.info("sambaPrimaryGroupSID added");
+                break;
+            }
+        }
+
+        return sambaPrimaryGroupSID;
+    }
+
+    public String SearchPwd(String donnees) {
+
+        JSONObject jsonObject = new JSONObject();
+        JSONObject jsonObj = JSONObject.fromObject(donnees);
+        String decryptedPwd = jsonObj.getString("password");
+        if (StringUtils.isBlank(decryptedPwd) || decryptedPwd == null)
+            return null;
+        decryptedPwd = Utils.decrypt(decryptedPwd.trim());
+
+        return decryptedPwd;
+    }
+
+    public static String makeUidNumberFromLdap(PeopleDao peopleDao) {
+        long max = 0;
+        long uidNumber = 0;
+        List<People> peopleList = peopleDao.getAllPersons().subList(7200, 7240);
+        for (People p : peopleList) {
+            if (p == null) continue;
+            if (p.getUidNumber() == null) continue;
+            uidNumber = Long.parseLong(p.getUidNumber());
+            if (uidNumber > max) {
+                max = uidNumber;
+            }
+        }
+        uidNumber = max++;
+        return Long.toString(uidNumber);
+    }
+
+    public static String makeSambaSID(String sidServer, String uidNumber) {
+        if (StringUtils.isBlank(sidServer) && StringUtils.isBlank(uidNumber.trim()))
+            return null;
+        long uidNumberLong = (Long.parseLong(uidNumber) * 2) + 1000;
+        return (sidServer + Long.toString(uidNumberLong)).trim();
+    }
+
+    public static String makeSambaPrimaryGroupSID(String sidServer, String gidNumber) {
+        if (StringUtils.isBlank(sidServer) && StringUtils.isBlank(gidNumber.trim()))
+            return null;
+        long gidNumberLong = (Long.parseLong(gidNumber) * 2) + 1001;
+        return (sidServer + Long.toString(gidNumberLong)).trim();
+    }
+
+    public static String addAttributDonnees(String donnees, String key, String value) {
+        JSONObject jsonObject = addAttribute(JSONObject.fromObject(donnees), key, value);
+        return jsonObject.toString();
+    }
+
+    public static JSONObject addAttribute(JSONObject jsonObject, String key, Object value) {
+        jsonObject.put(key, value);
+        return jsonObject;
+    }
+
+    public static String uidNumberFromRecentPeople(PeopleDao pdao,
+                                                   DeclarationService declarationService,
+                                                   Declaration declaration,
+                                                   long idDeclaration) {
+        int i = 1;
+        while (true) {
+            long idDeclarationDec = idDeclaration - i;
+            declaration = declarationService.findDeclarationByIdCreate(idDeclarationDec);
+
+            if (declaration == null || StringUtils.isBlank(declaration.getUidUser())) {
+                i++;
+                continue;
+            }
+            People people;
+            try {
+                people = pdao.findByUid(declaration.getUidUser());
+            } catch (Exception e) {
+                i++;
+                continue;
+            }
+
+            if (people != null) {
+                String uidNumber = people.getUidNumber();
+                if (StringUtils.isNotBlank(uidNumber)) {
+                    uidNumber = Long.toString(Long.parseLong(uidNumber) + 1);
+                    logger.info("uidNumberFromLdap: " + uidNumber);
+                    return uidNumber;
+                }
+            }
+            i++;
+        }
+    }
+
+
+    public static String getCrmRolesFromJobs(List<Jobs> jobs) {
+        List<String> roles = new ArrayList<>();
+        for (Jobs job : jobs) {
+//          logger.info("JobOu="+job.getOu().toString());
+            if (!job.getOu().toString().contains("CRM")) {
+                continue;
+            }
+            roles.add(job.getOu().toString());
+        }
+        StringBuilder crmRoles = new StringBuilder();
+        Pattern pattern = Pattern.compile("CRM_[A-Z_]+");
+        Matcher matcher = pattern.matcher(roles.toString());
+        while (matcher.find()) {
+            if (crmRoles.length() > 0) {
+                crmRoles.append(", ");
+            }
+            crmRoles.append(matcher.group());
+        }
+        return crmRoles.toString();
+    }
+
+    public static String makeDomainFromEnv(boolean isEnvPrd, String w) {
+        if (!isEnvPrd) {
+            if (w.contains("@linkeo.com")) {
+                w = w.replace("@linkeo.com", "@testlinkeo.com");
+            } else {
+                w = w.concat("@testlinkeo.com");
+            }
+        }
+        return w;
+    }
+
+    public static boolean verifyMail(String... mail) {
+        for (String m : mail) {
+            if (StringUtils.isBlank(m) | !m.contains("@"))
+                return false;
+        }
+        return true;
     }
 }

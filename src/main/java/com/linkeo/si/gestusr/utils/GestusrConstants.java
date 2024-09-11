@@ -64,6 +64,20 @@ public interface GestusrConstants {
     String declarationDataBeanMailRedirection = "mailRedirection";
     String declarationDataBeanUid = "uid";
     String ouCommerciaux = Config.getEnv("mgu.ldap.ou.commerciaux", "Commerciaux terrain");
+
+    // samba
+    String declarationDataBeanSambaSID = "sambaSID";
+    String declarationDataBeanSambaAcctFlags  = "sambaAcctFlags";
+    String declarationDataBeanSambaDomainName = "sambaDomainName";
+    String declarationDataBeanSambaNTPassword = "sambaNTPassword";
+    String declarationDataBeanSambaPrimaryGroupSID = "sambaPrimaryGroupSID";
+    String declarationDataBeanSambaPwdLastSet = "sambaPwdLastSet";
+
+    //PosixAccount
+    String declarationDataBeanUidNumber = "uidNumber";
+    String declarationDataBeanGidNumber = "gidNUmber";
+    String declarationDataBeanHomeDirectory  ="homeDirectory";
+
     // confusing
     String JIRA_URL_TICKET = Config.getEnv("jira.urlTicket", "http://jira.linkeo.com/browse/");
     String EMAIL_SUPPORT = Config.getEnv("mgu.support.email", "support@linkeo.com");
@@ -73,16 +87,17 @@ public interface GestusrConstants {
     String EMAIL_DEPART_COM_CA = Config.getEnv("mgu.depart.com.ca.email", "depart-ca@linkeo.com");
     String EMAIL_ARRIVE_COM_US = Config.getEnv("mgu.arrivee.com.us.email", "arrivee-us@linkeo.com");
     String EMAIL_DEPART_COM_US = Config.getEnv("mgu.depart.com.us.email", " departure-us@linkeo.com");
-    String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "gino.rasoanaivo@linkeo.com");
+    String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mgu@linkeo.com");
+    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "miara.ramanitriniaina@linkeo.com");
+
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
     String MESSAGE_SUBJECT_DEPART = "Départ d'un collaborateur";
     String MESSAGE_DECLARATIONS_VALIDATION_SUBJECT_PATTERN = "[MGU%s] Déclarations d'arrivée à valider";
     String MESSAGE_FIN_TRAITEMENT_UPDATE_SUBJECT_PATTERN = "[MGU%s] Modification d'un collaborateur";
-    String URl_APP_DEV = "http://si.linkeo.it/mgu/";
-    String URl_APP_PROD = "http://si.linkeo.com/mgu/";
+    String URl_APP_DEV = Config.getEnv("mgu.url.app.it","http://si.linkeo.it/mgu/");
+    String URl_APP_PROD = Config.getEnv("mgu.url.app.com","http://si.linkeo.com/mgu/");
     String SEND_MAIL_REPORT_FROM = Config.getEnv("mgu.jobs.error.send_mail_report.from", "mgu@linkeo.com");
-    String SEND_MAIL_REPORT_TO = Config.getEnv("mgu.jobs.error.send_mail_report.to", "franck.rabaliharitovo@linkeo.com");
+    String SEND_MAIL_REPORT_TO = Config.getEnv("mgu.jobs.error.send_mail_report.to", "miara.ramanitriniaina@linkeo.com");
     static final String EMAIL_SUPPORT_SUBJECT = "MGU: Rapport d'erreurs d'exécution";
 
     String RESPONSABLE_BUREAU = "RESP_BUREAU";
@@ -91,4 +106,13 @@ public interface GestusrConstants {
     String COMMERCIAL = "COMMERCIAL";
     String HELO_MAIL_IT = Config.getEnv("mgu.host.mail.it", "si-mgu.linkeo.it");
     String HELO_MAIL_PROD = Config.getEnv("mgu.host.mail.prod", "si-mgu.linkeo.intra");
+
+    String DEFAULT_GID_NUMBER = "1101";
+
+
+    String DEFAULT_SAMBA_DOMAIN_NAME = "SMB-QG";
+    String SAMBA_SID_SERVER = "S-1-5-21-3827710982-351117071-1632620213-";
+    String DEFAULT_SAMBA_PRIMARY_GROUP_SID = "S-1-5-21-3827710982-351117071-1632620213-3203";
+    // cn=qg_rd, sambaSI=S-1-5-21-3827710982-351117071-1632620213-21033
+    // cn=linkeo, sambaSID=S-1-5-21-3827710982-351117071-1632620213-3203
 }

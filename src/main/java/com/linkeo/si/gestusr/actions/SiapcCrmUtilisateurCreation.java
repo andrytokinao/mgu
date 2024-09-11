@@ -1,5 +1,7 @@
 package com.linkeo.si.gestusr.actions;
 
+import com.linkeo.si.commons.directory.Jobs;
+import com.linkeo.si.commons.directory.JobsDao;
 import com.linkeo.si.commons.directory.People;
 import com.linkeo.si.commons.directory.PeopleDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.CrmUtilisateurDao;
@@ -8,6 +10,7 @@ import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.JobService;
+import com.linkeo.si.gestusr.services.LdapMembersService;
 import com.linkeo.si.gestusr.utils.GestusrConstants;
 import com.linkeo.si.gestusr.utils.Utils;
 import net.sf.json.JSONObject;
@@ -15,8 +18,13 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.linkeo.si.gestusr.services.RestCasClientService.logger;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanPays;
 
@@ -34,6 +42,15 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
     public String[] getParams() {
         return params;
     }
+
+    @Autowired
+    private JobsDao jobsDao;
+
+    @Autowired
+    LdapMembersService ldapMembersService;
+
+    @Autowired
+    private LdapTemplate ldapTemplate;
 
     @Autowired
     private PeopleDao peopleDao;
@@ -78,6 +95,12 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                     if (idZone > 0) {
                         crmUtilisateur.setIdZone(idZone);
                     }
+
+                    List<Jobs> jobs = Utils.ldapFindJob(jobsDao, jobService, ldapMembersService, getDataBeanJob(jsonObject), idZone);
+                    String crmRoles = Utils.getCrmRolesFromJobs(jobs);
+                    if(StringUtils.isNotBlank(crmRoles)){
+                        crmUtilisateur.setRoles(crmRoles);
+                    }
                     String telNumber = getDataBeanTelLinkeo(jsonObject);
                     if (StringUtils.isNotBlank(telNumber)) {
                         crmUtilisateur.setMobile(telNumber);
@@ -102,6 +125,7 @@ public class SiapcCrmUtilisateurCreation extends AbstractAction implements Creat
                     if (StringUtils.isNotBlank(pays)) {
                         crmUtilisateur.setPays(pays);
                     }
+
                     crmUtilisateur.setActif((byte) 1);
                     try {
                         crmUtilisateurDao.save(crmUtilisateur);
