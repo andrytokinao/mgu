@@ -19,7 +19,7 @@ import org.springframework.stereotype.Repository;
 
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.getDataBeanCity;
-import static com.linkeo.si.gestusr.utils.Utils.hashPassword;
+import static com.linkeo.si.gestusr.utils.Utils.*;
 
 /**
  * Created by wfarhat on 13/05/2015.
@@ -106,7 +106,7 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                     JSONObject donnees = JSONObject.fromObject(lastDeclaration.getDonnees());
                     getLastUidNumber = getDataBeanUidNumber(donnees);
                 }
-                if (StringUtils.isBlank(getLastUidNumber) || getLastUidNumber == null) {
+                if (StringUtils.isBlank(getLastUidNumber)) {
                     uidNumber = Utils.uidNumberFromRecentPeople(peopleDao, declarationService, declaration, this.idDeclaration);
                 } else {
                     uidNumber = Long.toString(Long.parseLong(getLastUidNumber) + 1);
@@ -120,27 +120,21 @@ public class LdapPeopleCreation extends AbstractAction implements CreateUserActi
                 sambaSID = Utils.makeSambaSID(GestusrConstants.SAMBA_SID_SERVER, uidNumber);
                 sambaPrimaryGroupSID = Utils.makeSambaPrimaryGroupSID(GestusrConstants.SAMBA_SID_SERVER, GestusrConstants.DEFAULT_GID_NUMBER);
 
-                // SambaSID -> SID server + UID user SID for domain SMB-QG
                 p.setSambaSID(sambaSID);
                 p.setSambaPrimaryGroupSID(sambaPrimaryGroupSID);
-                log.info("uidNumber:" + p.getUidNumber() + ",gidNumber:" + p.getGidNumber());
-
                 p.setHomeDirectory("/home/".concat(p.getUid()));
-
                 p.setSambaAcctFlags(SambaAccountFlags.ENABLED.getValue()); // U:User / D:Disabled
-
-                //Changera encore
-                p.setSambaDomainName(GestusrConstants.DEFAULT_SAMBA_DOMAIN_NAME);
+                p.setSambaDomainName(GestusrConstants.DEFAULT_SAMBA_DOMAIN_NAME);//Changera encore
 
                 // Timestamp linux
                 long timestampSeconds = System.currentTimeMillis();
                 p.setSambaPwdLastSet(String.valueOf(timestampSeconds));
 
                 String password = getDataBeanDecryptedPassword(jsonObject);
-                String hashedPwd;// hashedPwd for Samba Password
+                String hashedPwd;
                 if (password != null) {
-                    p.setUserpassword(password);
-                    hashedPwd = hashPassword(password);
+                    hashedPwd = hashPasswordSHA1(password);
+                    p.setUserpassword(hashedPwd);
                     p.setSambaNTPassword(hashedPwd);
                 }
 

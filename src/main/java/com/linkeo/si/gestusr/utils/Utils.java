@@ -51,8 +51,10 @@ import javax.naming.directory.Attributes;
 import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.ModificationItem;
+import javax.xml.bind.DatatypeConverter;
 import javax.xml.rpc.ServiceException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
@@ -105,7 +107,7 @@ public class Utils {
 
     public static String generatePassword() {
 
-        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11, 2, 3, 0);
+        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11);
         return new String(pswd);
     }
 
@@ -1095,6 +1097,13 @@ public class Utils {
         return alphanumericHashed.toString().trim();
     }
 
+    public static String hashPasswordSHA1(String password) throws NoSuchAlgorithmException {
+        MessageDigest digest = MessageDigest.getInstance("SHA-1");
+        byte[] hashBytes = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+        String hashedPassword = DatatypeConverter.printBase64Binary(hashBytes);
+        return "{SHA}" + hashedPassword;
+    }
+
     public static String findSambaPrimaryGroupSID(DeclarationService declarationService, People people, FormerPeopleDao formerPeopleDao, String jobName) {
         final long START_ID = 3200L;
         final long END_ID = 3500L;
@@ -1254,7 +1263,7 @@ public class Utils {
 
     public static boolean verifyMail(String... mail) {
         for (String m : mail) {
-            if (StringUtils.isBlank(m) | !m.contains("@"))
+            if (StringUtils.isBlank(m) || !m.contains("@"))
                 return false;
         }
         return true;
