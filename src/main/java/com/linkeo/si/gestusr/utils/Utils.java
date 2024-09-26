@@ -77,11 +77,9 @@ public class Utils {
     public static final String SERVICE_DECLARATION = "declaration";
     public static final String SERVICE_CRM_USER = "user";
     public static final String SERVICE_CRM_COMMERCIAL = "commercial";
-    public static final String SERVICE_OPTIMAIL = "optimail";
     public static final String MAIL_ARRIVAL_PREFIX = "MAIL_ARRIVAL_";
     public static final String MAIL_DEPARTURE_PREFIX = "MAIL_DEPARTURE_";
     public static final String MAIL_REGISTRATION_PREFIX = "MAIL_REGISTRATION_";
-    public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
     public static final Integer OFFICE_VIRTUAL = Config.getEnvAsInteger("bureau.virtuelle", 26);
     public static final String UNDEFINED_WORK = "NON_DEFINI";
     public static final String VALIDATION_REQUIRED = "required";
@@ -98,10 +96,6 @@ public class Utils {
     public static final String FORMAT_DATE = "dd MMM yyyy";
     public static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssz");
 
-    public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login","admin@testlinkeo.com");
-    public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd","D4CnaT49m");
-    public static final String TARGET_URL = Config.getEnv("zim.test.host","zim.testlinkeo.com");
-    public static final String TARGET_PORT = Config.getEnv("zim.test.port","7071");
     // ZIMBRA
     public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login", "admin@testlinkeo.com");
     public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd", "D4CnaT49m");
@@ -124,7 +118,7 @@ public class Utils {
 
     public static String generatePassword() {
 
-        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11, 2, 3, 0);
+        char[] pswd = RandomPasswordGenerator.generatePswd(11, 11);
         return new String(pswd);
     }
 
@@ -229,11 +223,11 @@ public class Utils {
      * @param rawLastName
      * @return
      */
-    public static String generateValidLogin(DeclarationService declarationService, String rawFirstName, String rawLastName) {
+    public static String generateValidLogin(DeclarationService declarationService, ClientZimbraService clientZimbraService, String rawFirstName, String rawLastName) {
         int suffix = 0;
         String login = generateLogin(rawFirstName, rawLastName);
         String testLogin = login;
-        while (emailExistsWithLogin(declarationService, testLogin)) {
+        while (emailExistsWithLogin(declarationService, clientZimbraService, testLogin)) {
             suffix++;
             testLogin = String.format("%s%d", login, suffix);
         }
@@ -260,11 +254,6 @@ public class Utils {
      * @param login
      * @return
      */
-    public static Boolean emailExistsWithLogin(DeclarationService declarationService, String login) {
-        return isEmailWithLoginExistsInOptimail(login)
-                || isEmailWithLoginExistsInPendingDeclaration(declarationService, login);
-    }
-
     public static Boolean emailExistsWithLogin(DeclarationService declarationService, ClientZimbraService clientZimbraService, String login) {
         return isEmailWithLoginExistsInOptimail(login, clientZimbraService)
                 || isEmailWithLoginExistsInPendingDeclaration(declarationService, login);
@@ -665,13 +654,14 @@ public class Utils {
         return messageDeclarationsValidation;
     }
 
-    public static HashMap<String, String> generateMessageAccessListForUser(People ldapUser, User optimailUser, PaysDao paysDao, String pays) {
+    public static HashMap<String, String> generateMessageAccessListForUser(People ldapUser, String linkeoMail, String login, String password, PaysDao paysDao, String pays) {
         HashMap<String, String> messageAccesList = new HashMap<String, String>();
         if (ldapUser == null)
             return null;
-        return getMessageAccessList(ldapUser, optimailUser, paysDao, pays, messageAccesList);
+        return getMessageAccessList(ldapUser, linkeoMail, login, password, paysDao, pays, messageAccesList);
     }
-    public static HashMap<String, String> getMessageAccessList(People ldapUser, User optimailUser, PaysDao paysDao, String pays, HashMap<String, String> messageAccesList) {
+
+    public static HashMap<String, String> getMessageAccessList(People ldapUser, String linkeoMail, String login, String password, PaysDao paysDao, String pays, HashMap<String, String> messageAccesList) {
         String subject;
         String additionnalBody;
         String msgBody;
@@ -680,10 +670,10 @@ public class Utils {
             String templateName = MAIL_SENDING_ACCESS_PREFIX.concat(langueCommunication);
             additionnalBody = MailTemplate.valueOf(templateName.concat("_" + pays)).msgBody();
             subject = MailTemplate.valueOf(templateName).subject();
-            if (optimailUser != null) {
+            if (StringUtils.isNotBlank(linkeoMail)) {
                 msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
-                        ldapUser.getFirstName(), optimailUser.getAddress(), ldapUser.getUid(), ldapUser.getUserpassword(), optimailUser.getLogin(),
-                        optimailUser.getPassword(), additionnalBody);
+                        ldapUser.getFirstName(), linkeoMail, ldapUser.getUid(), ldapUser.getUserpassword(), login,
+                        password, additionnalBody);
             } else {
                 msgBody = String.format(MailTemplate.valueOf(templateName).msgBody(), ldapUser.getLastName(),
                         ldapUser.getFirstName(), null, ldapUser.getUid(), ldapUser.getUserpassword(), ldapUser.getEmail(),
@@ -1098,30 +1088,6 @@ public class Utils {
         return declarationDataBean;
     }
 
-    public static String hashPassword(String password) {
-        MessageDigest messageDigest = null;
-        try {
-            messageDigest = MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
-        byte[] hashedBytes = messageDigest.digest(password.getBytes());
-        String base64Hashed = Base64.encode(hashedBytes).toUpperCase();
-        StringBuilder alphanumericHashed = new StringBuilder();
-        for (char c : base64Hashed.toCharArray()) {
-            if (Character.isLetterOrDigit(c)) {
-                alphanumericHashed.append(c);
-            }
-            if (alphanumericHashed.length() == 32) {
-                break;
-            }
-        }
-        while (alphanumericHashed.length() < 32) {
-            alphanumericHashed.append('0');
-        }
-        return alphanumericHashed.toString().trim();
-    }
-
     public static String hashPasswordSHA1(String password) throws NoSuchAlgorithmException {
         MessageDigest digest = MessageDigest.getInstance("SHA-1");
         byte[] hashBytes = digest.digest(password.getBytes(StandardCharsets.UTF_8));
@@ -1129,51 +1095,12 @@ public class Utils {
         return "{SHA}" + hashedPassword;
     }
 
-    public static String findSambaPrimaryGroupSID(DeclarationService declarationService, People people, FormerPeopleDao formerPeopleDao, String jobName) {
-        final long START_ID = 3200L;
-        final long END_ID = 3500L;
-        String sambaPrimaryGroupSID = "";
-
-        for (Long idDeclaration = START_ID; idDeclaration < END_ID; idDeclaration++) {
-            Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            if (declaration == null) {
-                logger.info("Declaration with id " + idDeclaration + " not found.");
-                continue;
-            }
-
-            JSONObject jsonObject = JSONObject.fromObject(declaration.getDonnees());
-            String jobFromDataBean = JsonDataBeanUtils.getDataBeanJob(jsonObject);
-
-            if (!jobFromDataBean.equals(jobName)) {
-                continue;
-            }
-
-            People foundPeople = ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
-
-            if (foundPeople == null) {
-                continue;
-            }
-
-            sambaPrimaryGroupSID = foundPeople.getSambaPrimaryGroupSID();
-
-            logger.info("Found people: " + foundPeople + ", sambaPrimaryGroupSID: " + sambaPrimaryGroupSID);
-
-            if (StringUtils.isNotBlank(sambaPrimaryGroupSID)) {
-                people.setSambaPrimaryGroupSID(sambaPrimaryGroupSID);
-                logger.info("sambaPrimaryGroupSID added");
-                break;
-            }
-        }
-
-        return sambaPrimaryGroupSID;
-    }
-
     public String SearchPwd(String donnees) {
 
         JSONObject jsonObject = new JSONObject();
         JSONObject jsonObj = JSONObject.fromObject(donnees);
         String decryptedPwd = jsonObj.getString("password");
-        if (StringUtils.isBlank(decryptedPwd) || decryptedPwd == null)
+        if (StringUtils.isBlank(decryptedPwd))
             return null;
         decryptedPwd = Utils.decrypt(decryptedPwd.trim());
 
@@ -1220,40 +1147,6 @@ public class Utils {
         return jsonObject;
     }
 
-    public static String uidNumberFromRecentPeople(PeopleDao pdao,
-                                                   DeclarationService declarationService,
-                                                   Declaration declaration,
-                                                   long idDeclaration) {
-        int i = 1;
-        while (true) {
-            long idDeclarationDec = idDeclaration - i;
-            declaration = declarationService.findDeclarationByIdCreate(idDeclarationDec);
-
-            if (declaration == null || StringUtils.isBlank(declaration.getUidUser())) {
-                i++;
-                continue;
-            }
-            People people;
-            try {
-                people = pdao.findByUid(declaration.getUidUser());
-            } catch (Exception e) {
-                i++;
-                continue;
-            }
-
-            if (people != null) {
-                String uidNumber = people.getUidNumber();
-                if (StringUtils.isNotBlank(uidNumber)) {
-                    uidNumber = Long.toString(Long.parseLong(uidNumber) + 1);
-                    logger.info("uidNumberFromLdap: " + uidNumber);
-                    return uidNumber;
-                }
-            }
-            i++;
-        }
-    }
-
-
     public static String getCrmRolesFromJobs(List<Jobs> jobs) {
         List<String> roles = new ArrayList<>();
         for (Jobs job : jobs) {
@@ -1273,17 +1166,6 @@ public class Utils {
             crmRoles.append(matcher.group());
         }
         return crmRoles.toString();
-    }
-
-    public static String makeDomainFromEnv(boolean isEnvPrd, String w) {
-        if (!isEnvPrd) {
-            if (w.contains("@linkeo.com")) {
-                w = w.replace("@linkeo.com", "@testlinkeo.com");
-            } else {
-                w = w.concat("@testlinkeo.com");
-            }
-        }
-        return w;
     }
 
     public static boolean verifyMail(String... mail) {
@@ -1421,58 +1303,6 @@ public class Utils {
         return sambaPrimaryGroupSID;
     }
 
-    public String SearchPwd(String donnees) {
-
-        JSONObject jsonObject = new JSONObject();
-        JSONObject jsonObj = JSONObject.fromObject(donnees);
-        String decryptedPwd = jsonObj.getString("password");
-        if (StringUtils.isBlank(decryptedPwd) || decryptedPwd == null)
-            return null;
-        decryptedPwd = Utils.decrypt(decryptedPwd.trim());
-
-        return decryptedPwd;
-    }
-
-    public static String makeUidNumberFromLdap(PeopleDao peopleDao) {
-        long max = 0;
-        long uidNumber = 0;
-        List<People> peopleList = peopleDao.getAllPersons().subList(7200, 7240);
-        for (People p : peopleList) {
-            if (p == null) continue;
-            if (p.getUidNumber() == null) continue;
-            uidNumber = Long.parseLong(p.getUidNumber());
-            if (uidNumber > max) {
-                max = uidNumber;
-            }
-        }
-        uidNumber = max++;
-        return Long.toString(uidNumber);
-    }
-
-    public static String makeSambaSID(String sidServer, String uidNumber) {
-        if (StringUtils.isBlank(sidServer) && StringUtils.isBlank(uidNumber.trim()))
-            return null;
-        long uidNumberLong = (Long.parseLong(uidNumber) * 2) + 1000;
-        return (sidServer + Long.toString(uidNumberLong)).trim();
-    }
-
-    public static String makeSambaPrimaryGroupSID(String sidServer, String gidNumber) {
-        if (StringUtils.isBlank(sidServer) && StringUtils.isBlank(gidNumber.trim()))
-            return null;
-        long gidNumberLong = (Long.parseLong(gidNumber) * 2) + 1001;
-        return (sidServer + Long.toString(gidNumberLong)).trim();
-    }
-
-    public static String addAttributDonnees(String donnees, String key, String value) {
-        JSONObject jsonObject = addAttribute(JSONObject.fromObject(donnees), key, value);
-        return jsonObject.toString();
-    }
-
-    public static JSONObject addAttribute(JSONObject jsonObject, String key, Object value) {
-        jsonObject.put(key, value);
-        return jsonObject;
-    }
-
     public static String uidNumberFromRecentPeople(PeopleDao pdao,
                                                    DeclarationService declarationService,
                                                    Declaration declaration,
@@ -1504,27 +1334,6 @@ public class Utils {
         return "0";
     }
 
-    public static String getCrmRolesFromJobs(List<Jobs> jobs) {
-        List<String> roles = new ArrayList<>();
-        for (Jobs job : jobs) {
-//          logger.info("JobOu="+job.getOu().toString());
-            if (!job.getOu().toString().contains("CRM")) {
-                continue;
-            }
-            roles.add(job.getOu().toString());
-        }
-        StringBuilder crmRoles = new StringBuilder();
-        Pattern pattern = Pattern.compile("CRM_[A-Z_]+");
-        Matcher matcher = pattern.matcher(roles.toString());
-        while (matcher.find()) {
-            if (crmRoles.length() > 0) {
-                crmRoles.append(", ");
-            }
-            crmRoles.append(matcher.group());
-        }
-        return crmRoles.toString();
-    }
-
     public String getSambaGrpSID(String jobName) {
         JobService jobService = null;
         Job job = jobService.findByName(jobName);
@@ -1544,11 +1353,4 @@ public class Utils {
         return w;
     }
 
-    public static boolean verifyMail(String... mail){
-        for(String m : mail){
-            if(StringUtils.isBlank(m) | !m.contains("@"))
-                return false;
-        }
-        return true;
-    }
 }

@@ -132,7 +132,6 @@ public class EditDeclaration extends AbstractPage {
 
     private final static String LDAP_URLBASE = Config.getEnv("ldap.urlBase", "http://si-play1.linkeo.com:9000/people?uid=%s");
     private final static String JIRA_URL_PROFILE = Config.getEnv("jira.urlProfile", "http://jira.linkeo.com/secure/ViewProfile.jspa?name=%s");
-    private final static String OPTIMAIL_URLBASE = Config.getEnv("ldap.urlBase", "http://optimail-lnk.linkeo.com/admin/_top?login=%s");
     private final static String CRM_URLBASE = Config.getEnv("crm.urlBase", "http://si.linkeo.com/crm/fr/supervision/");
 
     private final static String CRM_USER_PAGE = CRM_URLBASE + "cda/vieweditcrmutilisateur/%s";

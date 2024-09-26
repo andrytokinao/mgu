@@ -89,12 +89,7 @@ public interface GestusrConstants {
     String EMAIL_DEPART_COM_US = Config.getEnv("mgu.depart.com.us.email", " departure-us@linkeo.com");
     String EMAIL_CDA = Config.getEnv("mgu.cda.email", "mathilde.payebien@linkeo.com");
     String EMAIL_DEV = Config.getEnv("mgu.dev.email", "miara.ramanitriniaina@linkeo.com");
-
-    String EMAIL_CDA = Config.getEnv("mgu.cda.email", "antoine.rabenirina@linkeo.com");
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "antoine.rabenirina@linkeo.com");
-    String EMAIL_DE_TEST = Config.getEnv("mgu.dev.email", "antoine.rabenirina@testlinkeo.com");
-    String EMAIL_CDA = Config.getEnv("mgu.cda.email", "miara.ramanitriniaina@linkeo.com");
-    String EMAIL_DEV = Config.getEnv("mgu.dev.email", "miara.ramanitriniaina@linkeo.com");
+    String EMAIL_DE_TEST = Config.getEnv("mgu.dev.email", EMAIL_DEV);
 
     String MESSAGE_SUBJECT_ARRIVEE = "Enregistrement d'un collaborateur";
     String MESSAGE_SUBJECT_DEPART = "Départ d'un collaborateur";
@@ -119,6 +114,4 @@ public interface GestusrConstants {
     String DEFAULT_SAMBA_DOMAIN_NAME = "SMB-QG";
     String SAMBA_SID_SERVER = "S-1-5-21-3827710982-351117071-1632620213-";
     String DEFAULT_SAMBA_PRIMARY_GROUP_SID = "S-1-5-21-3827710982-351117071-1632620213-3203";
-    // cn=qg_rd, sambaSI=S-1-5-21-3827710982-351117071-1632620213-21033
-    // cn=linkeo, sambaSID=S-1-5-21-3827710982-351117071-1632620213-3203
 }
