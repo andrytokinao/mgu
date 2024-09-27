@@ -6,7 +6,7 @@
     <groupId>com.linkeo.si</groupId>
     <artifactId>mgu</artifactId>
 
-    <version>1.5-SNAPSHOT</version>
+    <version>1.5.0-BETA1</version>
     <packaging>war</packaging>
     <name>mgu</name>
 
