@@ -103,6 +103,7 @@ public class Utils {
     public static final String TARGET_PORT = Config.getEnv("zim.test.port", "7071");
     public static final String ZIMBRA_DOMAIN_TEST = Config.getEnv("zim.test.email.domain","testlinkeo.com");
     public static final String MAIL_TEST_LIST_DIFFUSION = "linkeo.diffusion@testlinkeo.com";
+    public static final String ZIMBRA_TRANSPORT = "relay:[messages.linkeo.com]:25";
 
     public static final String COS_DECLARATION = Config.getEnv("mgu.arrivee.cos","declaration_arrive_5gb");
     public static final String COS_DECLARATION_DEPARTURE = Config.getEnv("mgu.depart.cos","declaration_leaving_0gb");

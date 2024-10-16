@@ -55,6 +55,17 @@
     </bean>
 
 
+    <bean id="sessionFactoryZimbra" name="sessionFactoryZimbra"
+          class="org.springframework.orm.hibernate3.annotation.AnnotationSessionFactoryBean">
+        <property name="packagesToScan">
+            <list>
+                <value>com.linkeo.si.gestusr.hibernate.zimbra</value>
+            </list>
+        </property>
+
+        <property name="configLocation" value="classpath:hibernate-linkamas.cfg.xml"/>
+    </bean>
+
     <!-- Transaction manager for a single Hibernate SessionFactory (alternative to JTA) -->
 
 

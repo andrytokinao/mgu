@@ -11,6 +11,7 @@ import com.linkeo.si.gestusr.hibernate.apc.entities.CrmUtilisateur;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Job;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.UserGroup;
+import com.linkeo.si.gestusr.hibernate.zimbra.dao.ZimbraTransportDao;
 import com.linkeo.si.gestusr.utils.*;
 import com.linkeo.zimbra.entity.ClassOfService;
 import com.linkeo.zimbra.entity.Domain;
@@ -79,6 +80,8 @@ public class ClientZimbraService {
     private PeopleDao peopleDao;
     @Autowired
     private CrmUtilisateurDao crmUtilisateurDao;
+    @Autowired
+    private ZimbraTransportDao zimbraTransportDao;
 
     private static ZimbraAdminService zimbraAdmin = null;
 
@@ -211,6 +214,8 @@ public class ClientZimbraService {
 
             inscriptionZimbra.put("idUsers", idUsers);
             inscriptionZimbra.put("passwords", passwords);
+
+            zimbraTransportDao.saveEmailTransport(emailUser, ZIMBRA_TRANSPORT);
             log.debug(
                     "Process to create account zimbra is success[idAccount: " + account.getId()
                             + " Email: " + account.getEmail()
@@ -422,6 +427,10 @@ public class ClientZimbraService {
         } catch (ZimbraErrorException | AuthenticationException | IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static void updateZimbraTransport(String email, String transport){
+
     }
 
     // Reste à faire: modifyListDiffusion(ListDiffusion ldd): Créer une liste de diffusion par mail ou d’un groupe de contacts
