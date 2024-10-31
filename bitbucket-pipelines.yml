@@ -1,0 +1,41 @@
+image: maven:3.6.3-jdk-7  # Use an appropriate Maven image with JDK 7
+
+pipelines:
+  default:
+    - step:
+        name: Build and Test
+        caches:
+          - maven  # Cache Maven dependencies to speed up builds
+        script:
+          # Set up environment variables for Archiva credentials
+          - export MAVEN_USERNAME=$MAVEN_USERNAME
+          - export MAVEN_PASSWORD=$MAVEN_PASSWORD
+
+          # Create a settings.xml to configure Archiva and public repositories
+          - echo "<settings>
+              <servers>
+                <server>
+                  <id>linkeo-repo</id>
+                  <username>$MAVEN_USERNAME</username>
+                  <password>$MAVEN_PASSWORD</password>
+                </server>
+              </servers>
+              <mirrors>
+                <mirror>
+                  <id>archiva</id>
+                  <url>http://archiva-prd.linkeo.com:8888/archiva/repository/internal/</url>
+                  <mirrorOf>linkeo-repo</mirrorOf>  <!-- Only mirror the Archiva repo -->
+                </mirror>
+                <mirror>
+                  <id>central</id>
+                  <url>https://repo.maven.apache.org/maven2</url>
+                  <mirrorOf>central</mirrorOf>  <!-- Mirror for Maven Central -->
+                </mirror>
+              </mirrors>
+            </settings>" > settings.xml
+
+          # Run Maven build with the custom settings.xml
+          - mvn -s settings.xml clean install
+
+          # Run tests
+          - mvn -s settings.xml test
