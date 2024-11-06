@@ -1,0 +1,136 @@
+image: maven:3.3.9  # Adjust this if necessary
+
+pipelines:
+  default:
+    - step:
+        name: Build and Test
+        caches:
+          - maven  # Enable caching for Maven dependencies
+        script:
+          - echo "Setting up environment variables for Maven credentials..."
+          - export MAVEN_USERNAME="$MAVEN_USERNAME"
+          - export MAVEN_PASSWORD="$MAVEN_PASSWORD"
+          
+          # Base64 encoding for Authorization
+          - export MAVEN_AUTH=$(echo -n "${MAVEN_USERNAME}:${MAVEN_PASSWORD}" | base64)
+          
+          - echo "Creating Maven settings.xml with Authorization headers..."
+          - |
+            cat <<EOL > settings.xml
+            <settings>
+              <servers>
+                <server>
+                  <id>releases.archiva.linkeo.com</id>
+                  <configuration>
+                    <httpHeaders>
+                      <property>
+                        <name>Authorization</name>
+                        <value>Basic ${MAVEN_AUTH}</value>
+                      </property>
+                    </httpHeaders>
+                  </configuration>
+                </server>
+                <server>
+                  <id>snapshots.archiva.linkeo.com</id>
+                  <configuration>
+                    <httpHeaders>
+                      <property>
+                        <name>Authorization</name>
+                        <value>Basic ${MAVEN_AUTH}</value>
+                      </property>
+                    </httpHeaders>
+                  </configuration>
+                </server>
+                <server>
+                  <id>archiva-internal</id>
+                  <configuration>
+                    <httpHeaders>
+                      <property>
+                        <name>Authorization</name>
+                        <value>Basic ${MAVEN_AUTH}</value>
+                      </property>
+                    </httpHeaders>
+                  </configuration>
+                </server>
+                <server>
+                  <id>archiva-public</id>
+                  <configuration>
+                    <httpHeaders>
+                      <property>
+                        <name>Authorization</name>
+                        <value>Basic ${MAVEN_AUTH}</value>
+                      </property>
+                    </httpHeaders>
+                  </configuration>
+                </server>
+              </servers>
+              <profiles>
+                <profile>
+                  <id>linkeo-internal</id>
+                  <repositories>
+                    <repository>
+                      <id>archiva-internal</id>
+                      <url>http://archiva.linkeo.com:8080/archiva/repository/internal/</url>
+                      <releases><enabled>true</enabled></releases>
+                      <snapshots><enabled>true</enabled></snapshots>
+                    </repository>
+                    <repository>
+                      <id>archiva-public</id>
+                      <url>http://archiva.linkeo.com:8080/archiva/repository/public/</url>
+                      <releases><enabled>true</enabled></releases>
+                      <snapshots><enabled>false</enabled></snapshots>
+                    </repository>
+                  </repositories>
+                  <pluginRepositories>
+                    <pluginRepository>
+                      <id>archiva-internal</id>
+                      <url>http://archiva.linkeo.com:8080/archiva/repository/internal/</url>
+                      <releases><enabled>true</enabled></releases>
+                      <snapshots><enabled>true</enabled></snapshots>
+                    </pluginRepository>
+                    <pluginRepository>
+                      <id>archiva-public</id>
+                      <url>http://archiva.linkeo.com:8080/archiva/repository/public/</url>
+                      <releases><enabled>true</enabled></releases>
+                      <snapshots><enabled>false</enabled></snapshots>
+                    </pluginRepository>
+                  </pluginRepositories>
+                </profile>
+              </profiles>
+              <activeProfiles>
+                <activeProfile>linkeo-internal</activeProfile>
+              </activeProfiles>
+            </settings>
+            EOL
+
+          - echo "Running Maven build with custom settings.xml..."
+          - mvn -s settings.xml clean install -e -X || { echo "Maven build failed"; exit 1; }
+          - mvn -s settings.xml test -e -X || { echo "Maven tests failed"; exit 1; }
+          
+          # Rename the generated WAR file to app.war
+          - echo "Renaming the WAR file to app.war..."
+          - mv target/*.war target/app.war
+
+        artifacts:
+          - target/app.war  # Specify the renamed artifact
+
+    - step:
+        name: Deploy to INTEGRATION
+        script:
+          - echo "Copying app.war to remote server using rsync..."
+          - pipe: atlassian/rsync-deploy:0.12.0
+            variables:
+              USER: $DEPLOY_USER
+              SERVER: $REMOTE_SERVER
+              SSH_PORT: $INT_PORT
+              REMOTE_PATH: $DEPLOY_PATH
+              LOCAL_PATH: 'target/app.war'
+              DEBUG: 'true'
+        after-script:
+          - echo "Executing post-deployment script..."
+          - pipe: atlassian/ssh-run:0.3.0
+            variables:
+              SSH_USER: $DEPLOY_USER
+              SERVER: $REMOTE_SERVER
+              PORT: $INT_PORT
+              COMMAND: $DEPLOY_SH
