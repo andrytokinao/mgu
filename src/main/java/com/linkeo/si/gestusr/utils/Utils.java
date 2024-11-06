@@ -256,12 +256,19 @@ public class Utils {
      * @return
      */
     public static Boolean emailExistsWithLogin(DeclarationService declarationService, ClientZimbraService clientZimbraService, String login) {
-        return isEmailWithLoginExistsInOptimail(login, clientZimbraService)
+        return isEmailWithLoginExistsInZimbra(login, clientZimbraService)
+                || isEmailWithLoginExistsInOptimail(login)
                 || isEmailWithLoginExistsInPendingDeclaration(declarationService, login);
     }
 
-    public static boolean isEmailWithLoginExistsInOptimail(String login, ClientZimbraService clientZimbraService) {
+    public static boolean isEmailWithLoginExistsInZimbra(String login, ClientZimbraService clientZimbraService) {
         return clientZimbraService.findAccountZimbraByIdUser(login) != null;
+    }
+
+    public static boolean isEmailWithLoginExistsInOptimail(String login) {
+        ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+        String mailLinkeo = generateEmail(login);
+        return (rpcOptimail.getIdUserByEmail(mailLinkeo) != null || rpcOptimail.getIdUserByLogin(login) != null);
     }
 
     public static boolean isEmailWithLoginExistsInPendingDeclaration(DeclarationService declarationService, String login) {

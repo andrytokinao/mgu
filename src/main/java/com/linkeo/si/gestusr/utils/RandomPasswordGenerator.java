@@ -9,7 +9,7 @@ public class RandomPasswordGenerator {
     private static final String ALPHA_CAPS  = "ABCDEFGHJKLMNPQRSTUVWXYZ"; //Retrait des caractères similaires o O 0 i l 1
     private static final String ALPHA   = "abcdefghijkmnpqrstuvwxyz";
     private static final String NUM     = "23456789";
-    private static final String SPL_CHARS   = "!@#$%&*_=+-/";
+    private static final String SPL_CHARS   = "!@#$%*_=+-/";
 
     public static char[] generatePswd(int minLen, int maxLen) {
         Random rnd = new Random();

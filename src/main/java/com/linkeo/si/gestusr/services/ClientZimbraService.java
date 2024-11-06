@@ -194,7 +194,7 @@ public class ClientZimbraService {
         try {
             String cosIdDeclaration = "";
             if (declarationDataBean.getJob() != null){
-                cosUser(declarationDataBean.getJob()).getId();
+                cosIdDeclaration = cosUser(declarationDataBean.getJob()).getId();
             }
 
             String uidUser = StringUtils.isNotEmpty(uidUserDeclared) ? uidUserDeclared : emailUser.substring(0, emailUser.indexOf("@"));
