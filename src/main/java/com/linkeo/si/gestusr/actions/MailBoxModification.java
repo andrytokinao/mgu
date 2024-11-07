@@ -44,9 +44,6 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
     private PeopleDao peopleDao;
 
     @Autowired
-    private FormerPeopleDao formerPeopleDao;
-
-    @Autowired
     private PaysDao paysDao;
     @Autowired
     private ClientZimbraService clientZimbraService;
@@ -64,7 +61,7 @@ public class MailBoxModification extends AbstractAction implements UpdateUserAct
                 //Pour changer le format des dates car getDataBeanDate ne peut accepter EAT(par exemple)
                 jsonObject = changeDateFormat(jsonObject);
                 Date leavingDate = getDataBeanDateLeavingLinkeo(jsonObject);
-                People people = leavingDate == null ? Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser()) : Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
 
                 if (people == null) {
                     message = "Error while executing MailBox Modification: uid " + declaration.getUidUser() + " does not exist in LDAP";

@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import com.linkeo.si.gestusr.utils.SambaAccountFlags;
 
+import javax.naming.Name;
 import java.util.Date;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -33,7 +34,7 @@ import static com.linkeo.si.gestusr.utils.Utils.*;
 @Repository
 public class LdapPeopleModification extends AbstractAction implements DepartUserAction, UpdateUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
-    private final int priority = 5;
+    private final int priority = 55;
 
     private String[] params = {GestusrConstants.declarationDataBeanfirstName, GestusrConstants.declarationDataBeanLastName,
             GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanTelLinkeo,
@@ -86,31 +87,26 @@ public class LdapPeopleModification extends AbstractAction implements DepartUser
                 userToUpdate.setIsInactive(true);
                 userToUpdate.setUserpassword(Utils.generatePasswordFromDeparture());
                 userToUpdate.setSambaAcctFlags(SambaAccountFlags.DISABLED.getValue());
+
                 People userFormer = Utils.ldapGetFormerPeopleByUid(formerPeopleDao, declaration.getUidUser());
-                if (userFormer == null) {
-                    //Attente de l'achèvement de la tache(Add in FormerPeople)
-                    ExecutorService executor = Executors.newSingleThreadExecutor();
-                    Callable<Void> task = new Callable<Void>() {
-                        public Void call() throws Exception {
-                            formerPeopleDao.addUser(userToUpdate);
-                            return null;
-                        }
-                    };
+                if(userFormer==null){
+                    Name peopleDn = peopleDao.buildDn(declaration.getUidUser());
+                    Name formerDn = formerPeopleDao.buildDn(declaration.getUidUser());
+                    peopleDao.movePeopleToFormer(peopleDn, formerDn);
                     try {
-                        Future<Void> future = executor.submit(task);
-                        future.get();
-                        log.debug("Task: Add in FormerPeople DONE");
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        message = "Error - Cannot add in LDAP";
-                    } finally {
-                        //Achèvement de la tache
-                        executor.shutdown();
+                        Thread.sleep(750L); // milliseconds
+                    } catch (InterruptedException ignored) {
                     }
-                } else{
+                    People checkInFormer = Utils.ldapGetFormerPeopleByUid(formerPeopleDao, declaration.getUidUser());
+                    if (checkInFormer != null) {
+                        People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
+                        if (people != null) {
+                            peopleDao.removeUser(people);
+                        }
+                    }
+                } else {
                     formerPeopleDao.updateUser(userToUpdate);
                 }
-                peopleDao.removeUser(userToUpdate);
             } else {
                 String lastName = getDataBeanLastName(jsonObject);
                 String firstName = getDataBeanFirstName(jsonObject);

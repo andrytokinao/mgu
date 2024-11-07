@@ -38,12 +38,6 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
     private PeopleDao peopleDao;
 
     @Autowired
-    private FormerPeopleDao formerPeopleDao;
-
-    @Autowired
-    private JobsDao jobsDao;
-
-    @Autowired
     private JobService jobService;
 
     @Autowired
@@ -69,18 +63,14 @@ public class LdapJobDeassociation extends AbstractAction implements DepartUserAc
         boolean isFormer = true;
         try {
             Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
-            p = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
-            if (p == null ){
-                p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
-                isFormer = false;
-            }
+            p = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
             if (p == null) {
                 message = "execute LdapJobDeassociation : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
                 log.error(getLogMessage());
                 result = false;
                 return;
             }
-            fullDn = isFormer ? formerPeopleDao.buildFullDn(p.getUid()) : peopleDao.buildFullDn(p.getUid());
+            fullDn = peopleDao.buildFullDn(p.getUid());
 
             if (fullDn == null) {
                 message = "execute LdapJobDeassociation : failure: uid" + declaration.getUidUser() + " can't create fullDn";

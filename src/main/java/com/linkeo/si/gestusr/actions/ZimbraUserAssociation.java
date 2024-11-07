@@ -65,9 +65,7 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             DeclarationDataBean beanDeclaration = Utils.convertToDeclarationBean(jsonObject);
             Declaration declaration = declarationService.findDeclarationByIdCreate(this.idDeclaration);
 
-            People user = Utils.isDepartDeclaration(declaration)
-                    ? formerPeopleDao.findByUid(declaration.getUidUser())
-                    : peopleDao.findByUid(declaration.getUidUser());
+            People user = peopleDao.findByUid(declaration.getUidUser());
 
             String firstName = user.getFirstName();
             String lastName = user.getLastName();

@@ -28,9 +28,6 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
     @Autowired
     private PeopleDao peopleDao;
 
-    @Autowired
-    private FormerPeopleDao formerPeopleDao;
-
     private String[] params = {};
 
     public String[] getParams() {
@@ -44,8 +41,7 @@ public class JiraUtilisateurModification extends AbstractAction implements Depar
         Declaration declaration = declarationService.findDeclarationByIdCreate(idDeclaration);
         if (declaration != null && declaration.getUidUser() != null) {
             try {
-//                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
-                People people = Utils.ldapGetPeopleByUid(formerPeopleDao, declaration.getUidUser());
+                People people = Utils.ldapGetPeopleByUid(peopleDao, declaration.getUidUser());
 
                 if (people == null) {
                     message = "update User in jira : failure: uid " + declaration.getUidUser() + " does not exist in LDAP";
