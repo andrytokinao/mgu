@@ -81,7 +81,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 String password = getDataBeanDecryptedPassword(jsonObject);
                 String email = getDataBeanLinkeoEmail(jsonObject);
                 String login = getDataBeanLogin(jsonObject);
-
+                String job = getDataBeanJob(jsonObject);
                 //mail de test
                 email = Utils.makeDomainFromEnv(CoreUtils.isEnvProd(),email);
 
@@ -90,6 +90,9 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 declarationDataBean.setUid(people.getUid());
                 declarationDataBean.setPassword(password);
                 declarationDataBean.setLinkeoMail(email);
+
+                jsonObject = JSONObject.fromObject(declaration.getDonnees());
+                declarationDataBean.setJob(getDataBeanJob(jsonObject));
 
 
                 HashMap zimbraInscription = clientZimbraService.zimbraInscription(declarationDataBean);

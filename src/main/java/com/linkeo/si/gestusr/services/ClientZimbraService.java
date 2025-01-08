@@ -192,7 +192,10 @@ public class ClientZimbraService {
         String fullName = (declarationDataBean.getFirstName()).concat(declarationDataBean.getLastName());
         HashMap inscriptionZimbra = new HashMap();
         try {
-            String cosIdDeclaration = cosUser(declarationDataBean.getJob()).getId();
+            String cosIdDeclaration = "";
+            if (declarationDataBean.getJob() != null){
+                cosUser(declarationDataBean.getJob()).getId();
+            }
 
             String uidUser = StringUtils.isNotEmpty(uidUserDeclared) ? uidUserDeclared : emailUser.substring(0, emailUser.indexOf("@"));
             ZimbraAccount account = new ZimbraAccount(
