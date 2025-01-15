@@ -74,10 +74,7 @@ id_user_groupe | nom | pays | organisation_ids | actif => Utiliser par MGU au mo
             String email = beanDeclaration.getLinkeoMail();
 
             //mail pour le test zim.testlinkeo.com
-            if (!CoreUtils.isEnvProd())
-                if (email.contains("linkeo.com")) {
-                    email = email.replace("linkeo.com", ZIMBRA_DOMAIN_TEST.trim());
-                }
+
             beanDeclaration.setFirstName(firstName);
             beanDeclaration.setLastName(lastName);
             beanDeclaration.setUid(uidDeclared);

@@ -187,6 +187,8 @@ public class ClientZimbraService {
 
     public HashMap zimbraInscription(DeclarationDataBean declarationDataBean) throws Exception {
         String emailUser = declarationDataBean.getLinkeoMail();
+        emailUser = Utils.makeDomainFromEnv(CoreUtils.isEnvProd(),emailUser);//mail de test
+
         String passwordUser = declarationDataBean.getPassword();
         String uidUserDeclared = declarationDataBean.getUid();
         String fullName = (declarationDataBean.getFirstName()).concat(declarationDataBean.getLastName());
@@ -262,6 +264,10 @@ public class ClientZimbraService {
 
     public boolean updateAccountZimbra(PeopleDao pdao, ClassOfService newCos, DeclarationDataBean declarationDataBean, String linkeoMail) {
         try {
+            if (!CoreUtils.isEnvProd())
+                if (linkeoMail.contains("linkeo.com")) {
+                    linkeoMail = linkeoMail.replace("linkeo.com", ZIMBRA_DOMAIN_TEST.trim());
+                }
             String uidUser = declarationDataBean.getUid();
             String uidZimbraUser = getNameFromMail(linkeoMail);
 

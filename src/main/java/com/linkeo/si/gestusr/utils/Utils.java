@@ -96,6 +96,9 @@ public class Utils {
     public static final String FORMAT_DATE = "dd MMM yyyy";
     public static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssz");
 
+    public static final String SERVICE_OPTIMAIL = "optimail";
+    public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
+
     // ZIMBRA
     public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login", "admin@testlinkeo.com");
     public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd", "D4CnaT49m");
@@ -1354,8 +1357,6 @@ public class Utils {
         if(!isEnvPrd){
             if (w.contains("@linkeo.com")) {
                 w = w.replace("@linkeo.com", "@testlinkeo.com");
-            } else {
-                w = w.concat("@testlinkeo.com");
             }
         }
         return w;

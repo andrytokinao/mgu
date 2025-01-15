@@ -6,6 +6,7 @@ import com.linkeo.si.gestusr.hibernate.apc.dao.CommercialDao;
 import com.linkeo.si.gestusr.hibernate.apc.dao.ZoneDao;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.Declaration;
 import com.linkeo.si.gestusr.hibernate.gestusrEntities.EmailUser;
+import com.linkeo.si.gestusr.services.ClientXmlRpcOptimail;
 import com.linkeo.si.gestusr.services.ClientZimbraService;
 import com.linkeo.si.gestusr.services.DeclarationService;
 import com.linkeo.si.gestusr.services.EmailUserService;
@@ -81,9 +82,6 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
                 String password = getDataBeanDecryptedPassword(jsonObject);
                 String email = getDataBeanLinkeoEmail(jsonObject);
                 String login = getDataBeanLogin(jsonObject);
-                String job = getDataBeanJob(jsonObject);
-                //mail de test
-                email = Utils.makeDomainFromEnv(CoreUtils.isEnvProd(),email);
 
                 declarationDataBean.setFirstName(firstName);
                 declarationDataBean.setLastName(lastName);
@@ -96,7 +94,11 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
 
                 HashMap zimbraInscription = clientZimbraService.zimbraInscription(declarationDataBean);
-                if (zimbraInscription != null) {
+
+                ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
+                String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password, login);
+
+                if (zimbraInscription != null && msgReturn == null) {
                     String sender;
                     String receiver;
                     if (CoreUtils.isEnvProd()) {
