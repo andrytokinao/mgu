@@ -38,8 +38,8 @@ public class EmailGroupsService extends GenericDAO<EmailGroups> {
     public EmailGroups findByJobAndBureau(Long jobId, Integer bureauId) {
         Session session = getSession();
         Criteria criteria = session.createCriteria(EmailGroups.class);
-        Criterion criteriaJob = Restrictions.eq("id_job", jobId.intValue());
-        Criterion criteriaBureau = Restrictions.eq("id_bureau", bureauId);
+        Criterion criteriaJob = Restrictions.eq("idJob", jobId.intValue());
+        Criterion criteriaBureau = Restrictions.eq("idBureau", bureauId);
         return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
                 .uniqueResult();
     }
@@ -48,7 +48,7 @@ public class EmailGroupsService extends GenericDAO<EmailGroups> {
         Session session = getSession();
         Criterion criteriaJob = Restrictions.sqlRestriction("id_job is null");
         Criteria criteria = session.createCriteria(EmailGroups.class);
-        Criterion criteriaBureau = Restrictions.eq("id_bureau", bureauId);
+        Criterion criteriaBureau = Restrictions.eq("idBureau", bureauId);
         return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
                 .uniqueResult();
     }
@@ -57,7 +57,7 @@ public class EmailGroupsService extends GenericDAO<EmailGroups> {
         Session session = getSession();
         Criterion criteriaJob = Restrictions.sqlRestriction("id_job is null");
         Criteria criteria = session.createCriteria(EmailGroups.class);
-        Criterion criteriaBureau = Restrictions.eq("id_zone", zoneId);
+        Criterion criteriaBureau = Restrictions.eq("idZone", zoneId);
         return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
                 .uniqueResult();
     }
@@ -65,8 +65,8 @@ public class EmailGroupsService extends GenericDAO<EmailGroups> {
     public EmailGroups findByJobAndZone(Long jobId, Integer zoneId) {
         Session session = getSession();
         Criteria criteria = session.createCriteria(EmailGroups.class);
-        Criterion criteriaJob = Restrictions.eq("id_job", jobId.intValue());
-        Criterion criteriaBureau = Restrictions.eq("id_zone", zoneId);
+        Criterion criteriaJob = Restrictions.eq("idJob", jobId.intValue());
+        Criterion criteriaBureau = Restrictions.eq("idZone", zoneId);
         return (EmailGroups) criteria.add(Restrictions.and(criteriaJob, criteriaBureau))
                 .uniqueResult();
     }
