@@ -95,10 +95,7 @@ public class MailBoxCreation extends AbstractAction implements CreateUserAction 
 
                 HashMap zimbraInscription = clientZimbraService.zimbraInscription(declarationDataBean);
 
-                ClientXmlRpcOptimail rpcOptimail = new ClientXmlRpcOptimail();
-                String msgReturn = rpcOptimail.optimailInscription(email, lastName, firstName, password, login);
-
-                if (zimbraInscription != null && msgReturn == null) {
+                if (zimbraInscription != null) {
                     String sender;
                     String receiver;
                     if (CoreUtils.isEnvProd()) {
