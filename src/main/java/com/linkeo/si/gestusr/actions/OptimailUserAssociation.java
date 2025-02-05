@@ -24,7 +24,7 @@ import java.util.List;
 import static com.linkeo.si.gestusr.utils.JsonDataBeanUtils.*;
 
 @Repository
-public class OptimailUserAssociation extends AbstractAction implements CreateUserAction, UpdateUserAction, DepartUserAction {
+public class OptimailUserAssociation extends AbstractAction implements UpdateUserAction, DepartUserAction {
     protected Logger log = LoggerFactory.getLogger(this.getClass());
 
     private String[] params = {GestusrConstants.declarationDataBeanLinkeoMail, GestusrConstants.declarationDataBeanJob,
