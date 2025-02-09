@@ -1,0 +1,38 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="${message:title}">
+    <div class="main">
+        <div class="section">
+            <div class="eg">
+                <t:security.ifuserinrole role="ROLE_CAN_MANAGE_MAPPING_DPT_ZONE">
+                    <t:if test="mapping">
+                        <t:form t:id="form" class="form-inline" style="margin-left:auto; margin-right:auto; width:60%;">
+                            <t:errors globalOnly="true"/>
+
+                            <t:beaneditor object="mapping" include="idDepartement,codeDepartement" add="zone,bureau,commercial,technico">
+                                <p:idDepartement><div class="form-group"><label>${message:department_id_title}</label> <t:textfield type="number" class="form-control" value="mapping.idDepartement" /></div></p:idDepartement>
+                                <p:codeDepartement><div class="form-group"><label>${message:department_code_title} (<span style="color: red;">*</span>)</label> <t:textfield type="text" class="form-control" value="mapping.codeDepartement" /></div></p:codeDepartement>
+
+                                <p:zone><div class="form-group"><label>${message:zone_title} (<span style="color: red;">*</span>)</label><t:select class="form-control" value="mapping.zone" model="zoneModel" encoder="zoneEncoder" blankOption="ALWAYS"/></div></p:zone>
+                                <p:bureau><div class="form-group"><label>${message:office_title}</label><t:select class="form-control" value="mapping.bureau" model="bureauModel" encoder="bureauEncoder" blankOption="ALWAYS"/></div></p:bureau>
+
+                                <p:commercial><div class="form-group"><label>${message:commercial_title}</label><t:select class="form-control" value="mapping.commercial" model="commercialModel" encoder="commercialEncoder" blankOption="ALWAYS"/></div></p:commercial>
+                                <p:technico><div class="form-group"><label>${message:technico_title}</label><t:select class="form-control" value="mapping.technico" model="technicoModel" encoder="commercialEncoder" blankOption="ALWAYS"/></div></p:technico>
+                            </t:beaneditor>
+
+                            <input type="submit" value="${message:button_save}" class="btn btn-success" style="margin-top: 2em;" />
+                        </t:form>
+
+                        <br/><br/>
+                        <t:pagelink page="MappingDptZone/CrudMappingDptZone">${message:returnToList}</t:pagelink>
+                        <p:else>
+                            <div class="alert alert-danger">
+                                No mapping found for ID ${idMapping}.
+                            </div>
+                            <t:pagelink page="MappingDptZone/CrudMappingDptZone" class="btn btn-default">${message:cancel_title}</t:pagelink>
+                        </p:else>
+                    </t:if>
+                </t:security.ifuserinrole>
+            </div>
+        </div>
+    </div>
+</t:layoutBasic>

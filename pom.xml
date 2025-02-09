@@ -6,7 +6,7 @@
     <groupId>com.linkeo.si</groupId>
     <artifactId>mgu</artifactId>
 
-    <version>1.5.2-BETA1</version>
+    <version>1.5.2</version>
     <packaging>war</packaging>
     <name>mgu</name>
 
@@ -16,17 +16,7 @@
         <name>Linkeo</name>
         <url>http://www.linkeo.com</url>
     </organization>
-
-    <ciManagement>
-        <system>Jenkins</system>
-        <url>http://jenkins.linkeo.intra:8080/</url>
-    </ciManagement>
-
-    <scm>
-        <connection>scm:git:ssh://git@git.linkeo.com:si/gestusr.git</connection>
-        <developerConnection>scm:git:ssh://git@git.linkeo.com:si/gestusr.git</developerConnection>
-    </scm>
-
+    
     <properties>
         <!-- definition of internal (Linkeo) dependencies versions -->
         <!-- warning: if updates of Zones enum in sicommons, also update com.linkeo.si.gestusr.utils.Utils.ZoneAbbreviation -->

@@ -1,0 +1,55 @@
+<settings>
+  <servers>
+    <server>
+      <id>archiva-internal</id>
+      <username>${MAVEN_USERNAME}</username>
+      <password>${MAVEN_PASSWORD}</password>
+    </server>
+    <server>
+      <id>archiva-public</id>
+      <username>${MAVEN_USERNAME}</username>
+      <password>${MAVEN_PASSWORD}</password>
+    </server>
+  </servers>
+
+  <profiles>
+    <profile>
+      <id>linkeo-internal</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <repositories>
+        <repository>
+          <id>archiva-internal</id>
+          <url>http://archiva.linkeo.com:8080/archiva/repository/internal/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+        <repository>
+          <id>archiva-public</id>
+          <url>http://archiva.linkeo.com:8080/archiva/repository/public/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>archiva-internal</id>
+          <url>http://archiva.linkeo.com:8080/archiva/repository/internal/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </pluginRepository>
+        <pluginRepository>
+          <id>archiva-public</id>
+          <url>http://archiva.linkeo.com:8080/archiva/repository/public/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+
+  <activeProfiles>
+    <activeProfile>linkeo-internal</activeProfile>
+  </activeProfiles>
+</settings>

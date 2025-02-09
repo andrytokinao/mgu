@@ -1,8 +1,8 @@
 # Created by .ignore support plugin (hsz.mobi)
 target/
-src/main/webapp/WEB-INF/classes
-src/main/webapp/WEB-INF/lib
-src/main/webapp/META-INF
+#src/main/webapp/WEB-INF/classes
+#src/main/webapp/WEB-INF/lib
+#src/main/webapp/META-INF
 gestusr.iml
 .idea/
 

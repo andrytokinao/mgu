@@ -1,0 +1,296 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+               xmlns:p="tapestry:parameter"
+               title="${message:title}" subTitle="${message:subTitle}">
+    <style>
+        #existing li {
+            margin-left: 30px !important;
+            margin-right: 30px;
+            height: 40px !important;
+        }
+
+        #existing input[type=text] {
+            height: 18px !important;
+            padding: .25rem .5rem !important;
+            margin: 0 10px;
+        }
+
+        #existing td {
+            padding: 10px;
+        }
+
+        .choice pagelink {
+            margin: 0 1em !important;
+        }
+
+        #existing input[type=checkbox] {
+            margin: 0;
+        }
+
+        .error-message, .error-message a {
+            color: red!important;
+        }
+    </style>
+
+    <div class="main">
+        <div class="section">
+            <form t:id="editDeclarationsform">
+                <table style="min-width: 75%;">
+
+                    <t:if test="hasError">
+                        <h3 class="text-error">${message:validation.error}</h3>
+                    </t:if>
+
+                    <br />
+                    <br />
+                    <br />
+
+                    <tr>
+                        <td>
+                            <t:FormDeclaration t:id="formDeclaration"/>
+                        </td>
+                    </tr>
+                    <t:if test="depart">
+                        <tr>
+                            <td style="padding-top: 5em">
+                                <t:checkbox t:id="mailRedirection" disabled="${!editFlag}"
+                                            style="float: left; margin-right: 10px"/>
+                                <t:label for="mailRedirection">${message:mail_redirection}</t:label>
+                            </td>
+                        </tr>
+                        <tr class="row1">
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <t:label for="dateDepartLinkeo">${message:date_depart_linkeo}* &nbsp;
+                                            </t:label>
+                                        </td>
+                                        <td>
+                                            <t:datefield t:id="dateDepartLinkeo" t:value="dateDepartLinkeo"
+                                                         size="60"
+                                                         data-provide="datepicker" validate="required"
+                                                         disabled="${!editFlag}"/>
+                                            <t:security.ifuserinrole role="ROLE_ADMIN">
+                                                <t:if test="!editFlag">
+                                                    &nbsp;&nbsp;
+                                                    <a onclick="enableChangeDepartureDate()"><img
+                                                            src="${context:images/edit.png}" width="20"
+                                                            height="20"/></a>
+
+                                                    <div class="updateChangeDepartureDate"
+                                                         style="display: none; float:right">
+                                                        &nbsp;&nbsp;
+                                                        <t:datefield t:id="dateDepartLinkeoNew"
+                                                                     t:value="dateDepartLinkeoNew"
+                                                                     size="60"
+                                                                     data-provide="datepicker" validate="required"/>
+                                                        &nbsp;
+                                                        <input type="image" t:id="updateDepartureDate"
+                                                               value="${message:save_departure_date}"
+                                                               class="btn-success"
+                                                               src="${context:images/edit-validate.png}"
+                                                               width="20" height="20"
+                                                        />
+                                                    </div>
+                                                </t:if>
+                                            </t:security.ifuserinrole>
+                                        </td>
+
+                                        <t:if test="showRemplacant">
+                                            <td>
+                                                <t:label for="uidResponsableOrRemplacant">${message:substitute}
+                                                    &nbsp;</t:label>
+                                            </td>
+                                            <td>
+                                                <t:textfield t:id="uidResponsableOrRemplacant"
+                                                             t:value="uidResponsableOrRemplacant" size="50"
+                                                             disabled="${!editFlag}"/>
+                                            </td>
+                                        </t:if>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </t:if>
+
+                    <t:if test="hasError">
+                        <tr>
+                            <td>
+                                <div class="t-error" id="existing">
+                                    <div class="t-banner">${message:error.title}</div>
+                                    <table>
+                                        <t:if test="uidExists">
+                                            <tr>
+                                                <td class="error-message">${message:existing.uid.title}
+                                                    <b>${formDeclaration.declarationDataBean.uid}</b> ${message:existe.deja}
+                                                    <b>
+                                                        <t:if test="isServiceDeclaration(uidExistsInService)">
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="[formDeclaration.declarationDataBean.uid]">
+                                                                ${uidExistsInService}
+                                                            </t:pagelink>
+                                                            <p:else>
+                                                                <a href="${getServiceRedirectionUrl(uidExistsInService, formDeclaration.declarationDataBean.uid)}"
+                                                                   class="external-app" target="_blank"
+                                                                   title="${uidExistsInService}">${uidExistsInService}</a>
+                                                            </p:else>
+                                                        </t:if>
+                                                    </b>
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:uid.proposition.title}</span>
+                                                </td>
+                                                <td>&nbsp;&nbsp;&nbsp;</td>
+                                                <td>
+                                                    <t:textfield t:id="uidLinkeo" t:value="uidLinkeo"
+                                                                 size="50" />
+                                                </td>
+                                            </tr>
+                                        </t:if>
+                                        <t:if test="loginExists">
+                                            <tr>
+                                                <td class="error-message">${message:existing.mail.title}
+                                                    <b>${formDeclaration.declarationDataBean.linkeoMail}</b> ${message:existe.deja}
+                                                    <b>
+                                                        <t:if test="isServiceDeclaration(emailWithLoginExistsInService)">
+                                                            <t:pagelink page="DisplayUser" target="_blank"
+                                                                        t:context="[formDeclaration.declarationDataBean.login]">
+                                                                ${emailWithLoginExistsInService}
+                                                            </t:pagelink>
+                                                            <p:else>
+                                                                <a href="${getServiceRedirectionUrl(emailWithLoginExistsInService, formDeclaration.declarationDataBean.login)}"
+                                                                   class="external-app" target="_blank"
+                                                                   title="${emailWithLoginExistsInService}">${emailWithLoginExistsInService}</a>
+                                                            </p:else>
+                                                        </t:if>
+                                                    </b>
+                                                </td>
+                                                <td></td>
+                                                <td>
+                                                    <span>${message:mail.proposition.title}</span>
+                                                </td>
+                                                <td>&nbsp;&nbsp;&nbsp;</td>
+                                                <td>
+                                                    <t:textfield t:id="loginLinkeo" t:value="loginLinkeo"
+                                                                 size="50"/>
+                                                    <span>@linkeo.com</span>
+                                                </td>
+                                            </tr>
+                                        </t:if>
+                                    </table>
+
+                                </div>
+                            </td>
+                        </tr>
+                    </t:if>
+
+                    <tr>
+                        <td style="padding: 2em;">
+                            <t:if test="editFlag">
+                                <input type="submit" value="${message:button_update}" t:id="saveSubmitType"
+                                       class="btn-info" style="margin-right: 1em;"/>
+                                <input type="submit" value="${message:button_remove}" t:id="removeSubmitType"
+                                       class="btn-danger" style="margin-right: 1em;" t:mixins="Confirm"
+                                       t:message="${message:delete_declaration}"/>
+                                <input type="button" value="${message:button_validate}" t:id="validateSubmitType"
+                                       class="btn-success" style="margin-right: 1em;"
+                                       onclick="verify()"/>
+                            </t:if>
+                            <input type="submit" value="${message:button_exit}" t:id="exitSubmitType" mode="CANCEL"
+                                   class="btn-warning" style="margin-right: 1em;"/>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+
+        <t:security.ifuserinrole any="ROLE_SUPPORT, ROLE_ADMIN">
+        <t:if test="!editFlag">
+            <t:if test="declaration">
+                <div class="section">
+                    <dl>
+                        <dt>${message:creation_title}</dt> <dd>${declaration.dateCreation} ${message:creator_label} ${declaration.uidCreateur}</dd>
+                        <dt>${message:type_title}</dt> <dd>${declaration.type}</dd>
+                        <dt>${message:uid_title}</dt> <dd>${declaration.uidUser}</dd>
+                        <dt>${message:status_title}</dt> <dd class="${declaration.state}">${declaration.state} <t:if test="declaration.state.equals('TRAITEE')">(${declaration.dateTraitement})</t:if>
+                            <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
+                                <t:if test="declarationEtatCanBeForced(declaration)">
+                                    <t:actionlink context="declaration.id" t:id="forceDeclarationToDoneManually"
+                                                  t:mixins="Confirm" t:message="${message:manual_processing_all_unfinished_actions}">
+                                        <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
+                                    </t:actionlink>
+                                </t:if>
+                            </t:security.ifuserinrole>
+                            </dd>
+                        <dt>Actions</dt>
+                        <dd>
+                            <table class="listeInfos" style="width:auto!important; border-spacing: 2px; border-collapse: separate;">
+                                <thead>
+                                    <tr class="info">
+                                        <th style="width: auto !important;">${message:type_title}</th>
+                                        <th style="width: 4em !important;">${message:priority_title}</th>
+                                        <th style="width: 7em !important;">${message:status_title}</th>
+                                        <th style="width: 10em !important;">${message:processing_date_title}</th>
+                                        <th style="width: auto !important;">${message:message_title}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t:type="loop" t:source="getActions(declaration)" t:value="actionOfDeclaration"  class="info ${actionOfDeclaration.etat}">
+                                        <td>${actionOfDeclaration.type}</td>
+                                        <td style="text-align: right !important; padding-right:5px;">${actionOfDeclaration.priorite}</td>
+                                        <td style="text-align: left !important;">${actionOfDeclaration.etat}
+                                            <t:security.ifuserinrole any="ROLE_CAN_FORCE_ACTION_IN_ERROR, ROLE_ADMIN">
+                                                <t:if test="actionEtatCanBeForced(actionOfDeclaration)">
+                                                    <t:actionlink context="[declaration.id,actionOfDeclaration.id]" t:id="forceToDoneManually"
+                                                                  t:mixins="Confirm" t:message="${message:manual_processing}">
+                                                        <img src="${context:images/next_blue_16.png}" width="20" height="20"/>
+                                                    </t:actionlink>
+                                                </t:if>
+                                            </t:security.ifuserinrole>
+                                        </td>
+                                        <td style="text-align: center !important;">${actionOfDeclaration.dateTraitement}</td>
+                                        <td>${actionOfDeclaration.message}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </dd>
+                    </dl>
+                </div>
+            </t:if>
+        </t:if>
+        </t:security.ifuserinrole>
+        <script type="text/javascript">
+            function verify() {
+                var message = "";
+                var loginLinkeo = jQuery('#loginLinkeo').attr("value");
+                var uidLinkeo = jQuery('#uidLinkeo').attr("value");
+
+                message += loginLinkeo != undefined ? ' login email: ' + loginLinkeo : '';
+                message += uidLinkeo != undefined ? ' uid: ' + uidLinkeo : '';
+
+                if (message != "") {
+                    message = "${message:value_confirmation}" + message;
+                } else {
+                    message = "${message:confirmation_validation}";
+                }
+                if (confirm(message)) {
+                    jQuery("#editDeclarationsform").submit();
+                }
+            }
+
+            function enableChangeDepartureDate() {
+                let pattern = /(\d{2})\/(\d{2})\/(\d{4})/;
+                let dateDepartLinkeo = jQuery('#dateDepartLinkeo').attr("value").replace(pattern, '$3-$2-$1');
+                dateDepartLinkeo = new Date(dateDepartLinkeo);
+                const today = new Date();
+                if (moment(dateDepartLinkeo).isSame(today) || moment(dateDepartLinkeo).isBefore(today)) {
+                    alert("La date de départ n'est plus modifiable")
+                } else if (moment(dateDepartLinkeo).isAfter(today)) {
+                    jQuery('.updateChangeDepartureDate').show();
+                }
+            }
+        </script>
+
+    </div>
+</t:layoutBasic>

@@ -1,0 +1,55 @@
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+      xmlns:p="http://tapestry.apache.org/schema/tapestry_5_3.xsd">
+<head>
+    <title>Recherche d'utilisateur</title>
+
+</head>
+<body>
+<form t:id="searchUserForm" style="text-align: center">
+    <t:textfield t:id="searchUser" t:value="searchText" size="50" t:mixins="autocomplete"/> &nbsp;&nbsp;
+    <input type="submit" value="Rechercher" t:id="searchSubmitType" class="btn-success" style="margin-right: 1em;"/>
+
+    <t:if test="userNotFound">
+        <tr>
+            <td style="text-align: center; padding: 30px 0">
+                <b style="color: darkred">User Not Found</b>
+            </td>
+        </tr>
+    </t:if>
+
+    <t:if test="multipleUsersFound">
+        <tr>
+            <td colspan="3">
+                <t:loop t:id="foundUsersOnSearch"
+                        t:source="foundUsers"
+                        value="people"
+                        t:row="people"
+                        t:rowsPerPage="15"
+                        t:pagerPosition="bottom"
+                        t:inplace="true"
+                        style="width: 70%">
+                    <tr>
+                        <td>
+                            <p>${people.uid}</p>
+                        </td>
+                        <td>
+                            <p>${people.displayName}</p>
+                        </td>
+                        <td>
+                            <p>${getLogin(people.email)}</p>
+                        </td>
+                        <td>
+                            <p>${people.email}</p>
+                        </td>
+                    </tr>
+
+                </t:loop>
+
+
+            </td>
+        </tr>
+    </t:if>
+</form>
+
+</body>
+</html>

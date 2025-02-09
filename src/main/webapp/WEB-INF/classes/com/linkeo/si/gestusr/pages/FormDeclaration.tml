@@ -1,0 +1,422 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<!-- We need a doctype to allow us to use special characters like &nbsp;
+     We use a "strict" DTD to make IE follow the alignment rules. -->
+
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter">
+<t:content>
+    <style type="text/css">
+        td {
+            text-align: left;
+        }
+        DIV.t-palette SELECT {
+            width: 240px!important;
+        }
+
+        label.required:after {
+            content: ' *';
+            color: red;
+        }
+
+    </style>
+    <script type="text/javascript">
+        function displayCommercial(commercial) {
+            var commercialToDisplay = JSON.parse(commercial);
+            if (commercialToDisplay) {
+                jQuery('.commercial-user').show();
+            } else {
+                jQuery('.commercial-user').hide();
+            }
+        }
+
+        function displayOfficeManager(officeManager) {
+            if (Object.keys(officeManager).length !== 0) {
+                jQuery('.office-manager').show();
+                jQuery('.zone-manager').hide();
+            } else {
+                jQuery('.office-manager').hide();
+                jQuery('.zone-manager').show();
+            }
+        }
+
+        Tapestry.onDOMLoaded(function () {
+            displayCommercial("${commercial}");
+        });
+    </script>
+
+    <zone t:id="zoneToRefresh" t:update="show">
+        <script type="text/javascript">
+            displayCommercial("${commercial}");
+        </script>
+    </zone>
+    <div class="tableEspaceCellule">
+        <table style="min-width: 60%;">
+            <tr>
+                <td valign="top" style="width:48%;">
+                    <table>
+
+                        <t:if test="showFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="uid">${message:uid}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="uid" t:value="declarationDataBean.uid" size="50"
+                                                 validate="required" disabled="true"/>
+                                </td>
+                            </tr>
+                        </t:if>
+
+                        <tr>
+                            <td>
+                                <t:label for="lastName" class="required">${message:lastName_user}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="lastName" t:value="declarationDataBean.lastname" size="50"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="firstNameField" class="required">${message:firsName_user}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="firstNameField" t:value="declarationDataBean.firstName" size="50"
+                                             validate="required" disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="adress">${message:adr_user}</t:label>
+                            </td>
+                            <td>
+                                <t:TextArea t:id="adress" t:value="declarationDataBean.address" size="50"
+                                            disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="zip">${message:zip}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="zip" t:value="declarationDataBean.zip" size="50"
+                                             disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <t:label for="city">${message:city}</t:label>
+                            </td>
+                            <td>
+                                <t:textfield t:id="city" t:value="declarationDataBean.city" size="50"
+                                             disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+                        <t:if test="!updateFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="personalTel">${message:personal_tel}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="personalTel" t:value="declarationDataBean.personalTel" size="40"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="!updateFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="mail">${message:personal_mail}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="mail" t:value="declarationDataBean.personalMail"
+                                                 t:validate="email,regexp=^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                                                 size="40" disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <t:label for="datebeginLinkeo" class="required">${message:date_entree_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:datefield t:id="datebeginLinkeo" t:value="declarationDataBean.dateBeginLinkeo"
+                                                 size="60"
+                                                 data-provide="datepicker" validate="required" disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                        </t:if>
+                    </table>
+                </td>
+
+                <td>&nbsp;</td>
+
+                <td valign="top" style="width:48%;">
+                    <table>
+                        <tr>
+                            <td>
+                                <t:label for="selectedUserGroup" class="required">${message:user_group}</t:label>
+                            </td>
+                            <td>
+                                <select t:type="select" t:id="selectedUserGroup" t:model="userGroupModel"
+                                        t:value="selectedUserGroup" t:encoder="userGroupEncoder"
+                                        t:blankOption="NEVER"
+                                        t:zone="zoneJob"
+                                        t:blankLabel="${message:group_to_select}" t:validate="required"
+                                        t:disabled="${!editFlag}"/>
+                            </td>
+                        </tr>
+
+                        <t:if test="jobFound">
+                            <tr>
+                                <td>
+                                    <t:label for="selectedJob" class="required">${message:poste_occupe}</t:label>
+                                </td>
+                                <td>
+                                    <t:zone t:id="zoneJob" t:update="show">
+                                        <select t:type="select" t:id="selectedJob" t:model="jobsModel"
+                                                t:value="selectedJob" t:encoder="jobsEncoder"
+                                                t:blankOption="NEVER"
+                                                t:zone="zoneCDZ"
+                                                t:blankLabel="${message:job_to_select}" t:validate="required"
+                                                t:disabled="${!editFlag}"/>
+                                    </t:zone>
+                                </td>
+                            </tr>
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:label for="selectedZone" class="required">${message:zone}</t:label>
+                                </td>
+                                <td>
+                                    <!--t:if test="!updateFlag" -->
+                                    <t:if test="zoneEditable">
+                                        <t:zone t:id="zoneRegion" t:update="show">
+                                            <select t:type="select" t:id="selectedZone" t:model="zoneModel"
+                                                    t:value="selectedZone" t:encoder="zoneEncoder"
+                                                    t:blankOption="always"
+                                                    t:zone="zoneCDZ"
+                                                    t:blankLabel="${message:region_to_select}"
+                                                    t:validate="prop:validatorZone"/>
+                                        </t:zone>
+                                        <!-- /t:if -->
+                                    </t:if>
+                                    <t:if test="!zoneEditable">
+                                        <t:if test="selectedZone">
+                                            <t:textfield t:id="selectedZone2" t:value="selectedZone.nomZone"
+                                                         disabled="true"/>
+                                        </t:if>
+                                    </t:if>
+                                </td>
+                            </tr>
+
+                            <tr class="commercial-user">
+                                <td class="zone-manager">
+                                    <t:label for="selectedCDZ">${message:chef_de_zone}</t:label>
+                                </td>
+                                <td class="zone-manager">
+                                    <t:zone t:id="zoneCDZ" t:update="show">
+                                        <t:if test="selectedCDZCrm">
+
+                                            <t:textfield t:id="selectedCDZ"
+                                                         t:value="selectedCDZCrm.pseudoUtilisateur"
+                                                         disabled="true"/>
+                                            <p:else>
+                                                <t:textfield t:id="selectedCDZ2"
+                                                             t:value="${message:aucun_chef_de_zone}"
+                                                             disabled="true"/>
+                                            </p:else>
+
+                                        </t:if>
+                                    </t:zone>
+                                </td>
+
+                            </tr>
+
+                            <tr class="commercial-user">
+                                <td class="office-manager">
+                                    <t:label for="selectedRB">${message:responsable_de_bureau}</t:label>
+                                </td>
+                                <td class="office-manager">
+                                    <t:zone t:id="zoneRB" t:update="show">
+                                        <script>
+                                            displayOfficeManager("${selectedRBCrm}");
+                                        </script>
+                                        <t:if test="selectedRBCrm">
+                                            <t:textfield t:id="selectedRB" t:value="selectedRBCrm.pseudoUtilisateur"
+                                                         disabled="true"/>
+                                            <p:else>
+                                                <t:textfield t:id="selectedRB2"
+                                                             t:value="${message:aucun_responsable_de_bureau}"
+                                                             disabled="true"/>
+                                            </p:else>
+
+                                        </t:if>
+                                    </t:zone>
+                                </td>
+                            </tr>
+
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:zone t:id="zoneLabelBureau" t:update="show">
+                                        <t:label for="selectedBureau" class="${validationType}">${message:bureau}</t:label>
+                                    </t:zone>
+                                </td>
+                                <td>
+                                    <t:zone t:id="zoneBureau" t:update="show">
+                                        <t:if test="!RDeditable">
+                                            <t:if test="selectedBureau">
+                                                <t:textfield t:id="selectedBureau2"
+                                                             t:value="selectedBureau.nomBureau"
+                                                             disabled="true"/>
+                                                <p:else>
+                                                    <t:textfield t:id="selectedBureau3"
+                                                                 t:value="${message:aucun_bureau}"
+                                                                 disabled="true"/>
+                                                </p:else>
+                                            </t:if>
+                                            <p:else>
+                                                <select t:type="select" t:id="selectedBureau"
+                                                        t:model="bureauModel"
+                                                        t:value="selectedBureau" t:encoder="bureauEncoder"
+                                                        t:blankOption="always"
+                                                        t:blankLabel="${message:office_to_select}"
+                                                        t:disabled="${!editFlag}"
+                                                        validate="prop:validator" />
+                                            </p:else>
+                                        </t:if>
+                                    </t:zone>
+                                </td>
+                            </tr>
+                            <!--                                        <tr >-->
+                            <!--                                            <td>-->
+                            <!--                                                <t:zone t:id="zoneLabelCDS" t:update="show">-->
+                            <!--                                                    <t:if test="home">-->
+                            <!--                                                        <t:label for="selectedCDS">${message:chef_de_secteur}</t:label>-->
+                            <!--                                                    </t:if>-->
+                            <!--                                                </t:zone>-->
+                            <!--                                            </td>-->
+                            <!--                                            <td>-->
+                            <!--                                                <t:zone t:id="zoneCDS" t:update="show">-->
+                            <!--                                                    <t:if test="home">-->
+                            <!--                                                        <t:if test="selectedCDSCRMFound">-->
+                            <!--                                                            <t:if test="RDeditable">-->
+                            <!--                                                                <select t:type="select" t:id="selectedCDS" t:model="commercialModel"-->
+                            <!--                                                                        t:value="selectedCDS" t:encoder="commercialEncoder"-->
+                            <!--                                                                        t:blankOption="always"-->
+                            <!--                                                                        t:blankLabel="literal:Sélectionnez un RD"-->
+                            <!--                                                                        t:disabled="${!editFlag}"/>-->
+
+                            <!--                                                                <p:else>-->
+                            <!--                                                                    <t:textfield t:id="selectedCDS2" t:value="selectedCDSCrm.pseudoUtilisateur"-->
+                            <!--                                                                                 disabled="true"/>-->
+                            <!--                                                                </p:else>-->
+                            <!--                                                            </t:if>-->
+                            <!--                                                            <p:else>-->
+                            <!--                                                                <t:textfield t:id="selectedCDS3" t:value="${message:aucun_chef_de_secteur}"-->
+                            <!--                                                                             disabled="true"/>-->
+                            <!--                                                            </p:else>-->
+                            <!--                                                        </t:if>-->
+                            <!--                                                    </t:if>-->
+                            <!--                                                </t:zone>-->
+                            <!--                                            </td>-->
+                            <!--                                        </tr>-->
+                        </t:if>
+                        <t:if test="!isdepart">
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:zone t:id="zoneLabelDepartement" t:update="show">
+                                        <label>${message:departements} </label>
+                                    </t:zone>
+                                </td>
+                                <td style="max-width: 425.5px;">
+                                    <t:zone t:id="zoneDepartement" t:update="show">
+                                        <t:palette t:id="departements" t:encoder="departementEncoder" t:model="departementModel"
+                                                   t:selected="selectedDepartement"
+                                                   t:disabled="${!editFlag}" size="5"
+                                                   reorder="true">
+                                            <p:availableLabel>
+                                                ${message:departements-not-selected}
+                                            </p:availableLabel>
+                                            <p:selectedLabel>
+                                                ${message:departements-selected}
+                                            </p:selectedLabel>
+                                        </t:palette>
+                                    </t:zone>
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="!updateFlag">
+
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:label
+                                            for="dateOfarrivalParisTraining">${message:date_arriv_formation_paris}</t:label>
+                                </td>
+                                <td>
+                                    <t:datefield t:id="dateOfarrivalParisTraining"
+                                                 t:value="declarationDataBean.dateOfarrivalParisTraining" size="60"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:label for="singleLaunch">${message:Lancement_seul_terrain} </t:label>
+                                </td>
+                                <td>
+                                    <t:datefield t:id="singleLaunch" t:value="declarationDataBean.singleLaunch"
+                                                 size="60"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                            <tr class="commercial-user">
+                                <td>
+                                    <t:label for="weekOfRdv">${message:semaine_prise_rdv}</t:label>
+                                </td>
+                                <td>
+                                    <t:datefield t:id="weekOfRdv" t:value="declarationDataBean.weekOfRdv" size="60"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="canDisplayTelLinkeo">
+                            <tr>
+                                <td>
+                                    <t:label for="linkeoTel">${message:tel_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="linkeoTel" t:value="declarationDataBean.telLinkeo" size="40"
+                                                 disabled="${!editFlag}"/>
+                                </td>
+                            </tr>
+                        </t:if>
+
+                        <t:if test="showFlag">
+                            <tr>
+                                <td>
+                                    <t:label for="linkeoMail">${message:mail_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="linkeoMail" t:value="declarationDataBean.linkeoMail"
+                                                 size="40"
+                                                 disabled="true"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <t:label for="linkeologin">${message:login_linkeo}</t:label>
+                                </td>
+                                <td>
+                                    <t:textfield t:id="linkeologin" t:value="declarationDataBean.login"
+                                                 size="40"
+                                                 disabled="true"/>
+                                </td>
+                            </tr>
+
+                        </t:if>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</t:content>
+</html>
+

@@ -1,0 +1,30 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd"
+               title="${message:title}" subTitle="${message:subTitle}">
+
+    <style type="text/css">
+        td {
+            text-align: left;
+        }
+    </style>
+
+    <t:security.ifuserinrole role="ROLE_CAN_CREATE">
+        <div class="main">
+            <div class="section">
+                <form t:id="addDeclarationFrom">
+                    <t:errors/>
+                    <table style="min-width: 75%;">
+                        <tr>
+                            <td style="padding: 2em;">
+                                <t:FormDeclaration t:id="formDeclaration"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2em;"><input type="submit" value="${message:button_save}"  class="btn-success" style="margin-right: 1em;"/></td>
+                        </tr>
+                    </table>
+                </form>
+            </div>
+        </div>
+    </t:security.ifuserinrole>
+</t:layoutBasic>
+

@@ -1,0 +1,163 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="${message:title}" subTitle="${message:subTitle}">
+
+    <style type="text/css">
+        td {
+            text-align: left;
+            padding-left: 15px;
+        }
+
+        tr.row1 td {
+            padding-top: 15px;
+        }
+
+        .t-data-grid-pager {
+            text-align: center;
+        }
+
+        table {
+            margin-top: 25px;
+        }
+
+        #searchUser {
+            margin: 0
+        }
+    </style>
+
+    <t:security.ifuserinrole role="ROLE_RH">
+        <div class="main">
+            <div class="section">
+                <form t:id="searchUserForm">
+                    <t:errors/>
+                    <table style="width: 100%">
+                        <tr>
+                            <td style="text-align: center">
+                                <t:label for="searchUser" style="display: inline">${message:search_user} &nbsp;
+                                </t:label>
+                                <t:textfield t:id="searchUser" t:value="searchText" size="50" t:mixins="autocomplete"/> &nbsp;&nbsp;
+                                <input type="submit" value="${message:button_search}" t:id="searchSubmitType" class="btn-success" style="margin-right: 1em;"/>
+                            </td>
+                        </tr>
+                        <t:if test="userNotFound">
+                            <tr>
+                                <td style="text-align: center; padding: 30px 0">
+                                    ${message:user_not_found}
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="multipleUsersFound">
+                            <tr>
+                                <td colspan="3">
+                                    <table t:type="grid" t:id="foundUsersOnSearch"
+                                           t:source="foundUsers" t:row="people"
+                                           t:useFiltering="true" t:model="peopleModel" t:rowsPerPage="15" t:pagerPosition="bottom" t:inplace="true"
+                                           style="width: 70%">
+                                        <p:uidCell>
+                                            ${people.uid}
+                                        </p:uidCell>
+                                        <p:nameCell>
+                                            ${people.displayName}
+                                        </p:nameCell>
+                                        <p:loginCell>
+                                            ${getLogin(people.email)}
+                                        </p:loginCell>
+                                        <p:emailCell>
+                                            ${people.email}
+                                        </p:emailCell>
+                                        <p:actionCell>
+                                            <a t:type="pagelink" t:page="DepartDeclaration" t:context="people.uid">
+                                                <img src="${context:images/afficher.jpg}" width="20" height="20"
+                                                     title="Voir"/>
+                                            </a>
+                                        </p:actionCell>
+                                    </table>
+                                </td>
+                            </tr>
+                        </t:if>
+                        <t:if test="!userFound">
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding-top: 50px">
+                                    <t:actionlink t:id="exitSubmitType" class="action-link"><img
+                                            src="${context:images/previous_48.png}" alt="Français France"
+                                            title="Français France"/>
+                                        <br/> ${message:button_return}
+                                    </t:actionlink>
+                                </td>
+                            </tr>
+                        </t:if>
+                    </table>
+                </form>
+                <t:if test="userFound">
+                    <form t:id="updateUserForm">
+                        <t:errors/>
+                        <table style="min-width: 75%;">
+                            <tr>
+                                <td style="padding: 2em;">
+                                    <t:FormDeclaration t:id="formDeclaration"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding-top: 5em">
+                                    <t:checkbox t:id="mailRedirection"
+                                                style="float: left; margin-right: 10px"/>
+                                    <t:label for="mailRedirection">${message:mail_redirection}</t:label>
+                                </td>
+                            </tr>
+                            <tr class="row1">
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <t:label for="dateDepartLinkeo">${message:date_depart_linkeo}* &nbsp;
+                                                </t:label>
+                                            </td>
+                                            <td>
+                                                <t:datefield t:id="dateDepartLinkeo" t:value="dateDepartLinkeo"
+                                                             size="60" format="dd/MM/yyyy"
+                                                             data-provide="datepicker" validate="required"/>
+                                            </td>
+
+                                            <t:if test="dirCom">
+                                                <td>
+                                                    <t:label for="uidResponsableOrRemplacant">${message:substitute}
+                                                        &nbsp;</t:label>
+                                                </td>
+                                                <td>
+                                                    <t:textfield t:id="uidResponsableOrRemplacant"
+                                                                 t:value="uidResponsableOrRemplacant" size="50"
+                                                                 t:mixins="autocomplete"/>
+                                                </td>
+
+                                            </t:if>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <input type="submit" value="${message:button_save}"
+                                                       t:id="updateSubmitType"  class="btn-success" style="margin-right: 1em;"
+                                                       t:mixins="Confirm" t:message="${message:departure_confirmation}"/>
+                                            </td>
+                                            <t:if test="userFound">
+                                                <td>
+                                                    <input type="submit" value="${message:button_exit}"
+                                                           t:id="exitSubmitType2" class="btn-warning" style="margin-right: 1em;"
+                                                           mode="CANCEL"/>
+                                                </td>
+                                            </t:if>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </form>
+                </t:if>
+            </div>
+        </div>
+    </t:security.ifuserinrole>
+</t:layoutBasic>
+

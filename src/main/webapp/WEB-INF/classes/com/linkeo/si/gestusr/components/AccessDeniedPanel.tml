@@ -1,0 +1,7 @@
+<div style="width:90%; margin-left:auto; margin-right:auto;"
+	xmlns:t="http://tapestry.apache.org/schema/tapestry_5_1_0.xsd" xmlns:p="tapestry:parameter">
+
+	<div style="border:1px dotted red; padding:1em; text-align:center; width:100%; margin-top:1em; font-size:2em;">
+        <t:messagePanel srcImg="${srcImg}" messageText="${message}" additionnalTextStyle="height:auto; min-height:2em;" additionnalStyle="width:100%;" />
+	</div>
+</div>

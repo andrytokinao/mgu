@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd" >
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+
+	<appender name="rolling" class="org.apache.log4j.DailyRollingFileAppender">
+		<param name="file" value="${catalina.home}/logs/mgu.log"/>
+		<param name="encoding" value="UTF-8"/>
+		<layout class="org.apache.log4j.PatternLayout">
+		     <param name="ConversionPattern" value="%d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] [%X{declaration}] - %m%n"/>
+	    </layout>
+	</appender>
+
+	<appender name="stdout" class="org.apache.log4j.ConsoleAppender">
+		<layout class="org.apache.log4j.PatternLayout">
+		     <param name="ConversionPattern" value="MGU - %d{HH:mm:ss,SSS} %5p [%t] (%F:%L) [%X{login}@%X{ip}] [%X{declaration}] - %m%n"/>
+	    </layout>
+	</appender>
+
+	<category name="com.linkeo.si.gestusr.hibernate.apc.dao" additivity="false">
+		<level value="debug"/>
+		<appender-ref ref="stdout"/>
+		<appender-ref ref="rolling"/>
+	</category>
+
+	<category name="com.linkeo.si" additivity="false">
+		<level value="debug"/>
+		<appender-ref ref="stdout"/>
+		<appender-ref ref="rolling"/>
+	</category>
+
+	<root>
+		<level value="warn"/>
+		<appender-ref ref="stdout"/>
+		<appender-ref ref="rolling"/>
+	</root>
+</log4j:configuration>

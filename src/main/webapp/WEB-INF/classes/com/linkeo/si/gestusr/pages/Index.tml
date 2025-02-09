@@ -1,0 +1,248 @@
+<t:layoutBasic xmlns:t="http://tapestry.apache.org/schema/tapestry_5_3.xsd" xmlns:p="tapestry:parameter"
+               title="${message:title}" subTitle="${message:subTitle}">
+    <div class="main">
+        <div class="section">
+            <div style="margin-top: 1em; margin-bottom: 1em; font-size: 110%;">
+                <t:security.ifuserinrole role="ROLE_CAN_CREATE">
+                    <t:pagelink page="AddDeclaration" style="margin-left:1em; margin-right:1em;"><img src="${context:images/Button-Add-icon.png}" width="20"
+                        height="20"/> ${message:declarer_arrivant}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole role="ROLE_CAN_UPDATE">
+                    <t:pagelink page="UpdateUser" style="margin-left:1em; margin-right:1em;"><img src="${context:images/edit.png}" width="20"
+                        height="20"/> ${message:modifier_utilisateur}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole role="ROLE_RH">
+                    <t:pagelink page="DepartDeclaration" style="margin-left:1em; margin-right:1em;"><img src="${context:images/Button-Close-icon.png}" width="20"
+                        height="20"/> ${message:declarer_depart}</t:pagelink>
+                </t:security.ifuserinrole>
+
+            </div>
+            <div style="margin-top: 1em; margin-bottom: 1em; font-size: 110%;">
+
+                <t:security.ifuserinrole role="ROLE_CAN_MANAGE_MAPPING_DPT_ZONE">
+                    <t:pagelink page="MappingDptZone/CrudMappingDptZone" style="margin-left:1em; margin-right:1em;"><img src="${context:images/edit-table.png}" width="20"
+                        height="20"/> ${message:mapping_dpt_zone_crud}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole any="ROLE_ADMIN">
+                    <t:pagelink page="UserGroupJob/CrudUserGroup" style="margin-left:1em; margin-right:1em;"><img
+                            src="${context:images/edit-table.png}" width="20"
+                            height="20"/> ${message:usergroup_job_crud}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole any="ROLE_ADMIN">
+                    <t:pagelink page="AccessMail/AccessMailList" style="margin-left:1em; margin-right:1em;"><img
+                            src="${context:images/edit-table.png}" width="20"
+                            height="20"/> ${message:access_mails_management}</t:pagelink>
+                </t:security.ifuserinrole>
+
+                <t:security.ifuserinrole role="ROLE_ADMIN">
+                    <t:eventLink t:event="fireJobsNow" style="margin-left:1em; margin-right:1em;"><img src="${context:images/stopwatch_run_16.png}" width="16"
+                        height="16"/> ${message:launch_job}</t:eventLink>
+                </t:security.ifuserinrole>
+            </div>
+
+            <div class="eg">
+                <!--  The row(s) of tabs. -->
+                <ul t:id="tabs" t:type="any" class="nav nav-tabs">
+                    <t:if test="userValidate">
+                        <li class="active">
+                            <a href="#tab1" data-toggle="tab">${message:declar_for_validation} <span class="badge badge-warning small">${listDeclarationForValidation?.size()}</span></a>
+                        </li>
+                        <li>
+                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement} <span class="badge badge-info small">${listDeclarationsInProgress?.size()}</span></a>
+                        </li>
+                    <p:else>
+                        <li class="active">
+                            <a href="#tab2" data-toggle="tab">${message:declar_encours_traitement} <span class="badge badge-info small">${listDeclarationsInProgress?.size()}</span></a>
+                        </li>
+                    </p:else>
+                    </t:if>
+                    <li>
+                        <a href="#tab2a" data-toggle="tab">${message:declar_encours_traitement_bloquees} <span class="badge badge-danger small">${listDeclarationsInProgressAndBlocked?.size()}</span></a>
+                    </li>
+                    <li>
+                        <a href="#tab3" data-toggle="tab">${message:declar_traitees_moins_un_mois} <span class="badge badge-success small">${listTraitedDeclarations?.size()}</span></a>
+                    </li>
+                </ul>
+
+                <!-- The contents of each tab. -->
+                <div class="tab-content">
+                    <t:security.ifuserinrole role="ROLE_CAN_VALIDATE">
+                        <div id="tab1" class="tab-pane active">
+                            <t:zone t:id="gridZone" id="gridZone" t:update="show">
+                                <div class="eg largfixe">
+                                    <form t:type="form" t:id="selectDeclarationForm" t:zone="^">
+                                        <t:if test="declarationFound">
+                                            <input type="submit" value="${message:button_select_all}"
+                                                   t:id="selectAllSubmit"
+                                                   class="btn btn-secondary btn-small" style="margin-right: 1em;"/>
+                                            <input type="submit" value="${message:button_unselect_all}"
+                                                   t:id="unselectAllSubmit"
+                                                   class="btn btn-secondary btn-small"/>
+                                            <br/><br/>
+                                        </t:if>
+                                        <table t:type="grid" t:source="listDeclarationForValidation" t:row="declaration"
+                                               t:model="declarationForValidationModel" t:rowsPerPage="20"
+                                               t:pagerPosition="top"
+                                               t:inplace="true">
+                                            <p:selectionCell>
+                                                <input t:id="selectDeclaration" t:type="checkbox"
+                                                       value="selectDeclaration"
+                                                       onclick="this.form.fire(Tapestry.FORM_PROCESS_SUBMIT_EVENT);"/>
+                                            </p:selectionCell>
+                                            <p:actionCell>
+                                                <t:actionlink t:id="editToValidateDeclaration" context="declaration.id">
+                                                    <img
+                                                            src="${context:images/edit-validate.png}" width="20"
+                                                            height="20"
+                                                            title="${message:proceed_to_validation}"/></t:actionlink>
+                                                <br/>
+
+                                            </p:actionCell>
+
+                                            <p:uidCreateurCell>
+                                                <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                            </p:uidCreateurCell>
+
+                                            <p:userFisrAndLastNameCell>
+                                                ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                            </p:userFisrAndLastNameCell>
+                                            <p:jiraTicketCell>
+                                                <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                                   target="_blank">${declaration.jiraTicket}</a>
+                                            </p:jiraTicketCell>
+                                        </table>
+                                        <t:if test="declarationFound">
+                                            <br/>
+                                            <input type="submit" value="${message:button_remove}"
+                                                   class="btn btn-danger" t:id="removeAllSelected"/>
+                                        </t:if>
+                                    </form>
+                                </div>
+                            </t:zone>
+                        </div>
+                    </t:security.ifuserinrole>
+
+                    <div id="tab2" class="${tabPaneForTab2}">
+                        <div class="eg largfixe">
+                            <table t:type="grid" t:source="listDeclarationsInProgress" t:row="declaration"
+                                   t:model="declarationInProgressdModel" t:rowsPerPage="20" t:pagerPosition="top"
+                                   t:inplace="true">
+                                <p:actionCell>
+                                    <t:actionlink t:id="viewInProgressDeclaration" context="declaration.id"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    <br/>
+                                </p:actionCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       target="_blank">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
+                                <p:typeCell>
+                                    <t:if test="isAddDeclaration(declaration)">
+                                        ${message:arrival}
+                                        <p:else>
+                                            <t:if test="isDepartDeclaration(declaration)">
+                                                ${message:departure}
+                                                <p:else>
+                                                    ${message:modification}
+                                                </p:else>
+                                            </t:if>
+                                        </p:else>
+                                    </t:if>
+                                </p:typeCell>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tab2a" class="tab-pane">
+                        <div class="eg largfixe">
+                            <p>${message:blocked_declaration_title}</p>
+                            <table t:type="grid" t:source="listDeclarationsInProgressAndBlocked" t:row="declaration"
+                                   t:model="declarationInProgressAndBlockedModel" t:rowsPerPage="20" t:pagerPosition="top"
+                                   t:inplace="true">
+                                <p:actionCell>
+                                    <t:actionlink t:id="viewInProgressAndBlockedDeclaration" context="declaration.id"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"/></t:actionlink>
+                                    <br/>
+                                </p:actionCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       target="_blank">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
+                                <p:typeCell>
+                                    <t:if test="isAddDeclaration(declaration)">
+                                        ${message:arrival}
+                                        <p:else>
+                                            <t:if test="isDepartDeclaration(declaration)">
+                                                ${message:departure}
+                                                <p:else>
+                                                    ${message:modification}
+                                                </p:else>
+                                            </t:if>
+                                        </p:else>
+                                    </t:if>
+                                </p:typeCell>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="tab3" class="tab-pane">
+                        <div class="eg largfixe">
+                            <div>${message:processed_declaration_title}</div>
+                            <table t:type="grid" t:source="listTraitedDeclarations" t:row="declaration"
+                                   t:model="declarationTraitedModel" t:rowsPerPage="20" t:pagerPosition="top"
+                                   t:inplace="true">
+                                <p:actionCell>
+                                    <t:actionlink t:id="viewTraitedDeclaration" context="declaration.id"><img
+                                            src="${context:images/afficher.jpg}" width="20" height="20"
+                                            title="${message:see_declaration}"/></t:actionlink>
+                                    <br/>
+                                </p:actionCell>
+                                <p:uidCreateurCell>
+                                    <abbr title="${getFirstAndLastNameOfCrator(declaration.uidCreateur)}">${declaration.uidCreateur}</abbr>
+                                </p:uidCreateurCell>
+
+                                <p:userFisrAndLastNameCell>
+                                    ${getFirstAndLastNameOfUser(declaration.donnees)}
+                                </p:userFisrAndLastNameCell>
+                                <p:jiraTicketCell>
+                                    <a href="${getUrlTicket(declaration.jiraTicket)}"
+                                       target="_blank">${declaration.jiraTicket}</a>
+                                </p:jiraTicketCell>
+                                <p:typeCell>
+                                    <t:if test="isAddDeclaration(declaration)">
+                                        ${message:arrival}
+                                        <p:else>
+                                            <t:if test="isDepartDeclaration(declaration)">
+                                                ${message:departure}
+                                                <p:else>
+                                                    ${message:modification}
+                                                </p:else>
+                                            </t:if>
+                                        </p:else>
+                                    </t:if>
+                                </p:typeCell>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+<!--        <t:pagelink page="Search" style="margin-left:1em; margin-right:1em;">Search User</t:pagelink>-->
+    </div>
+</t:layoutBasic>
