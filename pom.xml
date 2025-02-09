@@ -17,6 +17,11 @@
         <url>http://www.linkeo.com</url>
     </organization>
     
+    <scm>
+        <connection>scm:git:ssh://git@git.linkeo.com:si/gestusr.git</connection>
+        <developerConnection>scm:git:ssh://git@git.linkeo.com:si/gestusr.git</developerConnection>
+    </scm>
+    
     <properties>
         <!-- definition of internal (Linkeo) dependencies versions -->
         <!-- warning: if updates of Zones enum in sicommons, also update com.linkeo.si.gestusr.utils.Utils.ZoneAbbreviation -->
