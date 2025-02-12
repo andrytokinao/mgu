@@ -100,10 +100,10 @@ public class Utils {
     public static final Integer GROUPS_DEPART_OPTIMAIL = 1286;
 
 // ZIMBRA
-    public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login", "{env.ZIMBRA_ADMIN_LOGIN}");
-    public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd", "{env.ZIMBRA_ADMIN_PASSWORD}");
-    public static final String TARGET_URL = Config.getEnv("zim.test.host", "{env.ZIMBRA_HOST}");
-    public static final String TARGET_PORT = Config.getEnv("zim.test.port", "{env.ZIMBRA_PORT}");
+    public static final String SERVER_LOGIN = Config.getEnv("zim.admin.login", "${env.ZIMBRA_ADMIN_LOGIN}");
+    public static final String SERVER_PASSWORD = Config.getEnv("zim.admin.psswd", "${env.ZIMBRA_ADMIN_PASSWORD}");
+    public static final String TARGET_URL = Config.getEnv("zim.test.host", "${env.ZIMBRA_HOST}");
+    public static final String TARGET_PORT = Config.getEnv("zim.test.port", "${env.ZIMBRA_PORT}");
         public static final String ZIMBRA_TRANSPORT = "relay:[messages.linkeo.com]:25";
     
 

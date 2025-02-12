@@ -13,7 +13,7 @@ pipelines:
           image: maven:3.3.9
           caches:
             - maven
-          script: 
+          script:             
             - mvn -s settings.xml clean install -U -e || { echo "Maven build failed"; exit 1; }
             - mvn -s settings.xml test -U -e || { echo "Maven tests failed"; exit 1; }
             - mv target/*.war target/app.war
