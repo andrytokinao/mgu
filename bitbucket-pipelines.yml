@@ -14,9 +14,10 @@ pipelines:
           caches:
             - maven
           script:
+            # Optionally print environment variables (secured ones will appear as ***)
             - env
 
-            - echo "Building""
+            - echo "Building and testing..."
             - mvn -s settings.xml \
                 -DDB_SIAPC_URL="$DB_SIAPC_URL" \
                 -DDB_SIAPC_USERNAME="$DB_SIAPC_USERNAME" \
