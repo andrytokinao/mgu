@@ -14,10 +14,7 @@ pipelines:
           caches:
             - maven
           script:
-            # Remove "env" if you don't want to list all environment variables.
-            # If you keep it, secured values will appear as '***' in the logs (masked).
             - env
-
             - echo "Building and testing..."
             - mvn -s settings.xml clean install -U -e \
                 -DDB_SIAPC_URL="$DB_SIAPC_URL" \
