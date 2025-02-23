@@ -15,8 +15,9 @@ pipelines:
             - maven
           script:
             - env
-            - echo "Building and testing..."
-            - mvn -s settings.xml clean install -U -e \
+
+            - echo "Building""
+            - mvn -s settings.xml \
                 -DDB_SIAPC_URL="$DB_SIAPC_URL" \
                 -DDB_SIAPC_USERNAME="$DB_SIAPC_USERNAME" \
                 -DDB_SIAPC_PASSWORD="$DB_SIAPC_PASSWORD" \
@@ -38,7 +39,9 @@ pipelines:
                 -DTOMCAT_URL="$TOMCAT_URL" \
                 -DSECURITY_LDAP_URL="$SECURITY_LDAP_URL" \
                 -DSECURITY_LDAP_MANAGER_DN="$SECURITY_LDAP_MANAGER_DN" \
-                -DSECURITY_LDAP_MANAGER_PASSWORD="$SECURITY_LDAP_MANAGER_PASSWORD"
+                -DSECURITY_LDAP_MANAGER_PASSWORD="$SECURITY_LDAP_MANAGER_PASSWORD" \
+                clean install -U -e
+
             - mv target/*.war target/app.war
 
           artifacts:
