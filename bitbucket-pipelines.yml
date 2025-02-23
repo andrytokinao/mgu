@@ -14,11 +14,10 @@ pipelines:
           caches:
             - maven
           script:
-            # Optionally print environment variables (secured ones will appear as ***)
             - env
-
             - echo "Building and testing..."
-            - mvn -s settings.xml \
+            - |
+              mvn -s settings.xml \
                 -DDB_SIAPC_URL="$DB_SIAPC_URL" \
                 -DDB_SIAPC_USERNAME="$DB_SIAPC_USERNAME" \
                 -DDB_SIAPC_PASSWORD="$DB_SIAPC_PASSWORD" \
@@ -42,9 +41,7 @@ pipelines:
                 -DSECURITY_LDAP_MANAGER_DN="$SECURITY_LDAP_MANAGER_DN" \
                 -DSECURITY_LDAP_MANAGER_PASSWORD="$SECURITY_LDAP_MANAGER_PASSWORD" \
                 clean install -U -e
-
             - mv target/*.war target/app.war
-
           artifacts:
             - target/app.war
 
