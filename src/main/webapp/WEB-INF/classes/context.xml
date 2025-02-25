@@ -28,7 +28,7 @@
 />
 <!-- Jira Configuration -->
 <Environment name="ExecEnvType" override="false" type="java.lang.String" value="HOMOLO"/>
-<Environment name="jiraClientConnector.soap.address" value="${JIRA_SOAP_ADDRESS}" type="java.lang.String" override="false"/>
+<Environment name="jiraClientConnector.soap.address" value="${JIRA_SOAP_URL}" type="java.lang.String" override="false"/>
 <Environment name="jiraClientConnector.rmiRegistry.default.address" value="${JIRA_RMI_ADDRESS}" type="java.lang.String" override="false"/>
 
 <!-- Zimbra Configuration -->
