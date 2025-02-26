@@ -66,7 +66,7 @@ pipelines:
                 script:
                   *deploy
 
-    master:
+    main:
       - step:
           name: Build
           caches:
