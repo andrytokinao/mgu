@@ -68,7 +68,7 @@ pipelines:
 
     main:
       - stage:
-          name: Build to Production
+          name: Build Production
           deployment: Production
           steps:
             - step:
@@ -79,13 +79,7 @@ pipelines:
                   *build_and_test_maven
                 artifacts:
                   - target/app.war
-
-      - stage:
-          name: Deploy to Production
-          deployment: Production
-          trigger: manual
-          steps:
-            - step:
-                name: Deploy
+            - step: 
+                name: Deploy to Production
                 script:
                   *deploy
