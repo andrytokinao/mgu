@@ -69,6 +69,7 @@ pipelines:
     main:
       - step:
           name: Build
+          deployment: Production
           caches:
             - maven
           script:
