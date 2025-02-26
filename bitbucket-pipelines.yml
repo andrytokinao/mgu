@@ -67,19 +67,20 @@ pipelines:
                   *deploy
 
     main:
-      - step:
-          name: Build
+      - stage:
+          name: Build and Deploy to Production
           deployment: Production
-          caches:
-            - maven
-          script:
-            *build_and_test_maven
-          artifacts:
-            - target/app.war
-
-      - step:
-          name: Deploy to Production
-          deployment: Production
-          trigger: manual
-          script:
-            *deploy
+          steps:
+            - step:
+                name: Build
+                caches:
+                  - maven
+                script:
+                  *build_and_test_maven
+                artifacts:
+                  - target/app.war
+            - step:
+                name: Deploy to Production
+                trigger: manual
+                script:
+                  *deploy
