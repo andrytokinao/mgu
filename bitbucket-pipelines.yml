@@ -1,64 +1,83 @@
-options:
-  runtime:
-    cloud:
-      atlassian-ip-ranges: true
+image: maven:3.3.9
+
+definitions:
+  scripts:
+    build_and_test_maven: &build_and_test_maven
+      - mvn -s settings.xml \
+          -DDB_SIAPC_URL="$DB_SIAPC_URL" \
+          -DDB_SIAPC_USERNAME="$DB_SIAPC_USERNAME" \
+          -DDB_SIAPC_PASSWORD="$DB_SIAPC_PASSWORD" \
+          -DDB_MGU_URL="$DB_MGU_URL" \
+          -DDB_MGU_USERNAME="$DB_MGU_USERNAME" \
+          -DDB_MGU_PASSWORD="$DB_MGU_PASSWORD" \
+          -DDB_LINKAMAS_URL="$DB_LINKAMAS_URL" \
+          -DDB_LINKAMAS_USERNAME="$DB_LINKAMAS_USERNAME" \
+          -DDB_LINKAMAS_PASSWORD="$DB_LINKAMAS_PASSWORD" \
+          -DJIRA_SOAP_URL="$JIRA_SOAP_URL" \
+          -DJIRA_RMI_ADDRESS="$JIRA_RMI_ADDRESS" \
+          -DZIMBRA_ADMIN_LOGIN="$ZIMBRA_ADMIN_LOGIN" \
+          -DZIMBRA_ADMIN_PASSWORD="$ZIMBRA_ADMIN_PASSWORD" \
+          -DZIMBRA_HOST="$ZIMBRA_HOST" \
+          -DZIMBRA_PORT="$ZIMBRA_PORT" \
+          -DLDAP_URL="$LDAP_URL" \
+          -DLDAP_MANAGER_DN="$LDAP_MANAGER_DN" \
+          -DLDAP_MANAGER_PASSWORD="$LDAP_MANAGER_PASSWORD" \
+          -DTOMCAT_URL="$TOMCAT_URL" \
+          -DSECURITY_LDAP_URL="$SECURITY_LDAP_URL" \
+          -DSECURITY_LDAP_MANAGER_DN="$SECURITY_LDAP_MANAGER_DN" \
+          -DSECURITY_LDAP_MANAGER_PASSWORD="$SECURITY_LDAP_MANAGER_PASSWORD" \
+          clean install -U -e
+      - mv target/*.war target/app.war
+
+    deploy: &deploy
+      - pipe: atlassian/rsync-deploy:0.12.0
+        variables:
+          USER: $DEPLOY_USER
+          SERVER: $REMOTE_SERVER
+          SSH_PORT: $PORT
+          REMOTE_PATH: $DEPLOY_PATH
+          LOCAL_PATH: 'target/app.war'
+          DEBUG: 'true'
+      - pipe: atlassian/ssh-run:0.3.0
+        variables:
+          SSH_USER: $DEPLOY_USER
+          SERVER: $REMOTE_SERVER
+          PORT: $PORT
+          COMMAND: $DEPLOY_SH
 
 pipelines:
   branches:
     develop:
+      - stage:
+          name: Build and Deploy to Integration
+          deployment: Integration
+          steps:
+            - step:
+                name: Build
+                caches:
+                  - maven
+                script:
+                  *build_and_test_maven
+                artifacts:
+                  - target/app.war
+            - step:
+                name: Deploy to Integration
+                script:
+                  *deploy
+
+    master:
       - step:
-          deployment: integration
-          name: Build and Test
-          size: 4x
-          image: maven:3.3.9
+          name: Build
           caches:
             - maven
           script:
-            - env
-            - echo "Building and testing..."
-            - |
-              mvn -s settings.xml \
-                -DDB_SIAPC_URL="$DB_SIAPC_URL" \
-                -DDB_SIAPC_USERNAME="$DB_SIAPC_USERNAME" \
-                -DDB_SIAPC_PASSWORD="$DB_SIAPC_PASSWORD" \
-                -DDB_MGU_URL="$DB_MGU_URL" \
-                -DDB_MGU_USERNAME="$DB_MGU_USERNAME" \
-                -DDB_MGU_PASSWORD="$DB_MGU_PASSWORD" \
-                -DDB_LINKAMAS_URL="$DB_LINKAMAS_URL" \
-                -DDB_LINKAMAS_USERNAME="$DB_LINKAMAS_USERNAME" \
-                -DDB_LINKAMAS_PASSWORD="$DB_LINKAMAS_PASSWORD" \
-                -DJIRA_SOAP_URL="$JIRA_SOAP_URL" \
-                -DJIRA_RMI_ADDRESS="$JIRA_RMI_ADDRESS" \
-                -DZIMBRA_ADMIN_LOGIN="$ZIMBRA_ADMIN_LOGIN" \
-                -DZIMBRA_ADMIN_PASSWORD="$ZIMBRA_ADMIN_PASSWORD" \
-                -DZIMBRA_HOST="$ZIMBRA_HOST" \
-                -DZIMBRA_PORT="$ZIMBRA_PORT" \
-                -DLDAP_URL="$LDAP_URL" \
-                -DLDAP_MANAGER_DN="$LDAP_MANAGER_DN" \
-                -DLDAP_MANAGER_PASSWORD="$LDAP_MANAGER_PASSWORD" \
-                -DTOMCAT_URL="$TOMCAT_URL" \
-                -DSECURITY_LDAP_URL="$SECURITY_LDAP_URL" \
-                -DSECURITY_LDAP_MANAGER_DN="$SECURITY_LDAP_MANAGER_DN" \
-                -DSECURITY_LDAP_MANAGER_PASSWORD="$SECURITY_LDAP_MANAGER_PASSWORD" \
-                clean install -U -e
-            - mv target/*.war target/app.war
+            *build_and_test_maven
           artifacts:
             - target/app.war
 
       - step:
-          name: Deploy to INTEGRATION
+          name: Deploy to Production
+          deployment: Production
+          trigger: manual
           script:
-            - pipe: atlassian/rsync-deploy:0.12.0
-              variables:
-                USER: $DEPLOY_USER
-                SERVER: $REMOTE_SERVER
-                SSH_PORT: $INT_PORT
-                REMOTE_PATH: $DEPLOY_PATH
-                LOCAL_PATH: 'target/app.war'
-          after-script:
-            - pipe: atlassian/ssh-run:0.3.0
-              variables:
-                SSH_USER: $DEPLOY_USER
-                SERVER: $REMOTE_SERVER
-                PORT: $INT_PORT
-                COMMAND: $DEPLOY_SH
+            *deploy
