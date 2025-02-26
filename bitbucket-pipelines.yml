@@ -3,7 +3,8 @@ image: maven:3.3.9
 definitions:
   scripts:
     build_and_test_maven: &build_and_test_maven
-      - mvn -s settings.xml \
+      - |
+         mvn -s settings.xml \
           -DDB_SIAPC_URL="$DB_SIAPC_URL" \
           -DDB_SIAPC_USERNAME="$DB_SIAPC_USERNAME" \
           -DDB_SIAPC_PASSWORD="$DB_SIAPC_PASSWORD" \
