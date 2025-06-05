@@ -98,15 +98,16 @@ public class DepartDeclaration extends AbstractPage {
 
     void onActivate(String searchText) {
         this.searchText = searchText;
-        foundUsers = searchUsers(this.searchText);
+        foundUsers = searchUsers(searchText);
         if (foundUsers.size() == 1) {
             currentUser = foundUsers.get(0);
-            if (jobService.findByLdapId(getUserJob(currentUser)) == null) {
+            if (Utils.getJobFromIntituleOrMemberLdap(jobService, getUserJob(currentUser)) == null) {
                 //Le job n'est pas géré, on ne permet pas la modification
                 currentUser = null;
             }
             foundUsers.clear();
-        } else if (foundUsers.size() > 1) {
+        }
+        else if (foundUsers.size() > 1) {
             Collections.sort(foundUsers, new Comparator<People>() {
                 @Override
                 public int compare(People o1, People o2) {
@@ -114,6 +115,7 @@ public class DepartDeclaration extends AbstractPage {
                 }
             });
         }
+
     }
 
 
@@ -260,7 +262,10 @@ public class DepartDeclaration extends AbstractPage {
             List<People> people = searchService.searchPeople(partial);
             for (People p : people) {
                 Job job = jobService.findByLdapId(getUserJob(p));
-                if (job != null) {
+                if (job == null) {
+                    job = jobService.findByJobMemberLdap(getUserJob(p));
+                }
+                if(job != null){
                     //On ne propose que les uid dont le job est géré
                     names.add(p.getUid());
                 }

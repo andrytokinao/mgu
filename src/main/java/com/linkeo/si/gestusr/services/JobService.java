@@ -58,6 +58,16 @@ public class JobService extends GenericDAO<Job> {
                 .list();
     }
 
+    public Job findByLdapIdInActiveJobs(String ldapId) {
+        List<Job> jobs = findAll();
+        for( Job job : jobs) {
+            if (StringUtils.equalsIgnoreCase(job.getIntituleJobLdap(), ldapId)) {
+                return job;
+            }
+        }
+        return null;
+    }
+
     public List<Job> findJobByUserGroup(UserGroup userGroup) {
         List<Job> jobList = new ArrayList<>();
         if (userGroup != null) {
@@ -85,6 +95,12 @@ public class JobService extends GenericDAO<Job> {
     public Job findByLdapId(String ldapId) {
         return (Job) getSession().createCriteria(Job.class)
                 .add(Restrictions.like("intituleJobLdap", ldapId, MatchMode.ANYWHERE))
+                .setMaxResults(1).uniqueResult();
+    }
+
+    public Job findByJobMemberLdap(String jobMemberLdap) {
+        return (Job) getSession().createCriteria(Job.class)
+                .add(Restrictions.ilike("jobMemberLdap", jobMemberLdap, MatchMode.ANYWHERE))
                 .setMaxResults(1).uniqueResult();
     }
 

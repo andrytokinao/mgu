@@ -29,6 +29,7 @@ import javax.naming.Name;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -86,7 +87,7 @@ public abstract class AbstractPage {
 
     protected People currentUser;
 
-    protected List<People> foundUsers;
+    protected List<People> foundUsers = Collections.synchronizedList(new ArrayList<People>());
 
     @Property
     protected String searchText;
@@ -137,12 +138,6 @@ public abstract class AbstractPage {
         Name name = peopleDao.buildFullDn(people.getUid());
         List<Jobs> jobsForUser = Utils.getJobsForUser(ldapTemplate, name.toString());
         if (!jobsForUser.isEmpty()) {
-            for (Jobs job : jobsForUser) {
-                if (jobService.findByLdapId(job.getCn()) != null) {
-                    logger.debug("Returning the first managed job for " + people.getUid() + ": " + job.getCn());
-                    return job.getCn();
-                }
-            }
             return jobsForUser.get(0).getCn();
         }
         return null;
@@ -162,10 +157,10 @@ public abstract class AbstractPage {
         return searchUsers(searchText);
     }*/
 
-    protected List<People> searchUsers(String searchText) {
+    protected synchronized List<People> searchUsers(String searchText) {
         List<People> foundUsers = new ArrayList<>();
         if (searchText != null) {
-            foundUsers = searchService.searchPeople(searchText);
+            foundUsers =  searchService.searchPeople(searchText);
         }
         return foundUsers;
     }

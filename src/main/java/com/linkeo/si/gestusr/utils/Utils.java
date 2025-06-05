@@ -24,7 +24,6 @@ import com.linkeo.si.gestusr.services.*;
 import com.linkeo.si.jiraClientConnector.JiraClientConnector;
 import com.linkeo.si.utils.date.DateUtils;
 import net.sf.json.JSONObject;
-import net.sf.json.util.JSONUtils;
 import org.apache.axis.encoding.Base64;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.ListUtils;
@@ -827,6 +826,15 @@ public class Utils {
         filter.and(new EqualsFilter("objectclass", "groupOfNames"));
         filter.and(new LikeFilter("member", member));
         return ldapTemplate.search("", filter.encode(), new JobsAttributMapper());
+    }
+
+    public static Job getJobFromIntituleOrMemberLdap(JobService jobService, String ldapId){
+        Job job = jobService.findByLdapId(ldapId);
+        if (job != null) {
+            return job;
+        } else {
+            return jobService.findByJobMemberLdap(ldapId);
+        }
     }
 
     public static String getCnForSeveralJobs(List<Jobs> jobs) {
