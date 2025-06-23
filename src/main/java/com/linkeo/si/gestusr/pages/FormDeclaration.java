@@ -289,6 +289,10 @@ public class FormDeclaration {
                     if (selectedJob == null) {
                         selectedJob = jobService.findByName(Utils.UNDEFINED_WORK);
                     }
+                    String pays = declarationDataBean.getPays();
+                    if (StringUtils.isNotBlank(pays) && pays.equals("MU")) {
+                        selectedJob.setIdUserGroupe(25);
+                    }
                     selectedUserGroup = userGroupService.findById(selectedJob.getIdUserGroupe());
                 }
                 List<Zone> zones = new ArrayList<>();
